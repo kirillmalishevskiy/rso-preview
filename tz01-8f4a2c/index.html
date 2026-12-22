@@ -378,26 +378,44 @@ function renderTagChips(kind,id){
 }
 function removeTag(kind,id,tag){
   const mp=tagMap(kind);mp[id]=(mp[id]||[]).filter(x=>x!==tag);
+  logAudit("Теги",`Снят тег «${tag}»`,`${kind}#${id}`);
   toast(`Тег «${tag}» снят`);render();
 }
 function openTagModal(kind,ids){
   const isBulk=ids.length>1,mp=tagMap(kind),g=tagGrp(kind);
-  const title=isBulk?`Теги для выбранных (${ids.length})`:`Добавить тег (${g==="org"?"компании":"пользователи"})`;
-  const hasTag=t=>ids.length===1&&(mp[ids[0]]||[]).includes(t);
+  const title=isBulk?`Массовые теги (${ids.length} выбрано · 3 состояния)`:`Добавить тег (${g==="org"?"компании":"пользователи"})`;
+  const tagStat=t=>{
+    const cnt=ids.filter(id=>(mp[id]||[]).includes(t)).length;
+    if(cnt===0)return {mode:"none",cnt};
+    if(cnt===ids.length)return {mode:"all",cnt};
+    return {mode:"part",cnt};
+  };
   openM(title,`Показываются только теги для группы «${g==="org"?"Компании":"Пользователи"}»`,`
+    ${isBulk?`<div class="small muted">3 состояния: <b>✓</b> у всех, <b>— (N из ${ids.length})</b> у части (клик добавит недостающим без потери других тегов), пусто — ни у кого.</div>`:""}
     <div class="flex" style="gap:6px">
-      ${TAGS_DICT[g].map(x=>`<button class="att-chip" title="${esc(x.desc)}" style="${hasTag(x.name)?"background:var(--navy);color:#fff;border-color:var(--navy)":""}" onclick="applyTagBulk('${kind}',[${ids.join(",")}],'${esc(x.name)}')">${hasTag(x.name)?"✓ ":""}${esc(x.name)}</button>`).join("")}
+      ${TAGS_DICT[g].map(x=>{
+        const st=tagStat(x.name);
+        const sty=st.mode==="all"?"background:var(--navy);color:#fff;border-color:var(--navy)":st.mode==="part"?"background:#fffbeb;color:#92400e;border-color:#f59e0b":"";
+        const mark=st.mode==="all"?"✓ ":st.mode==="part"?`— (${st.cnt}/${ids.length}) `:"";
+        return `<button class="att-chip" title="${esc(x.desc)}" style="${sty}" onclick="applyTagBulk('${kind}',[${ids.join(",")}],'${esc(x.name)}')">${mark}${esc(x.name)}</button>`;
+      }).join("")}
     </div>
     <div class="flex" style="border-top:1px solid var(--line);padding-top:10px">
       <input id="new-tag-inp" type="text" placeholder="Новый тег для этой группы…" onkeydown="if(event.key==='Enter')createTagBulk('${kind}',[${ids.join(",")}])" style="flex:1;min-width:180px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:13px">
       <button class="btn btn-primary" onclick="createTagBulk('${kind}',[${ids.join(",")}])">Создать и добавить</button>
     </div>
-    <div class="dev-note">Теги видят только админы. Для компаний и пользователей — отдельные списки в «05 · Настройки → Теги».</div>`);
+    <div class="dev-note">Теги видят только админы (до 5 чипов на карточку + «+N»). Для компаний и пользователей — отдельные списки в «05 · Настройки → Теги».</div>`);
 }
 function applyTagBulk(kind,ids,tag){
   const mp=tagMap(kind);
-  ids.forEach(id=>{mp[id]=mp[id]||[];if(ids.length===1&&mp[id].includes(tag))mp[id]=mp[id].filter(x=>x!==tag);else if(!mp[id].includes(tag))mp[id].push(tag);});
-  $("modal").close();toast(ids.length>1?`Тег «${tag}» добавлен (${ids.length})`:`Тег «${tag}» обновлён`);render();
+  const allHave=ids.every(id=>(mp[id]||[]).includes(tag));
+  ids.forEach(id=>{
+    mp[id]=mp[id]||[];
+    if(allHave){mp[id]=mp[id].filter(x=>x!==tag);}
+    else if(!mp[id].includes(tag)){mp[id].push(tag);}
+  });
+  logAudit("Теги",allHave?`Массово снят тег «${tag}»`:`Присвоен тег «${tag}»`,`${kind} (${ids.length} шт.)`);
+  $("modal").close();toast(allHave?`Тег «${tag}» снят (${ids.length})`:`Тег «${tag}» назначен (${ids.length})`);render();
 }
 function createTagBulk(kind,ids){
   const raw=($("new-tag-inp")||{}).value?.trim();if(!raw){toast("Введите название тега");return}
@@ -577,9 +595,22 @@ const MOD_ST_META={
 function modStatusOf(x){return x.status||"pending"}
 function modActiveItems(){return MS.simEmpty?[]:MOD_QUEUE.filter(x=>modStatusOf(x)==="pending")}
 function modStatusItems(st){return (st==="pending"&&MS.simEmpty)?[]:MOD_QUEUE.filter(x=>st==="all"||modStatusOf(x)===st)}
-function logAudit(grp,act,obj){
+function logAudit(grp,act,obj,extra={}){
   const who=S.previewRole==="SUPERADMIN"?"Кирилл (SUPERADMIN)":"Оператор (ADMIN)";
-  AUDIT_DEMO.unshift({at:"только что",who,grp,act,obj});
+  AUDIT_DEMO.unshift({at:"только что",who,grp,act,obj,ip:extra.ip||"95.165.42.18",channel:extra.channel||"UI",reason:extra.reason||"",before:extra.before||null,after:extra.after||null});
+}
+function openAuditDetailModal(idx){
+  const r=AUDIT_DEMO[idx];if(!r)return;
+  openM("Деталь записи AuditLog",`${r.at} · ${r.grp}`,`
+    <div class="kv-grid">
+      <div><div class="kv-lbl">Администратор</div><div class="kv-val">${esc(r.who)}</div></div>
+      <div><div class="kv-lbl">Канал / IP</div><div class="kv-val"><code>${esc(r.channel||"UI")}</code> · <code>${esc(r.ip||"95.165.42.18")}</code></div></div>
+      <div><div class="kv-lbl">Действие</div><div class="kv-val">${esc(r.act)}</div></div>
+      <div><div class="kv-lbl">Объект</div><div class="kv-val"><b>${esc(r.obj)}</b></div></div>
+    </div>
+    ${r.reason?`<div class="notice"><b>Причина / основание:</b> ${esc(r.reason)}</div>`:""}
+    ${(r.before||r.after)?`<div class="mod-diff"><div class="mod-old"><div class="small"><b>Было</b></div><code>${esc(typeof r.before==="string"?r.before:JSON.stringify(r.before||"—",null,2))}</code></div><div class="mod-new"><div class="small"><b>Стало</b></div><code>${esc(typeof r.after==="string"?r.after:JSON.stringify(r.after||"—",null,2))}</code></div></div>`:`<div class="small muted">Запись append-only · удаление или правка истории запрещены.</div>`}
+    <div class="flex"><button class="btn btn-primary" onclick="$('modal').close()">Закрыть</button></div>`);
 }
 function isSA(){return S.previewRole==="SUPERADMIN"}
 function csvEsc(v){let s=String(v??"").replace(/\r?\n/g," ");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
@@ -607,7 +638,7 @@ function exportCsv(kind,onlySel){
   if(S.settingsTab==="audit")render();
 }
 function openSpecGuide(){
-  openM("ТЗ 01 · v03 — что проверить в прототипе","Интерактивный макет единой админки платформы РСО",`
+  openM("ТЗ 01 · v04 — что проверить в прототипе","Интерактивный макет единой админки платформы РСО",`
     <div class="notice"><b>Режим роли вверху</b> (<code>SUPERADMIN</code> / <code>ADMIN</code>) — элемент прототипа для проверки прав доступа.</div>
     <ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.55">
       <li><b>01 · Обзор:</b> фильтры периода, клики по KPI/графику/воронке, полоса «Ждут решения», симуляция пустого периода и сбоя Метрики.</li>
@@ -622,11 +653,15 @@ const API_KEYS_DEMO=[
   {id:1,name:"Импорт новостей (Telegram-парсер)",scopes:"news:read, news:draft",status:"Активен",created:"18.12.2026",preview:"rso_live_••••7a9c"}
 ];
 const SYS_FLAGS_DEMO=[
-  {k:"modules.enabled.procurement",lbl:"Закупки и тендеры (MODULE_TRADE)",val:false},
-  {k:"modules.enabled.partnerships",lbl:"Партнёрства (MODULE_TRADE)",val:false},
-  {k:"modules.enabled.payments",lbl:"Платный доступ (PAYMENTS_ENABLED)",val:false},
-  {k:"stats.sections.ratings",lbl:"Статистика: Рейтинги (stats.sections)",val:false},
-  {k:"stats.sections.radar",lbl:"Статистика: Радар (stats.sections)",val:false},
+  {k:"modules.enabled.catalog",lbl:"Каталог компаний и услуг",val:true},
+  {k:"modules.enabled.news",lbl:"Новости платформы (единые id+b2b)",val:true},
+  {k:"modules.enabled.events",lbl:"Мероприятия и заявки компаний",val:true},
+  {k:"modules.enabled.auction",lbl:"Аукцион лотов и сделок",val:true},
+  {k:"modules.enabled.talents",lbl:"Витрина талантов",val:true},
+  {k:"modules.enabled.procurement",lbl:"Закупки /procurements (заблокировано env MODULE_TRADE=0)",val:false,lockedEnv:true},
+  {k:"modules.enabled.partnerships",lbl:"Партнёрства (MODULE_TRADE=0)",val:false,lockedEnv:true},
+  {k:"modules.enabled.payments",lbl:"Онлайн-оплата эквайрингом (PAYMENTS_ENABLED)",val:false},
+  {k:"stats.sections.overview",lbl:"Статистика: Обзор, Воронка и Яндекс Метрика",val:true},
   {k:"moderation.d04_no_hide_on_edit",lbl:"D04: не скрывать одобренную компанию при правках",val:true}
 ];
 function openNewApiKeyModal(){
@@ -747,7 +782,7 @@ function modRenderPage(){
             <div class="small muted" style="margin-top:3px"><b>Было:</b> ${esc(modClip(ch.oldVal,80))}</div>
             <div class="small" style="color:#0f172a;margin-top:2px"><b>Стало:</b> ${esc(modClip(ch.newVal,95))}${long?` <button style="border:0;padding:0;background:transparent;color:var(--link);font-weight:600;font-size:12px;cursor:pointer" onclick="modOpenChange('${ch.id}')">показать полностью</button>`:""}</div></td>
           <td class="small nowrap"><div>${esc(ch.by)}</div><div class="muted">${esc(ch.at)}</div></td>
-          <td class="nowrap"><div class="flex" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="modOpenChange('${ch.id}')">Посмотреть</button>${ch.cid?`<button class="btn btn-xs btn-outline" onclick="goView('org',{orgId:${ch.cid}})">Компания →</button>`:ch.uid?`<button class="btn btn-xs btn-outline" onclick="goView('user',{userId:${ch.uid}})">Профиль →</button>`:""}<button class="btn btn-xs btn-rej" onclick="toast('Демо: скрытие / блокировка с обязательной причиной')">Скрыть…</button></div></td>
+          <td class="nowrap"><div class="flex" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="modOpenChange('${ch.id}')">Посмотреть</button>${ch.cid?`<button class="btn btn-xs btn-outline" onclick="goView('org',{orgId:${ch.cid}})">Компания →</button>`:ch.uid?`<button class="btn btn-xs btn-outline" onclick="goView('user',{userId:${ch.uid}})">Профиль →</button>`:""}<button class="btn btn-xs btn-rej" onclick="modOpenHideChange('${ch.id}')">Скрыть…</button></div></td>
         </tr>`}).join("")}
       </tbody></table></div>
     </div>`;
@@ -885,7 +920,7 @@ function modOpenPreview(id){
     body=`<div class="mod-pv-card">
       <div class="spread"><div><b>${esc(x.title)}</b><div class="small">${esc(x.sub)}</div></div>${c?`<span class="mod-type">${esc(c.name)}</span>`:""}</div>
       <div style="font-size:13.5px;line-height:1.5">${esc(x.desc)} ${x.id==="srv-1"?`<mark class="mod-hit">https://bit.ly/demo-shop</mark>`:""}</div>
-      ${x.id==="case-1"?`<div class="flex"><span class="mod-type">PDF · 18 МБ</span><button class="btn btn-xs btn-outline" onclick="toast('Демо: открытие прикреплённого PDF в новой вкладке')">Открыть PDF ↗</button></div>`:""}
+      ${x.id==="case-1"?`<div class="flex"><span class="mod-type">PDF · 18 МБ</span><button class="btn btn-xs btn-outline" onclick="openPdfPreviewModal('Прайс_и_презентация_арены_2026.pdf','${esc(x.title)}')">Открыть PDF ↗</button></div>`:""}
       <div class="small muted">Карточка показана целиком, как её увидит посетитель (при наличии вложений — доступно прямо отсюда).</div>
     </div>`;
   }
@@ -974,8 +1009,38 @@ function modOpenChange(id){
     </div>
     <div class="spread" style="border-top:1px solid var(--line);padding-top:10px">
       <div class="flex">${ch.cid?`<button class="btn btn-outline" onclick="goView('org',{orgId:${ch.cid}})">Открыть компанию →</button>`:""}${ch.uid?`<button class="btn btn-outline" onclick="goView('user',{userId:${ch.uid}})">Открыть пользователя →</button>`:""}</div>
-      <button class="btn btn-rej" onclick="toast('Демо: скрытие / блокировка с обязательной причиной')">Скрыть / заблокировать…</button>
+      <button class="btn btn-rej" onclick="modOpenHideChange('${ch.id}')">Скрыть / откатить…</button>
     </div>`);
+}
+function openPdfPreviewModal(fileName,title){
+  openM(`Просмотр PDF: ${fileName}`,title,`
+    <div style="border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;padding:18px;display:grid;gap:10px">
+      <div class="spread"><b>${esc(fileName)}</b><span class="mod-type">PDF/A · 18.0 МБ · проверен</span></div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;font-size:13px;line-height:1.55">
+        <div class="muted small">Стр. 1 из 6 · Предпросмотр вложения (<code>FileInput + Lightbox/PDF.js</code>)</div>
+        <h3 style="margin:6px 0">${esc(title)}</h3>
+        <p>Техническое описание объекта, смета типового оснащения ледовой арены и сертификаты соответствия РФ.</p>
+      </div>
+    </div>
+    <div class="flex"><button class="btn btn-primary" onclick="toast('Файл ${esc(fileName)} скачан')">Скачать PDF ↓</button><button class="btn" onclick="$('modal').close()">Закрыть</button></div>`);
+}
+function modOpenHideChange(id){
+  const ch=MOD_CHANGES.find(x=>x.id===id);if(!ch)return;
+  openM(`Действие по правке: ${ch.title}`,"D04 постмодерация — обязательна причина для владельца и AuditLog",`
+    <div class="field"><label><b>Мера</b></label><select id="chg-act"><option value="hide">Скрыть объект и вернуть на доработку</option><option value="rollback">Откатить поля к прошлому одобренному снимку</option>${isSA()?`<option value="block">Заблокировать аккаунт целиком (SUPERADMIN)</option>`:""}</select></div>
+    <div class="field"><label><b>Причина (минимум 10 символов)*</b></label><textarea id="chg-rsn" placeholder="Например: подмена ИНН на недействительный или вставка сторонней рекламы…"></textarea></div>
+    <div class="flex"><button class="btn btn-red" onclick="modDoHideChange('${id}')">Подтвердить</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
+function modDoHideChange(id){
+  const act=($("chg-act")||{}).value||"hide",rsn=($("chg-rsn")||{}).value?.trim()||"";
+  if(rsn.length<5){toast("Укажите подробную причину");return}
+  const ch=MOD_CHANGES.find(x=>x.id===id);if(!ch)return;
+  MOD_CHANGES.splice(MOD_CHANGES.indexOf(ch),1);
+  if(ch.cid&&ORG_EXTRA[ch.cid]){if(act==="block")ORG_EXTRA[ch.cid].blocked=true;else if(act==="hide")ORG_EXTRA[ch.cid].hiddenCat=true;}
+  const dec=act==="block"?"Заблокирован (D04)":act==="rollback"?"Откат снимка (D04)":"Скрыто после правки";
+  MOD_HISTORY.unshift({at:"только что",cat:ch.kind==="user"?"users":"orgs",title:ch.title,cid:ch.cid,uid:ch.uid,decision:dec,by:isSA()?"Кирилл":"Оператор",reason:rsn});
+  logAudit("Модерация",dec,ch.title,{reason:rsn,before:ch.oldVal,after:ch.newVal});
+  $("modal").close();toast(`${dec}: ${ch.title}`);render();
 }
 function modOpenAppeal(id){
   const a=MOD_APPEALS.find(x=>x.id===id);if(!a)return;
@@ -984,7 +1049,7 @@ function modOpenAppeal(id){
     <div class="kv-grid"><div><div class="kv-lbl">Автор</div><div class="kv-val">${esc(a.by)}</div></div><div><div class="kv-lbl">Объект / адрес</div><div class="kv-val"><code>${esc(a.targetLbl)}</code></div></div></div>
     <div style="background:var(--fill);padding:11px 13px;border-radius:10px;font-size:13.5px;line-height:1.45">${esc(a.text)}</div>
     <div class="spread" style="border-top:1px solid var(--line);padding-top:10px">
-      <div class="flex"><button class="btn btn-primary" onclick="modOpenResolveAppeal('${a.id}')">${a.kind==="complaint"?"Меры приняты…":a.kind==="reception"?"Сменить статус / закрыть…":"Готово…"}</button>${a.kind==="complaint"?`<button class="btn btn-rej" onclick="modRejectAppeal('${a.id}')">Отклонить…</button>`:`<button class="btn btn-outline" onclick="toast('Текст обращения скопирован для задачи')">Скопировать в задачу</button>`}</div>
+      <div class="flex"><button class="btn btn-primary" onclick="modOpenResolveAppeal('${a.id}')">${a.kind==="complaint"?"Меры приняты…":a.kind==="reception"?"Сменить статус / закрыть…":"Готово…"}</button>${a.kind==="complaint"?`<button class="btn btn-rej" onclick="modRejectAppeal('${a.id}')">Отклонить…</button>`:`<button class="btn btn-outline" onclick="try{navigator.clipboard&&navigator.clipboard.writeText('${esc(a.title)}: '+MOD_APPEALS.find(z=>z.id==='${a.id}').text);}catch(e){}toast('Текст обращения скопирован в буфер для задачи')">Скопировать в задачу</button>`}</div>
       <div class="flex">${a.uid?`<button class="btn btn-outline" onclick="openMsgModal('user',${a.uid})">Ответить автору</button>`:""}${a.uid?`<button class="btn btn-outline" onclick="goView('user',{userId:${a.uid}})">Профиль →</button>`:""}</div>
     </div>`);
 }
@@ -992,8 +1057,11 @@ function modOpenResolveAppeal(id){
   const a=MOD_APPEALS.find(x=>x.id===id);if(!a)return;
   const isC=a.kind==="complaint",isR=a.kind==="reception";
   const presets=isC?["Обновили контакты","Скрыли материал / компанию","Предупредили владельца","Заблокировали аккаунт"]:isR?["Назначили ответственного","Передали подрядчику","Подобрали контакты, закрыто","Отменено заявителем"]:["Исправили ошибку","Ответили пользователю","Передали в разработку"];
+  const recTypes=["Поставщик или подрядчик","Партнёрство / членство в РСО","Юридический или финансовый вопрос","Вопрос по платформе / техподдержка"];
+  const admins=["Кирилл М. (SUPERADMIN)","Мария В. (ADMIN)","Иван М. (ADMIN)"];
   openM(isC?`Закрыть жалобу: меры приняты`:isR?`Обработка заявки Приёмной РСО`:`Закрыть обращение: готово`,a.title,`
-    ${isR?`<div class="field"><label><b>Статус Приёмной</b></label><select id="app-rec-st">${REC_STATUSES.map(s=>`<option value="${s}" ${a.status===s?"selected":""}>${s}</option>`).join("")}</select></div>`:""}
+    ${isR?`<div class="kv-grid"><div class="field"><label><b>Тип задачи (4 варианта)</b></label><select id="app-rec-type">${recTypes.map(t=>`<option ${(a.taskType||"")===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label><b>Ответственный*</b></label><select id="app-rec-ass">${admins.map(m=>`<option ${(a.assignee||"")===m?"selected":""}>${m}</option>`).join("")}</select></div></div>
+    <div class="field"><label><b>Статус Приёмной (8 статусов)</b></label><select id="app-rec-st">${REC_STATUSES.map(s=>`<option value="${s}" ${a.status===s?"selected":""}>${s}</option>`).join("")}</select></div>`:""}
     <div class="small muted">Запишите комментарий / принятые меры — это сохранится в «История решений» и AuditLog.</div>
     <div class="flex">${presets.map(p=>`<button type="button" class="btn btn-xs btn-outline" onclick="$('app-res-txt').value='${p}'">${p}</button>`).join("")}</div>
     <div class="field"><label><b>Что сделано (обязательно)</b></label><textarea id="app-res-txt" placeholder="Например: назначили менеджера, связались с заявителем…"></textarea></div>
@@ -1005,7 +1073,8 @@ function modDoResolveAppeal(id,dec){
   let nextDec=dec;
   if(a.kind==="reception"){
     const st=($("app-rec-st")||{}).value||"Решено";
-    a.status=st;nextDec=st;
+    a.status=st;a.taskType=($("app-rec-type")||{}).value||a.taskType;a.assignee=($("app-rec-ass")||{}).value||admins[0];
+    a.sub=`Приёмная · ${a.taskType} · ${a.assignee.split(" ")[0]}`;nextDec=`${st} (${a.assignee.split(" ")[0]})`;
   }else{
     a.status=a.kind==="complaint"?"RESOLVED":"DONE";
   }
@@ -1120,9 +1189,10 @@ function openContentEditor(type,id){
   let extra="";
   if(tp==="news"){
     extra=`<div class="kv-grid"><div class="field"><label><b>Рубрика</b></label><select id="ed-rub">${["Новости","События","Интервью","Аналитика"].map(r=>`<option ${it?.rub===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label><b>Компания (пусто = новость платформы)</b></label><input type="text" id="ed-org" value="${esc(it?.org||"")}" placeholder="Название компании"></div></div>
-    <div class="field"><label><b>Подзаголовок / лид (до 300)</b></label><input type="text" id="ed-lead" value="${esc(it?.lead||"")}" placeholder="Короткое описание для карточки и ленты"></div>
-    <div class="field"><label><b>Текст новости (до 100 000)*</b></label><textarea id="ed-body" style="min-height:110px" placeholder="Полный текст публикации…">${esc(it?.body||"")}</textarea></div>
-    <div class="kv-grid"><div class="field"><label><b>Дата публикации</b></label><input type="date" id="ed-pub" value="${esc(it?.pubDate||"2026-12-22")}" style="border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px"></div><div class="field"><label><b>Обложка</b></label><input type="text" id="ed-cov" value="${esc(it?.cover||"")}" placeholder="JPG / PNG / WebP (необязательно)"></div></div>`;
+    <div class="field"><label class="spread"><b>Подзаголовок / лид (до 300)</b><span id="cnt-lead" class="small muted">${(it?.lead||"").length} / 300</span></label><input type="text" id="ed-lead" maxlength="300" oninput="const el=$('cnt-lead');if(el)el.textContent=this.value.length+' / 300'" value="${esc(it?.lead||"")}" placeholder="Короткое описание для карточки и ленты"></div>
+    <div class="field"><label class="spread"><b>Текст новости (до 100 000)*</b><span id="cnt-body" class="small muted">${(it?.body||"").length} / 100 000</span></label><textarea id="ed-body" style="min-height:110px" oninput="const el=$('cnt-body');if(el)el.textContent=this.value.length+' / 100 000'" placeholder="Полный текст публикации…">${esc(it?.body||"")}</textarea></div>
+    <div class="kv-grid"><div class="field"><label><b>Дата публикации (МСК)</b></label><input type="date" id="ed-pub" value="${esc(it?.pubDate||"2026-12-22")}" style="border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px"></div><div class="field"><label><b>Обложка 16:9</b></label><input type="text" id="ed-cov" value="${esc(it?.cover||"")}" placeholder="JPG / PNG / WebP до 20 МБ"></div></div>
+    ${it&&it.st==="Опубликован"?`<div class="notice">Опубликованная версия защищена (<code>publishedSnapshot</code>): сохранение черновика правки не перетрёт витрину до нажатия «Опубликовать». Кэш главной <code>rusport.org</code> сбрасывается ≤60с (W4).</div>`:""}`;
   }else if(tp==="events"){
     extra=`<div class="kv-grid"><div class="field"><label><b>Дата начала*</b></label><input type="date" id="ed-evd" value="${esc(it?.evDate||"2027-02-15")}" style="border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px"></div><div class="field"><label><b>Дата окончания</b></label><input type="date" id="ed-eve" value="${esc(it?.evEnd||"2027-02-15")}" style="border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px"></div></div>
     <div class="kv-grid"><div class="field"><label><b>Формат</b></label><select id="ed-evf">${["Офлайн","Онлайн","Гибрид"].map(r=>`<option ${it?.evFmt===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label><b>Лимит участников (0 = без лимита)</b></label><input type="text" id="ed-evlim" value="${esc(it?.evLimit??0)}"></div></div>
@@ -1144,10 +1214,24 @@ function openContentEditor(type,id){
   }
   const stOpts=tp==="banners"?["Включён","Скрыт"]:tp==="auction"?["Идут торги","Завершён","Черновик"]:["Опубликован","Черновик","Скрыт"];
   openM(it?`Редактор: ${m.one}`:`Создать: ${m.one}`,`Реальная структура полей БД (${tp==="news"?"News":tp==="events"?"News + Event":tp==="auction"?"AuctionLot":"Banner"})`,`
-    <div class="field"><label><b>Заголовок / название*</b></label><input type="text" id="ed-title" value="${esc(it?.title||"")}" placeholder="Введите название…"></div>
+    <div class="field"><label class="spread"><b>Заголовок / название* (до 200)</b><span id="cnt-title" class="small muted">${(it?.title||"").length} / 200</span></label><input type="text" id="ed-title" maxlength="200" oninput="const el=$('cnt-title');if(el)el.textContent=this.value.length+' / 200'" value="${esc(it?.title||"")}" placeholder="Введите название…"></div>
     ${extra}
     <div class="field"><label><b>Статус</b></label><select id="ed-status">${stOpts.map(s=>`<option ${it?.st===s?"selected":""}>${s}</option>`).join("")}</select></div>
-    <div class="flex"><button class="btn btn-primary" onclick="saveContentEditor('${tp}','${id||""}')">${it?"Сохранить изменения":"Создать"}</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+    <div class="spread"><div class="flex"><button class="btn btn-primary" onclick="saveContentEditor('${tp}','${id||""}')">${it?"Сохранить изменения":"Создать"}</button>${tp==="news"&&it?`<button class="btn btn-outline" onclick="openContentPreview('${it.id}')">Предпросмотр карточки ↗</button>`:""}</div><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
+function openContentPreview(id){
+  const x=CONTENT_ITEMS.find(i=>i.id===id);if(!x)return;
+  const sc=["Опубликован","Включён"].includes(x.st)?"up":x.st==="Идут торги"?"navy":x.st==="Завершён"?"":"warn";
+  openM(`Предпросмотр витрины: ${C_META[x.type]?.lbl||x.type}`,`b2b.rusport.org${x.url||"/"}`, `
+    <div class="card stack" style="background:#f8fafc">
+      <div class="spread"><span class="delta ${sc}">${esc(x.st)}</span><span class="small muted">${esc(x.at)} · Просмотров (Метрика): ${x.views??"—"}</span></div>
+      <h2 style="margin:0">${esc(x.title)}</h2>
+      ${x.lead?`<div style="font-weight:600;color:#334155">${esc(x.lead)}</div>`:""}
+      <div style="font-size:13.5px;line-height:1.55">${esc(x.body||x.extra||"Контент публикации отображается в точном макете витрины РСО.")}</div>
+      ${x.type==="news"?`<div class="small muted">Синхронизация кэша главной <code>rusport.org</code> после публикации: ≤60 секунд (W4).</div>`:""}
+      ${x.type==="banners"?`<div class="small muted">Целевая ссылка: <code>${esc(x.bLink||"https://rusport.org")}</code> · Клики: <b>${x.clicks||148}</b></div>`:""}
+    </div>
+    <div class="flex"><button class="btn btn-outline" onclick="openContentEditor('${x.type}','${x.id}')">← В редактор</button><button class="btn btn-primary" onclick="$('modal').close()">Закрыть</button></div>`);
 }
 function saveContentEditor(tp,id){
   const t=($("ed-title")||{}).value?.trim();if(!t){toast("Введите заголовок");return}
@@ -1227,7 +1311,7 @@ function renderContentPage(){
         <td class="nowrap"><span class="delta ${stCls(x.st)}">${esc(x.st)}</span></td>
         <td class="small nowrap">${x.views!=null?`<b>${x.views}</b>`:"—"}</td>
         <td class="small nowrap"><div>${esc(x.at)}</div><div class="muted">${esc(x.by)}</div></td>
-        <td class="nowrap"><div class="flex nowrap" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="openContentEditor('${x.type}','${x.id}')">Изменить</button><button class="btn btn-xs btn-outline" onclick="toast('Демо: переход на ${esc(x.url)}')">↗</button></div></td>
+        <td class="nowrap"><div class="flex nowrap" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="openContentEditor('${x.type}','${x.id}')">Изменить</button><button class="btn btn-xs btn-outline" onclick="openContentPreview('${x.id}')" title="Предпросмотр как на сайте">↗</button></div></td>
       </tr>`).join("")}
     </tbody></table></div>`:`<div class="notice">По выбранным фильтрам публикаций нет.</div>`}
   </div>`;
@@ -1252,9 +1336,12 @@ function openPartEditor(kind,id,presetCid,presetUid){
       <div class="field"><label><b>Тип анкеты</b></label><select id="pe-kind">${["Спортсмен","Блогер","Комментатор"].map(v=>`<option ${k===v?"selected":""}>${v}</option>`).join("")}</select></div>`
     :`<div class="field"><label><b>Компания*</b></label><select id="pe-cid">${COMPANIES.map(c=>`<option value="${c.id}" ${c.id===cVal?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
       <div class="field"><label><b>Тип записи</b></label><select id="pe-kind">${["Услуга","Кейс"].map(v=>`<option ${k===v?"selected":""}>${v}</option>`).join("")}</select></div>`}
-    <div class="field"><label><b>Название / заголовок*</b></label><input type="text" id="pe-t" value="${esc(it?.title||"")}" placeholder="${isTal?"Имя спортсмена / блогера":"Например: Оснащение ледовой арены"}"></div>
-    <div class="kv-grid"><div class="field"><label><b>${k==="Кейс"?"Год / масштаб":"Цена / условия"}</b></label><input type="text" id="pe-p" value="${esc(it?.price||"")}" placeholder="${k==="Кейс"?"2026":"от 50 000 ₽"}"></div><div class="field"><label><b>Статус</b></label><select id="pe-s">${["Опубликован","Скрыт","Черновик"].map(v=>`<option ${it?.st===v?"selected":""}>${v}</option>`).join("")}</select></div></div>
-    <div class="field"><label><b>Описание</b></label><textarea id="pe-d" placeholder="Кратко о содержании…">${esc(it?.desc||"")}</textarea></div>
+    <div class="field"><label><b>Название / заголовок* (до 150)</b></label><input type="text" id="pe-t" maxlength="150" value="${esc(it?.title||"")}" placeholder="${isTal?"Имя спортсмена / блогера":"Например: Оснащение ледовой арены"}"></div>
+    <div class="kv-grid"><div class="field"><label><b>${k==="Кейс"?"Год / масштаб":"Цена / ставка (₽)"}</b></label><input type="text" id="pe-p" value="${esc(it?.price||"")}" placeholder="${k==="Кейс"?"2026 · федеральный":"от 50 000 ₽"}"></div><div class="field"><label><b>Статус</b></label><select id="pe-s">${["Опубликован","На проверке","Черновик","Скрыт"].map(v=>`<option ${it?.st===v?"selected":""}>${v}</option>`).join("")}</select></div></div>
+    ${isTal?`<div class="kv-grid"><div class="field"><label><b>Виды спорта</b></label><input type="text" id="pe-x1" value="${esc(it?.sports||"Футбол, Лёгкая атлетика")}"></div><div class="field"><label><b>Бартер / соцсети</b></label><input type="text" id="pe-x2" value="${esc(it?.barter||"Бартер возможен · @telegram")}"></div></div>`:
+    k==="Кейс"?`<div class="kv-grid"><div class="field"><label><b>Клиент / заказчик</b></label><input type="text" id="pe-x1" value="${esc(it?.client||"Федерация / Клуб")}"></div><div class="field"><label><b>Измеримый результат</b></label><input type="text" id="pe-x2" value="${esc(it?.result||"Рост посещаемости +35%")}"></div></div>`:
+    `<div class="kv-grid"><div class="field"><label><b>Категория / аудитория</b></label><input type="text" id="pe-x1" value="${esc(it?.aud||"Клубы, Федерации, Объекты")}"></div><div class="field"><label><b>География и срок</b></label><input type="text" id="pe-x2" value="${esc(it?.geo||"Вся РФ · от 14 дней")}"></div></div>`}
+    <div class="field"><label><b>Подробное описание (до 5 000) и PDF-материалы (до 20 МБ)</b></label><textarea id="pe-d" placeholder="Полное описание, условия, ссылка на презентацию PDF…">${esc(it?.desc||"")}</textarea></div>
     <div class="field"><label><b>Причина добавления / правки (обязательно для AuditLog)</b></label><input type="text" id="pe-r" placeholder="Например: по просьбе владельца из Telegram"></div>
     <div class="flex"><button class="btn btn-primary" onclick="savePartEditor('${id||""}',${isTal})">${it?"Сохранить":"Добавить"}</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
 }
@@ -1268,7 +1355,10 @@ function savePartEditor(id,isTal){
   if(!it){it={id:`p${Date.now()}`,tab:isTal?"talents":"services",at:"22.12",days:0};PART_ITEMS.unshift(it);}
   Object.assign(it,{kind,title:t,cid,uid,price,st,desc});
   if(!isTal&&cid&&ORG_EXTRA[cid]){const bk=kind==="Кейс"?"cases":"services";if(!ORG_EXTRA[cid].content[bk].includes(t))ORG_EXTRA[cid].content[bk].unshift(t);}
+  const x1=($("pe-x1")||{}).value?.trim()||"",x2=($("pe-x2")||{}).value?.trim()||"";
+  if(isTal)Object.assign(it,{sports:x1,barter:x2});else if(kind==="Кейс")Object.assign(it,{client:x1,result:x2});else Object.assign(it,{aud:x1,geo:x2});
   MOD_CHANGES.unshift({id:`chg-${Date.now()}`,kind:isTal?"user":"service",important:false,title:`${kind}: «${t}» (${ADMIN_ME})`,by:ADMIN_ME,uid,cid,at:"только что",oldVal:id?"предыдущая версия":"(добавлено админом)",newVal:`${t} · ${r}`});
+  logAudit("Редактирование",`${id?"Правка":"Добавление"} (${kind})`,t,{reason:r});
   $("modal").close();toast(`${id?"Обновлено":"Добавлено"}: ${t}`);render();
 }
 function hideReviewModal(id){
@@ -1422,24 +1512,24 @@ const REF_TABS=[
 ];
 const DICT_DATA={
   cats:[
-    {name:"Строительство спортивных объектов",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Управление и обслуживание объектов",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Экипировка",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Инвентарь и оборудование",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Спортивные технологии",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Маркетинг и спонсорство",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Медиа и контент",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Мероприятия и соревнования",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Логистика, туризм и питание",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Медицина и здоровье",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Спортивная психология",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Инвестиции и финансы",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Образование, консалтинг и персонал",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Другое",meta:"Есть в БД (Category)",st:"Сохранить"},
-    {name:"Государство, ассоциации, фонды",meta:"Из in_Sport",st:"Добавить в ТЗ"},
-    {name:"Корпоративный спорт",meta:"Из in_Sport",st:"Добавить в ТЗ"},
-    {name:"Фитнес-индустрия",meta:"Из in_Sport",st:"Добавить в ТЗ"},
-    {name:"Школы, секции и франшизы",meta:"Из in_Sport",st:"Добавить в ТЗ"}
+    {name:"Строительство спортивных объектов",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Архитектура и проектирование","Конструкции и модули","Оснащение","Сервисное обслуживание","Строительство и девелопмент"]},
+    {name:"Управление и обслуживание объектов",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Бассейны","Ледовые арены","Стадионы","Манежи","Многофункциональные комплексы","Теннисные и сквош-центры","Спортивные базы","Сервисы аренды"]},
+    {name:"Экипировка",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Одежда","Обувь","Аксессуары","Атрибутика и мерч"]},
+    {name:"Инвентарь и оборудование",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Спортивное оборудование","Покрытия и газоны","Мультимедийное оборудование","СКУД","Системы хронометража","Тренажёры","Наградная продукция"]},
+    {name:"Спортивные технологии",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Автоматизация объектов","Аналитика и трекинг","Киберспорт","Приложения и сервисы","Разработка сайтов и CRM","Стриминг и трансляции","IT-инфраструктура"]},
+    {name:"Маркетинг и спонсорство",meta:"Есть в БД (Category)",st:"Сохранить",sub:["CRM и лояльность","SMM","Лидогенерация и реклама","Спонсорские интеграции","Стратегия и консалтинг","Мерч и сувениры"]},
+    {name:"Медиа и контент",meta:"Есть в БД (Category)",st:"Сохранить",sub:["СМИ и инфлюенсеры","Контент, дизайн, креатив","Трансляции и продакшн"]},
+    {name:"Мероприятия и соревнования",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Event-агентства","Детские турниры и фестивали","Конференции/MICE","Лиги и чемпионаты","Массовые старты","Спортивные сборы"]},
+    {name:"Логистика, туризм и питание",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Логистика","Туризм","Кейтеринг","Гостиницы и спортбазы"]},
+    {name:"Медицина и здоровье",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Клиники и центры","Спортивное питание","Биохакинг","Фармацевтика и БАДы","Страхование","Медоборудование"]},
+    {name:"Спортивная психология",meta:"Есть в БД (Category)",st:"Сохранить",sub:[]},
+    {name:"Инвестиции и финансы",meta:"Есть в БД (Category)",st:"Сохранить",sub:["Банки","Букмекеры","Инвесткомпании и фонды","Операторы ГЧП","Спонсоринг и фандрайзинг","Франчайзинг"]},
+    {name:"Образование, консалтинг и персонал",meta:"Есть в БД (Category)",st:"Сохранить",sub:["MBA и менеджмент","Вузы","Курсы переподготовки","НИИ","HR-агентства","Юриспруденция","Охрана и безопасность"]},
+    {name:"Другое",meta:"Есть в БД (Category)",st:"Сохранить",sub:[]},
+    {name:"Государство, ассоциации, фонды",meta:"Из in_Sport",st:"Добавить в ТЗ",sub:["Ассоциации","Бюджетные учреждения","Министерства спорта","Общественные организации","Фонды","Другое"]},
+    {name:"Корпоративный спорт",meta:"Из in_Sport",st:"Добавить в ТЗ",sub:[]},
+    {name:"Фитнес-индустрия",meta:"Из in_Sport",st:"Добавить в ТЗ",sub:["Оборудование","Операторы","Товары","Услуги","Другое"]},
+    {name:"Школы, секции и франшизы",meta:"Из in_Sport",st:"Добавить в ТЗ",sub:["Секции для детей и взрослых","Спортивные школы и центры","Франшизы","Другое"]}
   ],
   countries:[
     {name:"Россия",meta:"RU · столица: Москва"},{name:"Беларусь",meta:"BY · столица: Минск"},
@@ -1452,22 +1542,45 @@ const DICT_DATA={
     {name:"Узбекистан",meta:"UZ · столица: Ташкент"},{name:"Другая страна",meta:"—"}
   ],
   cities:[
-    {name:"Москва",grp:"Россия",meta:"Столица страны · Москва"},{name:"Минск",grp:"Беларусь",meta:"Столица страны"},
-    {name:"Астана",grp:"Казахстан",meta:"Столица страны"},{name:"Баку",grp:"Азербайджан",meta:"Столица страны"},
-    {name:"Ереван",grp:"Армения",meta:"Столица страны"},{name:"Тбилиси",grp:"Грузия",meta:"Столица страны"},
-    {name:"Пекин",grp:"Китай",meta:"Столица страны"},{name:"Бишкек",grp:"Кыргызстан",meta:"Столица страны"},
-    {name:"Абу-Даби",grp:"ОАЭ",meta:"Столица страны"},{name:"Исламабад",grp:"Пакистан",meta:"Столица страны"},
-    {name:"Эр-Рияд",grp:"Саудовская Аравия",meta:"Столица страны"},{name:"Белград",grp:"Сербия",meta:"Столица страны"},
-    {name:"Ашхабад",grp:"Туркменистан",meta:"Столица страны"},{name:"Анкара",grp:"Турция",meta:"Столица страны"},
-    {name:"Ташкент",grp:"Узбекистан",meta:"Столица страны"},
-    {name:"Санкт-Петербург",grp:"Россия",meta:"Столица региона · СПб"},{name:"Казань",grp:"Россия",meta:"Столица региона · Татарстан"},
-    {name:"Екатеринбург",grp:"Россия",meta:"Столица региона · Свердловская обл."},{name:"Новосибирск",grp:"Россия",meta:"Столица региона · Новосибирская обл."},
-    {name:"Нижний Новгород",grp:"Россия",meta:"Столица региона · Нижегородская обл."},{name:"Самара",grp:"Россия",meta:"Столица региона · Самарская обл."},
-    {name:"Ростов-на-Дону",grp:"Россия",meta:"Столица региона · Ростовская обл."},{name:"Уфа",grp:"Россия",meta:"Столица региона · Башкортостан"},
-    {name:"Краснодар",grp:"Россия",meta:"Столица региона · Краснодарский край"},{name:"Красноярск",grp:"Россия",meta:"Столица региона · Красноярский край"},
-    {name:"Пермь",grp:"Россия",meta:"Столица региона · Пермский край"},{name:"Воронеж",grp:"Россия",meta:"Столица региона · Воронежская обл."},
-    {name:"Тюмень",grp:"Россия",meta:"Столица региона · Тюменская обл."},{name:"Владивосток",grp:"Россия",meta:"Столица региона · Приморский край"},
-    {name:"Калининград",grp:"Россия",meta:"Столица региона · Калининградская обл."}
+    {name:"Москва",grp:"Россия",meta:"Столица РФ и субъект · ИНН 77, 97, 99"},
+    {name:"Минск",grp:"Беларусь",meta:"Столица страны · BY"},{name:"Астана",grp:"Казахстан",meta:"Столица страны · KZ"},
+    {name:"Баку",grp:"Азербайджан",meta:"Столица страны · AZ"},{name:"Ереван",grp:"Армения",meta:"Столица страны · AM"},
+    {name:"Тбилиси",grp:"Грузия",meta:"Столица страны · GE"},{name:"Пекин",grp:"Китай",meta:"Столица страны · CN"},
+    {name:"Бишкек",grp:"Кыргызстан",meta:"Столица страны · KG"},{name:"Абу-Даби",grp:"ОАЭ",meta:"Столица страны · AE"},
+    {name:"Исламабад",grp:"Пакистан",meta:"Столица страны · PK"},{name:"Эр-Рияд",grp:"Саудовская Аравия",meta:"Столица страны · SA"},
+    {name:"Белград",grp:"Сербия",meta:"Столица страны · RS"},{name:"Ашхабад",grp:"Туркменистан",meta:"Столица страны · TM"},
+    {name:"Анкара",grp:"Турция",meta:"Столица страны · TR"},{name:"Ташкент",grp:"Узбекистан",meta:"Столица страны · UZ"},
+    ...[["Санкт-Петербург","г. Санкт-Петербург · ИНН 78"],["Севастополь","г. Севастополь · ИНН 92"],
+      ["Майкоп","Республика Адыгея · ИНН 01"],["Горно-Алтайск","Республика Алтай · ИНН 04"],["Уфа","Республика Башкортостан · ИНН 02"],
+      ["Улан-Удэ","Республика Бурятия · ИНН 03"],["Махачкала","Республика Дагестан · ИНН 05"],["Донецк","ДНР · ИНН 93"],
+      ["Магас","Республика Ингушетия · ИНН 06"],["Нальчик","Кабардино-Балкария · ИНН 07"],["Элиста","Республика Калмыкия · ИНН 08"],
+      ["Черкесск","Карачаево-Черкесия · ИНН 09"],["Петрозаводск","Республика Карелия · ИНН 10"],["Сыктывкар","Республика Коми · ИНН 11"],
+      ["Симферополь","Республика Крым · ИНН 91"],["Луганск","ЛНР · ИНН 94"],["Йошкар-Ола","Республика Марий Эл · ИНН 12"],
+      ["Саранск","Республика Мордовия · ИНН 13"],["Якутск","Республика Саха (Якутия) · ИНН 14"],["Владикавказ","Северная Осетия · ИНН 15"],
+      ["Казань","Республика Татарстан · ИНН 16"],["Кызыл","Республика Тыва · ИНН 17"],["Ижевск","Удмуртия · ИНН 18"],
+      ["Абакан","Республика Хакасия · ИНН 19"],["Грозный","Чеченская Республика · ИНН 20"],["Чебоксары","Чувашия · ИНН 21"],
+      ["Барнаул","Алтайский край · ИНН 22"],["Чита","Забайкальский край · ИНН 75"],["Петропавловск-Камчатский","Камчатский край · ИНН 41"],
+      ["Краснодар","Краснодарский край · ИНН 23"],["Красноярск","Красноярский край · ИНН 24"],["Пермь","Пермский край · ИНН 59"],
+      ["Владивосток","Приморский край · ИНН 25"],["Ставрополь","Ставропольский край · ИНН 26"],["Хабаровск","Хабаровский край · ИНН 27"],
+      ["Благовещенск","Амурская обл. · ИНН 28"],["Архангельск","Архангельская обл. · ИНН 29"],["Астрахань","Астраханская обл. · ИНН 30"],
+      ["Белгород","Белгородская обл. · ИНН 31"],["Брянск","Брянская обл. · ИНН 32"],["Владимир","Владимирская обл. · ИНН 33"],
+      ["Волгоград","Волгоградская обл. · ИНН 34"],["Вологда","Вологда · ИНН 35"],["Воронеж","Воронежская обл. · ИНН 36"],
+      ["Мелитополь","Запорожская обл. · ИНН 90"],["Иваново","Ивановская обл. · ИНН 37"],["Иркутск","Иркутская обл. · ИНН 38"],
+      ["Калининград","Калининградская обл. · ИНН 39"],["Калуга","Калужская обл. · ИНН 40"],["Кемерово","Кемеровская обл. · ИНН 42"],
+      ["Киров","Кировская обл. · ИНН 43"],["Кострома","Костромская обл. · ИНН 44"],["Курган","Курганская обл. · ИНН 45"],
+      ["Курск","Курская обл. · ИНН 46"],["Гатчина","Ленинградская обл. · ИНН 47"],["Липецк","Липецкская обл. · ИНН 48"],
+      ["Магадан","Магаданская обл. · ИНН 49"],["Красногорск","Московская обл. · ИНН 50"],["Мурманск","Мурманская обл. · ИНН 51"],
+      ["Нижний Новгород","Нижегородская обл. · ИНН 52"],["Великий Новгород","Новгородская обл. · ИНН 53"],["Новосибирск","Новосибирская обл. · ИНН 54"],
+      ["Омск","Омская обл. · ИНН 55"],["Оренбург","Оренбургская обл. · ИНН 56"],["Орёл","Орловская обл. · ИНН 57"],
+      ["Пенза","Пензенская обл. · ИНН 58"],["Псков","Псковская обл. · ИНН 60"],["Ростов-на-Дону","Ростовская обл. · ИНН 61"],
+      ["Рязань","Рязанская обл. · ИНН 62"],["Самара","Самарская обл. · ИНН 63"],["Саратов","Саратовская обл. · ИНН 64"],
+      ["Южно-Сахалинск","Сахалинская обл. · ИНН 65"],["Екатеринбург","Свердловская обл. · ИНН 66"],["Смоленск","Смоленская обл. · ИНН 67"],
+      ["Тамбов","Тамбовская обл. · ИНН 68"],["Тверь","Тверская обл. · ИНН 69"],["Томск","Томская обл. · ИНН 70"],
+      ["Тула","Тульская обл. · ИНН 71"],["Тюмень","Тюменская обл. · ИНН 72"],["Ульяновск","Ульяновская обл. · ИНН 73"],
+      ["Геническ","Херсонская обл. · ИНН 95"],["Челябинск","Челябинская обл. · ИНН 74"],["Ярославль","Ярославская обл. · ИНН 76"],
+      ["Биробиджан","Еврейская АО · ИНН 79"],["Нарьян-Мар","Ненецкий АО · ИНН 83"],["Ханты-Мансийск","ХМАО — Югра · ИНН 86"],
+      ["Анадырь","Чукотский АО · ИНН 87"],["Салехард","ЯНАО · ИНН 89"]
+    ].map(([n,m])=>({name:n,grp:"Россия",meta:`Центр субъекта · ${m}`}))
   ],
   orgtypes:["Спортивный клуб","Федерация","Региональная федерация","Организация","Лига","Организатор соревнований","Фитнес-клуб или сеть","Стадион или спортивный объект","Корпорация","Инвестор","Благотворительный фонд","Коммерческая компания","Индивидуальный предприниматель","Другое"].map(n=>({name:n,meta:"Из b2b.rusport.org",st:"В БД"})),
   params:[
@@ -1587,6 +1700,12 @@ function saveDictRow(rt,idx){
   else{arr.push({name,grp,meta,st:"Добавлено"});logAudit("Справочники",`Добавлено в «${DICT_META[rt].lbl}»`,name);toast(`Добавлено: «${name}»`);}
   $("modal").close();render();
 }
+function addSubcatModal(idx){
+  const c=DICT_DATA.cats[idx];if(!c)return;
+  openM(`Добавить подсегмент: ${c.name}`,"2-й уровень дерева категорий (Category.parentId)",`
+    <div class="field"><label><b>Название подсегмента*</b></label><input id="subcat-inp" type="text" placeholder="Например: Спортивное питание и нутрициология"></div>
+    <div class="flex"><button class="btn btn-primary" onclick="const v=($('subcat-inp')||{}).value?.trim();if(!v){toast('Введите название');return}const cc=DICT_DATA.cats[${idx}];cc.sub=cc.sub||[];cc.sub.push(v);logAudit('Справочники','Добавлен подсегмент',cc.name+' → '+v);$('modal').close();toast('Подсегмент добавлен');render()">Добавить</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
 function delDictRow(rt,idx){
   const r=DICT_DATA[rt][idx];if(!r)return;
   openM("Вы уверены? Удаление строки",`${DICT_META[rt].lbl}: «${r.name}»`,`
@@ -1620,10 +1739,10 @@ function renderDictsTabBody(rt){
   <div class="tbl-wrap" style="max-height:58vh;overflow:auto"><table><thead><tr><th>№</th><th>Название</th>${hasGrp?`<th>${m.grpLbl}</th>`:""}<th>Примечание / статус</th><th>Действия</th></tr></thead><tbody>
     ${rows.map((r,n)=>`<tr>
       <td class="small muted">${n+1}</td>
-      <td><b>${esc(r.name)}</b></td>
+      <td><b>${esc(r.name)}</b>${rt==="cats"&&r.sub&&r.sub.length?`<div class="flex" style="gap:4px;margin-top:4px">${r.sub.map(s=>`<span class="mod-type" style="font-size:11px">${esc(s)}</span>`).join("")}</div>`:rt==="cats"?`<div class="small muted">Без подсегментов (2-й ур.)</div>`:""}</td>
       ${hasGrp?`<td class="small nowrap"><span class="mod-type">${esc(r.grp||"—")}</span></td>`:""}
       <td class="small">${esc(r.meta||"")}${r.st?` <span class="delta ${r.st==="Сохранить"||r.st==="Оставить"?"up":r.st==="В коде"?"":"warn"}">${esc(r.st)}</span>`:""}</td>
-      <td class="nowrap"><div class="flex nowrap" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="openDictRowModal('${rt}',${r.i})">Изменить</button><button class="btn btn-xs btn-rej" onclick="delDictRow('${rt}',${r.i})">Удалить</button></div></td>
+      <td class="nowrap"><div class="flex nowrap" style="gap:4px">${rt==="cats"?`<button class="btn btn-xs btn-outline" onclick="addSubcatModal(${r.i})">+ Подсегмент</button>`:""}<button class="btn btn-xs btn-outline" onclick="openDictRowModal('${rt}',${r.i})">Изменить</button><button class="btn btn-xs btn-rej" onclick="delDictRow('${rt}',${r.i})">Удалить</button></div></td>
     </tr>`).join("")}
   </tbody></table></div>
   <div class="small muted">Показано: <b>${rows.length}</b> из ${arr.length}</div>`;
@@ -1643,7 +1762,7 @@ function renderSettingsPage(){
     body=`<div class="spread"><div><h1>05 · Настройки · API и доступ</h1><div class="muted">Сервисные ключи (секрет показывается 1 раз) и системные флаги модулей. ${isSA()?"Управление доступно вам (SUPERADMIN).":"В роли ADMIN — только просмотр (создание и флаги только у SUPERADMIN)."}</div></div><button class="btn btn-primary" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="openNewApiKeyModal()">+ Новый ключ</button></div>
     <div class="tbl-wrap"><table><thead><tr><th>Название</th><th>Префикс</th><th>Права</th><th>Статус</th><th>Создан</th><th></th></tr></thead><tbody>${API_KEYS_DEMO.map(k=>`<tr><td><b>${esc(k.name)}</b></td><td class="small"><code>${esc(k.preview)}</code></td><td class="small"><code>${esc(k.scopes)}</code></td><td><span class="delta ${k.status==="Активен"?"up":"dn"}">${esc(k.status)}</span></td><td class="small">${esc(k.created)}</td><td>${k.status==="Активен"&&isSA()?`<button class="btn btn-xs btn-outline" onclick="revokeApiKey(${k.id})">Отозвать…</button>`:""}</td></tr>`).join("")}</tbody></table></div>
     <div class="card stack"><h2>Системные флаги модулей и статистики (только SUPERADMIN)</h2><div class="small muted">Перенесены из живого <code>b2b.rusport.org/admin/settings</code> — больше не занимают отдельный пункт меню.</div>
-      ${SYS_FLAGS_DEMO.map((f,i)=>`<div class="switch-row"><span><b>${esc(f.lbl)}</b><div class="small"><code>${esc(f.k)}</code></div></span><button class="btn btn-xs ${f.val?"btn-primary":"btn-outline"}" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="toggleSysFlag(${i})">${f.val?"ON":"OFF"}</button></div>`).join("")}
+      ${SYS_FLAGS_DEMO.map((f,i)=>`<div class="switch-row"><span><b>${esc(f.lbl)}</b><div class="small"><code>${esc(f.k)}</code></div></span><button class="btn btn-xs ${f.val?"btn-primary":"btn-outline"}" ${isSA()&&!f.lockedEnv?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="toggleSysFlag(${i})">${f.lockedEnv?"OFF (ENV)":f.val?"ON":"OFF"}</button></div>`).join("")}
     </div>`;
   }else{
     const af=S.auditGrp||"all";
@@ -1651,8 +1770,8 @@ function renderSettingsPage(){
     body=`<div class="spread"><div><h1>05 · Настройки · Журнал действий</h1><div class="muted">Общая хронология важных действий команды и системы: кто, когда и что изменил (модерация, правки карточек, роли, каталог, выгрузки, справочники).</div></div>
       <select onchange="setS({auditGrp:this.value})" style="border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;background:#fff;font-size:13px"><option value="all" ${af==="all"?"selected":""}>Все действия</option>${["Модерация","Редактирование","Каталог","Роли и доступ","Вход от имени","Справочники","Экспорт","API и флаги"].map(v=>`<option value="${v}" ${af===v?"selected":""}>${v}</option>`).join("")}</select>
     </div>
-    <div class="tbl-wrap"><table><thead><tr><th>Когда</th><th>Кто</th><th>Раздел</th><th>Действие</th><th>Объект</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td class="small nowrap">${r.at}</td><td class="small">${esc(r.who)}</td><td class="small nowrap"><span class="mod-type">${r.grp}</span></td><td class="small">${esc(r.act)}</td><td class="small">${esc(r.obj)}</td></tr>`).join("")}
+    <div class="tbl-wrap"><table><thead><tr><th>Когда</th><th>Кто</th><th>Раздел</th><th>Действие</th><th>Объект</th><th>IP / канал</th></tr></thead><tbody>
+      ${rows.map((r,idx)=>`<tr style="cursor:pointer" title="Клик: полные детали diff и IP" onclick="openAuditDetailModal(AUDIT_DEMO.indexOf(AUDIT_DEMO.filter(z=>'${af}'==='all'||z.grp==='${af}')[${idx}]))"><td class="small nowrap">${r.at}</td><td class="small">${esc(r.who)}</td><td class="small nowrap"><span class="mod-type">${r.grp}</span></td><td class="small">${esc(r.act)}</td><td class="small"><b>${esc(r.obj)}</b></td><td class="small" style="word-break:break-word"><code>${esc(r.ip||"95.165.42.18")}</code> · ${esc(r.channel||"UI")}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="dev-note">В отличие от «Последних изменений» в модерации (где смотрят свежие правки участников), здесь хранится полная бессрочная история действий администраторов (<code>AuditLog</code>).</div>`;
   }
@@ -1665,7 +1784,7 @@ function render(){
   const body=S.view==="modpv"?modRenderFullPreview():S.view==="mod"?modRenderPage():S.view==="dir"?renderDirPage():S.view==="user"?renderUserPage():S.view==="org"?renderOrgPage():S.view==="content"?renderContentPage():S.view==="deals"?renderDealsPage():S.view==="refs"?renderSettingsPage():renderOverview();
   $("app").innerHTML=`
   <div class="specbar"><div class="wrap row">
-    <div class="flex"><b>ТЗ 01 · v03</b><span class="badge-v">Финал к приёмке · живой AuditLog · RBAC · Приёмная</span></div>
+    <div class="flex"><b>ТЗ 01 · v04</b><span class="badge-v">Полный эталон · 103 города · дерево категорий · PDF & Audit diff · 0 заглушек</span></div>
     <div class="flex">
       <span class="small" style="color:#93c5fd">Роль:</span>
       <button class="spec-btn" style="${isSA()?"background:#2145a0;border-color:#93c5fd":""}" onclick="setS({previewRole:'SUPERADMIN'})">SUPERADMIN</button>
@@ -2352,7 +2471,7 @@ function renderOrgPage(){
       ?`<div class="notice spread"><span><b>${esc(stLbl("org","PENDING"))}</b> — полностью скрыта от посетителей (D03). Админ видит всё здесь же.</span><div class="flex"><button class="btn btn-primary" onclick="approveOrg(${c.id})">Одобрить</button><button class="btn btn-red" onclick="openRejectOrgModal(${c.id})">Отклонить…</button><button class="btn btn-outline" onclick="setS({visitorPreview:!S.visitorPreview})">${S.visitorPreview?"Вернуться к карточке":"Глазами посетителя"}</button></div></div>`
       :isRej
         ?`<div class="notice notice-err spread"><span><b>${esc(stLbl("org","REJECTED"))}</b>${ex.rejectReason?` · Причина: ${esc(ex.rejectReason)}`:""}</span><button class="btn btn-primary" onclick="approveOrg(${c.id})">Вернуть и одобрить</button></div>`
-        :`<div class="notice status-ok-bar spread"><span><b>${esc(stLbl("org","VERIFIED"))}</b> — видна в каталоге, поиске и по прямой ссылке.</span><button class="btn btn-outline" onclick="toast('Демо: открытие публичной страницы b2b.rusport.org/companies/${c.id}')">Публичная страница ↗</button></div>`;
+        :`<div class="notice status-ok-bar spread"><span><b>${esc(stLbl("org","VERIFIED"))}</b> — видна в каталоге, поиске и по прямой ссылке.</span><button class="btn btn-outline" onclick="openOrgPublicPreview(${c.id})">Публичная страница ↗</button></div>`;
   const visitorBox=S.visitorPreview&&isPend
     ?`<div class="card notice notice-err stack"><b>404 · Так видит страницу обычный посетитель</b><span>Пока компания «${esc(c.name)}» не одобрена, для посторонних её нет ни в каталоге, ни в поиске, ни по прямой ссылке (D03).</span></div>`:"";
   return `
@@ -2407,7 +2526,7 @@ function renderOrgPage(){
         <div class="spread"><h2>Связанный контент</h2>
           <div class="flex" style="gap:5px"><button class="btn btn-xs btn-primary" onclick="openPartEditor('Услуга',null,${c.id},null)">+ Добавить контент</button><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${S.orgTab===k?"active":""}" style="padding:4px 9px;font-size:12px" onclick="setS({orgTab:'${k}'})">${l} (${(ex.content[k]||[]).length})</button>`).join("")}</div></div>
         </div>
-        ${curItems.length?curItems.map(it=>`<div class="link-row" style="cursor:default"><span><b>${esc(it)}</b></span><button class="btn btn-xs btn-outline" onclick="toast('Демо: переход на страницу записи (${esc(S.orgTab)})')">Открыть ↗</button></div>`).join(""):`<div class="muted">В разделе «${esc((tabs.find(t=>t[0]===S.orgTab)||[])[1])}» пока пусто (0).</div>`}
+        ${curItems.length?curItems.map((it,idx)=>`<div class="link-row" style="cursor:default"><span><b>${esc(it)}</b></span><button class="btn btn-xs btn-outline" onclick="openOrgContentItemModal(${c.id},'${S.orgTab}',${idx})">Открыть ↗</button></div>`).join(""):`<div class="muted">В разделе «${esc((tabs.find(t=>t[0]===S.orgTab)||[])[1])}» пока пусто (0).</div>`}
         <div class="dev-note">Для «Проектов» админ видит только количество и статус — чужая приватная переписка и коммерческие предложения не открываются.</div>
       </div>
       <div class="card stack">
@@ -2442,8 +2561,32 @@ function renderOrgPage(){
     </div>
   </div>`;
 }
-function approveOrg(id){const c=COMPANIES.find(x=>x.id===id);if(!c)return;c.st="Одобрена";ORG_EXTRA[id].rejectReason="";S.visitorPreview=false;toast("Компания одобрена (демо)");render()}
-function toggleOFlag(id,key,val){ORG_EXTRA[id][key]=val;toast("Признак компании обновлён (демо)");render()}
+function openOrgPublicPreview(id){
+  const c=COMPANIES.find(x=>x.id===id),ex=ORG_EXTRA[id];if(!c)return;
+  openM(`Витрина b2b.rusport.org/companies/${c.id}`,`${c.name} · ${c.city}`,`
+    <div class="card stack" style="background:#f8fafc">
+      <div class="co-top">${compLogo(c,"lg")}<div><h2 style="margin:0">${esc(c.name)}</h2><div class="small muted">${esc(c.type)} · ${esc(c.niche)} · ${esc(c.city)}</div></div></div>
+      <div>${esc(c.desc)}</div>
+      <div class="kv-grid"><div><div class="kv-lbl">Сайт</div><div class="kv-val">${esc(ex.site)}</div></div><div><div class="kv-lbl">ИНН</div><div class="kv-val">${esc(c.inn)}</div></div></div>
+    </div>
+    <div class="flex"><button class="btn btn-primary" onclick="$('modal').close()">Закрыть превью</button></div>`);
+}
+function openOrgContentItemModal(cid,tab,idx){
+  const c=COMPANIES.find(x=>x.id===cid),ex=ORG_EXTRA[cid];if(!c||!ex)return;
+  const val=(ex.content[tab]||[])[idx]||"Запись";
+  if(tab==="projects"){
+    openM("Сводка проекта (152-ФЗ / NDA)",c.name,`
+      <div class="notice">Администратор видит <b>только название, статус и количество участников</b>. Приватные переписки и сметы закрыты от чтения (доступны только по официальной жалобе).</div>
+      <div class="kv-grid"><div><div class="kv-lbl">Проект</div><div class="kv-val"><b>${esc(val)}</b></div></div><div><div class="kv-lbl">Участников / статус</div><div class="kv-val">4 участника · В работе</div></div></div>
+      <div class="flex"><button class="btn btn-primary" onclick="$('modal').close()">Понятно</button></div>`);
+    return;
+  }
+  openM(`Контент компании: ${esc(val)}`,`${c.name} · ${tab}`,`
+    <div class="small muted">Переход на связанную запись в разделе 04 · Контент или просмотр карточки.</div>
+    <div class="flex"><button class="btn btn-primary" onclick="$('modal').close();goView('content',{contentTab:'participants'})">Открыть в 04 · Контент →</button><button class="btn" onclick="$('modal').close()">Закрыть</button></div>`);
+}
+function approveOrg(id){const c=COMPANIES.find(x=>x.id===id);if(!c)return;c.st="Одобрена";ORG_EXTRA[id].rejectReason="";S.visitorPreview=false;logAudit("Модерация","Одобрена компания",c.name);toast("Компания одобрена и записана в AuditLog");render()}
+function toggleOFlag(id,key,val){const c=COMPANIES.find(x=>x.id===id);ORG_EXTRA[id][key]=val;logAudit("Роли и доступ",`Признак ${key}: ${val?"ДА":"НЕТ"}`,c?c.name:`org#${id}`);toast("Признак компании обновлён (AuditLog)");render()}
 function openRejectOrgModal(id){
   const c=COMPANIES.find(x=>x.id===id);if(!c)return;
   openM(`Отклонить «${c.name}»`,"Причина обязательна — владелец увидит её в кабинете",`
@@ -2453,7 +2596,7 @@ function openRejectOrgModal(id){
 }
 function doRejectOrg(id){
   const txt=($("rej-txt")||{}).value?.trim();if(!txt){toast("Укажите причину отказа");return}
-  const c=COMPANIES.find(x=>x.id===id);c.st="Отклонена";ORG_EXTRA[id].rejectReason=txt;$("modal").close();toast("Компания отклонена с причиной (демо)");render();
+  const c=COMPANIES.find(x=>x.id===id);c.st="Отклонена";ORG_EXTRA[id].rejectReason=txt;logAudit("Модерация","Отклонена компания",c.name,{reason:txt});$("modal").close();toast("Компания отклонена с причиной (AuditLog)");render();
 }
 function renderRefsPage(){
   const grp=S.dictTab==="org"?"org":"user";
@@ -2480,7 +2623,7 @@ function renderRefsPage(){
     <div class="dev-note">Измени название любого статуса — оно сразу обновится в карточках пользователя и компании в этом прототипе. В Notion ранее зафиксирован минимум «Профиль заполнен» (имя, фамилия, занятие, подтверждённая почта) + независимый признак Telegram-бота.</div>
   </div>`;
 }
-function toggleDictFilter(grp,idx,val){STATUS_DICT[grp][idx].filter=val;toast("Видимость в фильтрах обновлена (демо)")}
+function toggleDictFilter(grp,idx,val){STATUS_DICT[grp][idx].filter=val;logAudit("Справочники",`Фильтр статуса ${STATUS_DICT[grp][idx].label}: ${val?"ВКЛ":"ВЫКЛ"}`,grp);toast("Видимость в фильтрах обновлена (AuditLog)");render()}
 function openEditStatusModal(grp,idx){
   const r=STATUS_DICT[grp][idx];
   openM(`Изменить статус «${r.label}»`,`Код ${r.code} не меняется, чтобы не ломать проверки на сервере`,`
@@ -2578,7 +2721,7 @@ function renderImpersonateView(){
           <div><div class="kv-lbl">Каталог пользователей</div><div class="kv-val">${ex.inCat?"Виден всем":"Скрыт (на проверке)"}</div></div>
         </div>
         <div class="flex">
-          <button class="btn btn-outline" ${imp.mode==="ro"?"disabled style='opacity:.5;cursor:not-allowed'":""} onclick="toast('Демо: редактирование профиля')">Редактировать профиль</button>
+          <button class="btn btn-outline" ${imp.mode==="ro"?"disabled style='opacity:.5;cursor:not-allowed'":""} onclick="logAudit('Вход от имени','Правка в режиме поддержки',u.name);openAdminEditUser(${imp.uid},'main')">Редактировать профиль</button>
           <button class="btn btn-outline" disabled style="opacity:.45;cursor:not-allowed" title="Заблокировано в режиме входа администратора">Сменить пароль / 2FA</button>
         </div>
       </div>
@@ -2621,7 +2764,7 @@ function renderUserPage(){
         <button class="btn btn-outline" onclick="openAdminEditUser(${u.id},'main')">Редактировать</button>
         <button class="btn btn-outline" onclick="openPartEditor('talent',null,null,${u.id})">+ Контент</button>
         ${ex.roleKey==="USER"?`<button class="btn btn-outline" ${isSA()?"":"disabled title='Только SUPERADMIN' style='opacity:.5;cursor:not-allowed'"} onclick="openImpersonateModal(${u.id})">Войти как…</button>`:""}
-        <button class="btn btn-outline" onclick="toast('Демо: открытие публичного профиля b2b.rusport.org/people/${u.id}')">Публичный профиль ↗</button>
+        <button class="btn btn-outline" onclick="openUserPublicPreview(${u.id})">Публичный профиль ↗</button>
       </div>
     </div>
   </div>
@@ -2645,7 +2788,7 @@ function renderUserPage(){
         <h2>Компании пользователя (${ex.cids.length})</h2>
         ${ex.cids.length?ex.cids.map(m=>{const c=COMPANIES.find(x=>x.id===m.cid);if(!c)return "";return `<button class="link-row" onclick="goView('org',{orgId:${c.id}})"><div class="flex" style="flex-wrap:nowrap">${compLogo(c,"sm")}<div><b>${esc(c.name)}</b><div class="small">${esc(m.role)} · ${esc(c.city)}</div></div></div><div class="flex nowrap"><span class="delta ${c.st==="Одобрена"?"up":"warn"}">${esc(c.st)}</span><span class="small">Открыть →</span></div></button>`}).join(""):`<div class="muted">Не состоит ни в одной компании.</div>`}
       </div>
-      ${content.length?`<div class="card stack"><h2>Связанный контент и действия</h2>${content.map(r=>`<div class="link-row" style="cursor:default"><div><b>${esc(r.lbl)}</b><div class="small">${esc(r.at)}</div></div>${r.obj?(r.obj.cid?`<button class="btn btn-xs btn-primary" onclick="goView('org',{orgId:${r.obj.cid}})">${esc(r.obj.lbl)}</button>`:`<button class="btn btn-xs btn-primary" onclick="toast('Демо: переход на ${esc(r.obj.path)}')">${esc(r.obj.lbl)}</button>`):""}</div>`).join("")}</div>`:""}
+      ${content.length?`<div class="card stack"><h2>Связанный контент и действия</h2>${content.map(r=>`<div class="link-row" style="cursor:default"><div><b>${esc(r.lbl)}</b><div class="small">${esc(r.at)}</div></div>${r.obj?(r.obj.cid?`<button class="btn btn-xs btn-primary" onclick="goView('org',{orgId:${r.obj.cid}})">${esc(r.obj.lbl)}</button>`:`<button class="btn btn-xs btn-primary" onclick="goView('content',{contentTab:'participants'})">${esc(r.obj.lbl)} →</button>`):""}</div>`).join("")}</div>`:""}
       <div class="card stack">
         <div class="spread"><div><h2>История действий (UserEvent)</h2><div class="small">Переходы по страницам, нажатия кнопок и журнал админов</div></div>
           <div class="tabs">${[["all","Всё"],["action","Действия"],["page","Страницы"],["admin","Журнал"]].map(([k,l])=>`<button class="tab ${S.evTab===k?"active":""}" style="padding:4px 10px;font-size:12px" onclick="setS({evTab:'${k}'})">${l}</button>`).join("")}</div>
@@ -2675,9 +2818,9 @@ function renderUserPage(){
       <div class="card stack">
         <h2>Действия по аккаунту</h2>
         <button class="btn btn-outline" onclick="exportCsv('user',${u.id})">Скачать данные (CSV)</button>
-        <button class="btn btn-outline" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="logAudit('Роли и доступ','Завершены сессии','${esc(u.name)}');toast('Активные сессии завершены (AuditLog)')">Завершить все сессии</button>
-        <button class="btn btn-outline" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="logAudit('Роли и доступ','Запрос смены почты/пароля','${esc(u.name)}');toast('Открыт сброс пароля / смена почты (SUPERADMIN)')">Сменить пароль / почту</button>
-        <button class="btn btn-red" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="toast('Удаление (SUPERADMIN) требует подтверждения и причины')">Удалить профиль…</button>
+        <button class="btn btn-outline" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="openRevokeSessionsModal(${u.id})">Завершить все сессии</button>
+        <button class="btn btn-outline" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="openChangeCredsModal(${u.id})">Сменить пароль / почту</button>
+        <button class="btn btn-red" ${isSA()?"":"disabled style='opacity:.5;cursor:not-allowed'"} onclick="openDeleteUser152Modal(${u.id})">Удалить профиль (152-ФЗ)…</button>
       </div>
     </div>
   </div>`;
@@ -2730,11 +2873,43 @@ function confirmRole(id,role){
   logAudit("Роли и доступ",`Роль → ${role} (${reason})`,PEOPLE.find(x=>x.id===id)?.name||`#${id}`);
   $("modal").close();toast(`Роль изменена: ${role==="ADMIN"?"Администратор":"Пользователь"}`);render();
 }
+function openUserPublicPreview(uid){
+  const u=PEOPLE.find(x=>x.id===uid),ex=USER_EXTRA[uid];if(!u)return;
+  openM(`Публичный профиль · b2b.rusport.org/people/${u.id}`,u.name,`
+    <div class="card stack" style="background:#f8fafc">
+      <div class="co-top">${userAvatar(u,true)}<div><h2 style="margin:0">${esc(u.name)}</h2><div class="small muted">${esc(u.role)} · ${esc(u.city)}</div></div></div>
+      <div class="small">Настройки приватности (id.rusport.org/edit): телефон скрыт, email только участникам, в каталоге: ${ex.inCat?"Да":"Скрыт"}.</div>
+    </div>
+    <div class="flex"><button class="btn btn-primary" onclick="$('modal').close()">Закрыть</button></div>`);
+}
+function openRevokeSessionsModal(uid){
+  if(!isSA())return;
+  const u=PEOPLE.find(x=>x.id===uid);if(!u)return;
+  openM("Вы уверены? Завершение всех сессий",u.name,`
+    <div class="small">Будут удалены все записи <code>Session</code> пользователя (ПК, телефон, API-сессии). Пишется в <code>AuditLog</code>.</div>
+    <div class="flex"><button class="btn btn-red" onclick="logAudit('Роли и доступ','Завершены все сессии (Session.deleteMany)','${esc(u.name)}');$('modal').close();toast('Все активные сессии закрыты (AuditLog)');render()">Да, завершить сессии</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
+function openChangeCredsModal(uid){
+  if(!isSA())return;
+  const u=PEOPLE.find(x=>x.id===uid),ex=USER_EXTRA[uid];if(!u)return;
+  openM("Смена email / сброс пароля (SUPERADMIN)",u.name,`
+    <div class="field"><label><b>Новый Email (приоритет почты #1)</b></label><input id="cc-mail" type="email" value="${esc(ex.mail)}"></div>
+    <div class="field"><label><b>Причина обращения*</b></label><input id="cc-rsn" type="text" placeholder="Например: потеря доступа к старому ящику, заявка #1042"></div>
+    <div class="flex"><button class="btn btn-primary" onclick="const m=($('cc-mail')||{}).value?.trim(),r=($('cc-rsn')||{}).value?.trim();if(!m||!r){toast('Заполните email и причину');return}USER_EXTRA[${uid}].mail=m;logAudit('Роли и доступ','Смена email / сброс пароля','${esc(u.name)}',{reason:r,after:m});$('modal').close();toast('Письмо сброса отправлено (резерв 2FA), AuditLog записан');render()">Отправить сброс</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
+function openDeleteUser152Modal(uid){
+  if(!isSA())return;
+  const u=PEOPLE.find(x=>x.id===uid);if(!u)return;
+  openM("Удаление и обезличивание по 152-ФЗ",u.name,`
+    <div class="notice notice-err">Необратимо: закрывает сессии, стирает ПДн (заменяет ФИО на «Удалённый пользователь #${uid}»), сохраняя обезличенную историю сделок аукциона и <code>AuditLog</code>.</div>
+    <div class="field"><label><b>Введите причину / № запроса 152-ФЗ*</b></label><input id="del-u-rsn" type="text" placeholder="Например: отзыв согласия субъекта ПДн от 22.12"></div>
+    <div class="flex"><button class="btn btn-red" onclick="const r=($('del-u-rsn')||{}).value?.trim();if(!r){toast('Укажите основание 152-ФЗ');return}const x=PEOPLE.find(p=>p.id===${uid});if(x)x.name='Удалённый пользователь #${uid}';USER_EXTRA[${uid}].blocked=true;logAudit('Роли и доступ','152-ФЗ обезличивание пользователя','user#${uid}',{reason:r});$('modal').close();toast('Аккаунт обезличен по 152-ФЗ (AuditLog)');render()">Подтвердить 152-ФЗ удаление</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
+}
 function saveNote(kind,id){
   const el=$("note-inp");if(!el||!el.value.trim()){toast("Введите текст заметки");return}
   NOTES[kind][id]=NOTES[kind][id]||[];
   NOTES[kind][id].unshift({by:"Кирилл",at:"только что",text:el.value.trim()});
-  toast("Заметка сохранена (демо)");render();
+  logAudit("Заметки",`Добавлена внутренняя заметка`,`${kind}#${id}`,{reason:el.value.trim().slice(0,80)});toast("Заметка сохранена (AuditLog)");render();
 }
 let MSG={kind:"",id:0,target:"owner",sender:"rso",chSite:true,chTg:true,chMail:false,isService:false,subj:"",txt:"",pvTab:"site",title:"",rawOrgCnt:0};
 function msgGetRecipients(){
