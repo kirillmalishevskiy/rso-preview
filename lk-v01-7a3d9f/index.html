@@ -74,8 +74,19 @@ h3{font-size:13.5px;margin:0;color:var(--ink)}
 .b-err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
 .b-info{background:var(--info-bg);color:var(--info);border-color:var(--info-bd)}
 .b-navy{background:var(--navy);color:#fff;border-color:var(--navy)}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto;border:2px solid #cbd5e1}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto;border:2px solid #cbd5e1;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.xl{width:76px;height:76px;font-size:26px}
+.avatar-btn{padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;position:relative;flex:0 0 auto;display:block}
+.avatar-btn:hover .avatar{border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.14)}
+.avatar-cap{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid #cbd5e1;display:grid;place-items:center;font-size:11px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+.avatar-preview{width:196px;height:196px;border-radius:50%;background:var(--tint);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:56px;margin:0 auto;overflow:hidden;border:3px solid #cbd5e1}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.badge-link{cursor:pointer;font-family:inherit;transition:filter .15s,box-shadow .15s}
+.badge-link:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(22,51,127,.16)}
+.flash-row{background:#eff6ff;border-radius:10px;padding:9px 10px!important;margin:0 -10px;box-shadow:inset 0 0 0 1px #93c5fd}
+.status-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.status-item:last-child{border-bottom:0}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto}
 .logo.xl{width:64px;height:64px;font-size:21px;border-radius:16px}
 .kv-table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -194,46 +205,47 @@ body.embed-mode .shell{padding-top:12px}
 const DICTS = {
   nichesTree: [
     { name:"Строительство спортивных объектов", sub:["Архитектура и проектирование","Конструкции и модули","Оснащение","Сервисное обслуживание","Строительство и девелопмент"] },
-    { name:"Управление и обслуживание объектов", sub:["Стадионы","Ледовые арены","Бассейны","Манежи","МФК","Теннисные и падел-центры","Спортивные базы","Сервисы аренды"] },
+    { name:"Управление и обслуживание объектов", sub:["Бассейны","Ледовые арены","Стадионы","Манежи","Многофункциональные комплексы","Теннисные и сквош-центры","Спортивные базы","Сервисы аренды"] },
     { name:"Экипировка", sub:["Одежда","Обувь","Аксессуары","Атрибутика и мерч"] },
-    { name:"Инвентарь и оборудование", sub:["Спортивное оборудование","Покрытия и газоны","Мультимедиа","СКУД","Хронометраж","Тренажёры","Наградная продукция"] },
-    { name:"Спортивные технологии", sub:["Аналитика и данные","Билетные системы","CRM и бронирование","Трансляции и OTT","Wearables и датчики"] },
-    { name:"Маркетинг и спонсорство", sub:["Спонсорские интеграции","Брендинг","PR и SMM","Спецпроекты"] },
-    { name:"Медиа и контент", sub:["Видеопроизводство","Спортивные СМИ","Подкасты и блоги","Фотосъёмка"] },
-    { name:"Мероприятия и соревнования", sub:["Форумы и конференции","Турниры","Премии","Массовый спорт"] },
-    { name:"Логистика, туризм и питание", sub:["Спортивный туризм","Сборы","Логистика команд","Питание"] },
-    { name:"Медицина и здоровье", sub:["Спортивная медицина","Реабилитация","Антидопинг","Нутрициология"] },
-    { name:"Спортивная психология", sub:["Сопровождение атлетов","Командные сессии","Коучинг"] },
-    { name:"Инвестиции и финансы", sub:["Инвестиции в объекты","Лизинг","Страхование","ГЧП и гранты"] },
-    { name:"Образование, консалтинг и персонал", sub:["Подбор персонала","Бизнес-образование","Юридическое сопровождение","Стратегический консалтинг"] },
-    { name:"Фитнес", sub:["Фитнес-клубы","Студии","Оборудование для фитнеса","Франшизы"] },
-    { name:"Корпоративный спорт", sub:["Корпоративные лиги","Здоровье сотрудников","Тимбилдинги"] },
-    { name:"Агентская деятельность", sub:["Представление спортсменов","Международные трансферы"] },
-    { name:"Инфраструктурные сервисы", sub:["Энергетика и свет","Климат и вентиляция","Безопасность"] },
-    { name:"Другое", sub:["Прочие услуги отрасли"] }
+    { name:"Инвентарь и оборудование", sub:["Спортивное оборудование","Покрытия и газоны","Мультимедийное оборудование","СКУД","Системы хронометража","Тренажёры","Наградная продукция"] },
+    { name:"Спортивные технологии", sub:["Автоматизация объектов","Аналитика и трекинг","Киберспорт","Приложения и сервисы","Разработка сайтов и CRM","Стриминг и трансляции","IT-инфраструктура"] },
+    { name:"Маркетинг и спонсорство", sub:["CRM и лояльность","SMM","Лидогенерация и реклама","Спонсорские интеграции","Стратегия и консалтинг","Мерч и сувениры"] },
+    { name:"Медиа и контент", sub:["СМИ и инфлюенсеры","Контент, дизайн, креатив","Трансляции и продакшн"] },
+    { name:"Мероприятия и соревнования", sub:["Event-агентства","Детские турниры и фестивали","Конференции/MICE","Лиги и чемпионаты","Массовые старты","Спортивные сборы"] },
+    { name:"Логистика, туризм и питание", sub:["Логистика","Туризм","Кейтеринг","Гостиницы и спортбазы"] },
+    { name:"Медицина и здоровье", sub:["Клиники и центры","Спортивное питание","Биохакинг","Фармацевтика и БАДы","Страхование","Медоборудование"] },
+    { name:"Спортивная психология", sub:[] },
+    { name:"Инвестиции и финансы", sub:["Банки","Букмекеры","Инвесткомпании и фонды","Операторы ГЧП","Спонсоринг и фандрайзинг","Франчайзинг"] },
+    { name:"Образование, консалтинг и персонал", sub:["MBA и менеджмент","Вузы","Курсы переподготовки","НИИ","HR-агентства","Юриспруденция","Охрана и безопасность"] },
+    { name:"Другое", sub:[] },
+    { name:"Государство, ассоциации, фонды", sub:["Ассоциации","Бюджетные учреждения","Министерства спорта","Общественные организации","Фонды","Другое"] },
+    { name:"Корпоративный спорт", sub:[] },
+    { name:"Фитнес-индустрия", sub:["Оборудование","Операторы","Товары","Услуги","Другое"] },
+    { name:"Школы, секции и франшизы", sub:["Секции для детей и взрослых","Спортивные школы и центры","Франшизы","Другое"] }
   ],
   specGroups: [
-    { group:"Управление и бизнес", items:["Менеджмент и управление","Стратегия и развитие","Операционное управление","Закупки и тендеры","Франчайзинг","Антикризисное управление","Проектное управление"] },
-    { group:"Коммерция и маркетинг", items:["Продажи и партнёрства","Спонсорство","Маркетинг и PR","SMM и инфлюенс","Бренд-менеджмент","Билетные продажи","Аналитика рынка"] },
-    { group:"Продукт, ИТ и медиа", items:["ИТ и разработка","Спортивная аналитика","Контент и медиа","Видеопроизводство","Организация мероприятий","Комментирование","Дизайн и брендинг"] },
-    { group:"Право и финансы", items:["Юридическое сопровождение","Финансы и инвестиции","Бухгалтерия и налоги","GR и взаимодействие с властью","Гранты и субсидии","Оценка активов"] },
-    { group:"Спорт и наука", items:["Тренерская деятельность","Спортивная медицина","Спортивная психология","Реабилитация","Судейство","Образование и HR","Научные исследования"] }
+    { group:"Управление и бизнес", items:["Менеджмент и управление проектами","Операционное управление объектом","Стратегия и консалтинг","Закупки и тендеры","Инвестиции и фандрайзинг","Развитие бизнеса и партнёрств","Продажи и работа с клиентами","Финансы и бухгалтерия","Юриспруденция и право","Кадры и HR","Безопасность и охрана"] },
+    { group:"Маркетинг, медиа и события", items:["Маркетинг и бренд","Реклама и лидогенерация","PR и работа со СМИ","SMM и контент","Креатив и дизайн","Фото, видео и продакшн","Спонсорские интеграции","Организация мероприятий (Event)","Туризм, сборы и travel-менеджмент","Логистика"] },
+    { group:"Спорт, наука и медицина", items:["Тренировочный процесс и методика","Спортивная аналитика и статистика","Спортивная медицина и реабилитация","Спортивная психология и нутрициология","Судейство и проведение соревнований","Агентская деятельность и скаутинг","Образование и обучение персонала"] },
+    { group:"Стройка и технологии", items:["Архитектура и проектирование","Строительство и инженерия","Оснащение и техническое обеспечение","IT, разработка и интеграции","Автоматизация, СКУД и хронометраж"] },
+    { group:"Прочее", items:["Другое"] }
   ],
   sportGroups: [
-    { group:"Общее", items:["Все виды спорта"] },
-    { group:"Игровые", items:["Футбол","Мини-футбол","Хоккей","Хоккей с мячом","Баскетбол","Баскетбол 3×3","Волейбол","Пляжный волейбол","Гандбол","Регби","Водное поло","Бейсбол","Флорбол","Лапта"] },
-    { group:"Ракетки и индивидуальные", items:["Теннис","Настольный теннис","Падел","Бадминтон","Сквош","Лёгкая атлетика","Бег","Триатлон","Плавание","Прыжки в воду","Синхронное плавание","Велоспорт","Гребля","Стрельба","Фехтование","Гольф","Шахматы","Танцевальный спорт"] },
-    { group:"Зимние", items:["Лыжные гонки","Биатлон","Горные лыжи","Сноуборд","Фигурное катание","Конькобежный спорт","Шорт-трек","Кёрлинг","Бобслей","Санный спорт","Прыжки с трамплина","Фристайл"] },
-    { group:"Единоборства и сила", items:["Бокс","ММА","Самбо","Дзюдо","Вольная борьба","Греко-римская борьба","Тхэквондо","Каратэ","Кикбоксинг","Тяжёлая атлетика","Пауэрлифтинг","Кроссфит","Фитнес","Гимнастика","Художественная гимнастика","Акробатика","Спортивное скалолазание"] },
-    { group:"Новые и автоспорт", items:["Киберспорт","Фиджитал-спорт","Дрон-рейсинг","Скейтбординг","ВМХ","Сёрфинг","Парусный спорт","Конный спорт","Автоспорт","Мотоспорт","Роллер-спорт","Текбол"] }
+    { group:"Спец-опция", items:["Все виды спорта"] },
+    { group:"Летние олимпийские", items:["Бадминтон","Баскетбол","Бейсбол","Бокс","Борьба","Брейкинг","Велосипедный спорт","Водное поло","Волейбол","Гандбол","Гольф","Гребля на байдарках и каноэ","Гребной слалом","Гребной спорт","Дзюдо","Карате","Конный спорт","Лёгкая атлетика","Настольный теннис","Парусный спорт","Плавание","Прыжки в воду","Прыжки на батуте","Регби","Сёрфинг","Синхронное плавание","Скалолазание","Сквош","Скейтбординг","Современное пятиборье","Софтбол","Спортивная гимнастика","Стрельба","Стрельба из лука","Теннис","Триатлон","Тхэквондо","Тяжёлая атлетика","Фехтование","Футбол","Хоккей на траве","Художественная гимнастика"] },
+    { group:"Зимние олимпийские", items:["Альпинизм","Биатлон","Бобслей","Горнолыжный спорт","Кёрлинг","Конькобежный спорт","Лыжное двоеборье","Лыжные гонки","Прыжки на лыжах с трамплина","Санный спорт","Скелетон","Сноуборд","Фигурное катание","Фристайл","Хоккей","Шорт-трек"] },
+    { group:"Неолимпийские", items:["Автоспорт","Боулинг","Единоборства (MMA / рукопашный бой)","Падел","Самбо","Танцевальный спорт","Фитнес","Футзал (мини-футбол)","Шахматы"] },
+    { group:"Киберспорт", items:["Киберспорт (общее)","CS2 / шутеры","Dota 2 / MOBA и спортивные симуляторы (FC)"] },
+    { group:"Адаптивный спорт", items:["Паралимпийские дисциплины","Сурдлимпийские дисциплины"] }
   ],
   orgTypes: [
-    "Компания","ИП","Федерация","Региональная федерация","Клуб","Лига",
-    "Организатор","Фитнес","Стадион/объект","Корпорация","Инвестор","Благотворительный фонд","Организация","Другое"
+    "Спортивный клуб","Федерация","Региональная федерация","Организация","Лига","Организатор соревнований",
+    "Фитнес-клуб или сеть","Стадион или спортивный объект","Корпорация","Инвестор","Благотворительный фонд",
+    "Коммерческая компания","Индивидуальный предприниматель","Другое"
   ],
-  sportOrgTypes: new Set(["Федерация","Региональная федерация","Клуб","Лига"]),
-  ages: ["Стартап (0–3)","Молодая (3–5)","5+ лет"],
-  sizes: ["1–10","11–50","51–200","201–500","501–1000","более 1000"],
+  sportOrgTypes: new Set(["Федерация","Региональная федерация","Спортивный клуб","Лига"]),
+  ages: ["Стартап (0–3 года)","Молодая компания (3–5 лет)","Давно в бизнесе (5+ лет)"],
+  sizes: ["1–10 сотрудников","11–50 сотрудников","51–200 сотрудников","201–1000 сотрудников","более 1000 сотрудников"],
   countries: [
     "Россия","Беларусь","Казахстан","Азербайджан","Армения","Грузия",
     "Китай","Кыргызстан","ОАЭ","Пакистан","Саудовская Аравия","Сербия",
@@ -250,9 +262,14 @@ const DICTS = {
     {city:"Волгоград",region:"Волгоградская область",country:"Россия"},{city:"Красноярск",region:"Красноярский край",country:"Россия"},
     {city:"Тюмень",region:"Тюменская область",country:"Россия"},{city:"Калининград",region:"Калининградская область",country:"Россия"},
     {city:"Владивосток",region:"Приморский край",country:"Россия"},{city:"Минск",region:"г. Минск",country:"Беларусь"},
-    {city:"Алматы",region:"г. Алматы",country:"Казахстан"},{city:"Астана",region:"г. Астана",country:"Казахстан"},
+    {city:"Астана",region:"г. Астана",country:"Казахстан"},{city:"Алматы",region:"г. Алматы",country:"Казахстан"},
     {city:"Баку",region:"г. Баку",country:"Азербайджан"},{city:"Ереван",region:"г. Ереван",country:"Армения"},
-    {city:"Тбилиси",region:"г. Тбилиси",country:"Грузия"},{city:"Ташкент",region:"г. Ташкент",country:"Узбекистан"}
+    {city:"Тбилиси",region:"г. Тбилиси",country:"Грузия"},{city:"Пекин",region:"г. Пекин",country:"Китай"},
+    {city:"Бишкек",region:"г. Бишкек",country:"Кыргызстан"},{city:"Абу-Даби",region:"Эмират Абу-Даби",country:"ОАЭ"},
+    {city:"Исламабад",region:"Исламабадская столичная территория",country:"Пакистан"},
+    {city:"Эр-Рияд",region:"Провинция Эр-Рияд",country:"Саудовская Аравия"},
+    {city:"Белград",region:"г. Белград",country:"Сербия"},{city:"Ашхабад",region:"г. Ашхабад",country:"Туркменистан"},
+    {city:"Анкара",region:"Иль Анкара",country:"Турция"},{city:"Ташкент",region:"г. Ташкент",country:"Узбекистан"}
   ],
   visProfile: [["PUBLIC","Всем"],["AUTH","После входа"],["HIDDEN","Скрыт (404)"]],
   visContact: [["NONE","Никому"],["AUTH","После входа"],["PUBLIC","Всем"]],
@@ -261,7 +278,6 @@ const DICTS = {
   orgRoles: {OWNER:"Владелец",ADMIN:"Администратор",MANAGER:"Сотрудник"},
   modLabels: {DRAFT:"Черновик",PENDING_REVIEW:"На модерации",APPROVED:"Одобрена",REJECTED:"Отклонена"}
 };
-
 function makeState() {
   return {
     page: "profile",
@@ -270,19 +286,19 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Компания", niche:"Спортивные технологии", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Коммерческая компания", niche:"Спортивные технологии", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
     fillOrgId: null,
     fillOrgStep: 1,
     activeOrgId: 101,
     user: {
       id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"",
-      loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
+      loginEmail:"demo.user@example.ru", emailVerified:true, emailPending:"", regPhone:"+79161112233", phoneVerified:true, phonePending:"",
       occupation:"Директор по развитию спортивной арены",
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Управление и обслуживание объектов","Маркетинг и спонсорство"],
-      specs:["Менеджмент и управление","Спонсорство"],
+      niches:["Управление и обслуживание объектов: Стадионы","Маркетинг и спонсорство: Спонсорские интеграции"],
+      specs:["Менеджмент и управление проектами","Спонсорские интеграции"],
       sports:["Футбол","Хоккей","Падел"],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
@@ -300,8 +316,8 @@ function makeState() {
     orgs: [
       {
         id:101, name:"Арена Про (Компания А)", legalName:"ООО «Арена Про»", form:"LEGAL", country:"RU",
-        orgType:"Стадион/объект", niche:"Управление и обслуживание объектов", extraNiches:["Маркетинг и спонсорство"],
-        sports:["Футбол","Хоккей"], city:"Москва", region:"г. Москва", age:"5+ лет", size:"201–500",
+        orgType:"Стадион или спортивный объект", niche:"Управление и обслуживание объектов", extraNiches:["Маркетинг и спонсорство"],
+        sports:["Футбол","Хоккей"], city:"Москва", region:"г. Москва", age:"Давно в бизнесе (5+ лет)", size:"201–1000 сотрудников",
         shortSummary:"Эксплуатация арен и коммерциализация спонсорских пакетов под ключ.",
         desc:"Головная компания А: сама оказывает услуги управления объектами. В структуре также входят дочерние компании Б и В.",
         leadsEmail:"leads@arenapro-demo.ru", pubEmail:"info@arenapro-demo.ru", pubPhone:"+74951002030",
@@ -313,8 +329,8 @@ function makeState() {
       },
       {
         id:102, name:"СпортТех Сенсор (Компания Б)", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"RU",
-        orgType:"Компания", niche:"Спортивные технологии", extraNiches:[],
-        sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая (3–5)", size:"11–50",
+        orgType:"Коммерческая компания", niche:"Спортивные технологии", extraNiches:[],
+        sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
         shortSummary:"Датчики посещаемости и аналитика загрузки площадок.",
         desc:"Технологическая компания Б. Входит в состав компании А и группы Г.",
         leadsEmail:"sales@sporttech-demo.ru", pubEmail:"", pubPhone:"+74952223344",
@@ -326,8 +342,8 @@ function makeState() {
       },
       {
         id:103, name:"МедиаСтарт (Компания В)", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"RU",
-        orgType:"Компания", niche:"Медиа и контент", extraNiches:[],
-        sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3)", size:"1–10",
+        orgType:"Коммерческая компания", niche:"Медиа и контент", extraNiches:[],
+        sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
         shortSummary:"Прямые трансляции и хайлайты турниров.", desc:"Внешняя компания в базе РСО для демонстрации поиска по ИНН и групп.",
         leadsEmail:"info@mediastart-demo.ru", pubEmail:"info@mediastart-demo.ru", pubPhone:"+78431002030",
         site:"https://mediastart-demo.ru", inn:"1655049111", kpp:"165501001", ogrn:"1021602841391",
@@ -375,6 +391,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const fullName = u => `${u.firstName} ${u.lastName}`.trim();
 const initials = u => ((u.firstName||"")[0]||"") + ((u.lastName||"")[0]||"");
+const avatarMarkup = (u, cls="avatar") => `<div class="${cls}">${u.avatarData?`<img src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">`:esc(initials(u))}</div>`;
 const orgShort = o => (o.name||"К").replace(/[^А-Яа-яA-Za-z0-9]/g,"").slice(0,2).toUpperCase() || "К";
 function toast(msg) { const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._tm); toast._tm=setTimeout(()=>{t.style.display="none";},3000); }
 function openM(title, html) { $("modal-title").textContent=title; $("modal-body").innerHTML=html; if(!$("modal").open) $("modal").showModal(); }
@@ -410,7 +427,7 @@ function calcUserProfile(u) {
     {ok:u.emailVerified, pts:10, lbl:"Подтвердить email", act:"goProfileTab('contacts')"},
     {ok:!!u.regPhone, pts:10, lbl:"Телефон регистрации", act:"goProfileTab('contacts')"},
     {ok:!!u.firstName&&!!u.lastName, pts:10, lbl:"Имя и фамилия", act:"focusProfileField('pf-fn')"},
-    {ok:!!u.occupation && u.about.length>=20, pts:15, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
+    {ok:!!u.occupation && u.about.trim().length>=20, pts:15, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
     {ok:!!u.country, pts:5, lbl:"Страна", act:"focusProfileField('pf-country')"},
     {ok:!!u.city, pts:10, lbl:"Город", act:"openCityPicker('user')"},
     {ok:u.niches.length>0, pts:15, lbl:"Отрасли / ниши", act:"openNichesPicker('user')"},
@@ -503,8 +520,8 @@ function toggleMpItem(it) {
 }
 function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
 function openNichesPicker(target) {
-  const groups = DICTS.nichesTree.map(x => ({ group: x.name, items: [x.name, ...x.sub.map(s=>`${x.name}: ${s}`)] }));
-  openMultiPicker(target, "niches", "Отрасли и подсегменты (18×2)", groups, 3);
+  const groups = DICTS.nichesTree.map(x => ({ group: x.name, items: x.sub.length ? [x.name, ...x.sub.map(s=>`${x.name}: ${s}`)] : [x.name] }));
+  openMultiPicker(target, "niches", "Отрасли и подсегменты (18)", groups, 3);
 }
 function openSpecsPicker(target) { openMultiPicker(target, "specs", "Специализации (34 в 5 блоках)", DICTS.specGroups, 6); }
 function openSportsPicker(target) { openMultiPicker(target, "sports", "Виды спорта (72 + Все)", DICTS.sportGroups, 15); }
@@ -545,35 +562,39 @@ function renderProfilePage() {
 
 function renderProfileMain(u) {
   const prim = S.orgs.find(o=>o.role && o.isPrimary);
+  const visCls = u.privacy.profile==="HIDDEN"?"b-err":u.privacy.profile==="AUTH"?"b-warn":"b-ok";
+  const visTxt = u.privacy.profile==="HIDDEN"?"🚫 Скрыт":u.privacy.profile==="AUTH"?"🔐 После входа":"🌍 Виден всем";
   return `
   <div class="grid-main">
     <div class="card stack">
       <div class="row">
-        <div class="flex">
-          <div class="avatar xl">${esc(initials(u))}</div>
-          <div class="stack-sm" style="gap:3px">
-            <h2 style="font-size:19px">${esc(fullName(u))}</h2>
-            <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")} ${u.region?`(${esc(u.region)})`:""}</div>
+        <div class="flex" style="gap:14px">
+          <button type="button" class="avatar-btn" title="Открыть фото профиля" onclick="openAvatarModal()">
+            ${avatarMarkup(u,"avatar xl")}
+            <span class="avatar-cap" aria-hidden="true">📷</span>
+          </button>
+          <div class="stack-sm" style="gap:4px">
+            <h2 style="font-size:20px">${esc(fullName(u))}</h2>
+            <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")}${u.region?` (${esc(u.region)})`:""}</div>
             <div class="chip-list">
-              <span class="badge ${u.privacy.profile==="HIDDEN"?"b-err":u.privacy.profile==="AUTH"?"b-warn":"b-ok"}">${u.privacy.profile==="HIDDEN"?"🚫 Скрыт":u.privacy.profile==="AUTH"?"🔐 После входа":"🌍 Виден всем"}</span>
-              ${prim?`<span class="badge b-info">🏢 ${esc(prim.name)}</span>`:""}
+              <button type="button" class="badge badge-link ${visCls}" title="Изменить видимость профиля" onclick="goPrivacyProfile()">${visTxt} ↗</button>
+              ${prim?`<button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">🏢 ${esc(prim.name)} ↗</button>`:""}
             </div>
           </div>
         </div>
-        <button type="button" class="btn btn-sm" onclick="toast('Загрузка фото: JPG/PNG/WebP до 5 МБ → 256×256')">📷 Фото</button>
       </div>
 
       <div class="grid-2">
         <div class="field"><label for="pf-fn">✏️ Имя (1–40) *</label><input type="text" id="pf-fn" maxlength="40" value="${esc(u.firstName)}"></div>
         <div class="field"><label for="pf-ln">✏️ Фамилия (1–40) *</label><input type="text" id="pf-ln" maxlength="40" value="${esc(u.lastName)}"></div>
         <div class="field"><label for="pf-occ">✏️ Чем занимаетесь (1–120) *</label><input type="text" id="pf-occ" maxlength="120" value="${esc(u.occupation)}" placeholder="Например: Директор по развитию"></div>
-        <div class="field"><label for="pf-handle">🔗 Публичная ссылка (1 раз / 3 дня)</label><input type="text" id="pf-handle" maxlength="32" value="${esc(u.handle)}"><div class="small"><code>rusport.org/people/${esc(u.handle)}</code></div></div>
+        <div class="field"><label for="pf-handle">🔗 Публичная ссылка (1 раз / 3 дня)</label><input type="text" id="pf-handle" maxlength="32" value="${esc(u.handle)}" oninput="const p=$('pf-handle-prev');if(p)p.textContent='rusport.org/people/'+(this.value.trim()||'...')"><div class="small"><code id="pf-handle-prev">rusport.org/people/${esc(u.handle)}</code></div></div>
       </div>
 
       <div class="field">
         <label for="pf-about">📝 О себе (20–500 знаков) *</label>
-        <textarea id="pf-about" maxlength="500" placeholder="Коротко о вашем опыте и задачах…">${esc(u.about)}</textarea>
-        ${u.about.trim().length<20?`<div class="small" style="color:var(--warn)">⚠️ Сейчас ${u.about.trim().length} зн. — если сохранить короче 20, снова откроется анкета «Добро пожаловать» (D03).</div>`:`<div class="small">${u.about.length} / 500 знаков</div>`}
+        <textarea id="pf-about" maxlength="500" placeholder="Коротко о вашем опыте и задачах…" oninput="updateAboutCount(this)">${esc(u.about)}</textarea>
+        <div id="pf-about-cnt" class="small" style="${u.about.trim().length<20?"color:var(--warn)":""}">${u.about.trim().length<20?`⚠️ Сейчас ${u.about.trim().length} зн. — минимум 20 для завершения анкеты.`:`${u.about.length} / 500 знаков`}</div>
       </div>
 
       <div class="grid-2">
@@ -588,17 +609,17 @@ function renderProfileMain(u) {
       </div>
 
       <div class="card-soft stack-sm">
-        <div class="row"><h3>📚 Отраслевые справочники (выбор через поп-ап с поиском)</h3><span class="small">✏️ Меняете сами</span></div>
+        <h3>📚 Профиль в отрасли</h3>
         <div class="switch-row">
-          <div><b>🏭 Отрасли / ниши</b> <span class="small">(до 3)</span><div style="margin-top:4px">${chipSummary(u.niches,"Не выбраны",3)}</div></div>
+          <div><b>🏭 Отрасли и подсегменты</b> <span class="small">(до 3)</span><div style="margin-top:4px">${chipSummary(u.niches,"Не выбраны",3)}</div></div>
           <button type="button" class="btn btn-sm" onclick="openNichesPicker('user')">Выбрать</button>
         </div>
         <div class="switch-row">
-          <div><b>🎯 Специализации</b><div style="margin-top:4px">${chipSummary(u.specs,"Не выбраны",5)}</div></div>
+          <div><b>🎯 Специализации</b> <span class="small">(до 6)</span><div style="margin-top:4px">${chipSummary(u.specs,"Не выбраны",6)}</div></div>
           <button type="button" class="btn btn-sm" onclick="openSpecsPicker('user')">Выбрать</button>
         </div>
         <div class="switch-row">
-          <div><b>⚽ Виды спорта</b><div style="margin-top:4px">${chipSummary(u.sports,"Не выбраны",5)}</div></div>
+          <div><b>⚽ Виды спорта</b> <span class="small">(до 15)</span><div style="margin-top:4px">${chipSummary(u.sports,"Не выбраны",6)}</div></div>
           <button type="button" class="btn btn-sm" onclick="openSportsPicker('user')">Выбрать</button>
         </div>
       </div>
@@ -607,35 +628,41 @@ function renderProfileMain(u) {
     </div>
 
     <div class="card stack-sm">
-      <h3>🔒 На что пользователь НЕ влияет напрямую</h3>
-      <div class="switch-row"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
-      <div class="switch-row"><span class="small">Членство в РСО</span><span class="badge ${u.rsoMember?"b-navy":""}">${u.rsoMember?"✅ Член РСО":"Нет (выдаёт РСО)"}</span></div>
-      <div class="switch-row"><span class="small">В каталоге «Люди»</span><span class="badge ${u.catalogVerified?"b-ok":""}">${u.catalogVerified?"✅ Одобрен":"На проверке"}</span></div>
-      <div class="switch-row"><span class="small">Email логина</span><span class="badge">🔒 ${u.emailVerified?"Подтверждён":"Не подтв."}</span></div>
-      <div class="switch-row"><span class="small">Телефон входа</span><span class="badge">🔒 Обязателен</span></div>
-      <div class="small" style="margin-top:4px">✏️ Имя, фото, описание, страна, город, ниши, специализации, спорт, публичные контакты и настройки видимости вы редактируете сами.</div>
-      <div class="small">🔒 Роль, членство РСО, допуск в каталог, смена email логина и снятие блокировки меняются только через РСО / подтверждение.</div>
+      <div class="row"><h3>🪪 Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
+      <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
+      <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"✅ Одобрен":"На проверке"}</span></div>
+      <div class="status-item"><span class="small">Членство в РСО</span><span class="badge ${u.rsoMember?"b-navy":""}">${u.rsoMember?"✅ Член РСО":"Нет"}</span></div>
+      <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"✅ Подтверждён":"Не подтверждён"}</span></div>
+      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.phoneVerified?"b-ok":"b-warn"}">${u.phoneVerified?"✅ Подтверждён":"Ожидает проверки"}</span></div>
+      <button type="button" class="btn btn-sm" style="margin-top:6px;justify-content:center" onclick="goProfileTab('contacts')">⚙️ Контакты и видимость</button>
     </div>
   </div>`;
 }
 
 function renderProfileContacts(u) {
-  const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const sel = (opts, val, oc, idAttr="") => `<select ${idAttr?`id="${idAttr}"`:""} style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
   const cList = [["phone","📱 Телефон","tel"],["email","✉️ Email","email"],["telegram","💬 Telegram (@ник)","text"],["vk","🌐 ВКонтакте (URL)","url"],["max","💬 MAX (@ник)","text"],["site","🔗 Сайт / портфолио","url"]];
   const bList = [["companies","🏢 Связанные компании"],["projects","📁 Публичные проекты"],["materials","📰 Авторские материалы"],["events","📅 События и выступления"]];
   return `
   <div class="stack">
     <div class="card stack-sm">
-      <h2>🔒 Аккаунт и каналы входа (не публикуются)</h2>
+      <div class="row"><h2>🔒 Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id} · постоянный</span></div>
       <div class="grid-2">
-        <div class="field"><label>✉️ Email логина (только чтение)</label><input type="email" value="${esc(u.loginEmail)}" disabled></div>
-        <div class="field"><label>📱 Телефон регистрации (обязателен)</label><input type="tel" value="${esc(u.regPhone)}" disabled></div>
+        <div class="field">
+          <label>✉️ Email логина</label>
+          <div class="flex" style="flex-wrap:nowrap"><input type="email" value="${esc(u.loginEmail)}" disabled><button type="button" class="btn btn-sm" onclick="openChangeEmailModal()">Изменить</button></div>
+          <div class="small">${u.emailPending?`⏳ Ожидает кода: ${esc(u.emailPending)}`:"Смена с кодом подтверждения — ID сохраняется"}</div>
+        </div>
+        <div class="field">
+          <label>📱 Телефон регистрации</label>
+          <div class="flex" style="flex-wrap:nowrap"><input type="tel" value="${esc(u.regPhone)}" disabled><button type="button" class="btn btn-sm" onclick="openChangePhoneModal()">Изменить</button></div>
+          <div class="small">${u.phonePending?`⏳ Ожидает подтверждения: ${esc(u.phonePending)}`:u.phoneVerified?"✅ Подтверждён · ID сохраняется":"Требуется подтверждение"}</div>
+        </div>
       </div>
-      <div class="switch-row"><span><b>🤖 Telegram</b> (коды входа и алерты)</span><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><span><b>🌐 ВКонтакте ID</b> (быстрый вход)</span><button type="button" class="btn btn-sm" onclick="S.user.channels.vkOauth=!S.user.channels.vkOauth;render();toast(S.user.channels.vkOauth?'ВКонтакте привязан':'ВКонтакте отвязан')">${u.channels.vkOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><span><b>🆔 Яндекс ID</b> (быстрый вход)</span><button type="button" class="btn btn-sm" onclick="S.user.channels.yaOauth=!S.user.channels.yaOauth;render();toast(S.user.channels.yaOauth?'Яндекс ID привязан':'Яндекс ID отвязан')">${u.channels.yaOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><span><b>💬 MAX</b> (уведомления и вход)</span><span class="badge">Скоро</span></div>
-      <div class="small">Бот/OAuth ≠ публичный контакт и ≠ проверка личности.</div>
+      <div class="switch-row"><div><b>🤖 Telegram</b><div class="small">Коды входа и алерты · Bot deep-link</div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><div><b>🌐 ВКонтакте ID</b><div class="small">Быстрый вход · OAuth 2.1 + PKCE (id.vk.com)</div></div><button type="button" class="btn btn-sm" onclick="S.user.channels.vkOauth=!S.user.channels.vkOauth;render();toast(S.user.channels.vkOauth?'ВКонтакте ID привязан':'ВКонтакте ID отвязан')">${u.channels.vkOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><div><b>🆔 Яндекс ID</b><div class="small">Быстрый вход · OAuth 2.0 (oauth.yandex.ru)</div></div><button type="button" class="btn btn-sm" onclick="S.user.channels.yaOauth=!S.user.channels.yaOauth;render();toast(S.user.channels.yaOauth?'Яндекс ID привязан':'Яндекс ID отвязан')">${u.channels.yaOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><div><b>💬 MAX</b><div class="small">Уведомления и вход · MAX Bot API</div></div><span class="badge">Скоро</span></div>
     </div>
     <div class="card stack-sm">
       <h2>✏️ Публичные контакты и права общения</h2>
@@ -648,7 +675,7 @@ function renderProfileContacts(u) {
     </div>
     <div class="card stack-sm">
       <h2>👁️ Профиль целиком, индексация и разделы</h2>
-      <div class="switch-row"><span><b>Страница профиля</b> (Скрыт = 404 даже по прямой ссылке)</span>${sel(DICTS.visProfile, u.privacy.profile, `S.user.privacy.profile=this.value;render()`)}</div>
+      <div class="switch-row" id="priv-profile-row"><span><b>Страница профиля</b> (Скрыт = 404 даже по прямой ссылке)</span>${sel(DICTS.visProfile, u.privacy.profile, `S.user.privacy.profile=this.value;render()`, "priv-profile-sel")}</div>
       <div class="switch-row"><span><b>Показывать в каталоге и поиске</b></span><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;render()"></div>
       <div class="switch-row"><span><b>Запретить индексацию (noindex)</b></span><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;render()"></div>
       ${bList.map(([k,l])=>`<div class="switch-row"><span>${l}</span>${sel(DICTS.visContact, u.privacy.blocks[k], `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
@@ -722,7 +749,7 @@ function renderFullProfilePage() {
 
   <div class="hero">
     <div class="flex">
-      <div class="avatar xl" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)">${esc(initials(u))}</div>
+      <div class="avatar xl" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)">${u.avatarData?`<img src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">`:esc(initials(u))}</div>
       <div class="stack-sm" style="gap:4px">
         <div class="flex"><h2 style="font-size:24px;color:#fff">${esc(fullName(u))}</h2><span class="badge" style="background:#d52b1e;color:#fff;border-color:#d52b1e">Член РСО</span></div>
         <div style="opacity:.92;font-size:14.5px">${esc(u.occupation)}</div>
@@ -1129,6 +1156,103 @@ function onCountryChange(ct) {
   }
   render();
 }
+function updateAboutCount(el) {
+  const cnt = $("pf-about-cnt"); if (!cnt) return;
+  const n = el.value.trim().length;
+  if (n < 20) { cnt.style.color = "var(--warn)"; cnt.textContent = `⚠️ Сейчас ${n} зн. — минимум 20 для завершения анкеты.`; }
+  else { cnt.style.color = ""; cnt.textContent = `${el.value.length} / 500 знаков`; }
+}
+function goPrivacyProfile() {
+  S.page = "profile"; S.profileTab = "contacts"; render();
+  setTimeout(()=>{
+    const row = $("priv-profile-row"), sel = $("priv-profile-sel");
+    if (row) { row.classList.add("flash-row"); row.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>row.classList.remove("flash-row"), 2200); }
+    if (sel) sel.focus({preventScroll:true});
+  }, 40);
+}
+function openAvatarModal() {
+  const u = S.user;
+  openM("Фото профиля", `<div class="stack" style="text-align:center">
+    <div class="avatar-preview">${u.avatarData?`<img src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">`:esc(initials(u))}</div>
+    <div class="small">JPG, PNG или WebP до 5 МБ · при загрузке обрезается до 256×256 WebP без метаданных.</div>
+    <input type="file" id="avatar-file-inp" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="onAvatarFile(this)">
+    <div class="flex" style="justify-content:center">
+      <button type="button" class="btn btn-primary" onclick="$('avatar-file-inp').click()">📤 ${u.avatarData?"Заменить фото":"Загрузить фото"}</button>
+      ${u.avatarData?`<button type="button" class="btn btn-red" onclick="deleteAvatar()">🗑️ Удалить</button>`:""}
+      <button type="button" class="btn" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>`);
+}
+function onAvatarFile(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (f.size > 5 * 1024 * 1024) return toast("Файл больше 5 МБ");
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast("Допустимы JPG, PNG или WebP");
+  const r = new FileReader();
+  r.onload = () => { S.user.avatarData = String(r.result||""); closeModal(); render(); toast("Фото профиля обновлено"); };
+  r.readAsDataURL(f);
+}
+function deleteAvatar() { S.user.avatarData = ""; closeModal(); render(); toast("Фото удалено, показаны инициалы"); }
+function openChangeEmailModal() {
+  const u = S.user;
+  openM(`Смена email логина (ID #${u.id} сохраняется)`, `<div class="stack">
+    <div class="notice notice-info">Текущий адрес: <b>${esc(u.loginEmail)}</b>. После подтверждения кодом обновляется только email — все компании, роли и история останутся на <b>ID #${u.id}</b>.</div>
+    <div class="field"><label>Текущий пароль *</label><input type="password" id="ce-pw" placeholder="Для защиты аккаунта"></div>
+    <div class="field"><label>Новый email *</label><input type="email" id="ce-new" placeholder="name@company.ru" value="${esc(u.emailPending||"")}"></div>
+    <div id="ce-step2" style="display:${u.emailPending?"block":"none"}" class="card-soft stack-sm">
+      <div class="field"><label>6-значный код из письма на новый адрес (15 мин)</label><input type="text" id="ce-code" maxlength="6" placeholder="123456"></div>
+      <div class="row"><span class="small">В прототипе подойдут любые 6 цифр.</span><button type="button" class="btn btn-ok btn-sm" onclick="confirmEmailChange()">Подтвердить смену</button></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-sm" onclick="openLostEmailModal()">Нет доступа к старой почте?</button>
+      <button type="button" class="btn btn-primary" onclick="sendEmailChangeCode()">Отправить код</button>
+    </div>
+  </div>`);
+}
+function sendEmailChangeCode() {
+  const pw = ($("ce-pw").value||"").trim(), em = ($("ce-new").value||"").trim().toLowerCase();
+  if (!pw) return toast("Введите текущий пароль");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return toast("Некорректный email");
+  if (em === S.user.loginEmail.toLowerCase()) return toast("Укажите другой адрес");
+  S.user.emailPending = em;
+  const st = $("ce-step2"); if (st) st.style.display = "block";
+  const c = $("ce-code"); if (c) c.focus();
+  toast(`Код отправлен на ${em} (срок 15 мин)`);
+}
+function confirmEmailChange() {
+  const code = ($("ce-code").value||"").trim();
+  if (!/^\d{6}$/.test(code)) return toast("Введите 6 цифр кода");
+  const oldEm = S.user.loginEmail;
+  S.user.loginEmail = S.user.emailPending; S.user.emailPending = ""; S.user.emailVerified = true;
+  closeModal(); render(); toast(`Email изменён на ${S.user.loginEmail} (ID #${S.user.id} сохранён). Уведомление ушло на ${oldEm}`);
+}
+function openLostEmailModal() {
+  openM("Восстановление доступа к почте", `<div class="stack">
+    <div class="notice">Если старый ящик утерян, создаётся заявка в поддержку РСО. После ручной проверки личности администратор заменит email с сохранением <b>ID #${S.user.id}</b> и записью в журнал действий.</div>
+    <div class="field"><label>Новый email для связи *</label><input type="email" id="le-new" placeholder="new@company.ru"></div>
+    <div class="field"><label>Комментарий (что случилось)</label><textarea id="le-msg" placeholder="Потерял доступ к рабочему домену…"></textarea></div>
+    <button type="button" class="btn btn-primary" onclick="if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(($('le-new').value||'').trim()))return toast('Укажите корректный email');closeModal();toast('Заявка на ручную смену email отправлена в РСО')">Отправить заявку</button>
+  </div>`);
+}
+function openChangePhoneModal() {
+  const u = S.user;
+  openM(`Смена телефона (ID #${u.id} сохраняется)`, `<div class="stack">
+    <div class="notice notice-info">Текущий номер: <b>${esc(u.regPhone)}</b>. Номер обязателен (D03). При смене <b>ID #${u.id}</b> не меняется.</div>
+    <div class="field"><label>Новый мобильный (+79XXXXXXXXX) *</label><input type="tel" id="cp-new" placeholder="+79991234567" value="${esc(u.phonePending||"")}"></div>
+    <div class="field"><label>Текущий пароль *</label><input type="password" id="cp-pw" placeholder="Подтвердите паролем"></div>
+    <div class="field"><label>Код подтверждения (email / Telegram; позже SMS)</label><input type="text" id="cp-code" maxlength="6" placeholder="123456"></div>
+    <div class="small">Пока SMS-шлюз не подключён, смена подтверждается паролем + кодом из почты/Telegram; затем добавляется SMS OTP на новый номер.</div>
+    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-primary" onclick="confirmPhoneChange()">Сохранить номер</button></div>
+  </div>`);
+}
+function confirmPhoneChange() {
+  const raw = ($("cp-new").value||"").trim(), pw = ($("cp-pw").value||"").trim(), code = ($("cp-code").value||"").trim();
+  const digits = raw.replace(/\D/g,"");
+  if (!(digits.length===11 && digits[0]==="7" && digits[1]==="9")) return toast("Нужен мобильный РФ: +79XXXXXXXXX");
+  if (!pw) return toast("Введите текущий пароль");
+  if (!/^\d{6}$/.test(code)) return toast("Введите 6-значный код");
+  S.user.regPhone = "+" + digits; S.user.phonePending = ""; S.user.phoneVerified = true;
+  closeModal(); render(); toast(`Телефон обновлён на ${S.user.regPhone} (ID #${S.user.id} сохранён)`);
+}
 function openEditBasic(kind) {
   const u = S.user;
   if (kind === "fio") {
@@ -1173,7 +1297,7 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Компания", niche:"Спортивные технологии", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Коммерческая компания", niche:"Спортивные технологии", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
@@ -1208,7 +1332,8 @@ function render() {
   const { pct } = calcUserProfile(S.user);
   $("sb-pct").textContent = `${pct}%`;
   $("sb-orgs").textContent = S.orgs.filter(o=>o.role).length;
-  $("top-av").textContent = initials(S.user);
+  const ta = $("top-av");
+  if (ta) ta.innerHTML = S.user.avatarData ? `<img src="${esc(S.user.avatarData)}" alt="">` : esc(initials(S.user));
   ["profile","companies","add_company","register","full_profile"].forEach(k => {
     const active = S.page===k || (k==="companies" && (S.page==="org_card" || S.page==="fill_org"));
     const el = $("snav-"+k); if (el) el.classList.toggle("active", active);
@@ -1233,3 +1358,4 @@ render();
 </script>
 </body>
 </html>
+
