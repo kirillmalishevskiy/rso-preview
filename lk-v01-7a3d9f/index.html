@@ -182,7 +182,7 @@ body.embed-mode .shell{padding-top:12px}
     </div>
     <div class="flex">
       <span class="small" id="top-url" style="font-family:ui-monospace,Consolas,monospace;background:var(--fill);padding:3px 9px;border-radius:8px;border:1px solid var(--line)">id.rusport.org/profile</span>
-      <button type="button" class="btn btn-sm" onclick="goPage('full_profile')">Полная страница</button>
+      <button type="button" class="btn btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>
       <div class="avatar" style="width:34px;height:34px;font-size:12px" id="top-av">АС</div>
     </div>
   </div>
@@ -197,7 +197,7 @@ body.embed-mode .shell{padding-top:12px}
     <button type="button" class="snav-btn" id="snav-add_company" onclick="startAddCompany()"><span>+ Добавить компанию</span></button>
     <button type="button" class="snav-btn" id="snav-register" onclick="startRegister()"><span>Регистрация и вход</span></button>
     <div class="snav-lbl">Просмотр</div>
-    <button type="button" class="snav-btn" id="snav-full_profile" onclick="goPage('full_profile')"><span>Полная страница профиля</span></button>
+    <button type="button" class="snav-btn" id="snav-full_profile" onclick="goPage('full_profile')"><span>Смотреть на платформе</span></button>
   </aside>
   <main class="main" id="app"></main>
 </div>
@@ -618,7 +618,7 @@ function renderProfilePage() {
   return `
   <div class="row">
     <h1>Личные <span>данные</span></h1>
-    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Полная страница профиля ↗</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>
   </div>
 
   <div class="card stack-sm" style="padding:14px 16px">
@@ -790,78 +790,132 @@ function renderProfileSecurity(u) {
 }
 function renderFullProfilePage() {
   const u = S.user;
-  const myOrgs = S.orgs.filter(o => o.role);
+  const myOrgs = S.orgs.filter(o => o.role && o.showPublicly);
   const prim = myOrgs.find(o => o.isPrimary);
-  const contacts = [
-    ["Телефон", u.pubContacts.phone], ["Email", u.pubContacts.email],
-    ["Telegram", u.pubContacts.telegram], ["VK", u.pubContacts.vk],
-    ["MAX", u.pubContacts.max], ["Сайт", u.pubContacts.site]
-  ].filter(([,v]) => !!v);
+  const allChannels = [
+    { key:"phone", lbl:"Телефон", ico:"tel", val:u.pubContacts.phone, href:v=>`tel:${v.replace(/[^\d+]/g,"")}` },
+    { key:"email", lbl:"Email", ico:"mail", val:u.pubContacts.email, href:v=>`mailto:${v}` },
+    { key:"site", lbl:"Сайт", ico:"web", val:u.pubContacts.site, href:v=>v.startsWith("http")?v:`https://${v}` },
+    { key:"telegram", lbl:"Telegram", ico:"tg", val:u.pubContacts.telegram, href:v=>`https://t.me/${v.replace(/^@/,"")}` },
+    { key:"vk", lbl:"ВКонтакте", ico:"vk", val:u.pubContacts.vk, href:v=>v.startsWith("http")?v:`https://${v}` },
+    { key:"max", lbl:"MAX", ico:"max", val:u.pubContacts.max, href:()=>"#" }
+  ];
+  const openChannels = allChannels.filter(c => c.val && u.privacy.contacts[c.key] === "PUBLIC");
+  const hiddenChannels = allChannels.filter(c => !c.val || u.privacy.contacts[c.key] !== "PUBLIC");
+  const chIcon = k => {
+    if (k==="tg"||k==="vk"||k==="max") return brandIcon(k);
+    if (k==="tel") return `<span class="brand-ico" style="background:#0f766e" aria-hidden="true">☎</span>`;
+    if (k==="mail") return `<span class="brand-ico" style="background:#16337f" aria-hidden="true">✉</span>`;
+    return `<span class="brand-ico" style="background:#475569" aria-hidden="true">↗</span>`;
+  };
+  const projects = [
+    { title:"Реконструкция южной трибуны", role:"Куратор партнёрских зон", org:"Арена Про (Компания А)", status:"В работе" },
+    { title:"Внедрение СКУД и телеметрии", role:"Участник от площадки", org:"СпортТех Сенсор (Компания Б)", status:"В работе" }
+  ];
+  const reviews = [
+    { author:"Дмитрий Н.", org:"СпортМедиа", rate:5, date:"12.12.2026", text:"Чётко провели коммерческую упаковку площадки и согласовали спонсорские пакеты в срок." },
+    { author:"Мария С.", org:"Атлетика-Тур", rate:5, date:"28.11.2026", text:"Быстрая коммуникация и понятные условия сотрудничества по проведению этапа." }
+  ];
+  const msgNote = u.privacy.messages==="NONE" ? "Сообщения закрыты" : u.privacy.messages==="RSO" ? "Только членам РСО" : "Написать";
+  const urlStr = `rusport.org/people/${u.handle}`;
+
   return `
   <div class="row">
     <div>
-      <div class="small">Полная страница пользователя · как видит посетитель с максимальными правами</div>
-      <h1>Публичная <span>страница</span></h1>
+      <div class="small"><code>${esc(urlStr)}</code> · так ваша страница выглядит на платформе</div>
+      <h1>Смотреть на <span>платформе</span></h1>
     </div>
-    <button type="button" class="btn btn-sm btn-primary" onclick="goPage('profile')">← Вернуться к редактированию</button>
+    <button type="button" class="btn btn-sm btn-primary" onclick="goPage('profile')">← Вернуться в личный кабинет</button>
   </div>
 
   <div class="hero">
-    <div class="flex">
+    <div class="flex" style="gap:16px">
       <div class="avatar xl" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)">${u.avatarData?`<img src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">`:esc(initials(u))}</div>
       <div class="stack-sm" style="gap:4px">
-        <div class="flex"><h2 style="font-size:24px;color:#fff">${esc(fullName(u))}</h2><span class="badge" style="background:#d52b1e;color:#fff;border-color:#d52b1e">Член РСО</span></div>
-        <div style="opacity:.92;font-size:14.5px">${esc(u.occupation)}</div>
-        <div style="opacity:.82;font-size:13px">🌍 ${esc(u.country||"")} · ${esc(u.city)} · ${esc(u.region)}${prim?` · ${esc(prim.jobTitle)}, ${esc(prim.name)}`:""}</div>
+        <div class="flex"><h2 style="font-size:24px;color:#fff">${esc(fullName(u))}</h2>${u.catalogVerified?`<span class="badge" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)">В каталоге</span>`:""}</div>
+        <div style="opacity:.94;font-size:14.5px">${esc(u.occupation)}</div>
+        <div style="opacity:.84;font-size:13px">${esc(u.country||"")}${u.city?` · ${esc(u.city)}`:""}${u.region?` (${esc(u.region)})`:""}${prim?` · ${esc(prim.jobTitle)}, ${esc(prim.name)}`:""}</div>
       </div>
     </div>
     <div class="flex">
-      <button type="button" class="btn btn-red" onclick="toast('Открыт диалог с ${esc(fullName(u))}')">Написать</button>
+      <button type="button" class="btn btn-red" ${u.privacy.messages==="NONE"?"disabled":""} onclick="toast('Открыт диалог с ${esc(fullName(u))}')">${msgNote}</button>
       <button type="button" class="btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)" onclick="toast('Добавлено в избранное')">В избранное</button>
+      <button type="button" class="btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)" onclick="toast('Ссылка скопирована: ${esc(urlStr)}')">Поделиться</button>
     </div>
+  </div>
+
+  <div class="flex" style="gap:6px">
+    <a class="badge" href="#fp-about">О себе</a>
+    <a class="badge" href="#fp-companies">Компании (${myOrgs.length})</a>
+    <a class="badge" href="#fp-projects">Проекты (${projects.length})</a>
+    <a class="badge" href="#fp-activity">Материалы и события</a>
+    <a class="badge" href="#fp-reviews">Отзывы (${reviews.length})</a>
   </div>
 
   <div class="grid-main">
     <div class="stack">
-      <div class="card stack-sm">
+      <div class="card stack-sm" id="fp-about">
         <h2>О себе и компетенции</h2>
         <div>${esc(u.about||"Описание не заполнено.")}</div>
-        <div class="small" style="font-weight:700;margin-top:4px">Отрасли и специализации</div>
-        ${chipSummary([...u.niches, ...u.specs], "Не указаны", 12)}
-        <div class="small" style="font-weight:700;margin-top:4px">Виды спорта</div>
-        ${chipSummary(u.sports, "Не указаны", 12)}
+        <div class="sub-sec"><div class="sub-sec-title">Отрасли и подсегменты</div>${chipSummary(u.niches, "Не указаны", 12)}</div>
+        <div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(u.specs, "Не указаны", 12)}</div>
+        <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(u.sports, "Не указаны", 15)}</div>
       </div>
 
-      <div class="card stack-sm">
+      <div class="card stack-sm" id="fp-companies">
         <h2>Связанные компании (${myOrgs.length})</h2>
         ${myOrgs.length ? myOrgs.map(o => `<div class="card-soft row">
-          <div class="flex"><div class="logo">${esc(orgShort(o))}</div><div><b>${esc(o.name)}</b><div class="small">${esc(o.jobTitle)} · ${esc(o.city)}</div></div></div>
+          <div class="flex"><div class="logo">${esc(orgShort(o))}</div><div><b>${esc(o.name)}</b><div class="small">${esc(o.jobTitle)} · ${esc(o.city)}${o.isPrimary?" · основная":""}</div></div></div>
           <button type="button" class="btn btn-sm" onclick="openOrgCard(${o.id})">Открыть</button>
-        </div>`).join("") : `<div class="small">Нет привязанных компаний.</div>`}
+        </div>`).join("") : `<div class="small">Нет публично привязанных компаний.</div>`}
       </div>
 
-      <div class="card stack-sm">
+      <div class="card stack-sm" id="fp-projects">
+        <h2>Публичные проекты (${projects.length})</h2>
+        ${projects.map(p=>`<div class="card-soft row"><div><b>${esc(p.title)}</b><div class="small">Личная роль: ${esc(p.role)} · ${esc(p.org)}</div></div><span class="badge b-info">${esc(p.status)}</span></div>`).join("")}
+      </div>
+
+      <div class="card stack-sm" id="fp-activity">
         <h2>Материалы и выступления</h2>
-        ${u.materials.map(m=>`<div class="card-soft row"><span><b>${esc(m.title)}</b> · <span class="small">${esc(m.type)}</span></span><span class="small num">${esc(m.date)}</span></div>`).join("")}
-        ${u.events.map(e=>`<div class="card-soft row"><span><b>${esc(e.title)}</b> · <span class="small">${esc(e.role)}</span></span><span class="small num">${esc(e.date)}</span></div>`).join("")}
+        ${u.materials.map(m=>`<div class="card-soft row"><span><b>${esc(m.title)}</b><div class="small">${esc(m.type)}</div></span><span class="small num">${esc(m.date)}</span></div>`).join("")}
+        ${u.events.map(e=>`<div class="card-soft row"><span><b>${esc(e.title)}</b><div class="small">Событие · ${esc(e.role)}</div></span><span class="small num">${esc(e.date)}</span></div>`).join("")}
+      </div>
+
+      <div class="card stack-sm" id="fp-reviews">
+        <div class="row"><h2>Отзывы (${reviews.length})</h2><span class="badge b-ok num">5.0 / 5</span></div>
+        ${reviews.map(r=>`<div class="card-soft stack-sm" style="gap:4px">
+          <div class="row"><span class="small"><b>${esc(r.author)}</b> · ${esc(r.org)}</span><span class="small num">★ ${r.rate} · ${esc(r.date)}</span></div>
+          <div class="small" style="color:var(--ink)">${esc(r.text)}</div>
+        </div>`).join("")}
       </div>
     </div>
 
     <div class="stack">
       <div class="card stack-sm">
-        <h2>Контакты</h2>
-        ${contacts.length ? contacts.map(([k,v])=>`<div class="switch-row"><span class="small">${k}</span><b>${esc(v)}</b></div>`).join("") : `<div class="small">Контакты не заполнены.</div>`}
-        <div class="small">Адрес входа и телефон регистрации на публичной странице не показываются никогда.</div>
+        <div class="row"><h2>Контакты и соцсети</h2><button type="button" class="pick-link" onclick="goProfileTab('contacts')">Настроить</button></div>
+        ${openChannels.length ? openChannels.map(c=>`<div class="switch-row">
+          <div class="flex" style="gap:8px;min-width:0">${chIcon(c.ico)}<div style="min-width:0"><div class="small">${esc(c.lbl)}</div><b style="word-break:break-all;font-size:13px">${esc(c.val)}</b></div></div>
+          ${c.key==="max"?`<button type="button" class="btn btn-sm" onclick="toast('MAX: ${esc(c.val)}')">Скопировать</button>`:`<a class="btn btn-sm" href="${esc(c.href(c.val))}" target="_blank" rel="noopener">Открыть</a>`}
+        </div>`).join("") : `<div class="small">Открытых контактов пока нет.</div>`}
+        ${hiddenChannels.length ? `<div class="sub-sec" style="margin-top:4px">
+          <div class="sub-sec-title">Скрыты или не заполнены (видите только вы)</div>
+          <div class="stack-sm" style="gap:6px">${hiddenChannels.map(c=>`<div class="row" style="opacity:.68;gap:8px">
+            <div class="flex" style="gap:8px">${chIcon(c.ico)}<span class="small"><b>${esc(c.lbl)}</b>${c.val?` · ${esc(c.val)}`:""}</span></div>
+            <span class="badge">${c.val?"Скрыт":"Не указан"}</span>
+          </div>`).join("")}</div>
+        </div>` : ""}
+        <div class="small">Email логина, телефон регистрации и дата рождения не публикуются никогда.</div>
       </div>
+
       <div class="card stack-sm">
         <h2>Специалисты по теме</h2>
         <div class="card-soft small"><b>Ирина К.</b> — Директор спорткомплекса · Москва<br><span class="muted">Совпадение: Управление объектами, Футбол</span></div>
-        <div class="card-soft small"><b>Олег П.</b> — Руководитель спонсорства · Казань<br><span class="muted">Совпадение: Спонсорство, Хоккей</span></div>
+        <div class="card-soft small"><b>Олег П.</b> — Руководитель спонсорства · Казань<br><span class="muted">Совпадение: Спонсорские интеграции, Хоккей</span></div>
+        <div class="card-soft small"><b>Анна Л.</b> — Маркетолог лиги · Санкт-Петербург<br><span class="muted">Совпадение: Маркетинг и спонсорство</span></div>
       </div>
     </div>
   </div>`;
 }
-
 function renderCompaniesPage() {
   const myOrgs = S.orgs.filter(o => o.role);
   const pendInv = S.invites.filter(i => i.status === "PENDING");
