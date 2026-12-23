@@ -377,10 +377,18 @@ function makeState() {
         socials:{ telegram:"https://t.me/arenapro_demo", vk:"https://vk.com/arenapro_demo", max:"", youtube:"", rutube:"", dzen:"" },
         inn:"7707083893", kpp:"770701001", ogrn:"1027700132195",
         legalAddr:"Москва, ул. Спортивная, д. 1", signer:"Соколов Алексей", signerRole:"Генеральный директор",
-        bank:"ПАО Демо-Банк", bankInn:"7707000000", bik:"044525225", rs:"40702810900000012345", ks:"30101810400000000225",
+        bank:"ПАО Демо-Банк", bankInn:"7707000000", bankAddr:"Москва, ул. Вавилова, д. 19", bik:"044525225", rs:"40702810900000012345", ks:"30101810400000000225",
         pdf:"", modStatus:"APPROVED", fnsChecked:true, rsoMember:true,
         role:"OWNER", jobTitle:"Генеральный директор", showPublicly:true, isPrimary:true,
         projectIds:[1,2], servicesCount:2, casesCount:1,
+        services:[
+          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"РФ и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
+          {id:2,title:"Операционный аудит спортивного объекта",cat:"Управление и обслуживание объектов",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
+        ],
+        cases:[
+          {id:1,title:"Перезапуск коммерческой программы ледовой арены",client:"Демо-Арена",year:"2025",desc:"Обновили тарифную сетку и запустили партнёрскую витрину.",link:"",scale:"12 000 зрителей",result:"Рост небилетной выручки на 28%",source:"Внутренний отчёт",status:"Опубликован"}
+        ],
+        orgEvents:[{id:1,title:"Форум спортивных арен 2027",date:"14.02.2027",status:"Опубликовано"}],
         team:[{name:"Алексей Соколов",role:"OWNER",jobTitle:"Генеральный директор"},{name:"Елена Орлова",role:"ADMIN",jobTitle:"Операционный директор"}]
       },
       {
@@ -396,10 +404,13 @@ function makeState() {
         site:"https://sporttech-demo.ru",
         socials:{ telegram:"", vk:"", max:"", youtube:"", rutube:"", dzen:"" },
         inn:"7736050003", kpp:"773601001", ogrn:"1027700167110",
-        legalAddr:"", signer:"", signerRole:"", bank:"", bankInn:"", bik:"", rs:"", ks:"",
+        legalAddr:"", signer:"", signerRole:"", bank:"", bankInn:"", bankAddr:"", bik:"", rs:"", ks:"",
         pdf:"", modStatus:"APPROVED", fnsChecked:true, rsoMember:false,
         role:"MANAGER", jobTitle:"Советник по развитию", showPublicly:true, isPrimary:false,
         projectIds:[2,3], servicesCount:1, casesCount:1,
+        services:[{id:1,title:"СКУД и телеметрия посещаемости",cat:"Спортивные технологии",desc:"Внедрение датчиков прохода и онлайн-аналитики загрузки кортов.",audience:"Фитнес и падел-клубы",geo:"РФ",days:"14",priceFrom:"",priceTo:"",pdf:"",status:"Опубликована"}],
+        cases:[{id:1,title:"14 падел-кортов с автоучётом",client:"Падел-Центр",year:"2026",desc:"Автоматический учёт слотов и загрузки.",link:"",scale:"14 кортов",result:"Сокращение простоев на 19%",source:"",status:"Черновик"}],
+        orgEvents:[],
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
       },
       {
@@ -414,10 +425,11 @@ function makeState() {
         site:"https://mediastart-demo.ru",
         socials:{ telegram:"", vk:"", max:"", youtube:"", rutube:"", dzen:"" },
         inn:"1655049111", kpp:"165501001", ogrn:"1021602841391",
-        legalAddr:"Казань, ул. Баумана, 5", signer:"", signerRole:"", bank:"", bankInn:"", bik:"", rs:"", ks:"",
+        legalAddr:"Казань, ул. Баумана, 5", signer:"", signerRole:"", bank:"", bankInn:"", bankAddr:"", bik:"", rs:"", ks:"",
         pdf:"", modStatus:"APPROVED", fnsChecked:false, rsoMember:false,
         role:null, jobTitle:"", showPublicly:false, isPrimary:false,
         projectIds:[4], servicesCount:1, casesCount:0,
+        services:[], cases:[], orgEvents:[],
         team:[]
       }
     ],
@@ -535,7 +547,7 @@ function calcOrgChecklist(o) {
     { ok:!!o.site, pts:10, lbl:"Сайт компании", act:"focusOrgField('contacts','og-site')" },
     { ok:!!(soc.telegram||soc.vk||soc.max||soc.youtube||soc.rutube||soc.dzen), pts:10, lbl:"Соцсети / видеоканал", act:"focusOrgField('contacts','og-soc-telegram')" },
     { ok:!!o.pdf, pts:10, lbl:"Презентация PDF", act:"focusOrgField('main','og-pdf')" },
-    { ok:(o.servicesCount||0)>0, pts:10, lbl:"Услуги (≥1)", act:"goOrgTab('content')" },
+    { ok:(o.servicesCount||0)>0, pts:10, lbl:"Услуги (≥1)", act:"goOrgTab('services')" },
     { ok:!!(o.inn && o.legalName), pts:10, lbl:"Реквизиты (ИНН + назв.)", act:"focusOrgField('req','og-inn')" }
   ];
   const pct = checks.reduce((s,c)=>s+(c.ok?c.pts:0),0);
@@ -1032,8 +1044,8 @@ function renderCompList(myOrgs) {
         </div>
       </div>
       <div class="flex">
-        <button type="button" class="btn btn-primary btn-sm" onclick="startFillOrg(${o.id})">Дозаполнить по шагам</button>
-        <button type="button" class="btn btn-sm" onclick="openOrgCard(${o.id})">Открыть кабинет компании</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})">Открыть и править</button>
+        <button type="button" class="btn btn-sm" onclick="startFillOrg(${o.id})">Дозаполнить по шагам</button>
         <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
       </div>
     </div>`;
@@ -1093,15 +1105,19 @@ function renderOrgCardPage() {
   const { pct, missing } = calcOrgChecklist(o);
   const canEdit = !!o.role;
   const tabs = [
-    ["main","Основное"],
+    ["main","Профиль"],
     ["contacts","Контакты и соцсети"],
+    ["services",`Услуги и кейсы (${(o.services||[]).length}/${(o.cases||[]).length})`],
+    ["team",`Команда (${(o.team||[]).length})`],
     ["req","Реквизиты"],
-    ["content","Контент и команда"]
+    ["events","События и членство"]
   ];
   let body = "";
   if (S.orgTab === "contacts") body = renderOrgContacts(o, canEdit);
+  else if (S.orgTab === "services") body = renderOrgServices(o, canEdit);
+  else if (S.orgTab === "team") body = renderOrgTeam(o);
   else if (S.orgTab === "req") body = renderOrgReq(o);
-  else if (S.orgTab === "content") body = renderOrgContent(o);
+  else if (S.orgTab === "events") body = renderOrgEventsAndMembership(o);
   else body = renderOrgMain(o, canEdit);
 
   return `
@@ -1183,7 +1199,12 @@ function renderOrgMain(o, canEdit) {
         <div class="field"><label for="og-pdf">Презентация PDF (до 20 МБ)</label><input type="text" id="og-pdf" value="${esc(o.pdf||"")}" placeholder="company-2026.pdf" ${dis}></div>
         <div class="field"><label for="og-video">Видео о компании (URL, из in_Sport)</label><input type="url" id="og-video" value="${esc(o.videoUrl||"")}" placeholder="https://rutube.ru/..." ${dis}></div>
       </div>
+      <div class="card-soft row">
+        <div><b>Фото-карточки компании</b> <span class="badge num">${o.photosCount||0} / 10</span><div class="small">Формат 16:9, JPG/PNG/WebP до 8 МБ — листаются на странице как на маркетплейсах.</div></div>
+        ${canEdit?`<button type="button" class="btn btn-sm" ${o.photosCount>=10?"disabled":""} onclick="const x=S.orgs.find(q=>q.id===${o.id});x.photosCount=Math.min(10,(x.photosCount||0)+1);render();toast('Добавлена демо-фотография')">+ Добавить фото</button>`:""}
+      </div>
       ${canEdit?`<div class="flex"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить изменения</button></div>`:""}
+      ${o.role==="OWNER"?`<div class="card-soft row" style="border-color:#fecaca;background:#fffafa"><div><b>Удаление компании</b><div class="small">Карточка, услуги и сотрудники будут удалены без возможности восстановления.</div></div><button type="button" class="btn btn-red btn-sm" onclick="toast('Удаление компании подтверждается владельцем (OWNER)')">Удалить компанию</button></div>`:""}
     </div>
     <div class="card stack-sm">
       <div class="row"><h3>Статус компании</h3><span class="badge num">ID #${o.id}</span></div>
@@ -1235,54 +1256,94 @@ function renderOrgReq(o) {
   const isOwner = o.role === "OWNER";
   const dis = isOwner ? "" : "disabled";
   const isIp = o.form === "IP";
+  const miss = [];
+  if (!o.inn) miss.push("ИНН"); if (!o.legalName) miss.push("Наименование");
+  if (!o.legalAddr) miss.push("Юрадрес"); if (!isIp && !o.kpp) miss.push("КПП");
+  if (!o.ogrn) miss.push(isIp?"ОГРНИП":"ОГРН"); if (!o.rs) miss.push("р/с");
+  if (!o.bank) miss.push("Банк"); if (!o.bik) miss.push("БИК"); if (!o.ks) miss.push("к/с");
   return `<div class="card stack">
-    <div class="row"><h2>Реквизиты (D03 §2.2)</h2><span class="badge ${isOwner?"b-ok":"b-warn"}">${isOwner?"Вы владелец — можно менять":"Видят сотрудники, меняет OWNER"}</span></div>
-    <div class="notice-info notice"><b>ИНН, КПП и ОГРН/ОГРНИП</b> открыты на публичной странице одобренной компании. Банк, расчётный/корр. счёт, БИК, ИНН банка и подписант <b>всегда закрыты</b>.</div>
+    <div class="row"><h2>Реквизиты (/org/requisites)</h2><span class="badge ${isOwner?"b-ok":"b-warn"}">${isOwner?"Вы владелец — можно менять":"Видят сотрудники, меняет OWNER"}</span></div>
+    ${miss.length?`<div class="notice"><b>Тендеры и документы членства недоступны.</b> Осталось заполнить: ${miss.join(", ")}.</div>`:`<div class="notice notice-ok">Все обязательные реквизиты для тендеров и документов членства заполнены.</div>`}
+    <div class="notice-info notice"><b>ИНН, КПП и ОГРН/ОГРНИП</b> открыты на публичной странице одобренной компании. Банк, счета, БИК, юрадрес и подписант <b>всегда закрыты</b>.</div>
     <div class="grid-2">
       <div class="field"><label for="og-form">Форма лица</label><select id="og-form" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).form=this.value;render()"><option value="LEGAL" ${!isIp?"selected":""}>Юридическое лицо</option><option value="IP" ${isIp?"selected":""}>ИП</option></select></div>
-      <div class="field"><label for="og-inn">ИНН (${isIp?"12":"10"} цифр · публично)</label><input type="text" id="og-inn" value="${esc(o.inn||"")}" ${dis}></div>
-      ${!isIp?`<div class="field"><label for="og-kpp">КПП (9 цифр · публично)</label><input type="text" id="og-kpp" value="${esc(o.kpp||"")}" ${dis}></div>`:`<div class="card-soft small">Для ИП поле КПП скрыто.</div>`}
-      <div class="field"><label for="og-ogrn">${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · публично</label><input type="text" id="og-ogrn" value="${esc(o.ogrn||"")}" ${dis}></div>
+      <div class="field"><label for="og-inn">ИНН (${isIp?"12":"10"} цифр) *</label><input type="text" id="og-inn" value="${esc(o.inn||"")}" ${dis}></div>
+      ${!isIp?`<div class="field"><label for="og-kpp">КПП (9 цифр) *</label><input type="text" id="og-kpp" value="${esc(o.kpp||"")}" ${dis}></div>`:`<div class="card-soft small">Для ИП поле КПП скрыто.</div>`}
+      <div class="field"><label for="og-ogrn">${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} *</label><input type="text" id="og-ogrn" value="${esc(o.ogrn||"")}" ${dis}></div>
     </div>
-    <div class="field"><label for="og-addr">Юридический адрес (закрыто)</label><input type="text" id="og-addr" value="${esc(o.legalAddr||"")}" ${dis}></div>
+    <div class="field"><label for="og-addr">Юридический адрес организации *</label><input type="text" id="og-addr" value="${esc(o.legalAddr||"")}" ${dis}></div>
     <div class="grid-2">
-      <div class="field"><label for="og-signer">Руководитель (ФИО · закрыто)</label><input type="text" id="og-signer" value="${esc(o.signer||"")}" ${dis}></div>
-      <div class="field"><label for="og-srole">Должность руководителя (закрыто)</label><input type="text" id="og-srole" value="${esc(o.signerRole||"")}" ${dis}></div>
-      <div class="field"><label for="og-bank">Банк (закрыто)</label><input type="text" id="og-bank" value="${esc(o.bank||"")}" ${dis}></div>
-      <div class="field"><label for="og-binn">ИНН банка (10 цифр · закрыто)</label><input type="text" id="og-binn" value="${esc(o.bankInn||"")}" ${dis}></div>
-      <div class="field"><label for="og-bik">БИК (9 цифр · закрыто)</label><input type="text" id="og-bik" value="${esc(o.bik||"")}" ${dis}></div>
-      <div class="field"><label for="og-rs">Расчётный счёт (20 цифр · закрыто)</label><input type="text" id="og-rs" value="${esc(o.rs||"")}" ${dis}></div>
-      <div class="field"><label for="og-ks">Корр. счёт (20 цифр · закрыто)</label><input type="text" id="og-ks" value="${esc(o.ks||"")}" ${dis}></div>
+      <div class="field"><label for="og-signer">Руководитель (ФИО) — для договора</label><input type="text" id="og-signer" value="${esc(o.signer||"")}" placeholder="Иванова Ивана Ивановича" ${dis}><div class="small">В родительном падеже, как после «в лице».</div></div>
+      <div class="field"><label for="og-srole">Должность руководителя</label><input type="text" id="og-srole" value="${esc(o.signerRole||"")}" placeholder="генерального директора" ${dis}><div class="small">В родительном падеже.</div></div>
+    </div>
+    <h3 style="margin-top:4px">Банковские реквизиты (всегда закрыто)</h3>
+    <div class="grid-2">
+      <div class="field"><label for="og-bank">Наименование банка *</label><input type="text" id="og-bank" value="${esc(o.bank||"")}" ${dis}></div>
+      <div class="field"><label for="og-binn">ИНН банка (10 цифр)</label><input type="text" id="og-binn" value="${esc(o.bankInn||"")}" ${dis}></div>
+      <div class="field"><label for="og-bik">БИК банка (9 цифр) *</label><input type="text" id="og-bik" value="${esc(o.bik||"")}" ${dis}></div>
+      <div class="field"><label for="og-rs">Расчётный счёт (20 цифр) *</label><input type="text" id="og-rs" value="${esc(o.rs||"")}" ${dis}></div>
+      <div class="field"><label for="og-ks">Корреспондентский счёт (20 цифр) *</label><input type="text" id="og-ks" value="${esc(o.ks||"")}" ${dis}></div>
+      <div class="field"><label for="og-baddr">Юридический адрес банка</label><input type="text" id="og-baddr" value="${esc(o.bankAddr||"")}" ${dis}></div>
     </div>
     ${isOwner?`<div class="flex"><button type="button" class="btn btn-primary" onclick="saveOrgReq(${o.id})">Сохранить реквизиты</button></div>`:""}
   </div>`;
 }
 
-function renderOrgContent(o) {
-  const canTeam = o.role === "OWNER" || o.role === "ADMIN";
-  const projs = (o.projectIds||[]).map(id => S.projects[id]).filter(Boolean);
-  const grps = S.groups.filter(g => (g.kind==="HOLDING_ORG"&&g.leadOrgId===o.id) || g.members.some(m=>m.orgId===o.id));
+function renderOrgServices(o, canEdit) {
+  const svcs = o.services || [], cases = o.cases || [];
   return `<div class="stack">
-    <div class="grid-3">
-      <div class="card stack-sm"><div class="small">Услуги</div><div style="font-size:24px;font-weight:800" class="num">${o.servicesCount||0}</div>${o.role?`<button type="button" class="btn btn-sm" onclick="S.orgs.find(x=>x.id===${o.id}).servicesCount=(S.orgs.find(x=>x.id===${o.id}).servicesCount||0)+1;render();toast('Добавлена демо-услуга')">+ Добавить услугу</button>`:""}</div>
-      <div class="card stack-sm"><div class="small">Кейсы портфолио</div><div style="font-size:24px;font-weight:800" class="num">${o.casesCount||0}</div>${o.role?`<button type="button" class="btn btn-sm" onclick="S.orgs.find(x=>x.id===${o.id}).casesCount=(S.orgs.find(x=>x.id===${o.id}).casesCount||0)+1;render();toast('Добавлен демо-кейс')">+ Добавить кейс</button>`:""}</div>
-      <div class="card stack-sm"><div class="small">Фото компании (до 10)</div><div style="font-size:24px;font-weight:800" class="num">${o.photosCount||0} / 10</div><div class="small">JPG/PNG/WebP до 8 МБ → 1600×900</div></div>
+    <div class="card stack-sm">
+      <div class="row"><h2>Услуги и продукты (${svcs.length})</h2>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openAddServiceModal(${o.id})">+ Новая услуга</button>`:""}</div>
+      ${svcs.length?svcs.map(s=>`<div class="card-soft stack-sm" style="gap:4px">
+        <div class="row"><b>${esc(s.title)}</b><span class="badge ${s.status==="Опубликована"?"b-ok":""}">${esc(s.status)}</span></div>
+        <div class="small">${esc(s.cat)} · ${s.priceFrom||s.priceTo?`${esc(s.priceFrom||"0")}–${esc(s.priceTo||"…")} ₽`:"Цена по запросу"}${s.days?` · ${esc(s.days)} дн.`:""}${s.geo?` · ${esc(s.geo)}`:""}</div>
+        <div class="small" style="color:var(--ink)">${esc(s.desc)}</div>
+      </div>`).join(""):`<div class="small">Услуг пока нет.</div>`}
     </div>
     <div class="card stack-sm">
-      <div class="row"><h2>Команда компании (${(o.team||[]).length})</h2>${canTeam?`<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить по email</button>`:""}</div>
+      <div class="row"><h2>Портфолио / кейсы (${cases.length})</h2>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openAddCaseModal(${o.id})">+ Новый кейс</button>`:""}</div>
+      ${cases.length?cases.map(c=>`<div class="card-soft stack-sm" style="gap:4px">
+        <div class="row"><b>${esc(c.title)}</b><span class="badge ${c.status==="Опубликован"?"b-ok":""}">${esc(c.status)}</span></div>
+        <div class="small">${esc(c.client||"Заказчик не указан")} · ${esc(c.year||"—")}${c.scale?` · ${esc(c.scale)}`:""}</div>
+        <div class="small" style="color:var(--ink)">${esc(c.desc)}${c.result?` <b>Результат:</b> ${esc(c.result)}`:""}</div>
+      </div>`).join(""):`<div class="small">Кейсов пока нет.</div>`}
+    </div>
+  </div>`;
+}
+
+function renderOrgTeam(o) {
+  const canTeam = o.role === "OWNER" || o.role === "ADMIN";
+  const grps = S.groups.filter(g => (g.kind==="HOLDING_ORG"&&g.leadOrgId===o.id) || g.members.some(m=>m.orgId===o.id));
+  return `<div class="stack">
+    <div class="card stack-sm">
+      <div class="row"><h2>Сотрудники (${(o.team||[]).length})</h2>${canTeam?`<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить по email</button>`:""}</div>
       ${(o.team||[]).length?`<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th>Роль</th></tr></thead><tbody>
         ${o.team.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.jobTitle||"—")}</td><td><span class="badge ${t.role==="OWNER"?"b-navy":""}">${esc(DICTS.orgRoles[t.role]||t.role)}</span></td></tr>`).join("")}
       </tbody></table></div>`:`<div class="small">Состав команды пока скрыт или не заполнен.</div>`}
+      <div class="card-soft small"><b>Права:</b> <b>Владелец</b> — карточка, реквизиты, удаление, назначение админов · <b>Администратор</b> — команда, логотип, фото · <b>Сотрудник</b> — услуги, кейсы, проекты, переписка.</div>
     </div>
-    <div class="grid-2">
-      <div class="card stack-sm">
-        <h2>Проекты (${projs.length})</h2>
-        ${projs.length?projs.map(p=>`<div class="card-soft row"><b>${esc(p.title)}</b><span class="badge b-info">${esc(p.status)}</span></div>`).join(""):`<div class="small">Проектов пока нет.</div>`}
-      </div>
-      <div class="card stack-sm">
-        <div class="row"><h2>Группы компаний (${grps.length})</h2><button type="button" class="pick-link" onclick="S.compTab='groups';goPage('companies')">Открыть все ›</button></div>
-        ${grps.length?grps.map(g=>`<div class="card-soft row"><b>${esc(g.name)}</b><span class="badge">${g.leadOrgId===o.id?"Головная":"Участник"}</span></div>`).join(""):`<div class="small">Самостоятельная компания.</div>`}
-      </div>
+    <div class="card stack-sm">
+      <div class="row"><h2>Группы компаний (${grps.length})</h2><button type="button" class="pick-link" onclick="S.compTab='groups';goPage('companies')">Открыть все ›</button></div>
+      ${grps.length?grps.map(g=>`<div class="card-soft row"><b>${esc(g.name)}</b><span class="badge">${g.leadOrgId===o.id?"Головная":"Участник"}</span></div>`).join(""):`<div class="small">Самостоятельная компания.</div>`}
+    </div>
+  </div>`;
+}
+
+function renderOrgEventsAndMembership(o) {
+  const evs = o.orgEvents || [];
+  const projs = (o.projectIds||[]).map(id => S.projects[id]).filter(Boolean);
+  return `<div class="stack">
+    <div class="card stack-sm">
+      <div class="row"><h2>События компании (/org/events)</h2>${o.role?`<button type="button" class="btn btn-primary btn-sm" onclick="const x=S.orgs.find(q=>q.id===${o.id});x.orgEvents=x.orgEvents||[];x.orgEvents.push({id:Date.now(),title:'Новое событие (черновик)',date:'01.03.2027',status:'Черновик'});render();toast('Черновик события создан')">+ Создать событие</button>`:""}</div>
+      ${evs.length?evs.map(e=>`<div class="card-soft row"><div><b>${esc(e.title)}</b><div class="small num">${esc(e.date)}</div></div><span class="badge ${e.status==="Опубликовано"?"b-ok":"b-warn"}">${esc(e.status)}</span></div>`).join(""):`<div class="small">Событий пока нет.</div>`}
+    </div>
+    <div class="card stack-sm">
+      <h2>Проекты (${projs.length})</h2>
+      ${projs.length?projs.map(p=>`<div class="card-soft row"><b>${esc(p.title)}</b><span class="badge b-info">${esc(p.status)}</span></div>`).join(""):`<div class="small">Проектов пока нет.</div>`}
+    </div>
+    <div class="card stack-sm">
+      <div class="row"><h2>Членство в РСО (/org/membership)</h2><span class="badge ${o.rsoMember?"b-navy":""}">${o.rsoMember?"Член РСО":"Не член"}</span></div>
+      ${o.modStatus!=="APPROVED"?`<div class="notice">Компания ещё не одобрена модератором РСО — счёт и договор станут доступны после проверки.</div>`:`<div class="card-soft row"><div><b>Документы на членский взнос (20 000 ₽ / год)</b><div class="small">Счёт и договор формируются автоматически по реквизитам компании; оплата проходит вне сайта.</div></div><button type="button" class="btn btn-sm" onclick="toast('Счёт и договор сформированы по реквизитам')">Скачать документы</button></div>`}
     </div>
   </div>`;
 }
@@ -1324,6 +1385,8 @@ function renderOrgPublicPage() {
         <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>
       </div>
+      ${(o.services||[]).filter(s=>s.status==="Опубликована").length?`<div class="card stack-sm"><h2>Услуги</h2>${o.services.filter(s=>s.status==="Опубликована").map(s=>`<div class="card-soft stack-sm" style="gap:3px"><div class="row"><b>${esc(s.title)}</b><span class="badge">${s.priceFrom||s.priceTo?`${esc(s.priceFrom||"0")}–${esc(s.priceTo||"…")} ₽`:"По запросу"}</span></div><div class="small">${esc(s.desc)}</div></div>`).join("")}</div>`:""}
+      ${(o.cases||[]).filter(c=>c.status==="Опубликован").length?`<div class="card stack-sm"><h2>Кейсы портфолио</h2>${o.cases.filter(c=>c.status==="Опубликован").map(c=>`<div class="card-soft stack-sm" style="gap:3px"><div class="row"><b>${esc(c.title)}</b><span class="small num">${esc(c.year||"")}</span></div><div class="small">${esc(c.desc)}${c.result?` <b>Результат:</b> ${esc(c.result)}`:""}</div></div>`).join("")}</div>`:""}
       ${grps.length?`<div class="card stack-sm"><h2>Структура и группа компаний</h2>${grps.map(g=>`<div class="card-soft row"><b>${esc(g.name)}</b><span class="badge">${g.leadOrgId===o.id?"Головная компания":"Входит в состав"}</span></div>`).join("")}</div>`:""}
       ${projs.length?`<div class="card stack-sm"><h2>Публичные проекты (${projs.length})</h2>${projs.map(p=>`<div class="card-soft row"><b>${esc(p.title)}</b><span class="badge b-info">${esc(p.status)}</span></div>`).join("")}</div>`:""}
       ${(o.team||[]).length?`<div class="card stack-sm"><h2>Команда</h2>${o.team.map(t=>`<div class="card-soft row"><b>${esc(t.name)}</b><span class="small">${esc(t.jobTitle||"Представитель")}</span></div>`).join("")}</div>`:""}
@@ -1520,7 +1583,7 @@ function saveOrgReq(id) {
   const oe = checkOgrn(ogrn, o.form, "RU"); if (oe) return toast(oe);
   o.inn=inn; o.ogrn=ogrn; if(o.form!=="IP") o.kpp=($("og-kpp")?.value||"").trim(); else o.kpp="";
   o.legalAddr=($("og-addr").value||"").trim(); o.signer=($("og-signer").value||"").trim(); o.signerRole=($("og-srole").value||"").trim();
-  o.bank=($("og-bank").value||"").trim(); o.bankInn=($("og-binn").value||"").trim();
+  o.bank=($("og-bank").value||"").trim(); o.bankInn=($("og-binn").value||"").trim(); o.bankAddr=($("og-baddr")?.value||"").trim();
   o.bik=($("og-bik").value||"").trim(); o.rs=($("og-rs").value||"").trim(); o.ks=($("og-ks").value||"").trim();
   render(); toast("Реквизиты компании сохранены");
 }
@@ -1541,6 +1604,61 @@ function onOrgLogoFile(id, inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   if (f.size > 5*1024*1024) return toast("Файл больше 5 МБ");
   const r = new FileReader(); r.onload = () => { S.orgs.find(x=>x.id===id).logoData = String(r.result||""); closeModal(); render(); toast("Логотип обновлён"); }; r.readAsDataURL(f);
+}
+function openAddServiceModal(id) {
+  openM("Новая услуга (/org/services)", `<div class="stack-sm">
+    <div class="field"><label>Название (до 150) *</label><input type="text" id="sv-t" maxlength="150"></div>
+    <div class="field"><label>Категория</label><select id="sv-c">${DICTS.nichesTree.map(n=>`<option>${esc(n.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Описание (до 3000) *</label><textarea id="sv-d" maxlength="3000"></textarea></div>
+    <div class="grid-2">
+      <div class="field"><label>Для кого (до 300)</label><input type="text" id="sv-a" maxlength="300"></div>
+      <div class="field"><label>География (до 300)</label><input type="text" id="sv-g" maxlength="300"></div>
+      <div class="field"><label>Срок оказания, дней</label><input type="number" id="sv-days" min="1"></div>
+      <div class="field"><label>PDF услуги (до 20 МБ)</label><input type="text" id="sv-pdf" placeholder="price-2026.pdf"></div>
+      <div class="field"><label>Цена от, ₽</label><input type="number" id="sv-pf" min="0" placeholder="Пусто = по запросу"></div>
+      <div class="field"><label>Цена до, ₽</label><input type="number" id="sv-pt" min="0" placeholder="0/0 = бесплатно"></div>
+    </div>
+    <div class="flex" style="margin-top:6px">
+      <button type="button" class="btn btn-primary" onclick="submitOrgService(${id},'Опубликована')">Опубликовать</button>
+      <button type="button" class="btn" onclick="submitOrgService(${id},'Черновик')">Сохранить черновик</button>
+    </div>
+  </div>`);
+}
+function submitOrgService(id, status) {
+  const t=($("sv-t").value||"").trim(), d=($("sv-d").value||"").trim();
+  if (!t || !d) return toast("Название и описание обязательны");
+  const o=S.orgs.find(x=>x.id===id); o.services=o.services||[];
+  o.services.unshift({id:Date.now(),title:t,cat:$("sv-c").value,desc:d,audience:$("sv-a").value.trim(),geo:$("sv-g").value.trim(),days:$("sv-days").value.trim(),priceFrom:$("sv-pf").value.trim(),priceTo:$("sv-pt").value.trim(),pdf:$("sv-pdf").value.trim(),status});
+  o.servicesCount = o.services.length; closeModal(); render(); toast(`Услуга сохранена (${status})`);
+}
+function openAddCaseModal(id) {
+  openM("Новый кейс (/org/services)", `<div class="stack-sm">
+    <div class="field"><label>Название проекта (до 150) *</label><input type="text" id="cs-t" maxlength="150"></div>
+    <div class="grid-2">
+      <div class="field"><label>Заказчик (если согласовано)</label><input type="text" id="cs-cl" maxlength="300"></div>
+      <div class="field"><label>Год</label><input type="number" id="cs-yr" min="1900" max="2026" value="2026"></div>
+    </div>
+    <div class="field"><label>Описание (задача и что сделали) *</label><textarea id="cs-d" maxlength="3000"></textarea></div>
+    <div class="grid-2">
+      <div class="field"><label>Ссылка на кейс</label><input type="url" id="cs-lk" placeholder="https://..."></div>
+      <div class="field"><label>Масштаб (до 300)</label><input type="text" id="cs-sc" maxlength="300"></div>
+    </div>
+    <div class="field"><label>Результат</label><textarea id="cs-res" maxlength="3000"></textarea></div>
+    <div class="field"><label>Источник результата (отчёт, акт, публикация)</label><input type="text" id="cs-src" maxlength="300"></div>
+    <label class="flex small"><input type="checkbox" id="cs-ok"> Я вправе опубликовать этот кейс и данные заказчика</label>
+    <div class="flex" style="margin-top:6px">
+      <button type="button" class="btn btn-primary" onclick="submitOrgCase(${id},'Опубликован')">Опубликовать</button>
+      <button type="button" class="btn" onclick="submitOrgCase(${id},'Черновик')">Сохранить черновик</button>
+    </div>
+  </div>`);
+}
+function submitOrgCase(id, status) {
+  const t=($("cs-t").value||"").trim(), d=($("cs-d").value||"").trim();
+  if (!t || !d) return toast("Название и описание обязательны");
+  if (status==="Опубликован" && !$("cs-ok").checked) return toast("Подтвердите право на публикацию кейса");
+  const o=S.orgs.find(x=>x.id===id); o.cases=o.cases||[];
+  o.cases.unshift({id:Date.now(),title:t,client:$("cs-cl").value.trim(),year:$("cs-yr").value.trim(),desc:d,link:$("cs-lk").value.trim(),scale:$("cs-sc").value.trim(),result:$("cs-res").value.trim(),source:$("cs-src").value.trim(),status});
+  o.casesCount = o.cases.length; closeModal(); render(); toast(`Кейс сохранён (${status})`);
 }
 function openInviteMemberModal(id) {
   openM("Пригласить сотрудника (14 дней)", `<div class="stack">
