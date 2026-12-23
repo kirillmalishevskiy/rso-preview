@@ -281,9 +281,9 @@ const DICTS = {
     {city:"Белград",region:"г. Белград",country:"Сербия"},{city:"Ашхабад",region:"г. Ашхабад",country:"Туркменистан"},
     {city:"Анкара",region:"Иль Анкара",country:"Турция"},{city:"Ташкент",region:"г. Ташкент",country:"Узбекистан"}
   ],
-  visProfile: [["PUBLIC","Всем"],["AUTH","После входа"],["HIDDEN","Скрыт (404)"]],
-  visContact: [["NONE","Никому"],["AUTH","После входа"],["PUBLIC","Всем"]],
-  visInteract: [["NONE","Никому"],["AUTH","После входа"],["RSO","Только членам РСО"]],
+  visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
+  visInteract: [["AUTH","После входа (как сейчас)"],["RSO","Только членам РСО"],["NONE","Никому"]],
+  emailFreq: [["INSTANT","Сразу"],["DAILY","Раз в день"],["OFF","Выкл"]],
   visLabels: {PUBLIC:"Всем",AUTH:"После входа",HIDDEN:"Скрыт (404)",NONE:"Никому",RSO:"Только членам РСО"},
   orgRoles: {OWNER:"Владелец",ADMIN:"Администратор",MANAGER:"Сотрудник"},
   modLabels: {DRAFT:"Черновик",PENDING_REVIEW:"На модерации",APPROVED:"Одобрена",REJECTED:"Отклонена"}
@@ -313,11 +313,10 @@ function makeState() {
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
         profile:"PUBLIC", inCatalog:true, noIndex:false,
-        contacts:{ phone:"AUTH", email:"AUTH", telegram:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC" },
-        messages:"AUTH", invites:"RSO", reviews:"AUTH",
-        blocks:{ companies:"PUBLIC", projects:"PUBLIC", materials:"PUBLIC", events:"AUTH", reviews:"PUBLIC", auction:"PUBLIC" }
+        contacts:{ phone:"NONE", email:"NONE", telegram:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC" },
+        messages:"AUTH", invites:"AUTH", reviews:"AUTH"
       },
-      channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, vkBot:false, maxBot:false, digest:true, bizAlerts:true, svcAlerts:true, msgTg:true, newsAlerts:true, eventAlerts:true, orderAlerts:false, twoFA:true },
+      channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, vkBot:false, maxBot:false, emailFreq:"INSTANT", notifyMsg:true, notifyTeam:true, notifyReviews:true, digest:true, msgTg:true, twoFA:true },
       talent:{ enabled:false, kind:"Комментатор", sports:["Футбол"], achievements:"", formats:["Экспертные комментарии","Участие в форумах"], priceFrom:"", barter:false, limits:["Казино"], published:false },
       materials:[{title:"Как заполнить арену на 80% в межсезонье",type:"Новость · Автор",date:"18.12.2026"}],
       events:[{title:"Форум спортивных арен 2027",role:"Спикер",date:"14.02.2027"}],
@@ -546,10 +545,10 @@ function renderProfilePage() {
   const u = S.user;
   const { pct, missing } = calcUserProfile(u);
   const tabs = [
-    ["main","👤 Мои данные"],
-    ["contacts","📞 Контакты и видимость"],
-    ["security","🔒 Безопасность"],
-    ["talent", u.talent.enabled ? "⭐ Эксперт / талант ✓" : "⭐ Эксперт / талант"]
+    ["main","Мои данные"],
+    ["contacts","Контакты и видимость"],
+    ["security","Безопасность"],
+    ["talent", u.talent.enabled ? "Эксперт / талант · вкл" : "Эксперт / талант"]
   ];
   let body = "";
   if (S.profileTab === "main") body = renderProfileMain(u);
@@ -560,13 +559,13 @@ function renderProfilePage() {
   return `
   <div class="row">
     <h1>Личные <span>данные</span></h1>
-    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">🌐 Полная страница профиля ↗</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Полная страница профиля ↗</button>
   </div>
 
   <div class="card stack-sm" style="padding:14px 16px">
     <div class="row">
-      <div class="flex"><b>📊 Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
-      ${missing.length ? `<span class="small">Осталось заполнить: <b>${missing.length}</b></span>` : `<span class="badge b-ok">✅ Профиль заполнен на 100%</span>`}
+      <div class="flex"><b>Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
+      ${missing.length ? `<span class="small">Осталось заполнить: <b>${missing.length}</b></span>` : `<span class="badge b-ok">Профиль заполнен</span>`}
     </div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${missing.length ? `<div class="flex" style="gap:6px">${missing.map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">→ ${esc(m.lbl)}</button>`).join("")}</div>` : ""}
@@ -578,10 +577,10 @@ function renderProfilePage() {
 
 function renderProfileMain(u) {
   const prim = S.orgs.find(o=>o.role && o.isPrimary);
-  const pickBlock = (ico, title, hint, arr, act) => `
+  const pickBlock = (title, hint, arr, act) => `
     <div class="pick-group">
       <div class="pick-head">
-        <div><b>${ico} ${title}</b> <span class="small">${hint}</span></div>
+        <div><b>${title}</b> <span class="small">${hint}</span></div>
         <button type="button" class="pick-link" onclick="${act}">${arr.length ? "Изменить ›" : "+ Выбрать"}</button>
       </div>
       ${chipSummary(arr, "Не выбраны", 12)}
@@ -597,72 +596,71 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")}${u.region?` (${esc(u.region)})`:""}</div>
-          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">🏢 ${esc(prim.name)} ↗</button></div>`:""}
+          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">${esc(prim.name)} ↗</button></div>`:""}
         </div>
       </div>
 
       <div class="grid-2">
-        <div class="field"><label for="pf-fn">✏️ Имя (1–40) *</label><input type="text" id="pf-fn" maxlength="40" value="${esc(u.firstName)}"></div>
-        <div class="field"><label for="pf-ln">✏️ Фамилия (1–40) *</label><input type="text" id="pf-ln" maxlength="40" value="${esc(u.lastName)}"></div>
-        <div class="field"><label for="pf-occ">✏️ Чем занимаетесь (1–120) *</label><input type="text" id="pf-occ" maxlength="120" value="${esc(u.occupation)}" placeholder="Например: Директор по развитию"></div>
-        <div class="field"><label for="pf-handle">🔗 Публичная ссылка (1 раз / 3 дня)</label><input type="text" id="pf-handle" maxlength="32" value="${esc(u.handle)}" oninput="const p=$('pf-handle-prev');if(p)p.textContent='rusport.org/people/'+(this.value.trim()||'...')"><div class="small"><code id="pf-handle-prev">rusport.org/people/${esc(u.handle)}</code></div></div>
+        <div class="field"><label for="pf-fn">Имя (1–40) *</label><input type="text" id="pf-fn" maxlength="40" value="${esc(u.firstName)}"></div>
+        <div class="field"><label for="pf-ln">Фамилия (1–40) *</label><input type="text" id="pf-ln" maxlength="40" value="${esc(u.lastName)}"></div>
+        <div class="field"><label for="pf-occ">Чем занимаетесь (1–120) *</label><input type="text" id="pf-occ" maxlength="120" value="${esc(u.occupation)}" placeholder="Например: Директор по развитию"></div>
+        <div class="field"><label for="pf-handle">Публичная ссылка (1 раз / 3 дня)</label><input type="text" id="pf-handle" maxlength="32" value="${esc(u.handle)}" oninput="const p=$('pf-handle-prev');if(p)p.textContent='rusport.org/people/'+(this.value.trim()||'...')"><div class="small"><code id="pf-handle-prev">rusport.org/people/${esc(u.handle)}</code></div></div>
       </div>
 
       <div class="field">
-        <label for="pf-about">📝 О себе (20–500 знаков) *</label>
+        <label for="pf-about">О себе (20–500 знаков) *</label>
         <textarea id="pf-about" maxlength="500" placeholder="Коротко о вашем опыте и задачах…" oninput="updateAboutCount(this)">${esc(u.about)}</textarea>
-        <div id="pf-about-cnt" class="small" style="${u.about.trim().length<20?"color:var(--warn)":""}">${u.about.trim().length<20?`⚠️ Сейчас ${u.about.trim().length} зн. — минимум 20 для завершения анкеты.`:`${u.about.length} / 500 знаков`}</div>
+        <div id="pf-about-cnt" class="small" style="${u.about.trim().length<20?"color:var(--warn)":""}">${u.about.trim().length<20?`Сейчас ${u.about.trim().length} зн. — минимум 20 для завершения анкеты.`:`${u.about.length} / 500 знаков`}</div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label for="pf-country">🌍 Страна</label>
+          <label for="pf-country">Страна</label>
           <select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
         </div>
         <div class="field">
-          <label>🏙️ Город и регион</label>
+          <label>Город и регион</label>
           <button type="button" class="btn btn-sm" style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('user')">${u.city?`${esc(u.city)} (${esc(u.region||"")})`:"Выбрать город из справочника…"}</button>
         </div>
       </div>
 
       <div class="card-soft">
-        <h3 style="margin-bottom:4px">📚 Профиль в отрасли</h3>
-        ${pickBlock("🏭","Отрасли и подсегменты","(до 3)",u.niches,"openNichesPicker('user')")}
-        ${pickBlock("🎯","Специализации","(до 6)",u.specs,"openSpecsPicker('user')")}
-        ${pickBlock("⚽","Виды спорта","(до 15)",u.sports,"openSportsPicker('user')")}
+        <h3 style="margin-bottom:4px">Профиль в отрасли</h3>
+        ${pickBlock("Отрасли и подсегменты","(до 3)",u.niches,"openNichesPicker('user')")}
+        ${pickBlock("Специализации","(до 6)",u.specs,"openSpecsPicker('user')")}
+        ${pickBlock("Виды спорта","(до 15)",u.sports,"openSportsPicker('user')")}
       </div>
 
-      <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">💾 Сохранить изменения</button></div>
+      <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
     </div>
 
     <div class="card stack-sm">
-      <div class="row"><h3>🪪 Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
+      <div class="row"><h3>Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
       <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
-      <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"✅ Одобрен":"На проверке"}</span></div>
-      <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"✅ Подтверждён":"Не подтверждён"}</span></div>
-      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.regPhone?"b-ok":"b-warn"}">${u.regPhone?"✅ Заполнен":"Не указан"}</span></div>
-      <button type="button" class="btn btn-sm" style="margin-top:6px;justify-content:center" onclick="goProfileTab('contacts')">⚙️ Контакты и видимость</button>
+      <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"Одобрен":"На проверке"}</span></div>
+      <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"Подтверждён":"Не подтверждён"}</span></div>
+      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.regPhone?"b-ok":"b-warn"}">${u.regPhone?"Заполнен":"Не указан"}</span></div>
+      <button type="button" class="btn btn-sm" style="margin-top:6px;justify-content:center" onclick="goProfileTab('contacts')">Контакты и видимость</button>
     </div>
   </div>`;
 }
 
 function renderProfileContacts(u) {
   const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
-  const generalContacts = [["phone","📱 Телефон","tel","+7 900 000-00-00"],["email","✉️ Email","email","name@company.ru"],["site","🔗 Сайт / портфолио","url","https://..."]];
+  const generalContacts = [["phone","Телефон","tel","+7 900 000-00-00"],["email","Email","email","name@company.ru"],["site","Сайт / портфолио","url","https://..."]];
   const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
-  const bList = [["companies","🏢 Связанные компании"],["projects","📁 Публичные проекты"],["materials","📰 Авторские материалы и новости"],["events","📅 События и выступления"],["reviews","⭐ Отзывы о профиле"],["auction","🎟️ Участие в аукционе (лоты-встречи)"]];
   return `
   <div class="stack">
     <div class="card stack-sm">
-      <div class="row"><h2>🔒 Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id}</span></div>
+      <div class="row"><h2>Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id}</span></div>
       <div class="grid-2">
         <div class="field">
-          <label for="ac-email">✉️ Email логина (только чтение)</label>
+          <label for="ac-email">Email логина (только чтение)</label>
           <input type="email" id="ac-email" value="${esc(u.loginEmail)}" disabled>
           <div class="small">Самостоятельная смена email сейчас не реализована — только через поддержку РСО.</div>
         </div>
         <div class="field">
-          <label for="ac-phone">📱 Телефон регистрации (обязателен) *</label>
+          <label for="ac-phone">Телефон регистрации (обязателен) *</label>
           <div class="flex" style="flex-wrap:nowrap">
             <input type="tel" id="ac-phone" value="${esc(u.regPhone)}" placeholder="+79XXXXXXXXX">
             <button type="button" class="btn btn-sm btn-primary" onclick="saveRegPhone()">Сохранить</button>
@@ -670,60 +668,60 @@ function renderProfileContacts(u) {
           <div class="small">Мобильный РФ (+79...), хранится без SMS-подтверждения.</div>
         </div>
       </div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("tg")}<div><b>Telegram</b><div class="small">Уведомления и бот-привязка (работает на платформе)</div></div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("tg")}<div><b>Telegram</b><div class="small">Уведомления и бот-привязка (работает на платформе)</div></div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"Подключён · Отвязать":"Привязать"}</button></div>
       <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход · OAuth 2.1 + PKCE</div></div></div><span class="badge">Скоро</span></div>
       <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход · OAuth 2.0</div></div></div><span class="badge">Скоро</span></div>
       <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления · MAX Bot API</div></div></div><span class="badge">Скоро</span></div>
     </div>
 
     <div class="card stack-sm">
-      <h2>📇 Общие контакты</h2>
+      <h2>Общие контакты</h2>
       <div class="table-wrap"><table><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
-        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
-      <h2>🌐 Соцсети и мессенджеры</h2>
+      <h2>Соцсети и мессенджеры</h2>
       <div class="table-wrap"><table><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
-        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}</b></div></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Соцсеть сохранена')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}</b></div></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Соцсеть сохранена')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
-      <h2>⚙️ Функционал платформы и права общения</h2>
-      <div class="table-wrap"><table><thead><tr><th>Возможность</th><th>Описание</th><th>Кто может</th></tr></thead><tbody>
-        <tr><td><b>💬 Личные сообщения</b></td><td class="small">Кнопка «Написать» и доступ в чат</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
-        <tr><td><b>👥 Приглашения в компании</b></td><td class="small">Кто может звать вас в команду</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
-        <tr><td><b>⭐ Отзывы о профиле</b></td><td class="small">Кто может оставить отзыв</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
+      <div class="row"><h2>Функционал платформы и права общения</h2><span class="small">Гостям до входа недоступно</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Возможность</th><th>Как сейчас на платформе</th><th>Кто может</th></tr></thead><tbody>
+        <tr><td><b>Личные сообщения</b></td><td class="small">Только после входа (чаты B2B)</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
+        <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
+        <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
-    </div>
-
-    <div class="card stack-sm">
-      <h2>👁️ Видимость разделов на странице</h2>
-      ${bList.map(([k,l])=>`<div class="switch-row"><span>${l}</span>${sel(DICTS.visContact, u.privacy.blocks[k]||"PUBLIC", `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
     </div>
   </div>`;
 }
 
 function renderProfileSecurity(u) {
+  const ch = u.channels;
+  const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
   return `
   <div class="grid-2">
     <div class="card stack-sm">
-      <h2>🔐 Вход и защита</h2>
-      <div class="switch-row"><span>🔑 Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
-      <div class="switch-row"><div><b>📧 Код из почты при входе</b><div class="small">Запрашивается автоматически, отключить нельзя</div></div><span class="badge b-ok">✅ Всегда включён</span></div>
-      <h3 style="margin-top:8px">💻 Активные сессии</h3>
+      <h2>Вход и защита</h2>
+      <div class="switch-row"><span>Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
+      <div class="switch-row"><div><b>Код из почты при входе</b><div class="small">Запрашивается автоматически, отключить нельзя</div></div><span class="badge b-ok">Всегда включён</span></div>
+      <h3 style="margin-top:8px">Активные сессии</h3>
       ${u.sessions.map(s=>`<div class="card-soft row"><span class="small"><b>${esc(s.dev)}</b> · ${esc(s.loc)} · ${esc(s.at)}</span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button type="button" class="btn btn-sm btn-red" onclick="S.user.sessions=S.user.sessions.filter(x=>x.id!=='${s.id}');render();toast('Сессия завершена')">Завершить</button>`}</div>`).join("")}
     </div>
     <div class="card stack-sm">
-      <h2>🔔 Уведомления и поддержка</h2>
-      <div class="switch-row"><span>🔒 Сервисные уведомления (сайт и почта)</span><span class="badge b-ok">Всегда</span></div>
-      <div class="switch-row"><span>🤖 Пересылка в Telegram</span>${u.channels.telegramBot?`<span class="badge b-ok">Бот подключён</span>`:`<button type="button" class="btn btn-sm" onclick="goProfileTab('contacts')">Привязать</button>`}</div>
-      <div class="switch-row"><span>📬 Согласие на рассылки</span><span class="badge ${u.channels.digest?"b-ok":""}">${u.channels.digest?"Дано при регистрации":"Не дано"}</span></div>
-      <div class="switch-row"><span>✅ Согласие с правилами и ПДн</span><span class="badge b-ok">🔒 Дано</span></div>
-      <div class="notice notice-info" style="margin-top:4px">Детальная настройка уведомлений по событиям и удаление аккаунта пока не реализованы в кабинете.</div>
-      <div class="flex"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">🐞 Сообщить об ошибке</button></div>
+      <h2>Уведомления и поддержка</h2>
+      <div class="switch-row"><div><b>Сервисные уведомления</b><div class="small">Коды входа, безопасность, модерация</div></div><span class="badge b-ok">Всегда</span></div>
+      <div class="switch-row"><div><b>Частота писем</b><div class="small">Поле заложено в базе (INSTANT / DAILY / OFF)</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
+      <div class="switch-row"><span>Пересылка в Telegram</span>${ch.telegramBot?`<input type="checkbox" ${ch.msgTg?"checked":""} onchange="S.user.channels.msgTg=this.checked;toast('Пересылка в Telegram обновлена')">`:`<button type="button" class="btn btn-sm" onclick="goProfileTab('contacts')">Привязать бота</button>`}</div>
+      <div class="switch-row"><span>Личные сообщения</span><input type="checkbox" ${ch.notifyMsg?"checked":""} onchange="S.user.channels.notifyMsg=this.checked;toast('Настройка сохранена')"></div>
+      <div class="switch-row"><span>Приглашения и запросы в компании</span><input type="checkbox" ${ch.notifyTeam?"checked":""} onchange="S.user.channels.notifyTeam=this.checked;toast('Настройка сохранена')"></div>
+      <div class="switch-row"><span>Отзывы о профиле</span><input type="checkbox" ${ch.notifyReviews?"checked":""} onchange="S.user.channels.notifyReviews=this.checked;toast('Настройка сохранена')"></div>
+      <div class="switch-row"><span>Новости, события и рассылки</span><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
+      <div class="switch-row"><span>Согласие с правилами и ПДн</span><span class="badge b-ok">Дано</span></div>
+      <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
   </div>`;
 }
@@ -733,7 +731,7 @@ function renderProfileTalent(u) {
   return `
   <div class="card stack">
     <div class="row">
-      <h2>⭐ Профиль эксперта / таланта</h2>
+      <h2>Профиль эксперта / таланта</h2>
       <label class="flex"><b>${t.enabled?"Включено":"Выключено"}</b><input type="checkbox" ${t.enabled?"checked":""} onchange="S.user.talent.enabled=this.checked;render()"></label>
     </div>
     ${!t.enabled ? `<div class="notice-info notice">Включите, если вы спортсмен, блогер или спортивный комментатор. Второй аккаунт не нужен; пол, отчество и дата рождения не требуются.</div>` : `
@@ -742,10 +740,10 @@ function renderProfileTalent(u) {
         <div class="field"><label>Стоимость от, ₽</label><input type="number" value="${esc(t.priceFrom)}" placeholder="45000" onchange="S.user.talent.priceFrom=this.value"></div>
       </div>
       <div class="pick-group" style="border:0;padding:4px 0">
-        <div class="pick-head"><b>⚽ Виды спорта блока</b><button type="button" class="pick-link" onclick="openSportsPicker('talent')">${t.sports.length?"Изменить ›":"+ Выбрать"}</button></div>
+        <div class="pick-head"><b>Виды спорта блока</b><button type="button" class="pick-link" onclick="openSportsPicker('talent')">${t.sports.length?"Изменить ›":"+ Выбрать"}</button></div>
         ${chipSummary(t.sports,"Не выбраны",10)}
       </div>
-      <div class="field"><label>🏆 Достижения и опыт</label><textarea placeholder="Достижения, аудитория, площадки…" onchange="S.user.talent.achievements=this.value">${esc(t.achievements)}</textarea></div>
+      <div class="field"><label>Достижения и опыт</label><textarea placeholder="Достижения, аудитория, площадки…" onchange="S.user.talent.achievements=this.value">${esc(t.achievements)}</textarea></div>
       <div class="row"><label class="flex"><input type="checkbox" ${t.barter?"checked":""} onchange="S.user.talent.barter=this.checked"> Готов к бартеру</label><label class="flex"><input type="checkbox" ${t.published?"checked":""} onchange="S.user.talent.published=this.checked;toast(this.checked?'Блок опубликован':'Блок скрыт')"> <b>Опубликовать на полной странице</b></label></div>
     `}
   </div>`;
@@ -1130,7 +1128,7 @@ function renderRegisterFlow() {
       <div class="flex"><button type="button" class="btn" onclick="S.regStep=2;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="S.regStep=4;render()">Далее →</button><button type="button" class="btn btn-sm" onclick="finishRegistration(false)">Заполню позже</button></div>
     ` : `
       <h2>Шаг 3 из 3. Видимость и старт</h2>
-      <div class="field"><label>Кто видит страницу вашего профиля</label><select onchange="S.regDraft.vis=this.value">${DICTS.visProfile.map(([k,l])=>`<option value="${k}" ${d.vis===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="notice notice-info">После завершения регистрации контакты по умолчанию скрыты — настроить их можно во вкладке «Контакты и видимость».</div>
       <div class="notice-info notice">Новые публичные контакты по умолчанию скрыты (<b>Никому</b>). Открыть их и настроить права на сообщения можно в «Личные данные → Контакты и видимость».</div>
       <div class="flex">
         <button type="button" class="btn" onclick="S.regStep=3;render()">← Назад</button>
