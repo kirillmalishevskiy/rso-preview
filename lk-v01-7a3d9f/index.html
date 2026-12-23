@@ -234,18 +234,25 @@ const DICTS = {
   sportOrgTypes: new Set(["Федерация","Региональная федерация","Клуб","Лига"]),
   ages: ["Стартап (0–3)","Молодая (3–5)","5+ лет"],
   sizes: ["1–10","11–50","51–200","201–500","501–1000","более 1000"],
+  countries: [
+    "Россия","Беларусь","Казахстан","Азербайджан","Армения","Грузия",
+    "Китай","Кыргызстан","ОАЭ","Пакистан","Саудовская Аравия","Сербия",
+    "Туркменистан","Турция","Узбекистан","Другая страна"
+  ],
   cities: [
-    {city:"Москва",region:"г. Москва"},{city:"Санкт-Петербург",region:"г. Санкт-Петербург"},
-    {city:"Казань",region:"Республика Татарстан"},{city:"Екатеринбург",region:"Свердловская область"},
-    {city:"Новосибирск",region:"Новосибирская область"},{city:"Краснодар",region:"Краснодарский край"},
-    {city:"Сочи",region:"Краснодарский край"},{city:"Нижний Новгород",region:"Нижегородская область"},
-    {city:"Самара",region:"Самарская область"},{city:"Ростов-на-Дону",region:"Ростовская область"},
-    {city:"Уфа",region:"Республика Башкортостан"},{city:"Челябинск",region:"Челябинская область"},
-    {city:"Пермь",region:"Пермский край"},{city:"Воронеж",region:"Воронежская область"},
-    {city:"Волгоград",region:"Волгоградская область"},{city:"Красноярск",region:"Красноярский край"},
-    {city:"Тюмень",region:"Тюменская область"},{city:"Калининград",region:"Калининградская область"},
-    {city:"Владивосток",region:"Приморский край"},{city:"Минск (BY)",region:"Беларусь"},
-    {city:"Алматы (KZ)",region:"Казахстан"},{city:"Астана (KZ)",region:"Казахстан"}
+    {city:"Москва",region:"г. Москва",country:"Россия"},{city:"Санкт-Петербург",region:"г. Санкт-Петербург",country:"Россия"},
+    {city:"Казань",region:"Республика Татарстан",country:"Россия"},{city:"Екатеринбург",region:"Свердловская область",country:"Россия"},
+    {city:"Новосибирск",region:"Новосибирская область",country:"Россия"},{city:"Краснодар",region:"Краснодарский край",country:"Россия"},
+    {city:"Сочи",region:"Краснодарский край",country:"Россия"},{city:"Нижний Новгород",region:"Нижегородская область",country:"Россия"},
+    {city:"Самара",region:"Самарская область",country:"Россия"},{city:"Ростов-на-Дону",region:"Ростовская область",country:"Россия"},
+    {city:"Уфа",region:"Республика Башкортостан",country:"Россия"},{city:"Челябинск",region:"Челябинская область",country:"Россия"},
+    {city:"Пермь",region:"Пермский край",country:"Россия"},{city:"Воронеж",region:"Воронежская область",country:"Россия"},
+    {city:"Волгоград",region:"Волгоградская область",country:"Россия"},{city:"Красноярск",region:"Красноярский край",country:"Россия"},
+    {city:"Тюмень",region:"Тюменская область",country:"Россия"},{city:"Калининград",region:"Калининградская область",country:"Россия"},
+    {city:"Владивосток",region:"Приморский край",country:"Россия"},{city:"Минск",region:"г. Минск",country:"Беларусь"},
+    {city:"Алматы",region:"г. Алматы",country:"Казахстан"},{city:"Астана",region:"г. Астана",country:"Казахстан"},
+    {city:"Баку",region:"г. Баку",country:"Азербайджан"},{city:"Ереван",region:"г. Ереван",country:"Армения"},
+    {city:"Тбилиси",region:"г. Тбилиси",country:"Грузия"},{city:"Ташкент",region:"г. Ташкент",country:"Узбекистан"}
   ],
   visProfile: [["PUBLIC","Всем"],["AUTH","После входа"],["HIDDEN","Скрыт (404)"]],
   visContact: [["NONE","Никому"],["AUTH","После входа"],["PUBLIC","Всем"]],
@@ -272,7 +279,8 @@ function makeState() {
       loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
       occupation:"Директор по развитию спортивной арены",
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
-      city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
+      country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
+      rsoMember:true, catalogVerified:true, platformRole:"Участник",
       niches:["Управление и обслуживание объектов","Маркетинг и спонсорство"],
       specs:["Менеджмент и управление","Спонсорство"],
       sports:["Футбол","Хоккей","Падел"],
@@ -283,7 +291,7 @@ function makeState() {
         messages:"AUTH", invites:"RSO", reviews:"AUTH",
         blocks:{ companies:"PUBLIC", projects:"PUBLIC", materials:"PUBLIC", events:"AUTH" }
       },
-      channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkBot:false, maxBot:false, digest:true, bizAlerts:true, svcAlerts:true, twoFA:true },
+      channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, vkBot:false, maxBot:false, digest:true, bizAlerts:true, svcAlerts:true, msgTg:true, newsAlerts:true, eventAlerts:true, orderAlerts:false, twoFA:true },
       talent:{ enabled:false, kind:"Комментатор", sports:["Футбол"], achievements:"", formats:["Экспертные комментарии","Участие в форумах"], priceFrom:"", barter:false, limits:["Казино"], published:false },
       materials:[{title:"Как заполнить арену на 80% в межсезонье",type:"Новость · Автор",date:"18.12.2026"}],
       events:[{title:"Форум спортивных арен 2027",role:"Спикер",date:"14.02.2027"}],
@@ -399,16 +407,23 @@ function checkPhone(v) { const d=String(v||"").replace(/\D/g,""); return d.lengt
 
 function calcUserProfile(u) {
   const checks = [
-    {ok:u.emailVerified, pts:15, lbl:"Подтвердить email", act:"goProfileTab('contacts')"},
-    {ok:!!u.regPhone, pts:10, lbl:"Телефон", act:"goProfileTab('contacts')"},
-    {ok:!!u.occupation && u.about.length>=20, pts:20, lbl:"О себе (от 20 зн.)", act:"openEditBasic('about')"},
+    {ok:u.emailVerified, pts:10, lbl:"Подтвердить email", act:"goProfileTab('contacts')"},
+    {ok:!!u.regPhone, pts:10, lbl:"Телефон регистрации", act:"goProfileTab('contacts')"},
+    {ok:!!u.firstName&&!!u.lastName, pts:10, lbl:"Имя и фамилия", act:"focusProfileField('pf-fn')"},
+    {ok:!!u.occupation && u.about.length>=20, pts:15, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
+    {ok:!!u.country, pts:5, lbl:"Страна", act:"focusProfileField('pf-country')"},
     {ok:!!u.city, pts:10, lbl:"Город", act:"openCityPicker('user')"},
     {ok:u.niches.length>0, pts:15, lbl:"Отрасли / ниши", act:"openNichesPicker('user')"},
-    {ok:u.specs.length>0, pts:15, lbl:"Специализации", act:"openSpecsPicker('user')"},
-    {ok:u.sports.length>0, pts:15, lbl:"Виды спорта", act:"openSportsPicker('user')"}
+    {ok:u.specs.length>0, pts:10, lbl:"Специализации", act:"openSpecsPicker('user')"},
+    {ok:u.sports.length>0, pts:10, lbl:"Виды спорта", act:"openSportsPicker('user')"},
+    {ok:!!(u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site), pts:5, lbl:"Публичный контакт", act:"goProfileTab('contacts')"}
   ];
   const pct = checks.reduce((s,c)=>s+(c.ok?c.pts:0),0);
   return { pct, missing: checks.filter(c=>!c.ok) };
+}
+function focusProfileField(id) {
+  S.page="profile"; S.profileTab="main"; render();
+  setTimeout(()=>{ const el=$(id); if(el){ el.focus(); el.scrollIntoView({behavior:"smooth",block:"center"}); } }, 40);
 }
 function calcOrgPct(o) {
   let s=0; if(o.name) s+=10; if(o.desc&&o.desc.length>=30) s+=15; if(o.shortSummary) s+=10;
@@ -447,16 +462,18 @@ function openCityPicker(target) {
 }
 function renderCityPicker() {
   const q = (window._pkQ||"").toLowerCase();
-  const list = DICTS.cities.filter(c => (c.city+" "+c.region).toLowerCase().includes(q));
-  openM("Выбор города и региона", `<div class="stack-sm">
+  const obj = getTargetObj(window._pkTarget);
+  const ctry = obj.country || "";
+  const list = DICTS.cities.filter(c => (!ctry || c.country === ctry || ctry === "Другая страна") && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
+  openM(`🏙️ Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
     <input type="text" placeholder="Поиск города или региона…" value="${esc(window._pkQ||"")}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._pkQ=this.value;renderCityPicker()">
     <div style="max-height:52vh;overflow:auto;display:grid;gap:6px">
-      ${list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}')"><span><b>${esc(c.city)}</b></span><span class="small">${esc(c.region)}</span></button>`).join("")||`<div class="small">Ничего не найдено</div>`}
+      ${list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span><b>${esc(c.city)}</b></span><span class="small">${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">Для выбранной страны нет городов в списке — смените страну или уточните запрос.</div>`}
     </div>
   </div>`);
 }
-function applyCity(city, region) {
-  const o = getTargetObj(window._pkTarget); o.city=city; o.region=region;
+function applyCity(city, region, country) {
+  const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=country;
   closeModal(); render(); toast(`Выбран город: ${city}`);
 }
 function openMultiPicker(target, field, title, groups, maxCount) {
@@ -496,10 +513,10 @@ function renderProfilePage() {
   const u = S.user;
   const { pct, missing } = calcUserProfile(u);
   const tabs = [
-    ["main","Мои данные"],
-    ["contacts","Контакты и видимость"],
-    ["talent", u.talent.enabled ? "Эксперт / талант ✓" : "Эксперт / талант"],
-    ["security","Безопасность и уведомления"]
+    ["main","👤 Мои данные"],
+    ["contacts","📞 Контакты и видимость"],
+    ["talent", u.talent.enabled ? "⭐ Эксперт / талант ✓" : "⭐ Эксперт / талант"],
+    ["security","🔒 Безопасность"]
   ];
   let body = "";
   if (S.profileTab === "main") body = renderProfileMain(u);
@@ -509,19 +526,17 @@ function renderProfilePage() {
 
   return `
   <div class="row">
-    <div>
-      <h1>Личные <span>данные</span></h1>
-      <div class="muted">Единый экран просмотра и правки: основное — сразу в таблице, справочники — в поп-апах, остальное — по вкладкам.</div>
-    </div>
-    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Открыть полную страницу ↗</button>
+    <h1>Личные <span>данные</span></h1>
+    <button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">🌐 Полная страница профиля ↗</button>
   </div>
 
   <div class="card stack-sm" style="padding:14px 16px">
     <div class="row">
-      <div class="flex"><b style="font-size:14px">Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
-      ${missing.length ? `<div class="flex">${missing.slice(0,3).map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">+ ${esc(m.lbl)}</button>`).join("")}${missing.length>3?`<span class="small">и ещё ${missing.length-3}</span>`:""}</div>` : `<span class="badge b-ok">Профиль полностью заполнен</span>`}
+      <div class="flex"><b>📊 Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
+      ${missing.length ? `<span class="small">Осталось заполнить: <b>${missing.length}</b></span>` : `<span class="badge b-ok">✅ Профиль заполнен на 100%</span>`}
     </div>
     <div class="bar"><i style="width:${pct}%"></i></div>
+    ${missing.length ? `<div class="flex" style="gap:6px">${missing.map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">→ ${esc(m.lbl)}</button>`).join("")}</div>` : ""}
   </div>
 
   <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.profileTab===k?"active":""}" onclick="goProfileTab('${k}')">${l}</button>`).join("")}</div>
@@ -530,71 +545,113 @@ function renderProfilePage() {
 
 function renderProfileMain(u) {
   const prim = S.orgs.find(o=>o.role && o.isPrimary);
-  const visBadge = k => `<span class="badge">${esc(DICTS.visLabels[k]||k)}</span>`;
   return `
-  <div class="card stack">
-    <div class="row">
-      <div class="flex">
-        <div class="avatar xl">${esc(initials(u))}</div>
-        <div class="stack-sm" style="gap:3px">
-          <div class="flex"><h2 style="font-size:20px">${esc(fullName(u))}</h2><span class="badge ${u.privacy.profile==="HIDDEN"?"b-err":u.privacy.profile==="AUTH"?"b-warn":"b-ok"}">${esc(DICTS.visLabels[u.privacy.profile])}</span></div>
-          <div class="muted">${esc(u.occupation||"Чем занимаетесь — не указано")}</div>
-          <div class="small">${esc(u.city||"Город не указан")} · ${esc(u.region||"")} ${prim?`· Основная компания: <a onclick="openOrgCard(${prim.id})">${esc(prim.name)}</a>`:""}</div>
+  <div class="grid-main">
+    <div class="card stack">
+      <div class="row">
+        <div class="flex">
+          <div class="avatar xl">${esc(initials(u))}</div>
+          <div class="stack-sm" style="gap:3px">
+            <h2 style="font-size:19px">${esc(fullName(u))}</h2>
+            <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")} ${u.region?`(${esc(u.region)})`:""}</div>
+            <div class="chip-list">
+              <span class="badge ${u.privacy.profile==="HIDDEN"?"b-err":u.privacy.profile==="AUTH"?"b-warn":"b-ok"}">${u.privacy.profile==="HIDDEN"?"🚫 Скрыт":u.privacy.profile==="AUTH"?"🔐 После входа":"🌍 Виден всем"}</span>
+              ${prim?`<span class="badge b-info">🏢 ${esc(prim.name)}</span>`:""}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="toast('Загрузка фото: JPG/PNG/WebP до 5 МБ → 256×256')">📷 Фото</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label for="pf-fn">✏️ Имя (1–40) *</label><input type="text" id="pf-fn" maxlength="40" value="${esc(u.firstName)}"></div>
+        <div class="field"><label for="pf-ln">✏️ Фамилия (1–40) *</label><input type="text" id="pf-ln" maxlength="40" value="${esc(u.lastName)}"></div>
+        <div class="field"><label for="pf-occ">✏️ Чем занимаетесь (1–120) *</label><input type="text" id="pf-occ" maxlength="120" value="${esc(u.occupation)}" placeholder="Например: Директор по развитию"></div>
+        <div class="field"><label for="pf-handle">🔗 Публичная ссылка (1 раз / 3 дня)</label><input type="text" id="pf-handle" maxlength="32" value="${esc(u.handle)}"><div class="small"><code>rusport.org/people/${esc(u.handle)}</code></div></div>
+      </div>
+
+      <div class="field">
+        <label for="pf-about">📝 О себе (20–500 знаков) *</label>
+        <textarea id="pf-about" maxlength="500" placeholder="Коротко о вашем опыте и задачах…">${esc(u.about)}</textarea>
+        ${u.about.trim().length<20?`<div class="small" style="color:var(--warn)">⚠️ Сейчас ${u.about.trim().length} зн. — если сохранить короче 20, снова откроется анкета «Добро пожаловать» (D03).</div>`:`<div class="small">${u.about.length} / 500 знаков</div>`}
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pf-country">🌍 Страна</label>
+          <select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+        </div>
+        <div class="field">
+          <label>🏙️ Город и регион</label>
+          <button type="button" class="btn btn-sm" style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('user')">${u.city?`${esc(u.city)} (${esc(u.region||"")})`:"Выбрать город из справочника…"}</button>
         </div>
       </div>
-      <div class="flex">
-        <button type="button" class="btn btn-sm" onclick="openEditBasic('fio')">Изменить фото / ФИО</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="openEditBasic('about')">Править «О себе»</button>
+
+      <div class="card-soft stack-sm">
+        <div class="row"><h3>📚 Отраслевые справочники (выбор через поп-ап с поиском)</h3><span class="small">✏️ Меняете сами</span></div>
+        <div class="switch-row">
+          <div><b>🏭 Отрасли / ниши</b> <span class="small">(до 3)</span><div style="margin-top:4px">${chipSummary(u.niches,"Не выбраны",3)}</div></div>
+          <button type="button" class="btn btn-sm" onclick="openNichesPicker('user')">Выбрать</button>
+        </div>
+        <div class="switch-row">
+          <div><b>🎯 Специализации</b><div style="margin-top:4px">${chipSummary(u.specs,"Не выбраны",5)}</div></div>
+          <button type="button" class="btn btn-sm" onclick="openSpecsPicker('user')">Выбрать</button>
+        </div>
+        <div class="switch-row">
+          <div><b>⚽ Виды спорта</b><div style="margin-top:4px">${chipSummary(u.sports,"Не выбраны",5)}</div></div>
+          <button type="button" class="btn btn-sm" onclick="openSportsPicker('user')">Выбрать</button>
+        </div>
       </div>
+
+      <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">💾 Сохранить изменения</button></div>
     </div>
 
-    <table class="kv-table">
-      <tbody>
-        <tr><td class="kv-k">Имя и фамилия</td><td class="kv-v"><b>${esc(fullName(u))}</b></td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openEditBasic('fio')">Изменить</button></td></tr>
-        <tr><td class="kv-k">Чем занимаетесь</td><td class="kv-v">${esc(u.occupation||"—")}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openEditBasic('occ')">Изменить</button></td></tr>
-        <tr><td class="kv-k">О себе</td><td class="kv-v">${esc(u.about||"—")}${u.about.length<20?` <span class="badge b-warn">меньше 20 зн.</span>`:""}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openEditBasic('about')">Изменить</button></td></tr>
-        <tr><td class="kv-k">Город и регион</td><td class="kv-v">${esc(u.city||"—")} <span class="small">(${esc(u.region||"авто по городу")})</span></td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openCityPicker('user')">Выбрать</button></td></tr>
-        <tr><td class="kv-k">Отрасли / ниши (до 3)</td><td class="kv-v">${chipSummary(u.niches,"Не выбраны",3)}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openNichesPicker('user')">Справочник</button></td></tr>
-        <tr><td class="kv-k">Специализации</td><td class="kv-v">${chipSummary(u.specs,"Не выбраны",5)}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openSpecsPicker('user')">Справочник</button></td></tr>
-        <tr><td class="kv-k">Виды спорта</td><td class="kv-v">${chipSummary(u.sports,"Не выбраны",5)}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openSportsPicker('user')">Справочник</button></td></tr>
-        <tr><td class="kv-k">Публичная ссылка (handle)</td><td class="kv-v"><span class="num"><code>rusport.org/people/${esc(u.handle)}</code></span> ${u.privacy.noIndex?`<span class="badge b-warn">noindex</span>`:`<span class="badge b-ok">в поиске</span>`}</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="openEditBasic('handle')">Изменить</button></td></tr>
-        <tr><td class="kv-k">Показ в каталоге и сообщения</td><td class="kv-v">Профиль: ${visBadge(u.privacy.profile)} · Сообщения: ${visBadge(u.privacy.messages)} · Контакты настраиваются отдельно</td><td class="kv-a"><button type="button" class="btn btn-sm" onclick="goProfileTab('contacts')">Настроить</button></td></tr>
-      </tbody>
-    </table>
-    <div class="small">Длинные справочники (18 ниш × 2 уровня, 34 специализации, 72 вида спорта) вынесены в поп-апы с поиском — на странице только выбранные метки.</div>
+    <div class="card stack-sm">
+      <h3>🔒 На что пользователь НЕ влияет напрямую</h3>
+      <div class="switch-row"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
+      <div class="switch-row"><span class="small">Членство в РСО</span><span class="badge ${u.rsoMember?"b-navy":""}">${u.rsoMember?"✅ Член РСО":"Нет (выдаёт РСО)"}</span></div>
+      <div class="switch-row"><span class="small">В каталоге «Люди»</span><span class="badge ${u.catalogVerified?"b-ok":""}">${u.catalogVerified?"✅ Одобрен":"На проверке"}</span></div>
+      <div class="switch-row"><span class="small">Email логина</span><span class="badge">🔒 ${u.emailVerified?"Подтверждён":"Не подтв."}</span></div>
+      <div class="switch-row"><span class="small">Телефон входа</span><span class="badge">🔒 Обязателен</span></div>
+      <div class="small" style="margin-top:4px">✏️ Имя, фото, описание, страна, город, ниши, специализации, спорт, публичные контакты и настройки видимости вы редактируете сами.</div>
+      <div class="small">🔒 Роль, членство РСО, допуск в каталог, смена email логина и снятие блокировки меняются только через РСО / подтверждение.</div>
+    </div>
   </div>`;
 }
 
 function renderProfileContacts(u) {
   const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
-  const cList = [["phone","Телефон","tel"],["email","Email","email"],["telegram","Telegram (@ник)","text"],["vk","ВКонтакте (URL)","url"],["max","MAX (@ник)","text"],["site","Сайт / портфолио","url"]];
-  const bList = [["companies","Связанные компании"],["projects","Публичные проекты"],["materials","Авторские материалы"],["events","События и выступления"]];
+  const cList = [["phone","📱 Телефон","tel"],["email","✉️ Email","email"],["telegram","💬 Telegram (@ник)","text"],["vk","🌐 ВКонтакте (URL)","url"],["max","💬 MAX (@ник)","text"],["site","🔗 Сайт / портфолио","url"]];
+  const bList = [["companies","🏢 Связанные компании"],["projects","📁 Публичные проекты"],["materials","📰 Авторские материалы"],["events","📅 События и выступления"]];
   return `
   <div class="stack">
     <div class="card stack-sm">
-      <h2>1. Данные аккаунта (всегда закрыто, не публикуется)</h2>
-      <div class="grid-3">
-        <div class="field"><label>Email логина (только чтение)</label><input type="email" value="${esc(u.loginEmail)}" disabled></div>
-        <div class="field"><label>Телефон регистрации (обязателен по D03)</label><input type="tel" value="${esc(u.regPhone)}" disabled></div>
-        <div class="card-soft row"><div><b>Telegram-бот</b><div class="small">${u.channels.telegramBot?"Подключён для кодов и алертов":"Не подключён"}</div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"Отвязать":"Привязать"}</button></div>
+      <h2>🔒 Аккаунт и каналы входа (не публикуются)</h2>
+      <div class="grid-2">
+        <div class="field"><label>✉️ Email логина (только чтение)</label><input type="email" value="${esc(u.loginEmail)}" disabled></div>
+        <div class="field"><label>📱 Телефон регистрации (обязателен)</label><input type="tel" value="${esc(u.regPhone)}" disabled></div>
       </div>
-      <div class="small">Привязка бота уведомлений <b>не</b> делает контакт публичным и <b>не</b> заменяет проверку личности. VK- и MAX-боты — в архитектуре.</div>
+      <div class="switch-row"><span><b>🤖 Telegram</b> (коды входа и алерты)</span><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><span><b>🌐 ВКонтакте ID</b> (быстрый вход)</span><button type="button" class="btn btn-sm" onclick="S.user.channels.vkOauth=!S.user.channels.vkOauth;render();toast(S.user.channels.vkOauth?'ВКонтакте привязан':'ВКонтакте отвязан')">${u.channels.vkOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><span><b>🆔 Яндекс ID</b> (быстрый вход)</span><button type="button" class="btn btn-sm" onclick="S.user.channels.yaOauth=!S.user.channels.yaOauth;render();toast(S.user.channels.yaOauth?'Яндекс ID привязан':'Яндекс ID отвязан')">${u.channels.yaOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><span><b>💬 MAX</b> (уведомления и вход)</span><span class="badge">Скоро</span></div>
+      <div class="small">Бот/OAuth ≠ публичный контакт и ≠ проверка личности.</div>
     </div>
     <div class="card stack-sm">
-      <h2>2. Публичные контакты и права общения (без «обмена визитками»)</h2>
+      <h2>✏️ Публичные контакты и права общения</h2>
       <div class="table-wrap"><table><thead><tr><th>Канал / Настройка</th><th>Значение</th><th>Кто видит / может</th></tr></thead><tbody>
         ${cList.map(([k,l,tp])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="Не заполнено" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
-        <tr><td><b>Личные сообщения («Написать»)</b></td><td class="small">Управляет кнопкой связи и доступом в чат</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
-        <tr><td><b>Приглашения в компании</b></td><td class="small">Кто может звать вас в команду</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
-        <tr><td><b>Отзывы о профиле</b></td><td class="small">Защита от нежелательных отзывов</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
+        <tr><td><b>💬 Личные сообщения («Написать»)</b></td><td class="small">Кнопка связи и доступ в чат</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
+        <tr><td><b>👥 Приглашения в компании</b></td><td class="small">Кто может звать вас в команду</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
+        <tr><td><b>⭐ Отзывы о профиле</b></td><td class="small">Кто может оставить отзыв</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
     </div>
     <div class="card stack-sm">
-      <h2>3. Профиль целиком, индексация и разделы</h2>
+      <h2>👁️ Профиль целиком, индексация и разделы</h2>
       <div class="switch-row"><span><b>Страница профиля</b> (Скрыт = 404 даже по прямой ссылке)</span>${sel(DICTS.visProfile, u.privacy.profile, `S.user.privacy.profile=this.value;render()`)}</div>
       <div class="switch-row"><span><b>Показывать в каталоге и поиске</b></span><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;render()"></div>
-      <div class="switch-row"><span><b>Запретить индексацию поисковиками (noindex)</b></span><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;render()"></div>
-      ${bList.map(([k,l])=>`<div class="switch-row"><span>Раздел «${l}»</span>${sel(DICTS.visContact, u.privacy.blocks[k], `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
+      <div class="switch-row"><span><b>Запретить индексацию (noindex)</b></span><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;render()"></div>
+      ${bList.map(([k,l])=>`<div class="switch-row"><span>${l}</span>${sel(DICTS.visContact, u.privacy.blocks[k], `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
     </div>
   </div>`;
 }
@@ -604,16 +661,16 @@ function renderProfileTalent(u) {
   return `
   <div class="card stack">
     <div class="row">
-      <div><h2>Профиль эксперта / таланта</h2><div class="muted">Вынесено в отдельную вкладку, чтобы не занимать место у большинства пользователей.</div></div>
+      <h2>⭐ Профиль эксперта / таланта</h2>
       <label class="flex"><b>${t.enabled?"Включено":"Выключено"}</b><input type="checkbox" ${t.enabled?"checked":""} onchange="S.user.talent.enabled=this.checked;render()"></label>
     </div>
-    ${!t.enabled ? `<div class="notice-info notice">Если вы спортсмен, блогер или спортивный комментатор — включите этот блок. Создавать второй аккаунт не нужно. Пол, отчество и дата рождения не требуются.</div>` : `
+    ${!t.enabled ? `<div class="notice-info notice">Включите, если вы спортсмен, блогер или спортивный комментатор. Второй аккаунт не нужен; пол, отчество и дата рождения не требуются.</div>` : `
       <div class="grid-2">
         <div class="field"><label>Кто вы</label><select onchange="S.user.talent.kind=this.value">${["Спортсмен","Блогер","Комментатор"].map(k=>`<option ${t.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
         <div class="field"><label>Стоимость от, ₽</label><input type="number" value="${esc(t.priceFrom)}" placeholder="45000" onchange="S.user.talent.priceFrom=this.value"></div>
       </div>
-      <div class="row card-soft"><div><b>Виды спорта блока</b><div style="margin-top:4px">${chipSummary(t.sports,"Не выбраны",6)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('talent')">Выбрать</button></div>
-      <div class="field"><label>Достижения и опыт</label><textarea placeholder="Опишите достижения, аудиторию, площадки…" onchange="S.user.talent.achievements=this.value">${esc(t.achievements)}</textarea></div>
+      <div class="row card-soft"><div><b>⚽ Виды спорта блока</b><div style="margin-top:4px">${chipSummary(t.sports,"Не выбраны",6)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('talent')">Выбрать</button></div>
+      <div class="field"><label>🏆 Достижения и опыт</label><textarea placeholder="Достижения, аудитория, площадки…" onchange="S.user.talent.achievements=this.value">${esc(t.achievements)}</textarea></div>
       <div class="row"><label class="flex"><input type="checkbox" ${t.barter?"checked":""} onchange="S.user.talent.barter=this.checked"> Готов к бартеру</label><label class="flex"><input type="checkbox" ${t.published?"checked":""} onchange="S.user.talent.published=this.checked;toast(this.checked?'Блок опубликован':'Блок скрыт')"> <b>Опубликовать на полной странице</b></label></div>
     `}
   </div>`;
@@ -623,19 +680,24 @@ function renderProfileSecurity(u) {
   return `
   <div class="grid-2">
     <div class="card stack-sm">
-      <h2>Вход и защита</h2>
-      <div class="switch-row"><span>Пароль (от 10 знаков, буквы и цифры)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
-      <div class="switch-row"><span>Код из почты при входе (2FA)</span><input type="checkbox" ${u.channels.twoFA?"checked":""} onchange="S.user.channels.twoFA=this.checked;toast('Настройка 2FA обновлена')"></div>
-      <h3 style="margin-top:8px">Активные сессии</h3>
+      <h2>🔐 Вход и защита</h2>
+      <div class="switch-row"><span>🔑 Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
+      <div class="switch-row"><span>🛡️ Код из почты при входе (2FA)</span><input type="checkbox" ${u.channels.twoFA?"checked":""} onchange="S.user.channels.twoFA=this.checked;toast('Настройка 2FA обновлена')"></div>
+      <h3 style="margin-top:8px">💻 Активные сессии</h3>
       ${u.sessions.map(s=>`<div class="card-soft row"><span class="small"><b>${esc(s.dev)}</b> · ${esc(s.loc)} · ${esc(s.at)}</span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button type="button" class="btn btn-sm btn-red" onclick="S.user.sessions=S.user.sessions.filter(x=>x.id!=='${s.id}');render();toast('Сессия завершена')">Завершить</button>`}</div>`).join("")}
     </div>
     <div class="card stack-sm">
-      <h2>Уведомления и удаление</h2>
-      <div class="switch-row"><span>Сервисные алерты (безопасность, модерация)</span><span class="badge b-ok">Всегда</span></div>
-      <div class="switch-row"><span>Деловые события (запросы, приглашения)</span><input type="checkbox" ${u.channels.bizAlerts?"checked":""} onchange="S.user.channels.bizAlerts=this.checked"></div>
-      <div class="switch-row"><span>Отраслевой дайджест</span><input type="checkbox" ${u.channels.digest?"checked":""} onchange="S.user.channels.digest=this.checked"></div>
+      <h2>🔔 Уведомления и удаление</h2>
+      <div class="switch-row"><span>🔒 Сервисные (безопасность, модерация)</span><span class="badge b-ok">Всегда</span></div>
+      <div class="switch-row"><span>💬 Сообщения в Telegram</span><input type="checkbox" ${u.channels.msgTg?"checked":""} onchange="S.user.channels.msgTg=this.checked"></div>
+      <div class="switch-row"><span>📩 Запросы и приглашения в команды</span><input type="checkbox" ${u.channels.bizAlerts?"checked":""} onchange="S.user.channels.bizAlerts=this.checked"></div>
+      <div class="switch-row"><span>📰 Новости и статьи</span><input type="checkbox" ${u.channels.newsAlerts?"checked":""} onchange="S.user.channels.newsAlerts=this.checked"></div>
+      <div class="switch-row"><span>📅 Мероприятия</span><input type="checkbox" ${u.channels.eventAlerts?"checked":""} onchange="S.user.channels.eventAlerts=this.checked"></div>
+      <div class="switch-row"><span>📋 Заказы и тендеры</span><input type="checkbox" ${u.channels.orderAlerts?"checked":""} onchange="S.user.channels.orderAlerts=this.checked"></div>
+      <div class="switch-row"><span>📬 Отраслевой дайджест</span><input type="checkbox" ${u.channels.digest?"checked":""} onchange="S.user.channels.digest=this.checked"></div>
+      <div class="switch-row"><span>✅ Согласие с правилами и ПДн</span><span class="badge b-ok">🔒 Дано</span></div>
       <div class="notice" style="margin-top:8px">Перед удалением аккаунта владелец компании должен сначала передать права.</div>
-      <button type="button" class="btn btn-red btn-sm" onclick="toast('Запрос на удаление подтверждается паролем (152-ФЗ)')">Удалить аккаунт (152-ФЗ)</button>
+      <div class="flex"><button type="button" class="btn btn-red btn-sm" onclick="toast('Запрос на удаление подтверждается паролем (152-ФЗ)')">🗑️ Удалить аккаунт (152-ФЗ)</button><button type="button" class="btn btn-sm" onclick="toast('Форма сообщения об ошибке открыта')">🐞 Сообщить об ошибке</button></div>
     </div>
   </div>`;
 }
@@ -664,7 +726,7 @@ function renderFullProfilePage() {
       <div class="stack-sm" style="gap:4px">
         <div class="flex"><h2 style="font-size:24px;color:#fff">${esc(fullName(u))}</h2><span class="badge" style="background:#d52b1e;color:#fff;border-color:#d52b1e">Член РСО</span></div>
         <div style="opacity:.92;font-size:14.5px">${esc(u.occupation)}</div>
-        <div style="opacity:.82;font-size:13px">${esc(u.city)} · ${esc(u.region)}${prim?` · ${esc(prim.jobTitle)}, ${esc(prim.name)}`:""}</div>
+        <div style="opacity:.82;font-size:13px">🌍 ${esc(u.country||"")} · ${esc(u.city)} · ${esc(u.region)}${prim?` · ${esc(prim.jobTitle)}, ${esc(prim.name)}`:""}</div>
       </div>
     </div>
     <div class="flex">
@@ -1051,6 +1113,21 @@ function leaveOrg(id) {
   const o = S.orgs.find(x=>x.id===id); if(!o) return;
   if (o.role === "OWNER") return toast("Владелец должен сначала передать права другому сотруднику");
   o.role=null; o.showPublicly=false; o.isPrimary=false; render(); toast(`Вы покинули «${o.name}»`);
+}
+function saveProfileMain() {
+  const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), h=$("pf-handle").value.trim(), ct=$("pf-country").value;
+  if (!fn || !ln) return toast("Имя и фамилия обязательны");
+  if (h && !/^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(h)) return toast("Handle: 5–32 лат. символа/цифры/_");
+  S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.handle=h||S.user.handle; S.user.country=ct;
+  render(); toast("💾 Личные данные сохранены");
+}
+function onCountryChange(ct) {
+  S.user.country = ct;
+  const match = DICTS.cities.find(c => c.country === ct);
+  if (!DICTS.cities.some(c => c.city === S.user.city && c.country === ct)) {
+    S.user.city = match ? match.city : ""; S.user.region = match ? match.region : "";
+  }
+  render();
 }
 function openEditBasic(kind) {
   const u = S.user;
