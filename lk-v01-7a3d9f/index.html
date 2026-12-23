@@ -87,6 +87,16 @@ h3{font-size:13.5px;margin:0;color:var(--ink)}
 .flash-row{background:#eff6ff;border-radius:10px;padding:9px 10px!important;margin:0 -10px;box-shadow:inset 0 0 0 1px #93c5fd}
 .status-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .status-item:last-child{border-bottom:0}
+.pick-group{padding:10px 0;border-bottom:1px solid var(--line)}
+.pick-group:last-child{border-bottom:0;padding-bottom:2px}
+.pick-group:first-child{padding-top:2px}
+.pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pick-link{border:0;background:transparent;color:var(--link);font-size:12.5px;font-weight:600;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.pick-link:hover{background:#eff6ff;text-decoration:underline}
+.brand-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;color:#fff;font-weight:800;font-size:11px;letter-spacing:-.02em}
+.sub-sec{padding-top:10px;border-top:1px solid var(--line)}
+.sub-sec:first-of-type{padding-top:2px;border-top:0}
+.sub-sec-title{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .logo{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto}
 .logo.xl{width:64px;height:64px;font-size:21px;border-radius:16px}
 .kv-table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -292,7 +302,7 @@ function makeState() {
     activeOrgId: 101,
     user: {
       id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"",
-      loginEmail:"demo.user@example.ru", emailVerified:true, emailPending:"", regPhone:"+79161112233", phoneVerified:true, phonePending:"",
+      loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
       occupation:"Директор по развитию спортивной арены",
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
@@ -305,7 +315,7 @@ function makeState() {
         profile:"PUBLIC", inCatalog:true, noIndex:false,
         contacts:{ phone:"AUTH", email:"AUTH", telegram:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC" },
         messages:"AUTH", invites:"RSO", reviews:"AUTH",
-        blocks:{ companies:"PUBLIC", projects:"PUBLIC", materials:"PUBLIC", events:"AUTH" }
+        blocks:{ companies:"PUBLIC", projects:"PUBLIC", materials:"PUBLIC", events:"AUTH", reviews:"PUBLIC", auction:"PUBLIC" }
       },
       channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, vkBot:false, maxBot:false, digest:true, bizAlerts:true, svcAlerts:true, msgTg:true, newsAlerts:true, eventAlerts:true, orderAlerts:false, twoFA:true },
       talent:{ enabled:false, kind:"Комментатор", sports:["Футбол"], achievements:"", formats:["Экспертные комментарии","Участие в форумах"], priceFrom:"", barter:false, limits:["Казино"], published:false },
@@ -392,6 +402,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt
 const fullName = u => `${u.firstName} ${u.lastName}`.trim();
 const initials = u => ((u.firstName||"")[0]||"") + ((u.lastName||"")[0]||"");
 const avatarMarkup = (u, cls="avatar") => `<div class="${cls}">${u.avatarData?`<img src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">`:esc(initials(u))}</div>`;
+function brandIcon(kind) {
+  if (kind==="tg") return `<span class="brand-ico" style="background:#26A5E4" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21.2 4.3 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.4c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.2c.3-1.3-.5-1.9-1.5-1.6Z" fill="#fff"/></svg></span>`;
+  if (kind==="vk") return `<span class="brand-ico" style="background:#0077FF" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12.9 17.2c-5.6 0-8.8-3.8-8.9-10.2h2.8c.1 4.7 2.2 6.7 3.8 7.1V7h2.7v4c1.6-.2 3.2-2 3.8-4h2.6c-.4 2.5-2.2 4.3-3.5 5 1.3.6 3.3 2.2 4.1 5.2h-2.9c-.6-2-2.2-3.5-4.2-3.7v3.7h-.3Z" fill="#fff"/></svg></span>`;
+  if (kind==="ya") return `<span class="brand-ico" style="background:#FC3F1D" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14.3 20.5h3V3.5h-4.4c-4.3 0-6.6 2.2-6.6 5.5 0 2.6 1.3 4.2 3.5 5.4l-4 6.1h3.3l4.3-6.6-1.5-.9c-1.8-1-2.6-2-2.6-4.1 0-1.9 1.3-3 3.6-3h1.4v14.6Z" fill="#fff"/></svg></span>`;
+  return `<span class="brand-ico" style="background:linear-gradient(135deg,#6D28D9,#2563EB)" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3.2c-4.9 0-8.8 3.6-8.8 8.1 0 1.9.7 3.7 1.9 5.1L4 20.8l4.7-1.4c1 .4 2.2.6 3.3.6 4.9 0 8.8-3.6 8.8-8.1S16.9 3.2 12 3.2Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 14.2V9.8l3.5 3.1 3.5-3.1v4.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+}
 const orgShort = o => (o.name||"К").replace(/[^А-Яа-яA-Za-z0-9]/g,"").slice(0,2).toUpperCase() || "К";
 function toast(msg) { const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._tm); toast._tm=setTimeout(()=>{t.style.display="none";},3000); }
 function openM(title, html) { $("modal-title").textContent=title; $("modal-body").innerHTML=html; if(!$("modal").open) $("modal").showModal(); }
@@ -532,14 +548,14 @@ function renderProfilePage() {
   const tabs = [
     ["main","👤 Мои данные"],
     ["contacts","📞 Контакты и видимость"],
-    ["talent", u.talent.enabled ? "⭐ Эксперт / талант ✓" : "⭐ Эксперт / талант"],
-    ["security","🔒 Безопасность"]
+    ["security","🔒 Безопасность"],
+    ["talent", u.talent.enabled ? "⭐ Эксперт / талант ✓" : "⭐ Эксперт / талант"]
   ];
   let body = "";
   if (S.profileTab === "main") body = renderProfileMain(u);
   else if (S.profileTab === "contacts") body = renderProfileContacts(u);
-  else if (S.profileTab === "talent") body = renderProfileTalent(u);
-  else body = renderProfileSecurity(u);
+  else if (S.profileTab === "security") body = renderProfileSecurity(u);
+  else body = renderProfileTalent(u);
 
   return `
   <div class="row">
@@ -562,25 +578,26 @@ function renderProfilePage() {
 
 function renderProfileMain(u) {
   const prim = S.orgs.find(o=>o.role && o.isPrimary);
-  const visCls = u.privacy.profile==="HIDDEN"?"b-err":u.privacy.profile==="AUTH"?"b-warn":"b-ok";
-  const visTxt = u.privacy.profile==="HIDDEN"?"🚫 Скрыт":u.privacy.profile==="AUTH"?"🔐 После входа":"🌍 Виден всем";
+  const pickBlock = (ico, title, hint, arr, act) => `
+    <div class="pick-group">
+      <div class="pick-head">
+        <div><b>${ico} ${title}</b> <span class="small">${hint}</span></div>
+        <button type="button" class="pick-link" onclick="${act}">${arr.length ? "Изменить ›" : "+ Выбрать"}</button>
+      </div>
+      ${chipSummary(arr, "Не выбраны", 12)}
+    </div>`;
   return `
   <div class="grid-main">
     <div class="card stack">
-      <div class="row">
-        <div class="flex" style="gap:14px">
-          <button type="button" class="avatar-btn" title="Открыть фото профиля" onclick="openAvatarModal()">
-            ${avatarMarkup(u,"avatar xl")}
-            <span class="avatar-cap" aria-hidden="true">📷</span>
-          </button>
-          <div class="stack-sm" style="gap:4px">
-            <h2 style="font-size:20px">${esc(fullName(u))}</h2>
-            <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")}${u.region?` (${esc(u.region)})`:""}</div>
-            <div class="chip-list">
-              <button type="button" class="badge badge-link ${visCls}" title="Изменить видимость профиля" onclick="goPrivacyProfile()">${visTxt} ↗</button>
-              ${prim?`<button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">🏢 ${esc(prim.name)} ↗</button>`:""}
-            </div>
-          </div>
+      <div class="flex" style="gap:14px">
+        <button type="button" class="avatar-btn" title="Открыть фото профиля" onclick="openAvatarModal()">
+          ${avatarMarkup(u,"avatar xl")}
+          <span class="avatar-cap" aria-hidden="true">📷</span>
+        </button>
+        <div class="stack-sm" style="gap:4px">
+          <h2 style="font-size:20px">${esc(fullName(u))}</h2>
+          <div class="small">${esc(u.country||"Страна не выбрана")} · ${esc(u.city||"Город не выбран")}${u.region?` (${esc(u.region)})`:""}</div>
+          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">🏢 ${esc(prim.name)} ↗</button></div>`:""}
         </div>
       </div>
 
@@ -608,20 +625,11 @@ function renderProfileMain(u) {
         </div>
       </div>
 
-      <div class="card-soft stack-sm">
-        <h3>📚 Профиль в отрасли</h3>
-        <div class="switch-row">
-          <div><b>🏭 Отрасли и подсегменты</b> <span class="small">(до 3)</span><div style="margin-top:4px">${chipSummary(u.niches,"Не выбраны",3)}</div></div>
-          <button type="button" class="btn btn-sm" onclick="openNichesPicker('user')">Выбрать</button>
-        </div>
-        <div class="switch-row">
-          <div><b>🎯 Специализации</b> <span class="small">(до 6)</span><div style="margin-top:4px">${chipSummary(u.specs,"Не выбраны",6)}</div></div>
-          <button type="button" class="btn btn-sm" onclick="openSpecsPicker('user')">Выбрать</button>
-        </div>
-        <div class="switch-row">
-          <div><b>⚽ Виды спорта</b> <span class="small">(до 15)</span><div style="margin-top:4px">${chipSummary(u.sports,"Не выбраны",6)}</div></div>
-          <button type="button" class="btn btn-sm" onclick="openSportsPicker('user')">Выбрать</button>
-        </div>
+      <div class="card-soft">
+        <h3 style="margin-bottom:4px">📚 Профиль в отрасли</h3>
+        ${pickBlock("🏭","Отрасли и подсегменты","(до 3)",u.niches,"openNichesPicker('user')")}
+        ${pickBlock("🎯","Специализации","(до 6)",u.specs,"openSpecsPicker('user')")}
+        ${pickBlock("⚽","Виды спорта","(до 15)",u.sports,"openSportsPicker('user')")}
       </div>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">💾 Сохранить изменения</button></div>
@@ -631,54 +639,91 @@ function renderProfileMain(u) {
       <div class="row"><h3>🪪 Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
       <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
       <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"✅ Одобрен":"На проверке"}</span></div>
-      <div class="status-item"><span class="small">Членство в РСО</span><span class="badge ${u.rsoMember?"b-navy":""}">${u.rsoMember?"✅ Член РСО":"Нет"}</span></div>
       <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"✅ Подтверждён":"Не подтверждён"}</span></div>
-      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.phoneVerified?"b-ok":"b-warn"}">${u.phoneVerified?"✅ Подтверждён":"Ожидает проверки"}</span></div>
+      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.regPhone?"b-ok":"b-warn"}">${u.regPhone?"✅ Заполнен":"Не указан"}</span></div>
       <button type="button" class="btn btn-sm" style="margin-top:6px;justify-content:center" onclick="goProfileTab('contacts')">⚙️ Контакты и видимость</button>
     </div>
   </div>`;
 }
 
 function renderProfileContacts(u) {
-  const sel = (opts, val, oc, idAttr="") => `<select ${idAttr?`id="${idAttr}"`:""} style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
-  const cList = [["phone","📱 Телефон","tel"],["email","✉️ Email","email"],["telegram","💬 Telegram (@ник)","text"],["vk","🌐 ВКонтакте (URL)","url"],["max","💬 MAX (@ник)","text"],["site","🔗 Сайт / портфолио","url"]];
-  const bList = [["companies","🏢 Связанные компании"],["projects","📁 Публичные проекты"],["materials","📰 Авторские материалы"],["events","📅 События и выступления"]];
+  const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const generalContacts = [["phone","📱 Телефон","tel","+7 900 000-00-00"],["email","✉️ Email","email","name@company.ru"],["site","🔗 Сайт / портфолио","url","https://..."]];
+  const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
+  const bList = [["companies","🏢 Связанные компании"],["projects","📁 Публичные проекты"],["materials","📰 Авторские материалы и новости"],["events","📅 События и выступления"],["reviews","⭐ Отзывы о профиле"],["auction","🎟️ Участие в аукционе (лоты-встречи)"]];
   return `
   <div class="stack">
     <div class="card stack-sm">
-      <div class="row"><h2>🔒 Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id} · постоянный</span></div>
+      <div class="row"><h2>🔒 Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id}</span></div>
       <div class="grid-2">
         <div class="field">
-          <label>✉️ Email логина</label>
-          <div class="flex" style="flex-wrap:nowrap"><input type="email" value="${esc(u.loginEmail)}" disabled><button type="button" class="btn btn-sm" onclick="openChangeEmailModal()">Изменить</button></div>
-          <div class="small">${u.emailPending?`⏳ Ожидает кода: ${esc(u.emailPending)}`:"Смена с кодом подтверждения — ID сохраняется"}</div>
+          <label for="ac-email">✉️ Email логина (только чтение)</label>
+          <input type="email" id="ac-email" value="${esc(u.loginEmail)}" disabled>
+          <div class="small">Самостоятельная смена email сейчас не реализована — только через поддержку РСО.</div>
         </div>
         <div class="field">
-          <label>📱 Телефон регистрации</label>
-          <div class="flex" style="flex-wrap:nowrap"><input type="tel" value="${esc(u.regPhone)}" disabled><button type="button" class="btn btn-sm" onclick="openChangePhoneModal()">Изменить</button></div>
-          <div class="small">${u.phonePending?`⏳ Ожидает подтверждения: ${esc(u.phonePending)}`:u.phoneVerified?"✅ Подтверждён · ID сохраняется":"Требуется подтверждение"}</div>
+          <label for="ac-phone">📱 Телефон регистрации (обязателен) *</label>
+          <div class="flex" style="flex-wrap:nowrap">
+            <input type="tel" id="ac-phone" value="${esc(u.regPhone)}" placeholder="+79XXXXXXXXX">
+            <button type="button" class="btn btn-sm btn-primary" onclick="saveRegPhone()">Сохранить</button>
+          </div>
+          <div class="small">Мобильный РФ (+79...), хранится без SMS-подтверждения.</div>
         </div>
       </div>
-      <div class="switch-row"><div><b>🤖 Telegram</b><div class="small">Коды входа и алерты · Bot deep-link</div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><div><b>🌐 ВКонтакте ID</b><div class="small">Быстрый вход · OAuth 2.1 + PKCE (id.vk.com)</div></div><button type="button" class="btn btn-sm" onclick="S.user.channels.vkOauth=!S.user.channels.vkOauth;render();toast(S.user.channels.vkOauth?'ВКонтакте ID привязан':'ВКонтакте ID отвязан')">${u.channels.vkOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><div><b>🆔 Яндекс ID</b><div class="small">Быстрый вход · OAuth 2.0 (oauth.yandex.ru)</div></div><button type="button" class="btn btn-sm" onclick="S.user.channels.yaOauth=!S.user.channels.yaOauth;render();toast(S.user.channels.yaOauth?'Яндекс ID привязан':'Яндекс ID отвязан')">${u.channels.yaOauth?"✅ Привязан · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><div><b>💬 MAX</b><div class="small">Уведомления и вход · MAX Bot API</div></div><span class="badge">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("tg")}<div><b>Telegram</b><div class="small">Уведомления и бот-привязка (работает на платформе)</div></div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"✅ Подключён · Отвязать":"Привязать"}</button></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход · OAuth 2.1 + PKCE</div></div></div><span class="badge">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход · OAuth 2.0</div></div></div><span class="badge">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления · MAX Bot API</div></div></div><span class="badge">Скоро</span></div>
     </div>
+
     <div class="card stack-sm">
-      <h2>✏️ Публичные контакты и права общения</h2>
-      <div class="table-wrap"><table><thead><tr><th>Канал / Настройка</th><th>Значение</th><th>Кто видит / может</th></tr></thead><tbody>
-        ${cList.map(([k,l,tp])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="Не заполнено" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
-        <tr><td><b>💬 Личные сообщения («Написать»)</b></td><td class="small">Кнопка связи и доступ в чат</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
+      <h2>📇 Общие контакты</h2>
+      <div class="table-wrap"><table><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
+        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+
+    <div class="card stack-sm">
+      <h2>🌐 Соцсети и мессенджеры</h2>
+      <div class="table-wrap"><table><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
+        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}</b></div></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Соцсеть сохранена')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k], `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+
+    <div class="card stack-sm">
+      <h2>⚙️ Функционал платформы и права общения</h2>
+      <div class="table-wrap"><table><thead><tr><th>Возможность</th><th>Описание</th><th>Кто может</th></tr></thead><tbody>
+        <tr><td><b>💬 Личные сообщения</b></td><td class="small">Кнопка «Написать» и доступ в чат</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
         <tr><td><b>👥 Приглашения в компании</b></td><td class="small">Кто может звать вас в команду</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
         <tr><td><b>⭐ Отзывы о профиле</b></td><td class="small">Кто может оставить отзыв</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
     </div>
+
     <div class="card stack-sm">
-      <h2>👁️ Профиль целиком, индексация и разделы</h2>
-      <div class="switch-row" id="priv-profile-row"><span><b>Страница профиля</b> (Скрыт = 404 даже по прямой ссылке)</span>${sel(DICTS.visProfile, u.privacy.profile, `S.user.privacy.profile=this.value;render()`, "priv-profile-sel")}</div>
-      <div class="switch-row"><span><b>Показывать в каталоге и поиске</b></span><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;render()"></div>
-      <div class="switch-row"><span><b>Запретить индексацию (noindex)</b></span><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;render()"></div>
-      ${bList.map(([k,l])=>`<div class="switch-row"><span>${l}</span>${sel(DICTS.visContact, u.privacy.blocks[k], `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
+      <h2>👁️ Видимость разделов на странице</h2>
+      ${bList.map(([k,l])=>`<div class="switch-row"><span>${l}</span>${sel(DICTS.visContact, u.privacy.blocks[k]||"PUBLIC", `S.user.privacy.blocks['${k}']=this.value;render()`)}</div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderProfileSecurity(u) {
+  return `
+  <div class="grid-2">
+    <div class="card stack-sm">
+      <h2>🔐 Вход и защита</h2>
+      <div class="switch-row"><span>🔑 Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
+      <div class="switch-row"><div><b>📧 Код из почты при входе</b><div class="small">Запрашивается автоматически, отключить нельзя</div></div><span class="badge b-ok">✅ Всегда включён</span></div>
+      <h3 style="margin-top:8px">💻 Активные сессии</h3>
+      ${u.sessions.map(s=>`<div class="card-soft row"><span class="small"><b>${esc(s.dev)}</b> · ${esc(s.loc)} · ${esc(s.at)}</span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button type="button" class="btn btn-sm btn-red" onclick="S.user.sessions=S.user.sessions.filter(x=>x.id!=='${s.id}');render();toast('Сессия завершена')">Завершить</button>`}</div>`).join("")}
+    </div>
+    <div class="card stack-sm">
+      <h2>🔔 Уведомления и поддержка</h2>
+      <div class="switch-row"><span>🔒 Сервисные уведомления (сайт и почта)</span><span class="badge b-ok">Всегда</span></div>
+      <div class="switch-row"><span>🤖 Пересылка в Telegram</span>${u.channels.telegramBot?`<span class="badge b-ok">Бот подключён</span>`:`<button type="button" class="btn btn-sm" onclick="goProfileTab('contacts')">Привязать</button>`}</div>
+      <div class="switch-row"><span>📬 Согласие на рассылки</span><span class="badge ${u.channels.digest?"b-ok":""}">${u.channels.digest?"Дано при регистрации":"Не дано"}</span></div>
+      <div class="switch-row"><span>✅ Согласие с правилами и ПДн</span><span class="badge b-ok">🔒 Дано</span></div>
+      <div class="notice notice-info" style="margin-top:4px">Детальная настройка уведомлений по событиям и удаление аккаунта пока не реализованы в кабинете.</div>
+      <div class="flex"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">🐞 Сообщить об ошибке</button></div>
     </div>
   </div>`;
 }
@@ -696,39 +741,15 @@ function renderProfileTalent(u) {
         <div class="field"><label>Кто вы</label><select onchange="S.user.talent.kind=this.value">${["Спортсмен","Блогер","Комментатор"].map(k=>`<option ${t.kind===k?"selected":""}>${k}</option>`).join("")}</select></div>
         <div class="field"><label>Стоимость от, ₽</label><input type="number" value="${esc(t.priceFrom)}" placeholder="45000" onchange="S.user.talent.priceFrom=this.value"></div>
       </div>
-      <div class="row card-soft"><div><b>⚽ Виды спорта блока</b><div style="margin-top:4px">${chipSummary(t.sports,"Не выбраны",6)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('talent')">Выбрать</button></div>
+      <div class="pick-group" style="border:0;padding:4px 0">
+        <div class="pick-head"><b>⚽ Виды спорта блока</b><button type="button" class="pick-link" onclick="openSportsPicker('talent')">${t.sports.length?"Изменить ›":"+ Выбрать"}</button></div>
+        ${chipSummary(t.sports,"Не выбраны",10)}
+      </div>
       <div class="field"><label>🏆 Достижения и опыт</label><textarea placeholder="Достижения, аудитория, площадки…" onchange="S.user.talent.achievements=this.value">${esc(t.achievements)}</textarea></div>
       <div class="row"><label class="flex"><input type="checkbox" ${t.barter?"checked":""} onchange="S.user.talent.barter=this.checked"> Готов к бартеру</label><label class="flex"><input type="checkbox" ${t.published?"checked":""} onchange="S.user.talent.published=this.checked;toast(this.checked?'Блок опубликован':'Блок скрыт')"> <b>Опубликовать на полной странице</b></label></div>
     `}
   </div>`;
 }
-
-function renderProfileSecurity(u) {
-  return `
-  <div class="grid-2">
-    <div class="card stack-sm">
-      <h2>🔐 Вход и защита</h2>
-      <div class="switch-row"><span>🔑 Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
-      <div class="switch-row"><span>🛡️ Код из почты при входе (2FA)</span><input type="checkbox" ${u.channels.twoFA?"checked":""} onchange="S.user.channels.twoFA=this.checked;toast('Настройка 2FA обновлена')"></div>
-      <h3 style="margin-top:8px">💻 Активные сессии</h3>
-      ${u.sessions.map(s=>`<div class="card-soft row"><span class="small"><b>${esc(s.dev)}</b> · ${esc(s.loc)} · ${esc(s.at)}</span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button type="button" class="btn btn-sm btn-red" onclick="S.user.sessions=S.user.sessions.filter(x=>x.id!=='${s.id}');render();toast('Сессия завершена')">Завершить</button>`}</div>`).join("")}
-    </div>
-    <div class="card stack-sm">
-      <h2>🔔 Уведомления и удаление</h2>
-      <div class="switch-row"><span>🔒 Сервисные (безопасность, модерация)</span><span class="badge b-ok">Всегда</span></div>
-      <div class="switch-row"><span>💬 Сообщения в Telegram</span><input type="checkbox" ${u.channels.msgTg?"checked":""} onchange="S.user.channels.msgTg=this.checked"></div>
-      <div class="switch-row"><span>📩 Запросы и приглашения в команды</span><input type="checkbox" ${u.channels.bizAlerts?"checked":""} onchange="S.user.channels.bizAlerts=this.checked"></div>
-      <div class="switch-row"><span>📰 Новости и статьи</span><input type="checkbox" ${u.channels.newsAlerts?"checked":""} onchange="S.user.channels.newsAlerts=this.checked"></div>
-      <div class="switch-row"><span>📅 Мероприятия</span><input type="checkbox" ${u.channels.eventAlerts?"checked":""} onchange="S.user.channels.eventAlerts=this.checked"></div>
-      <div class="switch-row"><span>📋 Заказы и тендеры</span><input type="checkbox" ${u.channels.orderAlerts?"checked":""} onchange="S.user.channels.orderAlerts=this.checked"></div>
-      <div class="switch-row"><span>📬 Отраслевой дайджест</span><input type="checkbox" ${u.channels.digest?"checked":""} onchange="S.user.channels.digest=this.checked"></div>
-      <div class="switch-row"><span>✅ Согласие с правилами и ПДн</span><span class="badge b-ok">🔒 Дано</span></div>
-      <div class="notice" style="margin-top:8px">Перед удалением аккаунта владелец компании должен сначала передать права.</div>
-      <div class="flex"><button type="button" class="btn btn-red btn-sm" onclick="toast('Запрос на удаление подтверждается паролем (152-ФЗ)')">🗑️ Удалить аккаунт (152-ФЗ)</button><button type="button" class="btn btn-sm" onclick="toast('Форма сообщения об ошибке открыта')">🐞 Сообщить об ошибке</button></div>
-    </div>
-  </div>`;
-}
-
 function renderFullProfilePage() {
   const u = S.user;
   const myOrgs = S.orgs.filter(o => o.role);
@@ -1162,14 +1183,6 @@ function updateAboutCount(el) {
   if (n < 20) { cnt.style.color = "var(--warn)"; cnt.textContent = `⚠️ Сейчас ${n} зн. — минимум 20 для завершения анкеты.`; }
   else { cnt.style.color = ""; cnt.textContent = `${el.value.length} / 500 знаков`; }
 }
-function goPrivacyProfile() {
-  S.page = "profile"; S.profileTab = "contacts"; render();
-  setTimeout(()=>{
-    const row = $("priv-profile-row"), sel = $("priv-profile-sel");
-    if (row) { row.classList.add("flash-row"); row.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>row.classList.remove("flash-row"), 2200); }
-    if (sel) sel.focus({preventScroll:true});
-  }, 40);
-}
 function openAvatarModal() {
   const u = S.user;
   openM("Фото профиля", `<div class="stack" style="text-align:center">
@@ -1192,66 +1205,18 @@ function onAvatarFile(inp) {
   r.readAsDataURL(f);
 }
 function deleteAvatar() { S.user.avatarData = ""; closeModal(); render(); toast("Фото удалено, показаны инициалы"); }
-function openChangeEmailModal() {
-  const u = S.user;
-  openM(`Смена email логина (ID #${u.id} сохраняется)`, `<div class="stack">
-    <div class="notice notice-info">Текущий адрес: <b>${esc(u.loginEmail)}</b>. После подтверждения кодом обновляется только email — все компании, роли и история останутся на <b>ID #${u.id}</b>.</div>
-    <div class="field"><label>Текущий пароль *</label><input type="password" id="ce-pw" placeholder="Для защиты аккаунта"></div>
-    <div class="field"><label>Новый email *</label><input type="email" id="ce-new" placeholder="name@company.ru" value="${esc(u.emailPending||"")}"></div>
-    <div id="ce-step2" style="display:${u.emailPending?"block":"none"}" class="card-soft stack-sm">
-      <div class="field"><label>6-значный код из письма на новый адрес (15 мин)</label><input type="text" id="ce-code" maxlength="6" placeholder="123456"></div>
-      <div class="row"><span class="small">В прототипе подойдут любые 6 цифр.</span><button type="button" class="btn btn-ok btn-sm" onclick="confirmEmailChange()">Подтвердить смену</button></div>
-    </div>
-    <div class="row">
-      <button type="button" class="btn btn-sm" onclick="openLostEmailModal()">Нет доступа к старой почте?</button>
-      <button type="button" class="btn btn-primary" onclick="sendEmailChangeCode()">Отправить код</button>
-    </div>
-  </div>`);
-}
-function sendEmailChangeCode() {
-  const pw = ($("ce-pw").value||"").trim(), em = ($("ce-new").value||"").trim().toLowerCase();
-  if (!pw) return toast("Введите текущий пароль");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return toast("Некорректный email");
-  if (em === S.user.loginEmail.toLowerCase()) return toast("Укажите другой адрес");
-  S.user.emailPending = em;
-  const st = $("ce-step2"); if (st) st.style.display = "block";
-  const c = $("ce-code"); if (c) c.focus();
-  toast(`Код отправлен на ${em} (срок 15 мин)`);
-}
-function confirmEmailChange() {
-  const code = ($("ce-code").value||"").trim();
-  if (!/^\d{6}$/.test(code)) return toast("Введите 6 цифр кода");
-  const oldEm = S.user.loginEmail;
-  S.user.loginEmail = S.user.emailPending; S.user.emailPending = ""; S.user.emailVerified = true;
-  closeModal(); render(); toast(`Email изменён на ${S.user.loginEmail} (ID #${S.user.id} сохранён). Уведомление ушло на ${oldEm}`);
-}
-function openLostEmailModal() {
-  openM("Восстановление доступа к почте", `<div class="stack">
-    <div class="notice">Если старый ящик утерян, создаётся заявка в поддержку РСО. После ручной проверки личности администратор заменит email с сохранением <b>ID #${S.user.id}</b> и записью в журнал действий.</div>
-    <div class="field"><label>Новый email для связи *</label><input type="email" id="le-new" placeholder="new@company.ru"></div>
-    <div class="field"><label>Комментарий (что случилось)</label><textarea id="le-msg" placeholder="Потерял доступ к рабочему домену…"></textarea></div>
-    <button type="button" class="btn btn-primary" onclick="if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(($('le-new').value||'').trim()))return toast('Укажите корректный email');closeModal();toast('Заявка на ручную смену email отправлена в РСО')">Отправить заявку</button>
-  </div>`);
-}
-function openChangePhoneModal() {
-  const u = S.user;
-  openM(`Смена телефона (ID #${u.id} сохраняется)`, `<div class="stack">
-    <div class="notice notice-info">Текущий номер: <b>${esc(u.regPhone)}</b>. Номер обязателен (D03). При смене <b>ID #${u.id}</b> не меняется.</div>
-    <div class="field"><label>Новый мобильный (+79XXXXXXXXX) *</label><input type="tel" id="cp-new" placeholder="+79991234567" value="${esc(u.phonePending||"")}"></div>
-    <div class="field"><label>Текущий пароль *</label><input type="password" id="cp-pw" placeholder="Подтвердите паролем"></div>
-    <div class="field"><label>Код подтверждения (email / Telegram; позже SMS)</label><input type="text" id="cp-code" maxlength="6" placeholder="123456"></div>
-    <div class="small">Пока SMS-шлюз не подключён, смена подтверждается паролем + кодом из почты/Telegram; затем добавляется SMS OTP на новый номер.</div>
-    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-primary" onclick="confirmPhoneChange()">Сохранить номер</button></div>
-  </div>`);
-}
-function confirmPhoneChange() {
-  const raw = ($("cp-new").value||"").trim(), pw = ($("cp-pw").value||"").trim(), code = ($("cp-code").value||"").trim();
+function saveRegPhone() {
+  const raw = ($("ac-phone").value||"").trim();
   const digits = raw.replace(/\D/g,"");
   if (!(digits.length===11 && digits[0]==="7" && digits[1]==="9")) return toast("Нужен мобильный РФ: +79XXXXXXXXX");
-  if (!pw) return toast("Введите текущий пароль");
-  if (!/^\d{6}$/.test(code)) return toast("Введите 6-значный код");
-  S.user.regPhone = "+" + digits; S.user.phonePending = ""; S.user.phoneVerified = true;
-  closeModal(); render(); toast(`Телефон обновлён на ${S.user.regPhone} (ID #${S.user.id} сохранён)`);
+  S.user.regPhone = "+" + digits;
+  render(); toast(`Телефон сохранён: ${S.user.regPhone}`);
+}
+function openBugReportModal() {
+  openM("Сообщить об ошибке", `<div class="stack">
+    <div class="field"><label>Опишите проблему *</label><textarea id="bug-txt" placeholder="Что пошло не так и на какой странице…"></textarea></div>
+    <button type="button" class="btn btn-primary" onclick="if(($('bug-txt').value||'').trim().length<5)return toast('Опишите проблему подробнее');closeModal();toast('Обращение отправлено (статус: NEW)')">Отправить</button>
+  </div>`);
 }
 function openEditBasic(kind) {
   const u = S.user;
