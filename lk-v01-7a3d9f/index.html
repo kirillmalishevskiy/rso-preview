@@ -303,12 +303,13 @@ function makeState() {
     user: {
       id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"",
       loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
+      birthDate:"",
       occupation:"Директор по развитию спортивной арены",
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
       niches:["Управление и обслуживание объектов: Стадионы","Маркетинг и спонсорство: Спонсорские интеграции"],
-      specs:["Менеджмент и управление проектами","Спонсорские интеграции"],
+      specs:[],
       sports:["Футбол","Хоккей","Падел"],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
@@ -439,23 +440,28 @@ function checkPhone(v) { const d=String(v||"").replace(/\D/g,""); return d.lengt
 
 function calcUserProfile(u) {
   const checks = [
-    {ok:u.emailVerified, pts:10, lbl:"Подтвердить email", act:"goProfileTab('contacts')"},
-    {ok:!!u.regPhone, pts:10, lbl:"Телефон регистрации", act:"goProfileTab('contacts')"},
+    {ok:u.emailVerified, pts:10, lbl:"Подтвердить email", act:"focusContactField('ac-email')"},
+    {ok:!!u.regPhone, pts:10, lbl:"Телефон регистрации", act:"focusContactField('ac-phone')"},
     {ok:!!u.firstName&&!!u.lastName, pts:10, lbl:"Имя и фамилия", act:"focusProfileField('pf-fn')"},
-    {ok:!!u.occupation && u.about.trim().length>=20, pts:15, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
+    {ok:!!u.occupation && u.about.trim().length>=20, pts:10, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
+    {ok:!!u.birthDate, pts:5, lbl:"Дата рождения", act:"focusProfileField('pf-birth')"},
     {ok:!!u.country, pts:5, lbl:"Страна", act:"focusProfileField('pf-country')"},
     {ok:!!u.city, pts:10, lbl:"Город", act:"openCityPicker('user')"},
-    {ok:u.niches.length>0, pts:15, lbl:"Отрасли / ниши", act:"openNichesPicker('user')"},
+    {ok:u.niches.length>0, pts:15, lbl:"Отрасли и подсегменты", act:"openNichesPicker('user')"},
     {ok:u.specs.length>0, pts:10, lbl:"Специализации", act:"openSpecsPicker('user')"},
     {ok:u.sports.length>0, pts:10, lbl:"Виды спорта", act:"openSportsPicker('user')"},
-    {ok:!!(u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site), pts:5, lbl:"Публичный контакт", act:"goProfileTab('contacts')"}
+    {ok:!!(u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site), pts:5, lbl:"Публичный контакт", act:"focusContactField('pc-phone')"}
   ];
   const pct = checks.reduce((s,c)=>s+(c.ok?c.pts:0),0);
   return { pct, missing: checks.filter(c=>!c.ok) };
 }
 function focusProfileField(id) {
   S.page="profile"; S.profileTab="main"; render();
-  setTimeout(()=>{ const el=$(id); if(el){ el.focus(); el.scrollIntoView({behavior:"smooth",block:"center"}); } }, 40);
+  setTimeout(()=>{ const el=$(id); if(el){ const wrap=el.closest('.field')||el; wrap.classList.add('flash-row'); el.focus(); el.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>wrap.classList.remove('flash-row'),2200); } }, 40);
+}
+function focusContactField(id) {
+  S.page="profile"; S.profileTab="contacts"; render();
+  setTimeout(()=>{ const el=$(id); if(el){ const wrap=el.closest('tr')||el.closest('.field')||el; wrap.classList.add('flash-row'); el.focus(); el.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>wrap.classList.remove('flash-row'),2200); } }, 40);
 }
 function calcOrgPct(o) {
   let s=0; if(o.name) s+=10; if(o.desc&&o.desc.length>=30) s+=15; if(o.shortSummary) s+=10;
@@ -565,10 +571,16 @@ function renderProfilePage() {
   <div class="card stack-sm" style="padding:14px 16px">
     <div class="row">
       <div class="flex"><b>Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
-      ${missing.length ? `<span class="small">Осталось заполнить: <b>${missing.length}</b></span>` : `<span class="badge b-ok">Профиль заполнен</span>`}
+      <div class="flex">
+        ${missing.length ? `<span class="small">Осталось заполнить: <b>${missing.length}</b></span>` : `<span class="badge b-ok">Профиль заполнен</span>`}
+        <button type="button" class="pick-link" onclick="demoToggleCompletion()">${missing.length?"Заполнить всё (пример)":"Показать неполный"}</button>
+      </div>
     </div>
     <div class="bar"><i style="width:${pct}%"></i></div>
-    ${missing.length ? `<div class="flex" style="gap:6px">${missing.map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">→ ${esc(m.lbl)}</button>`).join("")}</div>` : ""}
+    ${missing.length ? `<div class="stack-sm" style="gap:4px">
+      <div class="small">Нажмите на пункт, чтобы перейти к полю или открыть справочник:</div>
+      <div class="flex" style="gap:6px">${missing.map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">→ ${esc(m.lbl)} <span class="num">+${m.pts}%</span></button>`).join("")}</div>
+    </div>` : `<div class="small">Все обязательные и рекомендованные поля заполнены.</div>`}
   </div>
 
   <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.profileTab===k?"active":""}" onclick="goProfileTab('${k}')">${l}</button>`).join("")}</div>
@@ -614,14 +626,9 @@ function renderProfileMain(u) {
       </div>
 
       <div class="grid-2">
-        <div class="field">
-          <label for="pf-country">Страна</label>
-          <select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
-        </div>
-        <div class="field">
-          <label>Город и регион</label>
-          <button type="button" class="btn btn-sm" style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('user')">${u.city?`${esc(u.city)} (${esc(u.region||"")})`:"Выбрать город из справочника…"}</button>
-        </div>
+        <div class="field"><label for="pf-country">Страна</label><select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('user')">${u.city?`${esc(u.city)} (${esc(u.region||"")})`:"Выбрать город из справочника…"}</button></div>
+        <div class="field"><label for="pf-birth">Дата рождения</label><input type="date" id="pf-birth" value="${esc(u.birthDate||"")}"><div class="small">Не показывается публично.</div></div>
       </div>
 
       <div class="card-soft">
@@ -677,7 +684,7 @@ function renderProfileContacts(u) {
     <div class="card stack-sm">
       <h2>Общие контакты</h2>
       <div class="table-wrap"><table><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
-        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input id="pc-${k}" type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
@@ -723,6 +730,10 @@ function renderProfileSecurity(u) {
       <div class="switch-row"><span>Согласие с правилами и ПДн</span><span class="badge b-ok">Дано</span></div>
       <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
+  </div>
+  <div class="card row" style="margin-top:14px;border-color:#fecaca;background:#fffafa">
+    <div><h3>Удаление профиля</h3><div class="small">Если вы владелец компании, перед удалением нужно передать права другому сотруднику.</div></div>
+    <button type="button" class="btn btn-red btn-sm" onclick="openDeleteAccountModal()">Удалить профиль</button>
   </div>`;
 }
 
@@ -1161,11 +1172,11 @@ function leaveOrg(id) {
   o.role=null; o.showPublicly=false; o.isPrimary=false; render(); toast(`Вы покинули «${o.name}»`);
 }
 function saveProfileMain() {
-  const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), h=$("pf-handle").value.trim(), ct=$("pf-country").value;
+  const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), h=$("pf-handle").value.trim(), ct=$("pf-country").value, bd=$("pf-birth").value;
   if (!fn || !ln) return toast("Имя и фамилия обязательны");
   if (h && !/^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(h)) return toast("Handle: 5–32 лат. символа/цифры/_");
-  S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.handle=h||S.user.handle; S.user.country=ct;
-  render(); toast("💾 Личные данные сохранены");
+  S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.handle=h||S.user.handle; S.user.country=ct; S.user.birthDate=bd;
+  render(); toast("Личные данные сохранены");
 }
 function onCountryChange(ct) {
   S.user.country = ct;
@@ -1214,6 +1225,28 @@ function openBugReportModal() {
   openM("Сообщить об ошибке", `<div class="stack">
     <div class="field"><label>Опишите проблему *</label><textarea id="bug-txt" placeholder="Что пошло не так и на какой странице…"></textarea></div>
     <button type="button" class="btn btn-primary" onclick="if(($('bug-txt').value||'').trim().length<5)return toast('Опишите проблему подробнее');closeModal();toast('Обращение отправлено (статус: NEW)')">Отправить</button>
+  </div>`);
+}
+function demoToggleCompletion() {
+  const { missing } = calcUserProfile(S.user);
+  if (missing.length) {
+    S.user.birthDate = S.user.birthDate || "1990-05-14";
+    if (!S.user.specs.length) S.user.specs = ["Менеджмент и управление проектами","Спонсорские интеграции"];
+    if (!S.user.sports.length) S.user.sports = ["Футбол","Падел"];
+    if (!S.user.niches.length) S.user.niches = ["Управление и обслуживание объектов: Стадионы"];
+    if (S.user.about.trim().length < 20) S.user.about = "12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.";
+    if (!S.user.city) { S.user.country = "Россия"; S.user.city = "Москва"; S.user.region = "г. Москва"; }
+    render(); toast("Профиль заполнен на 100%");
+  } else {
+    S.user.birthDate = ""; S.user.specs = []; render(); toast("Показан пример неполного профиля");
+  }
+}
+function openDeleteAccountModal() {
+  const owns = S.orgs.some(o => o.role === "OWNER");
+  openM("Удаление профиля", `<div class="stack">
+    ${owns?`<div class="notice notice-err">Вы владелец компании. Сначала передайте права владельца другому сотруднику в разделе «Мои компании».</div>`:`<div class="notice">Действие необратимо. После удаления аккаунта доступ ко всем сервисам РСО будет закрыт.</div>`}
+    <div class="field"><label>Текущий пароль *</label><input type="password" id="del-pw" placeholder="Подтвердите паролем"></div>
+    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" ${owns?"disabled":""} onclick="if(!($('del-pw').value||'').trim())return toast('Введите пароль');closeModal();toast('Запрос на удаление профиля принят')">Подтвердить удаление</button></div>
   </div>`);
 }
 function openEditBasic(kind) {
