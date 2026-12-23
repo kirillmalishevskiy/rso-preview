@@ -262,24 +262,60 @@ const DICTS = {
     "Туркменистан","Турция","Узбекистан","Другая страна"
   ],
   cities: [
-    {city:"Москва",region:"г. Москва",country:"Россия"},{city:"Санкт-Петербург",region:"г. Санкт-Петербург",country:"Россия"},
-    {city:"Казань",region:"Республика Татарстан",country:"Россия"},{city:"Екатеринбург",region:"Свердловская область",country:"Россия"},
-    {city:"Новосибирск",region:"Новосибирская область",country:"Россия"},{city:"Краснодар",region:"Краснодарский край",country:"Россия"},
-    {city:"Сочи",region:"Краснодарский край",country:"Россия"},{city:"Нижний Новгород",region:"Нижегородская область",country:"Россия"},
-    {city:"Самара",region:"Самарская область",country:"Россия"},{city:"Ростов-на-Дону",region:"Ростовская область",country:"Россия"},
-    {city:"Уфа",region:"Республика Башкортостан",country:"Россия"},{city:"Челябинск",region:"Челябинская область",country:"Россия"},
-    {city:"Пермь",region:"Пермский край",country:"Россия"},{city:"Воронеж",region:"Воронежская область",country:"Россия"},
-    {city:"Волгоград",region:"Волгоградская область",country:"Россия"},{city:"Красноярск",region:"Красноярский край",country:"Россия"},
-    {city:"Тюмень",region:"Тюменская область",country:"Россия"},{city:"Калининград",region:"Калининградская область",country:"Россия"},
-    {city:"Владивосток",region:"Приморский край",country:"Россия"},{city:"Минск",region:"г. Минск",country:"Беларусь"},
-    {city:"Астана",region:"г. Астана",country:"Казахстан"},{city:"Алматы",region:"г. Алматы",country:"Казахстан"},
-    {city:"Баку",region:"г. Баку",country:"Азербайджан"},{city:"Ереван",region:"г. Ереван",country:"Армения"},
-    {city:"Тбилиси",region:"г. Тбилиси",country:"Грузия"},{city:"Пекин",region:"г. Пекин",country:"Китай"},
-    {city:"Бишкек",region:"г. Бишкек",country:"Кыргызстан"},{city:"Абу-Даби",region:"Эмират Абу-Даби",country:"ОАЭ"},
-    {city:"Исламабад",region:"Исламабадская столичная территория",country:"Пакистан"},
-    {city:"Эр-Рияд",region:"Провинция Эр-Рияд",country:"Саудовская Аравия"},
-    {city:"Белград",region:"г. Белград",country:"Сербия"},{city:"Ашхабад",region:"г. Ашхабад",country:"Туркменистан"},
-    {city:"Анкара",region:"Иль Анкара",country:"Турция"},{city:"Ташкент",region:"г. Ташкент",country:"Узбекистан"}
+    // 14 столиц зарубежных стран (References Appendix v3.0 §7.2)
+    {city:"Минск",region:"Столица РБ",country:"Беларусь"},{city:"Астана",region:"Столица РК",country:"Казахстан"},
+    {city:"Баку",region:"Столица АР",country:"Азербайджан"},{city:"Ереван",region:"Столица РА",country:"Армения"},
+    {city:"Тбилиси",region:"Столица Грузии",country:"Грузия"},{city:"Пекин",region:"Столица КНР",country:"Китай"},
+    {city:"Бишкек",region:"Столица КР",country:"Кыргызстан"},{city:"Абу-Даби",region:"Столица ОАЭ",country:"ОАЭ"},
+    {city:"Исламабад",region:"Столица Пакистана",country:"Пакистан"},{city:"Эр-Рияд",region:"Столица КСА",country:"Саудовская Аравия"},
+    {city:"Белград",region:"Столица Сербии",country:"Сербия"},{city:"Ашхабад",region:"Столица Туркменистана",country:"Туркменистан"},
+    {city:"Анкара",region:"Столица Турции",country:"Турция"},{city:"Ташкент",region:"Столица РУз",country:"Узбекистан"},
+    // 89 административных центров субъектов РФ (References Appendix v3.0 §7.2)
+    {city:"Москва",region:"г. Москва",country:"Россия"},{city:"Санкт-Петербург",region:"г. Санкт-Петербург",country:"Россия"},{city:"Севастополь",region:"г. Севастополь",country:"Россия"},
+    {city:"Майкоп",region:"Республика Адыгея",country:"Россия"},{city:"Горно-Алтайск",region:"Республика Алтай",country:"Россия"},
+    {city:"Уфа",region:"Республика Башкортостан",country:"Россия"},{city:"Улан-Удэ",region:"Республика Бурятия",country:"Россия"},
+    {city:"Махачкала",region:"Республика Дагестан",country:"Россия"},{city:"Донецк",region:"ДНР",country:"Россия"},
+    {city:"Магас",region:"Республика Ингушетия",country:"Россия"},{city:"Нальчик",region:"Кабардино-Балкарская Республика",country:"Россия"},
+    {city:"Элиста",region:"Республика Калмыкия",country:"Россия"},{city:"Черкесск",region:"Карачаево-Черкесская Республика",country:"Россия"},
+    {city:"Петрозаводск",region:"Республика Карелия",country:"Россия"},{city:"Сыктывкар",region:"Республика Коми",country:"Россия"},
+    {city:"Симферополь",region:"Республика Крым",country:"Россия"},{city:"Луганск",region:"ЛНР",country:"Россия"},
+    {city:"Йошкар-Ола",region:"Республика Марий Эл",country:"Россия"},{city:"Саранск",region:"Республика Мордовия",country:"Россия"},
+    {city:"Якутск",region:"Республика Саха (Якутия)",country:"Россия"},{city:"Владикавказ",region:"Республика Северная Осетия",country:"Россия"},
+    {city:"Казань",region:"Республика Татарстан",country:"Россия"},{city:"Кызыл",region:"Республика Тыва",country:"Россия"},
+    {city:"Ижевск",region:"Удмуртская Республика",country:"Россия"},{city:"Абакан",region:"Республика Хакасия",country:"Россия"},
+    {city:"Грозный",region:"Чеченская Республика",country:"Россия"},{city:"Чебоксары",region:"Чувашская Республика",country:"Россия"},
+    {city:"Барнаул",region:"Алтайский край",country:"Россия"},{city:"Чита",region:"Забайкальский край",country:"Россия"},
+    {city:"Петропавловск-Камчатский",region:"Камчатский край",country:"Россия"},{city:"Краснодар",region:"Краснодарский край",country:"Россия"},
+    {city:"Красноярск",region:"Красноярский край",country:"Россия"},{city:"Пермь",region:"Пермский край",country:"Россия"},
+    {city:"Владивосток",region:"Приморский край",country:"Россия"},{city:"Ставрополь",region:"Ставропольский край",country:"Россия"},
+    {city:"Хабаровск",region:"Хабаровский край",country:"Россия"},
+    {city:"Благовещенск",region:"Амурская область",country:"Россия"},{city:"Архангельск",region:"Архангельская область",country:"Россия"},
+    {city:"Астрахань",region:"Астраханская область",country:"Россия"},{city:"Белгород",region:"Белгородская область",country:"Россия"},
+    {city:"Брянск",region:"Брянская область",country:"Россия"},{city:"Владимир",region:"Владимирская область",country:"Россия"},
+    {city:"Волгоград",region:"Волгоградская область",country:"Россия"},{city:"Вологда",region:"Вологодская область",country:"Россия"},
+    {city:"Воронеж",region:"Воронежская область",country:"Россия"},{city:"Мелитополь",region:"Запорожская область",country:"Россия"},
+    {city:"Иваново",region:"Ивановская область",country:"Россия"},{city:"Иркутск",region:"Иркутская область",country:"Россия"},
+    {city:"Калининград",region:"Калининградская область",country:"Россия"},{city:"Калуга",region:"Калужская область",country:"Россия"},
+    {city:"Кемерово",region:"Кемеровская область",country:"Россия"},{city:"Киров",region:"Кировская область",country:"Россия"},
+    {city:"Кострома",region:"Костромская область",country:"Россия"},{city:"Курган",region:"Курганская область",country:"Россия"},
+    {city:"Курск",region:"Курская область",country:"Россия"},{city:"Гатчина",region:"Ленинградская область",country:"Россия"},
+    {city:"Липецк",region:"Липецкая область",country:"Россия"},{city:"Магадан",region:"Магаданская область",country:"Россия"},
+    {city:"Красногорск",region:"Московская область",country:"Россия"},{city:"Мурманск",region:"Мурманская область",country:"Россия"},
+    {city:"Нижний Новгород",region:"Нижегородская область",country:"Россия"},{city:"Великий Новгород",region:"Новгородская область",country:"Россия"},
+    {city:"Новосибирск",region:"Новосибирская область",country:"Россия"},{city:"Омск",region:"Омская область",country:"Россия"},
+    {city:"Оренбург",region:"Оренбургская область",country:"Россия"},{city:"Орёл",region:"Орловская область",country:"Россия"},
+    {city:"Пенза",region:"Пензенская область",country:"Россия"},{city:"Псков",region:"Псковская область",country:"Россия"},
+    {city:"Ростов-на-Дону",region:"Ростовская область",country:"Россия"},{city:"Рязань",region:"Рязанская область",country:"Россия"},
+    {city:"Самара",region:"Самарская область",country:"Россия"},{city:"Саратов",region:"Саратовская область",country:"Россия"},
+    {city:"Южно-Сахалинск",region:"Сахалинская область",country:"Россия"},{city:"Екатеринбург",region:"Свердловская область",country:"Россия"},
+    {city:"Смоленск",region:"Смоленская область",country:"Россия"},{city:"Тамбов",region:"Тамбовская область",country:"Россия"},
+    {city:"Тверь",region:"Тверская область",country:"Россия"},{city:"Томск",region:"Томская область",country:"Россия"},
+    {city:"Тула",region:"Тульская область",country:"Россия"},{city:"Тюмень",region:"Тюменская область",country:"Россия"},
+    {city:"Ульяновск",region:"Ульяновская область",country:"Россия"},{city:"Геническ",region:"Херсонская область",country:"Россия"},
+    {city:"Челябинск",region:"Челябинская область",country:"Россия"},{city:"Ярославль",region:"Ярославская область",country:"Россия"},
+    {city:"Биробиджан",region:"Еврейская АО",country:"Россия"},{city:"Нарьян-Мар",region:"Ненецкий АО",country:"Россия"},
+    {city:"Ханты-Мансийск",region:"ХМАО — Югра",country:"Россия"},{city:"Анадырь",region:"Чукотский АО",country:"Россия"},
+    {city:"Салехард",region:"ЯНАО",country:"Россия"}
   ],
   visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
   visInteract: [["AUTH","После входа (как сейчас)"],["RSO","Только членам РСО"],["NONE","Никому"]],
@@ -503,10 +539,11 @@ function renderCityPicker() {
   const obj = getTargetObj(window._pkTarget);
   const ctry = obj.country || "";
   const list = DICTS.cities.filter(c => (!ctry || c.country === ctry || ctry === "Другая страна") && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
-  openM(`🏙️ Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
+  openM(`Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
+    <div class="notice notice-info" style="font-size:12px">Источник: справочник <b>City / Region</b> (103 уникальных города: 89 центров субъектов РФ + 14 зарубежных столиц, <code>05 · Настройки → Справочники</code>).</div>
     <input type="text" placeholder="Поиск города или региона…" value="${esc(window._pkQ||"")}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._pkQ=this.value;renderCityPicker()">
-    <div style="max-height:52vh;overflow:auto;display:grid;gap:6px">
-      ${list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span><b>${esc(c.city)}</b></span><span class="small">${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">Для выбранной страны нет городов в списке — смените страну или уточните запрос.</div>`}
+    <div style="max-height:50vh;overflow:auto;display:grid;gap:6px">
+      ${list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span><b>${esc(c.city)}</b></span><span class="small">${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">По запросу ничего не найдено — уточните поиск или выберите «Другая страна».</div>`}
     </div>
   </div>`);
 }
@@ -514,21 +551,27 @@ function applyCity(city, region, country) {
   const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=country;
   closeModal(); render(); toast(`Выбран город: ${city}`);
 }
-function openMultiPicker(target, field, title, groups, maxCount) {
-  window._mp = { target, field, title, groups, max:maxCount, q:"", sel:[...(getTargetObj(target)[field]||[])] };
+function openMultiPicker(target, field, title, groups, maxCount, sourceNote="") {
+  window._mp = { target, field, title, groups, max:maxCount, sourceNote, q:"", sel:[...(getTargetObj(target)[field]||[])] };
   renderMultiPicker();
 }
 function renderMultiPicker() {
   const p = window._mp, q = p.q.toLowerCase();
-  openM(`${p.title} (выбрано ${p.sel.length}/${p.max})`, `<div class="stack-sm">
+  const blocksHtml = p.groups.map((g, gi) => {
+    const entries = g.entries || g.items.map(x => ({ val:x, lbl:x }));
+    const groupHit = g.group.toLowerCase().includes(q);
+    const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q));
+    if (!items.length && !(g.parentVal && groupHit)) return "";
+    const parentBtn = g.parentVal ? `<button type="button" class="chip ${p.sel.includes(g.parentVal)?"sel":""}" onclick="toggleMpItem('${esc(g.parentVal)}')">${p.sel.includes(g.parentVal)?"✓ ":""}${entries.length?"Вся отрасль":"Выбрать"}</button>` : "";
+    return `<div class="card-soft stack-sm" style="padding:10px 12px">
+      <div class="row" style="gap:8px"><div class="small" style="font-weight:700;color:var(--ink)">${g.num?`${g.num}. `:""}${esc(g.group)}${entries.length?` <span class="muted">(${entries.length})</span>`:""}</div>${parentBtn}</div>
+      ${items.length?`<div class="chip-list">${items.map(e=>`<button type="button" class="chip ${p.sel.includes(e.val)?"sel":""}" onclick="toggleMpItem('${esc(e.val)}')">${p.sel.includes(e.val)?"✓ ":""}${esc(e.lbl)}</button>`).join("")}</div>`:""}
+    </div>`;
+  }).join("");
+  openM(`${p.title} (${p.sel.length}/${p.max})`, `<div class="stack-sm">
+    ${p.sourceNote?`<div class="notice notice-info" style="font-size:12px">${p.sourceNote}</div>`:""}
     <input type="text" placeholder="Поиск по справочнику…" value="${esc(p.q)}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._mp.q=this.value;renderMultiPicker()">
-    <div style="max-height:52vh;overflow:auto" class="stack-sm">
-      ${p.groups.map(g => {
-        const items = g.items.filter(x => x.toLowerCase().includes(q) || g.group.toLowerCase().includes(q));
-        if (!items.length) return "";
-        return `<div><div class="small" style="font-weight:700;margin-bottom:4px">${esc(g.group)}</div><div class="chip-list">${items.map(it=>`<button type="button" class="chip ${p.sel.includes(it)?"sel":""}" onclick="toggleMpItem('${esc(it)}')">${p.sel.includes(it)?"✓ ":""}${esc(it)}</button>`).join("")}</div></div>`;
-      }).join("")}
-    </div>
+    <div style="max-height:50vh;overflow:auto" class="stack-sm">${blocksHtml || `<div class="small">Ничего не найдено по запросу.</div>`}</div>
     <div class="row"><button type="button" class="btn btn-sm" onclick="window._mp.sel=[];renderMultiPicker()">Очистить</button><div class="flex"><button type="button" class="btn btn-primary" onclick="applyMp()">Сохранить (${p.sel.length})</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div></div>
   </div>`);
 }
@@ -541,11 +584,23 @@ function toggleMpItem(it) {
 }
 function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
 function openNichesPicker(target) {
-  const groups = DICTS.nichesTree.map(x => ({ group: x.name, items: x.sub.length ? [x.name, ...x.sub.map(s=>`${x.name}: ${s}`)] : [x.name] }));
-  openMultiPicker(target, "niches", "Отрасли и подсегменты (18)", groups, 3);
+  const groups = DICTS.nichesTree.map((x, idx) => ({
+    num: idx + 1,
+    group: x.name,
+    parentVal: x.name,
+    entries: x.sub.map(s => ({ val: `${x.name}: ${s}`, lbl: s }))
+  }));
+  openMultiPicker(target, "niches", "Отрасли и подсегменты", groups, 3,
+    "Источник: единый справочник <b>Category</b> (админка <code>05 · Настройки → Справочники</code>, ТЗ 01 v3.0): 18 категорий 1-го уровня и подсегменты 2-го уровня. Свои варианты не добавляются.");
 }
-function openSpecsPicker(target) { openMultiPicker(target, "specs", "Специализации (34 в 5 блоках)", DICTS.specGroups, 6); }
-function openSportsPicker(target) { openMultiPicker(target, "sports", "Виды спорта (72 + Все)", DICTS.sportGroups, 15); }
+function openSpecsPicker(target) {
+  openMultiPicker(target, "specs", "Специализации", DICTS.specGroups, 6,
+    "Источник: единый справочник <b>Specialization</b> (админка <code>05 · Настройки → Справочники</code>, ТЗ 01 v3.0): 34 значения в 5 блоках. Свои варианты не добавляются.");
+}
+function openSportsPicker(target) {
+  openMultiPicker(target, "sports", "Виды спорта", DICTS.sportGroups, 15,
+    "Источник: единый справочник <b>Sport</b> (админка <code>05 · Настройки → Справочники</code>, ТЗ 01 v3.0): 72 вида спорта в 5 группах + спец-опция <b>«Все виды спорта»</b> (<code>isSpecialAll = true</code>). Свои варианты не добавляются.");
+}
 
 function renderProfilePage() {
   const u = S.user;
