@@ -114,7 +114,7 @@ function renderOffersCatalog() {
         <div class="flt-sec">
           <div class="flt-lbl">Справочники</div>
           ${renderMultiSelect("oi", "Отрасли", "catOfferInd", DICTS.categoryGroups)}
-          ${renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups)}
+          ${renderMultiSelect("os", "Специализации (экспертиза)", "catOfferSpec", DICTS.specGroups)}
           ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
           ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
           ${renderMultiSelect("osp", "Виды спорта", "catOfferSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
