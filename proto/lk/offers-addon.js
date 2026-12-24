@@ -264,9 +264,9 @@
     syncLkDraft(); const arr = window._lkDraft[field]; const i = arr.indexOf(val);
     if (i >= 0) arr.splice(i, 1); renderLkOfferModal();
   };
-  function renderSelPickRow(targetName, rerenderName, field, label, emptyTxt, pickerTitle, groupsExpr, maxCount, arr) {
+  function renderSelPickRow(targetName, rerenderName, field, label, hint, emptyTxt, pickerTitle, groupsExpr, maxCount, arr) {
     const syncFn = targetName === "_lkReqDraft" ? "syncLkReqDraft" : "syncLkDraft";
-    return `<div class="field"><label>${label}</label>
+    return `<div class="field"><label>${label}</label>${hint ? `<div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">${hint}</div>` : ""}
       <div class="pick-box">
         <div class="flex" style="gap:5px;min-width:0">${arr.length ? arr.map(x => `<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="if(window.${syncFn})window.${syncFn}();const a=window.${targetName}.${field};const i=a.indexOf('${esc(x)}');if(i>=0)a.splice(i,1);window.${rerenderName}()">×</button></span>`).join("") : `<span class="small">${emptyTxt}</span>`}</div>
         <button type="button" class="off-btn" onclick="if(window.${syncFn})window.${syncFn}();openDraftDictPicker('${targetName}','${rerenderName}','${field}','${pickerTitle}',${groupsExpr},${maxCount})">${arr.length ? "+ Ещё" : "Выбрать"}</button>
@@ -295,10 +295,10 @@
       </div>`;
     } else if (d.tab === "seg") {
       body = `<div class="stack">
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Сегмент / отрасль (<code>Category</code>, до 3)","Не выбрано","Сегменты / отрасли (26)","DICTS.categoryGroups",3,d.segments)}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализация (<code>Specialization</code>, до 3)","Не выбрано","Специализации (36)","DICTS.specGroups",3,d.specs)}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория (<code>TargetAudience</code>)","Не выбрано","Целевая аудитория (7)","window._rsoAudGroups",7,d.audience)}
-        ${showRestr ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Ограничения по брендам (<code>BrandRestriction</code>)","Без ограничений","Ограничения по брендам (5)","window._rsoRestrGroups",5,d.restrictions) : ""}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Сегмент отрасли","К какой области рынка относится предложение. Можно выбрать до 3.","Не выбрано","Сегмент отрасли","DICTS.categoryGroups",3,d.segments)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализация","Какой это вид деятельности. Можно выбрать до 3.","Не выбрано","Специализация","DICTS.specGroups",3,d.specs)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория","На какую аудиторию рассчитано предложение.","Не выбрано","Целевая аудитория","window._rsoAudGroups",7,d.audience)}
+        ${showRestr ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Ограничения по брендам","Категории брендов, с которыми вы не работаете.","Без ограничений","Ограничения по брендам","window._rsoRestrGroups",5,d.restrictions) : ""}
       </div>`;
     } else if (d.tab === "media") {
       body = `<div class="stack">

@@ -2,7 +2,7 @@
 (function () {
   const C = window.RSO_OFFER_CFG;
   const REQ_KIND_LIST = Object.keys(C.REQ_TYPES);
-  const RESP_OPTS = ["Все зарегистрированные", "Только компании", "Компании и эксперты"];
+  const RESP_OPTS = ["Любой пользователь", "Только представитель компании", "Представитель компании или эксперт"];
 
   function loadShared() {
     try {
@@ -157,7 +157,7 @@
   // Streamlined 2-tab buyer popup (matching real /reception & /admin/procurements workflow)
   window.renderLkReqModal = function () {
     const d = window._lkReqDraft, orgs = getUserOrgs();
-    const tabs = [["main", "1. Суть запроса"], ["more", "2. Детали и ТЗ (необяз.)"]];
+    const tabs = [["main", "1. Суть запроса"], ["more", "2. Детали и ТЗ"]];
     const body = d.tab === "main" ? `<div class="stack">
       <div class="row" style="gap:10px">
         <div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkReqOwner('USER')">От себя</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" onclick="setLkReqOwner('ORG')">От компании</button></div>
@@ -172,23 +172,29 @@
         <div class="field"><label>Гео / формат</label><input type="text" id="lkr-mode" value="${esc(d.mode)}" placeholder="Москва / удалённо"></div>
       </div>
     </div>` : `<div class="stack">
-      <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-      <div class="field"><label>Направление (<code>Category</code>, необяз. · до 2)</label>
-        <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Направление запроса (Category)',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+      <div class="field"><label>Кто может откликаться</label>
+        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Входит всегда пользователь — он откликается от себя либо от имени своей компании. Логику допуска доработаем на этапе компаний.</div>
+        <select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
       </div>
-      <div class="field"><label>Обложка / фото / схема (необяз.)</label>
+      <div class="field"><label>Сегмент отрасли</label>
+        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">К какой области относится запрос. Необязательно, можно выбрать до 2.</div>
+        <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Сегмент отрасли',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+      </div>
+      <div class="field"><label>Обложка или схема</label>
+        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Помогает выделить запрос в списке.</div>
         <div class="off-drop">
           <div class="flex" style="gap:10px;align-items:center">${thumbHtml(d, C.REQ_TYPES[d.reqType] || C.REQ_TYPES.procurement_rfq, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Изображение загружено" : "Без изображения"}</div><div class="small">JPG, PNG, WebP · до 5 МБ</div></div></div>
           <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.photo ? "Заменить фото" : "Загрузить фото"}<input type="file" accept="image/*" onchange="pickLkReqPhoto(this)"></label>${d.media.photo ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.photo='';renderLkReqModal()">Убрать</button>` : ""}</div>
         </div>
       </div>
-      <div class="field"><label>Техзадание / бриф (необяз.)</label>
+      <div class="field"><label>Техзадание или бриф</label>
+        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Приложите файл с требованиями к задаче.</div>
         <div class="off-drop">
           <div><div style="font-weight:600;font-size:13px">${d.media.docName ? esc(d.media.docName) : "Файл не прикреплён"}</div><div class="small">${d.media.docName ? esc(d.media.docSize) : "PDF, DOCX, XLSX или PPTX · до 20 МБ"}</div></div>
           <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.docName ? "Заменить файл" : "Загрузить ТЗ"}<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onchange="pickLkReqDoc(this)"></label>${d.media.docName ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.docName='';window._lkReqDraft.media.docSize='';renderLkReqModal()">Убрать</button>` : ""}</div>
         </div>
       </div>
-      <div class="field"><label>Ссылка на материалы (необяз.)</label><input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/..."></div>
+      <div class="field"><label>Ссылка на материалы</label><div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Папка на диске или презентация с деталями.</div><input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/..."></div>
       <div class="notice notice-info" style="font-size:12px">Воронка на платформе (как в <code>/admin/procurements</code>): <b>Опубликовано → С ответом → Выбран исполнитель → Итог подтверждён</b>.</div>
     </div>`;
 
