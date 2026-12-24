@@ -30,7 +30,12 @@
       .off-btn.dang:hover{background:#fef2f2;border-color:#f87171}
       .off-price{font-weight:800;font-size:13.5px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
       .off-info-kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px;padding:10px 0;border-top:1px solid var(--line)}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
+      .pick-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+      .pick-list-box{max-height:300px;overflow:auto;display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+      .aud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      .aud-chk{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;cursor:pointer}
+      .aud-chk.on{background:#eef3fc;border-color:var(--navy);color:var(--navy);font-weight:600}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv,.aud-grid{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
   }
@@ -217,6 +222,40 @@
   window.pickLkOfferPhoto = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkDraft(); const r = new FileReader(); r.onload = () => { window._lkDraft.media.photo = r.result; renderLkOfferModal(); }; r.readAsDataURL(f); };
   window.pickLkOfferDoc = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkDraft(); window._lkDraft.media.docName = f.name; window._lkDraft.media.docSize = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ"; renderLkOfferModal(); };
 
+  // Shared clean searchable picker inside the modal (no scary 62-chip walls!)
+  window.openDraftDictPicker = function (targetObjName, rerenderFnName, field, title, groups, maxCount) {
+    const obj = window[targetObjName]; if (!obj) return;
+    window._ddp = { targetObjName, rerenderFnName, field, title, groups, maxCount, sel: [...(obj[field] || [])], q: "" };
+    renderDraftDictPicker();
+  };
+  window.renderDraftDictPicker = function () {
+    const p = window._ddp; if (!p) return;
+    const q = p.q.trim().toLowerCase();
+    const listHtml = p.groups.map(g => {
+      const items = g.items.filter(x => !q || x.toLowerCase().includes(q));
+      if (!items.length) return "";
+      return `<div><div class="small" style="font-weight:700;color:#475569;margin-bottom:5px">${esc(g.group)}</div><div class="flex" style="gap:6px">${items.map(it => {
+        const on = p.sel.includes(it);
+        return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px;font-weight:500" onclick="toggleDraftDictItem('${esc(it)}')">${on?"✓ ":""}${esc(it)}</button>`;
+      }).join("")}</div></div>`;
+    }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`;
+    openM(p.title, `<div class="stack">
+      <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
+      <div class="pick-list-box">${listHtml}</div>
+      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="window[window._ddp.rerenderFnName]()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
+    </div>`);
+    setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
+  };
+  window.toggleDraftDictItem = function (it) {
+    const p = window._ddp, i = p.sel.indexOf(it);
+    if (i >= 0) p.sel.splice(i, 1); else if (p.sel.length >= p.maxCount) return toast(`Максимум: ${p.maxCount}`); else p.sel.push(it);
+    renderDraftDictPicker();
+  };
+  window.applyDraftDictPicker = function () {
+    const p = window._ddp; window[p.targetObjName][p.field] = [...p.sel];
+    window[p.rerenderFnName]();
+  };
+
   window.renderLkOfferModal = function () {
     const d = window._lkDraft, orgs = getUserOrgs(), al = d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
     const km = C.KIND_META[d.kind] || C.KIND_META.expert_offer, orgObj = orgs.find(o => o.id === d.ownerOrgId) || orgs[0];
@@ -235,11 +274,19 @@
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Формат / география</label><input type="text" id="lko-mode" value="${esc(d.mode)}" placeholder="Офлайн РФ / онлайн"></div></div>
       </div>`;
     } else if (d.tab === "seg") {
-      body = `<div class="stack" style="max-height:54vh;overflow:auto;padding-right:4px">
-        <div class="field"><label>Сегмент / отрасль (<code>Category</code>, 26 · до 3) <span class="badge b-info">${d.segments.length}/3</span></label><div style="display:grid;gap:8px;max-height:130px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fafcff">${catList.map(g => `<div><div class="small" style="font-weight:700;margin-bottom:3px">${esc(g.group)}</div><div class="flex" style="gap:5px">${g.items.map(it => `<button type="button" class="chip ${d.segments.includes(it)?"sel":""}" style="padding:2px 8px;font-size:11.5px" onclick="toggleLkDraftChip('segments','${esc(it)}',3)">${esc(it)}</button>`).join("")}</div></div>`).join("")}</div></div>
-        <div class="field"><label>Специализация (<code>Specialization</code>, 36 · до 3) <span class="badge b-info">${d.specs.length}/3</span></label><div style="display:grid;gap:8px;max-height:130px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fafcff">${specList.map(g => `<div><div class="small" style="font-weight:700;margin-bottom:3px">${esc(g.group)}</div><div class="flex" style="gap:5px">${g.items.map(it => `<button type="button" class="chip ${d.specs.includes(it)?"sel":""}" style="padding:2px 8px;font-size:11.5px" onclick="toggleLkDraftChip('specs','${esc(it)}',3)">${esc(it)}</button>`).join("")}</div></div>`).join("")}</div></div>
-        <div class="field"><label>Целевая аудитория (<code>TargetAudience</code>, 7)</label><div class="flex" style="gap:5px">${C.AUDIENCES.map(a => `<button type="button" class="chip ${d.audience.includes(a)?"sel":""}" onclick="toggleLkDraftChip('audience','${esc(a)}')">${esc(a)}</button>`).join("")}</div></div>
-        ${showRestr ? `<div class="field"><label>Ограничения по брендам (<code>BrandRestriction</code>, 5)</label><div class="flex" style="gap:5px">${C.RESTRICTIONS.map(b => `<button type="button" class="chip ${d.restrictions.includes(b)?"sel":""}" onclick="toggleLkDraftChip('restrictions','${esc(b)}')">${esc(b)}</button>`).join("")}</div></div>` : ""}
+      body = `<div class="stack">
+        <div class="field"><label>Сегмент / отрасль (<code>Category</code>, до 3)</label>
+          <div class="pick-box"><div class="flex" style="gap:5px">${d.segments.length ? d.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Сегменты / отрасли (26)',DICTS.categoryGroups,3)">Выбрать…</button></div>
+        </div>
+        <div class="field"><label>Специализация / деятельность (<code>Specialization</code>, до 3)</label>
+          <div class="pick-box"><div class="flex" style="gap:5px">${d.specs.length ? d.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации (36)',DICTS.specGroups,3)">Выбрать…</button></div>
+        </div>
+        <div class="field"><label>Целевая аудитория (<code>TargetAudience</code>, 7 значений)</label>
+          <div class="aud-grid">${C.AUDIENCES.map(a => { const on = d.audience.includes(a); return `<label class="aud-chk ${on?"on":""}"><input type="checkbox" ${on?"checked":""} onchange="toggleLkDraftChip('audience','${esc(a)}')"><span>${esc(a)}</span></label>`; }).join("")}</div>
+        </div>
+        ${showRestr ? `<div class="field"><label>Ограничения по брендам (<code>BrandRestriction</code>)</label>
+          <div class="flex" style="gap:6px">${C.RESTRICTIONS.map(b => { const on = d.restrictions.includes(b); return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px" onclick="toggleLkDraftChip('restrictions','${esc(b)}')">${on?"✓ ":""}${esc(b)}</button>`; }).join("")}</div>
+        </div>` : ""}
       </div>`;
     } else if (d.tab === "media") {
       body = `<div class="stack">
