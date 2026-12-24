@@ -231,7 +231,7 @@
   function getEligibleSenderOptions(req, currentUser, companies, existingResponses) {
     if (!req || !currentUser) return { options: [], blockedReason: "Войдите в аккаунт, чтобы откликнуться." };
     const isSelfReq = req.ownerType === "USER" && Number(req.ownerUserId || 4082) === Number(currentUser.id);
-    const activeMyOrgs = (companies || []).filter(c => !c.deleted && c.myRole);
+    const activeMyOrgs = (companies || []).filter(c => !c.deleted && !c.suspended && (!c.modStatus || c.modStatus==="APPROVED") && ["OWNER","ADMIN","MANAGER"].includes(c.myRole));
     const isCustomerEmployee = req.ownerType === "ORG" && activeMyOrgs.some(c => Number(c.id) === Number(req.ownerOrgId));
     if (isSelfReq) return { options: [], blockedReason: "Нельзя откликнуться на собственный запрос." };
     if (isCustomerEmployee) return { options: [], blockedReason: "Сотрудник компании-заказчика не может участвовать в её запросе — ни от себя, ни от имени этой компании." };
@@ -242,9 +242,9 @@
 
     const opts = [];
     const rawRule = String(req.respondentTypeCode || req.respondentType || "any");
-    const rCode = (rawRule === "any" || rawRule === "org" || rawRule === "verified")
-      ? rawRule
-      : (rawRule.includes("эксперт") ? "verified" : (rawRule.includes("компании") ? "org" : "any"));
+    const legacyRules = {"Любой авторизованный пользователь":"any","Только представитель компании":"org","Представитель компании или подтверждённый эксперт":"verified"};
+    const rCode = Object.hasOwn(legacyRules,rawRule) ? legacyRules[rawRule] : rawRule;
+    if (!["any","org","verified"].includes(rCode)) return {options:[],blockedReason:"Уточните правило доступа к запросу."};
     const allowPersonal = rCode === "any" || (rCode === "verified" && currentUser.isVerifiedExpert);
     if (allowPersonal) {
       opts.push({ value: "USER", label: `От себя — ${currentUser.firstName} ${currentUser.lastName}`, alreadySent: activeRespKeys.has("USER") });

@@ -1,4 +1,4 @@
-// Unified Dictionaries Manager (#/admin/settings) — 17 unique dictionaries in 3 groups
+// Unified Dictionaries Manager (#/admin/settings) — 16 unique dictionaries in 3 groups
 function getAdminDictsStore() {
   if (!S.adminDicts) {
     S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {} };
@@ -9,13 +9,13 @@ function getAdminDictsStore() {
 
 const DICT_GROUPS = [
   { id: "profiles", label: "Профили и рынок (8)" },
-  { id: "market", label: "Предложения и запросы (7)" },
+  { id: "market", label: "Публикации и доступ (6)" },
   { id: "tags", label: "Служебные теги админки (2)" }
 ];
 
 const DICT_ORDER = [
   "OrgType", "Category", "Specialization", "Sport", "SportDirection", "geo", "CompanySize", "CompanyAge",
-  "OfferKind", "OfferFormat", "BrandRestriction", "RequestType", "RespondentType", "WorkFormat", "GeoScope",
+  "OfferKind", "OfferFormat", "BrandRestriction", "RequestType", "AccessRule", "WorkFormat",
   "UserTag", "OrgTag"
 ];
 
@@ -117,9 +117,9 @@ function renderAdminSettings() {
       </div>
       <div class="chips">${fCountries.map(c => `<span class="tag-soft">${flagCountry(c, true)}<span>${esc(c)}</span></span>`).join("")}</div>
       <div class="table-wrap" style="max-height:54vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Город</th><th>Авто-регион</th><th>Страна</th><th style="width:110px">Статус</th></tr></thead><tbody>
-        ${fCities.slice(0, 80).map((c, idx) => `<tr><td class="small">${idx+1}</td><td><b>${esc(c.city)}</b></td><td>${flagRegion(c.region, c.country, true)} ${esc(c.region)}</td><td>${flagCountry(c.country, true)} ${esc(c.country)}</td><td><span class="badge b-ok">Активно</span></td></tr>`).join("")}
+        ${fCities.map((c, idx) => `<tr><td class="small">${idx+1}</td><td><b>${esc(c.city)}</b></td><td>${flagRegion(c.region, c.country, true)} ${esc(c.region)}</td><td>${flagCountry(c.country, true)} ${esc(c.country)}</td><td><span class="badge b-ok">Активно</span></td></tr>`).join("")}
       </tbody></table></div>
-      <div class="small">Показано: <b>${Math.min(80, fCities.length)}</b> из ${fCities.length} городов · стран: <b>${fCountries.length}</b>.</div>
+      <div class="small">Показано: <b>${fCities.length}</b> из ${fCities.length} городов · стран: <b>${fCountries.length}</b>.</div>
     </div>`;
   } else {
     const allRows = [
@@ -189,7 +189,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">17 уникальных справочников платформы (270 значений в базовом реестре), разложенных по назначению.</div>
+        <div class="small">16 уникальных справочников платформы (262 значения в базовом реестре), разложенных по назначению.</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>

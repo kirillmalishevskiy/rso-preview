@@ -51,7 +51,7 @@
   function loadShared() {
     try {
       const raw = localStorage.getItem(C.KEY);
-      if (raw) { const p = JSON.parse(raw); if (p && p.user && Array.isArray(p.user.offers)) return p; }
+      if (raw) { const p = RSO_D04.normalizeRoles(JSON.parse(raw)); if (p && p.user && Array.isArray(p.user.offers)) return p; }
     } catch (e) {}
     return { schemaVersion: 11, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
@@ -218,12 +218,12 @@
     const q = p.q.trim().toLowerCase();
     const cur = (window[p.targetObjName] && window[p.targetObjName].geo) || "";
     const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [{ city:"Москва", region:"г. Москва", country:"Россия" }];
-    const scopes = C.GEO_SCOPES.filter(s => !q || s.toLowerCase().includes(q));
-    const cities = allCities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)).slice(0, 36);
-    openM("Выбор города или региона", `<div class="stack">
-      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск города (Москва, Сочи, Казань…)" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
+    const scopes = ["Вся Россия","Россия и СНГ","По всему миру",...RSO_D04.byDict("Country").map(x=>x.name).filter(x=>!["Россия","Другая страна"].includes(x)),...new Set(allCities.filter(c=>c.country==="Россия" && c.region!==("г. "+c.city)).map(c=>c.region).filter(Boolean))].filter(s => !q || s.toLowerCase().includes(q));
+    const cities = allCities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q));
+    openM(p.targetObjName==="_lkReqDraft"?"Где нужно выполнить задачу?":"Где вы работаете?", `<div class="stack">
+      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Город, регион или страна" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
       <div class="pick-list-box">
-        ${scopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Широкая география</div><div class="flex" style="gap:6px">${scopes.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
+        ${scopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны и регионы</div><div class="flex" style="gap:6px">${scopes.slice(0,q?scopes.length:3).map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
         <div><div class="small" style="font-weight:700;margin-bottom:5px">Города</div><div class="flex" style="gap:6px">${cities.map(c=>`<button type="button" class="off-btn ${cur===c.city?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(c.city)}')">${esc(c.city)}</button>`).join("")}</div></div>
       </div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад</button>${cur?`<button type="button" class="off-btn dang" onclick="pickDraftGeo('')">Очистить</button>`:""}</div>
@@ -387,7 +387,7 @@
     const showRestr = d.kind === "sponsor_inventory" || d.kind === "expert_offer";
     const catList = (typeof DICTS !== "undefined" && DICTS.categoryGroups) ? DICTS.categoryGroups : [];
     const specList = (typeof DICTS !== "undefined" && DICTS.specGroups) ? DICTS.specGroups : [];
-    const tabs = [["main", "1. Основное"], ["seg", "2. Отрасли, спорт и для кого"], ["media", "3. Медиа и файлы"], ["pub", "4. Превью"]];
+    const tabs = [["main", "Основное"], ["seg", "Детали и файлы"]];
 
     let body = "";
     if (d.tab === "main") {
@@ -407,12 +407,12 @@
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
         <div class="grid-2">
           <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-          <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field"><label>Где вы работаете?</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
         <div class="card-soft stack-sm" style="border:1px solid #f59e0b;background:#fffbeb">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13px;color:#78350f">
             <input type="checkbox" id="lko-rb-en" ${d.rsoBenefit && d.rsoBenefit.enabled ? "checked" : ""} onchange="syncLkDraft();renderLkOfferModal()">
-            <span>★ Добавить спецусловия для РСО (подсвечивается и показывается выше в каталоге)</span>
+            <span>★ Спецусловия для участников РСО</span>
           </label>
           ${d.rsoBenefit && d.rsoBenefit.enabled ? `<div class="grid-3">
             <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" selected>Участники платформы РСО</option></select></div>
@@ -421,16 +421,14 @@
           </div>
           <div class="field"><label>Описание преимущества (до 240 зн.)</label><input type="text" id="lko-rb-text" maxlength="240" value="${esc(d.rsoBenefit.text||"")}" placeholder="Скидка, бесплатный пилот, приоритетный слот…"></div>` : ""}
         </div>
-        <div style="display:none">
-        </div>
       </div>`;
-    } else if (d.tab === "seg") {
+    } else if (d.tab === "seg" || d.tab === "media") {
       body = `<div class="grid-2" style="gap:10px;align-items:start">
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Отрасли","К какому рынку относится (0–5, необяз.).","Не выбрано","Отрасли","DICTS.categoryGroups",5,d.segments)}
         ${d.kind === "expert_offer" ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализации","Какую функцию специалиста продаёте (0–3).","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : ""}
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","Виды спорта","До 15 или «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","Направления спорта","Необязательно (0–9).","Не выбрано","Направления спорта","DICTS.directionGroups",9,d.directions||[])}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Для кого","Типы организаций или частные лица.","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",16,d.audience)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","Направления спорта","Необязательно (0–7).","Не выбрано","Направления спорта","DICTS.directionGroups",7,d.directions||[])}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Для кого","Типы организаций или частные лица.","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",RSO_D04.limits.Offer.audienceCodes,d.audience)}
         ${showRestr ? `<div class="field"><label>Ограничения по брендам</label>
           <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()">
             <option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option>
@@ -440,8 +438,7 @@
         </div>` : ""}
       </div>
       ${showRestr && d.brandPolicy === "EXCLUDE" ? `<div style="margin-top:8px">${renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Исключаемые категории брендов","Выберите от 1 до 5 категорий.","Не выбрано","Исключаемые категории","window._rsoRestrGroups",5,d.restrictions)}</div>` : ""}`;
-    } else if (d.tab === "media") {
-      body = `<div class="stack">
+      body += `<div class="stack" style="margin-top:12px"><h3>Фото, видео и документы</h3>
         <div class="field"><label>Обложка / фото (формат 16:9)</label>
           <div class="off-drop">
             <div class="flex" style="gap:12px;align-items:center">${thumbHtml(d, km, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Обложка загружена" : "Фото не выбрано"}</div><div class="small">Рекомендуем 16:9 (1920×1080 или 1280×720) · JPG, PNG, WebP до 5 МБ</div></div></div>
@@ -455,20 +452,19 @@
             <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.docName ? "Заменить файл" : "Загрузить файл"}<input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx" onchange="pickLkOfferDoc(this)"></label>${d.media.docName ? `<button type="button" class="off-btn dang" onclick="syncLkDraft();window._lkDraft.media.docName='';window._lkDraft.media.docSize='';renderLkOfferModal()">Убрать</button>` : ""}</div>
           </div>
         </div>
-        <div class="field"><label>Короткий KPI (опц.)</label><input type="text" id="lko-kpi" value="${esc(d.kpiText)}" placeholder="+28% выручка · 45 тыс. TG"></div>
+        <div class="field"><label>Результат в цифрах · по желанию</label><input type="text" id="lko-kpi" value="${esc(d.kpiText)}" placeholder="+28% выручка · 45 тыс. TG"></div>
       </div>`;
     } else {
       body = `<div class="stack"><div class="notice notice-info">После отправки предложение уйдёт <b>на проверку</b>.</div><div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span></div><span class="off-price">${esc(d.price||"по договорённости")}</span></div><div style="font-weight:700">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${[...d.segments,...d.specs].slice(0,2).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div></div>`;
     }
 
     const isEditingLive = d.id && (getOffers().find(x => x.id === d.id)?.status === "APPROVED");
-    const idx = tabs.findIndex(x => x[0] === d.tab);
     openM(d.id ? "Редактировать предложение" : "Новое предложение", `<div class="stack">
       ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованное предложение после нажатия «На проверку» снова уйдёт <b>на проверку</b>. «Черновик» снимет публикацию. Чтобы просто временно убрать его с сайта без проверки — нажмите «Скрыть» в списке.</div>` : ""}
-      <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${d.tab===k?"active":""}" onclick="setLkOfferTab('${k}')">${l}</button>`).join("")}</div>
+      <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${(d.tab==="media"?"seg":d.tab)===k?"active":""}" onclick="setLkOfferTab('${k}')">${l}</button>`).join("")}<button type="button" class="tab ${d.tab==='pub'?'active':''}" onclick="setLkOfferTab('pub')">Предпросмотр</button></div>
       ${body}
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">
-        <div class="off-acts">${idx>0?`<button type="button" class="off-btn" onclick="setLkOfferTab('${tabs[idx-1][0]}')">← Назад</button>`:""}${idx<tabs.length-1?`<button type="button" class="off-btn" onclick="setLkOfferTab('${tabs[idx+1][0]}')">Далее →</button>`:""}</div>
+        <div class="off-acts">${d.tab!=="main"?`<button type="button" class="off-btn" onclick="setLkOfferTab('main')">К основному</button>`:""}</div>
         <div class="off-acts"><button type="button" class="off-btn" onclick="saveLkOffer('DRAFT')">${isEditingLive?"Снять и сохранить черновик":"Сохранить черновик"}</button><button type="button" class="off-btn prim" onclick="saveLkOffer('PENDING_REVIEW')">${isEditingLive?"Отправить изменения на проверку":"Отправить на проверку"}</button></div>
       </div>
     </div>`);
@@ -476,14 +472,14 @@
 
   window.saveLkOffer = function (st) {
     syncLkDraft(); const d = window._lkDraft;
-    if (!d.title.trim() || !d.desc.trim()) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
+    if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
     if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальную дату");
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
     const priceNum = window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.price) : null;
     const vid = window.RSO_RULES ? RSO_RULES.validateVideoUrl(d.media.videoUrl || "") : { ok: true, url: d.media.videoUrl || "" };
-    if (!vid.ok) return toast(vid.msg);
+    if (!vid.ok) { d.tab="seg"; renderLkOfferModal(); return toast(vid.msg); }
     const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(d.kind, d.brandPolicy, d.restrictions) : { ok: true, policy: d.brandPolicy || "UNSPECIFIED", codes: [] };
     if (!bp.ok) { d.tab = "seg"; renderLkOfferModal(); return toast(bp.msg); }
     const sArr = Array.isArray(d.sports) ? d.sports : [];
@@ -491,7 +487,7 @@
     const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const directionCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
     const rbClean = (d.rsoBenefit && d.rsoBenefit.enabled) ? { enabled: true, scope: "AUTH", badge: (d.rsoBenefit.badge || "Условия для РСО").trim(), specialPrice: (d.rsoBenefit.specialPrice || "").trim(), text: (d.rsoBenefit.text || "").trim() } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
-    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:d.kind==="expert_offer"?[...d.specs]:[], specializationCodes:d.kind==="expert_offer"?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };

@@ -1,4 +1,4 @@
-// Shared Offer create / edit / reject modals — strictly aligned to RSO-D04 §7
+// Shared Offer create / edit / reject modals — strictly aligned to RSO-D04 $7
 function openOfferModal(editId, fromAdmin) {
   const existing = editId ? S.user.offers.find(x => x.id === editId) : null;
   const k = existing ? existing.kind : "expert_offer";
@@ -42,13 +42,14 @@ function openOfferModal(editId, fromAdmin) {
       <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
     </div>
+    ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Отрасли, спорт и получатели · по желанию</summary>`}
     <div class="field"><label>Отрасли (необязательно, до 5)</label>
-      <div class="chips">${(R?R.byDict("Category"):[]).slice(0,28).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
+      <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
     <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (только для экспертизы, до 3)</label>
-      <div class="chips">${(R?R.byDict("Specialization"):[]).slice(0,42).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
+      <div class="chips">${(R?R.byDict("Specialization"):[]).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Направления спорта (необязательно, до 9)</label>
+    <div class="field"><label>Направления спорта (необязательно, до 7)</label>
       <div class="chips">${(R?R.byDict("SportDirection"):[]).map(dr=>`<label class="chip chip-btn"><input type="checkbox" name="mo-dir" value="${esc(dr.code)}" ${existing&&(existing.directionCodes||[]).includes(dr.code)?"checked":""}>${esc(dr.name)}</label>`).join("")}</div>
     </div>
     <div class="field"><label>Виды спорта (необязательно, до 15 или «Все виды спорта»)</label>
@@ -58,6 +59,7 @@ function openOfferModal(editId, fromAdmin) {
     <div class="field"><label>Для кого (типы организаций и частные лица)</label>
       <div class="chips">${[...(R?R.byDict("OrgType").filter(x=>x.code!=="other").map(x=>x.name):[]),"Частные лица"].map(nm => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(nm)}" ${aud.includes(nm)?"checked":""}>${esc(nm)}</label>`).join("")}</div>
     </div>
+    ${fromAdmin?"":"</details>"}
     <div id="mo-restr-wrap" class="field" style="display:${showRestr?"grid":"none"}"><label>Ограничения по брендам</label>
       <select id="mo-bpol" onchange="document.getElementById('mo-restr-chips').style.display=this.value==='EXCLUDE'?'flex':'none'">
         <option value="UNSPECIFIED" ${bp==="UNSPECIFIED"?"selected":""}>Не указано</option>
@@ -116,6 +118,7 @@ function saveOfferModal(targetStatus) {
     directionCodes: [...document.querySelectorAll('input[name="mo-dir"]:checked')].map(el => el.value),
     sportScope: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? "ALL" : (document.querySelectorAll('input[name="mo-sp"]:checked').length ? "SELECTED" : "UNSPECIFIED"),
     sportCodes: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? [] : [...document.querySelectorAll('input[name="mo-sp"]:checked')].map(el => el.value),
+    audienceCodes: RSO_D04.recipientCodes([...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value)),
     audience: [...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value),
     brandPolicy: bpCheck.policy,
     brandRestrictionCodes: bpCheck.codes,

@@ -186,7 +186,12 @@ body.embed-mode .shell{padding-top:12px}
 }
 
 </style>
-</head>
+<style>
+.rso-extra{border:1px solid #d5e1eb;background:#f7fafc;border-radius:12px;padding:12px 15px;min-width:0}
+.rso-extra>summary{cursor:pointer;font-weight:650;color:#19435d}
+.rso-extra[open]>summary{margin-bottom:12px}
+.rso-extra>div+div{margin-top:10px}
+</style></head>
 <body>
 
 <div class="specbar">
@@ -251,6 +256,7 @@ body.embed-mode .shell{padding-top:12px}
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../reference-data.js"></script>
+<script src="../state.js" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -461,13 +467,12 @@ const DICTS = {
   categoryGroups: _d04Groups("Category"),
   orgTypeGroups: _d04Groups("OrgType"),
   orgTypes: _d04Names("OrgType"),
-  sportOrgTypes: new Set(["fed_national","fed_regional","league","club","school_academy","Общероссийская федерация","Региональная федерация","Лига","Спортивный клуб или команда","Спортивная школа или секция"]),
+  sportOrgTypes: new Set(["federation","league","club","school_academy","Спортивная федерация","Лига или организатор соревнований","Спортивный клуб или команда","Спортивная школа или секция"]),
   ages: _d04Names("CompanyAge"),
   sizes: _d04Names("CompanySize"),
   countries: _d04Names("Country"),
   workFormats: _d04Names("WorkFormat"),
-  geoScopes: _d04Names("GeoScope"),
-  respondentTypes: _d04Names("RespondentType"),
+  respondentTypes: _d04Names("AccessRule"),
   cities: [{"city": "Минск", "region": "Столица РБ", "country": "Беларусь"}, {"city": "Астана", "region": "Столица РК", "country": "Казахстан"}, {"city": "Баку", "region": "Столица АР", "country": "Азербайджан"}, {"city": "Ереван", "region": "Столица РА", "country": "Армения"}, {"city": "Тбилиси", "region": "Столица Грузии", "country": "Грузия"}, {"city": "Пекин", "region": "Столица КНР", "country": "Китай"}, {"city": "Бишкек", "region": "Столица КР", "country": "Кыргызстан"}, {"city": "Абу-Даби", "region": "Столица ОАЭ", "country": "ОАЭ"}, {"city": "Исламабад", "region": "Столица Пакистана", "country": "Пакистан"}, {"city": "Эр-Рияд", "region": "Столица КСА", "country": "Саудовская Аравия"}, {"city": "Белград", "region": "Столица Сербии", "country": "Сербия"}, {"city": "Ашхабад", "region": "Столица Туркменистана", "country": "Туркменистан"}, {"city": "Анкара", "region": "Столица Турции", "country": "Турция"}, {"city": "Ташкент", "region": "Столица РУз", "country": "Узбекистан"}, {"city": "Москва", "region": "г. Москва", "country": "Россия"}, {"city": "Санкт-Петербург", "region": "г. Санкт-Петербург", "country": "Россия"}, {"city": "Севастополь", "region": "г. Севастополь", "country": "Россия"}, {"city": "Майкоп", "region": "Республика Адыгея", "country": "Россия"}, {"city": "Горно-Алтайск", "region": "Республика Алтай", "country": "Россия"}, {"city": "Уфа", "region": "Республика Башкортостан", "country": "Россия"}, {"city": "Улан-Удэ", "region": "Республика Бурятия", "country": "Россия"}, {"city": "Махачкала", "region": "Республика Дагестан", "country": "Россия"}, {"city": "Донецк", "region": "ДНР", "country": "Россия"}, {"city": "Магас", "region": "Республика Ингушетия", "country": "Россия"}, {"city": "Нальчик", "region": "Кабардино-Балкарская Республика", "country": "Россия"}, {"city": "Элиста", "region": "Республика Калмыкия", "country": "Россия"}, {"city": "Черкесск", "region": "Карачаево-Черкесская Республика", "country": "Россия"}, {"city": "Петрозаводск", "region": "Республика Карелия", "country": "Россия"}, {"city": "Сыктывкар", "region": "Республика Коми", "country": "Россия"}, {"city": "Симферополь", "region": "Республика Крым", "country": "Россия"}, {"city": "Луганск", "region": "ЛНР", "country": "Россия"}, {"city": "Йошкар-Ола", "region": "Республика Марий Эл", "country": "Россия"}, {"city": "Саранск", "region": "Республика Мордовия", "country": "Россия"}, {"city": "Якутск", "region": "Республика Саха (Якутия)", "country": "Россия"}, {"city": "Владикавказ", "region": "Республика Северная Осетия", "country": "Россия"}, {"city": "Казань", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Кызыл", "region": "Республика Тыва", "country": "Россия"}, {"city": "Ижевск", "region": "Удмуртская Республика", "country": "Россия"}, {"city": "Абакан", "region": "Республика Хакасия", "country": "Россия"}, {"city": "Грозный", "region": "Чеченская Республика", "country": "Россия"}, {"city": "Чебоксары", "region": "Чувашская Республика", "country": "Россия"}, {"city": "Барнаул", "region": "Алтайский край", "country": "Россия"}, {"city": "Чита", "region": "Забайкальский край", "country": "Россия"}, {"city": "Петропавловск-Камчатский", "region": "Камчатский край", "country": "Россия"}, {"city": "Краснодар", "region": "Краснодарский край", "country": "Россия"}, {"city": "Красноярск", "region": "Красноярский край", "country": "Россия"}, {"city": "Пермь", "region": "Пермский край", "country": "Россия"}, {"city": "Владивосток", "region": "Приморский край", "country": "Россия"}, {"city": "Ставрополь", "region": "Ставропольский край", "country": "Россия"}, {"city": "Хабаровск", "region": "Хабаровский край", "country": "Россия"}, {"city": "Благовещенск", "region": "Амурская область", "country": "Россия"}, {"city": "Архангельск", "region": "Архангельская область", "country": "Россия"}, {"city": "Астрахань", "region": "Астраханская область", "country": "Россия"}, {"city": "Белгород", "region": "Белгородская область", "country": "Россия"}, {"city": "Брянск", "region": "Брянская область", "country": "Россия"}, {"city": "Владимир", "region": "Владимирская область", "country": "Россия"}, {"city": "Волгоград", "region": "Волгоградская область", "country": "Россия"}, {"city": "Вологда", "region": "Вологодская область", "country": "Россия"}, {"city": "Воронеж", "region": "Воронежская область", "country": "Россия"}, {"city": "Мелитополь", "region": "Запорожская область", "country": "Россия"}, {"city": "Иваново", "region": "Ивановская область", "country": "Россия"}, {"city": "Иркутск", "region": "Иркутская область", "country": "Россия"}, {"city": "Калининград", "region": "Калининградская область", "country": "Россия"}, {"city": "Калуга", "region": "Калужская область", "country": "Россия"}, {"city": "Кемерово", "region": "Кемеровская область", "country": "Россия"}, {"city": "Киров", "region": "Кировская область", "country": "Россия"}, {"city": "Кострома", "region": "Костромская область", "country": "Россия"}, {"city": "Курган", "region": "Курганская область", "country": "Россия"}, {"city": "Курск", "region": "Курская область", "country": "Россия"}, {"city": "Гатчина", "region": "Ленинградская область", "country": "Россия"}, {"city": "Липецк", "region": "Липецкая область", "country": "Россия"}, {"city": "Магадан", "region": "Магаданская область", "country": "Россия"}, {"city": "Красногорск", "region": "Московская область", "country": "Россия"}, {"city": "Мурманск", "region": "Мурманская область", "country": "Россия"}, {"city": "Нижний Новгород", "region": "Нижегородская область", "country": "Россия"}, {"city": "Великий Новгород", "region": "Новгородская область", "country": "Россия"}, {"city": "Новосибирск", "region": "Новосибирская область", "country": "Россия"}, {"city": "Омск", "region": "Омская область", "country": "Россия"}, {"city": "Оренбург", "region": "Оренбургская область", "country": "Россия"}, {"city": "Орёл", "region": "Орловская область", "country": "Россия"}, {"city": "Пенза", "region": "Пензенская область", "country": "Россия"}, {"city": "Псков", "region": "Псковская область", "country": "Россия"}, {"city": "Ростов-на-Дону", "region": "Ростовская область", "country": "Россия"}, {"city": "Рязань", "region": "Рязанская область", "country": "Россия"}, {"city": "Самара", "region": "Самарская область", "country": "Россия"}, {"city": "Саратов", "region": "Саратовская область", "country": "Россия"}, {"city": "Южно-Сахалинск", "region": "Сахалинская область", "country": "Россия"}, {"city": "Екатеринбург", "region": "Свердловская область", "country": "Россия"}, {"city": "Смоленск", "region": "Смоленская область", "country": "Россия"}, {"city": "Тамбов", "region": "Тамбовская область", "country": "Россия"}, {"city": "Тверь", "region": "Тверская область", "country": "Россия"}, {"city": "Томск", "region": "Томская область", "country": "Россия"}, {"city": "Тула", "region": "Тульская область", "country": "Россия"}, {"city": "Тюмень", "region": "Тюменская область", "country": "Россия"}, {"city": "Ульяновск", "region": "Ульяновская область", "country": "Россия"}, {"city": "Геническ", "region": "Херсонская область", "country": "Россия"}, {"city": "Челябинск", "region": "Челябинская область", "country": "Россия"}, {"city": "Ярославль", "region": "Ярославская область", "country": "Россия"}, {"city": "Биробиджан", "region": "Еврейская АО", "country": "Россия"}, {"city": "Нарьян-Мар", "region": "Ненецкий АО", "country": "Россия"}, {"city": "Ханты-Мансийск", "region": "ХМАО — Югра", "country": "Россия"}, {"city": "Анадырь", "region": "Чукотский АО", "country": "Россия"}, {"city": "Салехард", "region": "ЯНАО", "country": "Россия"}, {"city": "Сочи", "region": "Краснодарский край", "country": "Россия"}, {"city": "Анапа", "region": "Краснодарский край", "country": "Россия"}, {"city": "Новороссийск", "region": "Краснодарский край", "country": "Россия"}, {"city": "Тольятти", "region": "Самарская область", "country": "Россия"}, {"city": "Химки", "region": "Московская область", "country": "Россия"}, {"city": "Одинцово", "region": "Московская область", "country": "Россия"}, {"city": "Подольск", "region": "Московская область", "country": "Россия"}, {"city": "Мытищи", "region": "Московская область", "country": "Россия"}, {"city": "Балашиха", "region": "Московская область", "country": "Россия"}, {"city": "Набережные Челны", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Нижнекамск", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Магнитогорск", "region": "Челябинская область", "country": "Россия"}, {"city": "Новокузнецк", "region": "Кемеровская область", "country": "Россия"}, {"city": "Череповец", "region": "Вологодская область", "country": "Россия"}],
   visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
   visInteract: [["AUTH","Зарегистрированным"],["NONE","Никому"]],
@@ -484,7 +489,7 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, pdConsent:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Агентство", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -497,18 +502,18 @@ function makeState() {
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Управление и эксплуатация объектов","Реклама, маркетинг и спонсорство"],
+      niches:["Спортивная недвижимость","Спортивный маркетинг и реклама"],
       categoryCodes:["venues","marketing"],
       specs:["Привлечение спонсоров и средств","Развитие партнёрств","Стратегическое консультирование"],
       specializationCodes:["fund","bizdev","strategy"],
       sports:["Футбол","Хоккей с шайбой","Падел"],
       sportScope:"SELECTED",
       sportCodes:["football","icehockey","padel"],
-      directions:["Профессиональный спорт","Массовый и любительский спорт"],
+      directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
       directionCodes:["professional","mass"],
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK)
-      interestCategoryCodes:["tech","capital"],
-      interestOrgTypeCodes:["bank","league"],
+      interestCategoryCodes:["tech","capital","finance"],
+      interestOrgTypeCodes:["league"],
       interestOfferKindCodes:["service_product","sponsor_inventory"],
       interestOfferFormatCodes:[],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
@@ -527,8 +532,8 @@ function makeState() {
       {
         id:101, name:"Арена Про", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
         orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
-        categoryCodes:["venues","marketing"], niches:["Управление и эксплуатация объектов","Реклама, маркетинг и спонсорство"],
-        directionCodes:["professional","mass"], directions:["Профессиональный спорт","Массовый и любительский спорт"],
+        categoryCodes:["venues","marketing"], niches:["Спортивная недвижимость","Спортивный маркетинг и реклама"],
+        directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
         sportScope:"ALL", sportCodes:[], sports:["Все виды спорта"], city:"Москва", region:"г. Москва", age:"5 лет и более", size:"201–1000",
         foundedYear:"2018", logoData:"", photosCount:4, videoUrl:"",
         shortSummary:"Эксплуатация арен и коммерциализация спонсорских пакетов под ключ.",
@@ -543,8 +548,8 @@ function makeState() {
         role:"OWNER", jobTitle:"Генеральный директор", showPublicly:true, isPrimary:true,
         projectIds:[1,2], servicesCount:2, casesCount:1,
         services:[
-          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг, реклама и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"РФ и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
-          {id:2,title:"Операционный аудит спортивного объекта",cat:"Управление и эксплуатация объектов",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
+          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг, реклама и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"Россия и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
+          {id:2,title:"Операционный аудит спортивного объекта",cat:"Спортивная недвижимость",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
         ],
         cases:[
           {id:1,title:"Перезапуск коммерческой программы ледовой арены",client:"Демо-Арена",year:"2025",desc:"Обновили тарифную сетку и запустили партнёрскую витрину.",link:"",scale:"12 000 зрителей",result:"Рост небилетной выручки на 28%",source:"Внутренний отчёт",status:"Опубликован"}
@@ -554,9 +559,9 @@ function makeState() {
       },
       {
         id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
-        orgTypeCode:"agency", orgType:"Агентство", niche:"",
+        orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
         categoryCodes:["tech"], niches:["Спортивные технологии и ПО"],
-        directionCodes:["professional","youth"], directions:["Профессиональный спорт","Детско-юношеский спорт"],
+        directionCodes:["professional","youth"], directions:["Профессиональный спорт и спорт высших достижений","Детско-юношеский спорт, включая школьный"],
         sportScope:"SELECTED", sportCodes:["football","icehockey","basketball"], sports:["Футбол","Хоккей с шайбой","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"5 лет и более", size:"11–50",
         foundedYear:"2021", logoData:"", photosCount:0, videoUrl:"",
         shortSummary:"Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий.",
@@ -576,8 +581,8 @@ function makeState() {
       },
       {
         id:103, name:"МедиаСтарт", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
-        orgTypeCode:"media", orgType:"Редакция или медиакомпания", niche:"",
-        categoryCodes:["media"], niches:["Медиа и трансляции"],
+        orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
+        categoryCodes:["media"], niches:["Спортивные медиа и трансляции"],
         directionCodes:["mass"], directions:["Массовый и любительский спорт"],
         sportScope:"SELECTED", sportCodes:["basketball"], sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Менее 3 лет", size:"1–10",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
@@ -805,9 +810,9 @@ function openCityPicker(target) {
 }
 function renderCityPicker() {
   const obj = getTargetObj(window._pkTarget);
-  const ctry = obj.country || "";
+  const ctry = obj.country==="RU"?"Россия":obj.country || "";
   openM(`Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
-    <div class="notice notice-info" style="font-size:12px">Источник: справочник <b>City / Region</b>. В проде: <b>~1 126 городов РФ</b> (ФИАС/DaData) + 14 зарубежных столиц. В демо загружено <b>${DICTS.cities.length}</b>. Флаги — локальные SVG (в проде герб Москвы и 89 регионов — Wikimedia Commons).</div>
+    <div class="small">Найдите город по названию или региону. Если города нет, оставьте поле пустым.</div>
     <input id="pk-city-q" type="text" placeholder="Поиск города или региона…" value="${esc(window._pkQ||"")}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._pkQ=this.value;updateCityPickerList()">
     <div id="pk-city-list" style="max-height:50vh;overflow:auto;display:grid;gap:6px"></div>
   </div>`);
@@ -818,12 +823,12 @@ function updateCityPickerList() {
   const el = $("pk-city-list"); if (!el) return;
   const q = (window._pkQ||"").toLowerCase();
   const obj = getTargetObj(window._pkTarget);
-  const ctry = obj.country || "";
-  const list = DICTS.cities.filter(c => (!ctry || c.country === ctry || ctry === "Другая страна") && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
-  el.innerHTML = list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">По запросу ничего не найдено — уточните поиск или выберите «Другая страна».</div>`;
+  const ctry = obj.country==="RU"?"Россия":obj.country || "";
+  const list = DICTS.cities.filter(c => (!ctry || c.country === ctry) && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
+  el.innerHTML = list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">Город не найден. Уточните название или оставьте поле пустым.</div>`;
 }
 function applyCity(city, region, country) {
-  const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=country;
+  const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=window._pkTarget==="addOrg"&&country==="Россия"?"RU":country;
   closeModal(); render(); toast(`Выбран город: ${city}`);
 }
 function openMultiPicker(target, field, title, groups, maxCount, sourceNote="") {
@@ -848,7 +853,7 @@ function updateMultiPickerList() {
   const blocksHtml = p.groups.map((g) => {
     const entries = g.entries || g.items.map(x => ({ val:x, lbl:x }));
     const groupHit = g.group.toLowerCase().includes(q);
-    const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q));
+    const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q) || ["OrgType","SportDirection"].some(k=>RSO_D04.byDict(k).some(x=>x.name===e.lbl&&RSO_D04.matchesSearch(x,q))));
     if (!items.length) return "";
     return `<div class="card-soft stack-sm" style="padding:10px 12px">
       <div class="small" style="font-weight:700;color:var(--ink)">${esc(g.group)} <span class="muted">(${items.length})</span></div>
@@ -886,6 +891,9 @@ function applyMp() {
     else { obj.sportScope = "UNSPECIFIED"; obj.sportCodes = []; }
   }
   if (p.field === "niches" && window.RSO_D04) {
+  }
+  if (p.field === "audience" && window.RSO_D04) {
+    obj.audienceCodes=RSO_D04.recipientCodes(uniq);
     obj.categoryCodes = uniq.map(n => window.RSO_D04.codeOf("Category", n)).filter(Boolean);
   }
   if (p.field === "specs" && window.RSO_D04) {
@@ -899,7 +907,7 @@ function applyMp() {
 }
 function openNichesPicker(target) {
   openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 5,
-    "Необязательно: выберите от 0 до 5 равноправных отраслей (без основной и дополнительных).");
+    "Выберите до пяти сегментов рынка. Можно пропустить.");
 }
 function openSpecsPicker(target) {
   if (target === "activeOrg" || target === "addOrg" || target === "fillOrg") {
@@ -914,8 +922,8 @@ function openSportsPicker(target) {
     `Выберите до ${max} видов спорта или отметьте «Все виды спорта» (режим взаимоисключающий).`);
 }
 function openDirectionsPicker(target) {
-  openMultiPicker(target, "directions", "Направления спорта", DICTS.directionGroups, 9,
-    "Необязательно: отметьте направления, в которых у вас есть опыт (0–9).");
+  openMultiPicker(target, "directions", "Направления спорта", DICTS.directionGroups, 7,
+    "Необязательно: отметьте направления, в которых у вас есть опыт (0–7).");
 }
 function openInterestCategoriesPicker() {
   const R = window.RSO_D04; if (!R) return;
@@ -951,27 +959,16 @@ function toggleInterestOfferKind(code) {
   syncLkInterestsToUnified();
   render();
 }
-function syncLkInterestsToUnified() {
+function syncLkInterestsToUnified(saveProfile=false) {
   try {
-    const raw = localStorage.getItem("rso_unified_proto_d04_v11");
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (data && data.user) {
-      data.user.interestCategoryCodes = [...(S.user.interestCategoryCodes || [])];
-      data.user.interestOrgTypeCodes = [...(S.user.interestOrgTypeCodes || [])];
-      data.user.interestOfferKindCodes = [...(S.user.interestOfferKindCodes || [])];
-      data.user.interestOfferFormatCodes = [...(S.user.interestOfferFormatCodes || [])];
-      data.user.categoryCodes = [...(S.user.categoryCodes || [])];
-      data.user.specializationCodes = [...(S.user.specializationCodes || [])];
-      data.user.directionCodes = [...(S.user.directionCodes || [])];
-      data.user.sportScope = S.user.sportScope || (S.user.sports && S.user.sports.length ? "SELECTED" : "UNSPECIFIED");
-      data.user.sportCodes = [...(S.user.sportCodes || [])];
-      data.user.niches = [...(S.user.niches || [])];
-      data.user.specs = [...(S.user.specs || [])];
-      data.user.sports = [...(S.user.sports || [])];
-      localStorage.setItem("rso_unified_proto_d04_v11", JSON.stringify(data));
-    }
-  } catch (e) {}
+    const raw=localStorage.getItem(STORAGE_KEY);
+    const data=raw?JSON.parse(raw):loadState();
+    if(!data?.user) throw Error("profile");
+    for(const k of sharedProfileFields) if(saveProfile || k.startsWith("interest")) data.user[k]=S.user[k];
+    data.version=(data.version||0)+1;
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    return true;
+  } catch(e) {toast("Не удалось сохранить профиль. Проверьте хранилище браузера.");return false;}
 }
 
 function renderProfilePage() {
@@ -1041,7 +1038,7 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div>
-          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Оператор спортивного объекта":"объект","Спортивный клуб или команда":"клуб","Общероссийская федерация":"федерация","Региональная федерация":"федерация","Лига, турнир или чемпионат":"лига","Фитнес-клуб или сеть":"фитнес","Спортивная школа или секция":"школа","Орган государственной власти":"госорган","Государственное или муниципальное учреждение":"учреждение","Ассоциация или союз":"ассоциация","Учебное заведение (вуз, колледж)":"вуз","Агентство":"агентство","Торговая компания":"торговля","Производитель":"производитель","Некоммерческий фонд":"фонд","Другая организация":"другое"}[x]||String(x||"").toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
+          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Оператор спортивного объекта":"объект","Спортивный клуб или команда":"клуб","Спортивная федерация":"федерация","Лига или организатор соревнований":"лига","Фитнес-клуб или сеть":"фитнес","Спортивная школа или секция":"школа","Орган власти":"госорган","Государственное или муниципальное учреждение":"учреждение","Ассоциация или союз":"ассоциация","Образовательная организация":"вуз","Компания, оказывающая услуги":"услуги","Торговая компания":"торговля","Производитель":"производитель","Некоммерческая организация":"НКО","Другая организация":"другое"}[x]||String(x||"").toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
         </div>
       </div>
 
@@ -1068,34 +1065,27 @@ function renderProfileMain(u) {
         <h3 style="margin-bottom:4px">Опыт и специализация</h3>
         ${pickBlock("Профессиональные специализации","до 5",u.specs,"openSpecsPicker('user')")}
         ${pickBlock("Виды спорта","до 15 или «Все виды спорта»",u.sports,"openSportsPicker('user')")}
-        ${pickBlock("Направления спорта","необязательно, до 9",u.directions||[],"openDirectionsPicker('user')")}
+        ${pickBlock("Направления спорта","необязательно, до 7",u.directions||[],"openDirectionsPicker('user')")}
       </div>
 
-      <div class="card-soft" id="lk-private-interests" style="border:1px dashed #cbd5e1;background:#f8fafc">
-        <div class="row" style="margin-bottom:10px">
-          <div>
-            <h3 style="margin:0">Профессиональные интересы</h3>
-            <div class="small" style="color:var(--muted)">Что на рынке вас интересует? Необязательно — <b>видно только вам</b>.</div>
-          </div>
-          <span class="badge" style="background:#e2e8f0;color:#334155">Только для вас</span>
-        </div>
+<details id="lk-private-interests" class="rso-extra" ${window._interestsOpen?"open":""} ontoggle="if(this.isConnected)window._interestsOpen=this.open"><summary>Профессиональные интересы · только для вас</summary>
 
         <div class="card stack-sm" style="padding:12px 14px;margin-bottom:10px;background:#fff">
-          <div><b>📦 1. Услуги и предложения рынка</b><div class="small">Какие категории предложений и в каких отраслях вам интересны</div></div>
+          <b>Какие предложения вам интересны?</b>
           <div class="chips" style="gap:6px">
             ${(window.RSO_D04 ? RSO_D04.byDict("OfferKind") : []).map(it => {
               const on = (u.interestOfferKindCodes || []).includes(it.code);
               return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
             }).join("")}
           </div>
-          ${pickBlock("Отрасли услуг и предложений","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
+          ${pickBlock("Сегменты рынка","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
         </div>
 
         <div class="card stack-sm" style="padding:12px 14px;background:#fff">
-          <div><b>🏢 2. Компании рынка</b><div class="small">С какими типами организаций вам интересно взаимодействовать</div></div>
+          <b>С кем хотите работать?</b>
           ${pickBlock("Типы организаций","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
         </div>
-      </div>
+      </details>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
     </div>
@@ -1269,9 +1259,8 @@ function renderFullProfilePage() {
       <div class="card stack-sm" id="fp-about">
         <h2>О себе и компетенции</h2>
         <div>${esc(u.about||"Описание не заполнено.")}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(u.niches, "Не указаны", 12)}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(u.specs, "Не указаны", 12)}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(u.sports, "Не указаны", 15)}</div>
+        ${(u.specs||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(u.specs, "Не указаны", 12)}</div>`:""}
+        ${(u.sports||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(u.sports, "Не указаны", 15)}</div>`:""}
       </div>
 
       <div class="card stack-sm" id="fp-companies">
@@ -1543,7 +1532,7 @@ function renderOrgMain(o, canEdit) {
         <h3 style="margin-bottom:4px">Деятельность компании</h3>
         ${pickBlock("Отрасли","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
         ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
-        ${pickBlock("Направления спорта","(необязательно, до 9)",o.directions||[],"openDirectionsPicker('activeOrg')")}
+        ${pickBlock("Направления спорта","(необязательно, до 7)",o.directions||[],"openDirectionsPicker('activeOrg')")}
       </div>
       <div class="grid-2">
         <div class="field"><label for="og-pdf">Презентация PDF (до 20 МБ)</label><input type="text" id="og-pdf" value="${esc(o.pdf||"")}" placeholder="company-2026.pdf" ${dis}></div>
@@ -1730,9 +1719,8 @@ function renderOrgPublicPage() {
         <h2>О компании</h2>
         <div><b>${esc(o.shortSummary||"")}</b></div>
         <div>${esc(o.desc||"—")}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(o.specs||[],"Не указаны",6)}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>
+        ${(o.niches||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>`:""}
+        ${(o.sports||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>`:""}
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>
       </div>
       ${(o.services||[]).filter(s=>s.status==="Опубликована").length?`<div class="card stack-sm"><h2>Услуги</h2>${o.services.filter(s=>s.status==="Опубликована").map(s=>`<div class="card-soft stack-sm" style="gap:3px"><div class="row"><b>${esc(s.title)}</b><span class="badge">${s.priceFrom||s.priceTo?`${esc(s.priceFrom||"0")}–${esc(s.priceTo||"…")} ₽`:"По запросу"}</span></div><div class="small">${esc(s.desc)}</div></div>`).join("")}</div>`:""}
@@ -1779,11 +1767,8 @@ function renderAddCompanyWizard() {
       <div class="grid-2">
         <div class="field"><label>Название бренда*</label><input type="text" value="${esc(d.name)}" oninput="S.addOrgDraft.name=this.value"></div>
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
-        <div class="field"><label>Тип организации</label><select onchange="S.addOrgDraft.orgType=this.value;render()">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-        <div class="field"><label>Отрасли (необязательно, до 5)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
-        ${d.orgType==="Другая организация"?`<div class="field"><label>Уточните тип организации (2–100 зн.)*</label><input type="text" maxlength="100" value="${esc(d.orgTypeOther||"")}" oninput="S.addOrgDraft.orgTypeOther=this.value" placeholder="Например: спортивная типография"></div>`:""}
-        <div class="field"><label>Виды спорта (необязательно)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openSportsPicker('addOrg')">${(d.sports&&d.sports.length)?esc(d.sports.slice(0,3).join(', ')):"Не выбрано · Выбрать (до 30 или Все)"}</button></div>
-        <div class="field"><label>Направления спорта (необязательно)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openDirectionsPicker('addOrg')">${(d.directions&&d.directions.length)?esc(d.directions.slice(0,3).join(', ')):"Не выбрано · Выбрать (до 9)"}</button></div>
+        <div class="field"><label>Тип организации *</label><select onchange="S.addOrgDraft.orgType=this.value;render()"><option value="" disabled ${!d.orgType?"selected":""}>Выберите тип</option>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="field"><label>Отрасли · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
         <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openCityPicker('addOrg')">${esc(d.city)} (${esc(d.region)}) · Изменить</button></div>
@@ -1791,15 +1776,15 @@ function renderAddCompanyWizard() {
         <div class="field"><label>Публичный телефон</label><input type="tel" value="${esc(d.pubPhone)}" placeholder="+7…" oninput="S.addOrgDraft.pubPhone=this.value"></div>
         <div class="field"><label>Публичный email (не копируется личный!)</label><input type="email" value="${esc(d.pubEmail)}" placeholder="info@company.ru" oninput="S.addOrgDraft.pubEmail=this.value"></div>
       </div>
-      <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.addOrgDraft.name||!S.addOrgDraft.legal||!S.addOrgDraft.leadsEmail.includes('@'))return toast('Заполните бренд, юрназвание и email заявок');S.addOrgStep=3;render()">Далее →</button></div>
+      <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.addOrgDraft.orgType)return toast('Выберите тип организации');if(!S.addOrgDraft.name||!S.addOrgDraft.legal||!S.addOrgDraft.leadsEmail.includes('@'))return toast('Заполните бренд, юрназвание и email заявок');S.addOrgStep=3;render()">Далее →</button></div>
     ` : `
-      <h2>Шаг 3. Витрина, группа и отправка на модерацию</h2>
-      <div class="field"><label>Короткий анонс для выдачи/каталога</label><input type="text" maxlength="200" value="${esc(d.shortSummary)}" oninput="S.addOrgDraft.shortSummary=this.value"></div>
+      <h2>Шаг 3. Описание и отправка на проверку</h2>
       <div class="field"><label>Описание компании* (от 30 знаков)</label><textarea oninput="S.addOrgDraft.desc=this.value">${esc(d.desc)}</textarea></div>
-      <div class="grid-2">
-        <div class="card-soft row"><span><b>Виды спорта</b>${DICTS.sportOrgTypes.has(d.orgType)?" (для спортивных типов)":" (опционально)"}</span><button type="button" class="btn btn-sm" onclick="openSportsPicker('addOrg')">Выбрать (${d.sports.length})</button></div>
+<details class="rso-extra" ${window._orgExtra?"open":""} ontoggle="if(this.isConnected)window._orgExtra=this.open"><summary>Спорт и группа компаний · по желанию</summary><div class="grid-2">
+        <div class="field"><label>Виды спорта (необязательно)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openSportsPicker('addOrg')">${(d.sports&&d.sports.length)?esc(d.sports.slice(0,3).join(', ')):"Не выбрано · Выбрать (до 30 или Все)"}</button></div>
+        <div class="field"><label>Направления спорта (необязательно)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openDirectionsPicker('addOrg')">${(d.directions&&d.directions.length)?esc(d.directions.slice(0,3).join(', ')):"Не выбрано · Выбрать (до 7)"}</button></div>
         <div class="field"><label>Входит в группу компаний (необязательно)</label><select onchange="S.addOrgDraft.groupId=this.value"><option value="">Самостоятельная компания</option>${S.groups.map(g=>`<option value="${g.id}" ${d.groupId===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
-      </div>
+      </div></details>
       <div class="notice">После создания компания получит статус <b>На модерации</b> и будет скрыта от посторонних до одобрения.</div>
       <label class="flex small" style="align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" ${d.confirmAuth?"checked":""} onchange="S.addOrgDraft.confirmAuth=this.checked"><span>Подтверждаю полномочия представителя и принимаю <a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение</a> и <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политику конфиденциальности</a> *</span></label>
       <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=2;render()">← Назад</button><button type="button" class="btn btn-ok" onclick="if(!S.addOrgDraft.confirmAuth)return toast('Подтвердите полномочия и согласие с правилами');submitNewCompany()">Отправить на модерацию</button></div>
@@ -1852,13 +1837,13 @@ function renderFillOrgWizard() {
 
 function renderRegisterFlow() {
   const d = S.regDraft, st = S.regStep;
-  const labels = ["Регистрация", "Код из почты", "1. О вас", "2. Специализация и спорт", "3. Связь и старт"];
+  const labels = ["Регистрация", "Код из почты", "1. О вас", "2. Видимость и старт"];
   return `
   <div class="row">
-    <div><h1>Регистрация <span>и первый вход</span></h1><div class="muted">Короткие формы вместо одной простыни. Телефон обязателен; рассылка снята по умолчанию.</div></div>
+    <div><h1>Регистрация <span>и первый вход</span></h1><div class="muted">Телефон обязателен. Подписка на рассылку по желанию.</div></div>
     <button type="button" class="btn btn-sm" onclick="goPage('profile')">← В кабинет</button>
   </div>
-  <div class="stepper">${labels.map((l,i)=>`<span class="step-pill ${st===i?"cur":st>i?"done":""}">${l}</span>`).join("")}</div>
+  <div class="stepper">${labels.map((l,i)=>`<span class="step-pill ${Math.min(st,3)===i?"cur":Math.min(st,3)>i?"done":""}">${l}</span>`).join("")}</div>
   <div class="card stack" style="max-width:760px">
     ${st===0 ? `
       <h2>Создать аккаунт</h2>
@@ -1881,23 +1866,21 @@ function renderRegisterFlow() {
       <div class="field" style="max-width:240px"><label>Код из письма</label><input type="text" maxlength="6" value="${esc(d.code)}" placeholder="123456" oninput="S.regDraft.code=this.value"></div>
       <div class="flex"><button type="button" class="btn" onclick="S.regStep=0;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(S.regDraft.code.replace(/\\D/g,'').length<6)return toast('Введите 6 цифр');S.regStep=2;render()">Подтвердить →</button><button type="button" class="btn btn-sm" onclick="toast('Код отправлен повторно')">Отправить снова</button></div>
     ` : st===2 ? `
-      <h2>Шаг 1 из 3. О вас</h2>
-      <div class="field"><label>Чем занимаетесь* (1–120)</label><input type="text" value="${esc(d.occ)}" placeholder="Руководитель проекта / коммерческий директор" oninput="S.regDraft.occ=this.value"></div>
-      <div class="field"><label>О себе* (20–500 знаков)</label><textarea placeholder="Коротко о вашем опыте и задачах на платформе…" oninput="S.regDraft.about=this.value">${esc(d.about)}</textarea></div>
+      <h2>Шаг 1 из 2. О вас</h2>
+      <div class="field"><label>Чем занимаетесь* (1–120)</label><input maxlength="120" type="text" value="${esc(d.occ)}" placeholder="Руководитель проекта / коммерческий директор" oninput="S.regDraft.occ=this.value"></div>
+      <div class="field"><label>О себе* (20–500 знаков)</label><textarea maxlength="500" placeholder="Коротко о вашем опыте и задачах на платформе…" oninput="S.regDraft.about=this.value">${esc(d.about)}</textarea></div>
       <div class="row card-soft"><span><b>Город и регион:</b> ${esc(d.city)} (${esc(d.region)})</span><button type="button" class="btn btn-sm" onclick="openCityPicker('reg')">Выбрать город</button></div>
-      <div class="flex"><button type="button" class="btn" onclick="S.regStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.regDraft.occ.trim()||S.regDraft.about.trim().length<20)return toast('Укажите занятие и «О себе» от 20 знаков');S.regStep=3;render()">Далее →</button></div>
-    ` : st===3 ? `
-      <h2>Шаг 2 из 3. Специализация и спорт</h2>
-      <div class="muted">Справочники открываются в компактных поп-апах с поиском.</div>
+<details class="rso-extra" ${window._regExtra?"open":""} ontoggle="if(this.isConnected)window._regExtra=this.open"><summary>Специализация и спорт · можно заполнить позже</summary>
       <div class="card-soft row"><div><b>Специализации (необязательно, до 5)</b><div style="margin-top:4px">${chipSummary(d.specs,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSpecsPicker('reg')">Выбрать</button></div>
       <div class="card-soft row"><div><b>Виды спорта</b><div style="margin-top:4px">${chipSummary(d.sports,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('reg')">Выбрать</button></div>
-      <div class="card-soft row"><div><b>Направления спорта (необязательно, до 9)</b><div style="margin-top:4px">${chipSummary(d.directions||[],"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openDirectionsPicker('reg')">Выбрать</button></div>
-      <div class="flex"><button type="button" class="btn" onclick="S.regStep=2;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="S.regStep=4;render()">Далее →</button><button type="button" class="btn btn-sm" onclick="finishRegistration(false)">Заполню позже</button></div>
+      <div class="card-soft row"><div><b>Направления спорта (необязательно, до 7)</b><div style="margin-top:4px">${chipSummary(d.directions||[],"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openDirectionsPicker('reg')">Выбрать</button></div>
+</details>
+      <div class="flex"><button type="button" class="btn" onclick="S.regStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.regDraft.occ.trim()||S.regDraft.about.trim().length<20)return toast('Укажите занятие и «О себе» от 20 знаков');S.regStep=4;render()">Далее →</button></div>
     ` : `
-      <h2>Шаг 3 из 3. Видимость и старт</h2>
+      <h2>Шаг 2 из 2. Видимость и старт</h2>
       <div class="notice notice-info">Публичные контакты по умолчанию скрыты (<b>Никому</b>). Открыть их и настроить права на сообщения можно в «Личные данные → Контакты и видимость».</div>
       <div class="flex">
-        <button type="button" class="btn" onclick="S.regStep=3;render()">← Назад</button>
+        <button type="button" class="btn" onclick="S.regStep=2;render()">← Назад</button>
         <button type="button" class="btn btn-primary" onclick="finishRegistration(false)">Завершить и открыть «Личные данные»</button>
         <button type="button" class="btn btn-ok" onclick="finishRegistration(true)">Завершить и добавить компанию →</button>
       </div>
@@ -1915,13 +1898,10 @@ function saveOrgMain(id) {
   if (!nm || !lg) return toast("Бренд и официальное название обязательны");
   const renamed = (nm !== o.name || lg !== o.legalName) && o.modStatus === "APPROVED";
   const ot = $("og-type").value;
-  const otOther = $("og-type-other") ? ($("og-type-other").value||"").trim() : "";
-  if (ot === "Другая организация" && (otOther.length < 2 || otOther.length > 100)) {
-    return toast("Для «Другая организация» уточните тип (2–100 символов).");
-  }
+  if (!ot) return toast("Выберите тип организации");
   o.name=nm; o.legalName=lg; o.orgType=ot;
   o.orgTypeCode = window.RSO_D04 ? window.RSO_D04.codeOf("OrgType", ot) : "";
-  o.orgTypeOther = ot === "Другая организация" ? otOther : "";
+
   delete o.specs; delete o.specializationCodes;
   o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
@@ -2072,14 +2052,15 @@ function saveProfileMain() {
   const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), ct=$("pf-country").value, bd=$("pf-birth").value;
   if (!fn || !ln) return toast("Имя и фамилия обязательны");
   S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.country=ct; S.user.birthDate=bd;
-  if (typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
+  if (!syncLkInterestsToUnified(true)) return;
   render(); toast("Личные данные сохранены");
 }
 function onCountryChange(ct) {
   S.user.country = ct;
-  const match = DICTS.cities.find(c => c.country === ct);
+  delete S.user.cityId;delete S.user.regionId;
+
   if (!DICTS.cities.some(c => c.city === S.user.city && c.country === ct)) {
-    S.user.city = match ? match.city : ""; S.user.region = match ? match.region : "";
+    S.user.city = ""; S.user.region = "";
   }
   render();
 }
@@ -2213,18 +2194,19 @@ function sendAccessReqForDup(oid) {
   S.compTab="requests"; S.page="companies"; render(); toast("Запрос доступа отправлен");
 }
 function submitNewCompany() {
+  if (!S.addOrgDraft.orgType) return toast("Выберите тип организации");
   const d = S.addOrgDraft;
   if (d.desc.trim().length < 30) return toast("Описание минимум 30 знаков");
   const ogrnErr = checkOgrn(d.ogrn, d.form, d.country); if (ogrnErr) return toast(ogrnErr);
   const id = Math.max(...S.orgs.map(o=>o.id)) + 1;
   S.orgs.push({
     id, name:d.name.trim(), legalName:d.legal.trim(), form:d.form, country:d.country==="RU"?"Россия":d.country, orgType:d.orgType,
-    orgTypeCode:(window.RSO_D04?RSO_D04.codeOf("OrgType",d.orgType):""), orgTypeOther:(d.orgType==="Другая организация"?(d.orgTypeOther||""):""),
+    orgTypeCode:(window.RSO_D04?RSO_D04.codeOf("OrgType",d.orgType):""),
     categoryCodes:(d.niches||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("Category",n):"").filter(Boolean), niches:[...(d.niches||[])],
     directionCodes:(d.directions||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("SportDirection",n):"").filter(Boolean), directions:[...(d.directions||[])],
-    sportScope:(d.sports||[]).includes("Все виды спорта")?"ALL":((d.sports||[]).length?"SELECTED":"UNSPECIFIED"), sports:[...(d.sports||[])], city:d.city, region:d.region,
+    sportScope:(d.sports||[]).includes("Все виды спорта")?"ALL":((d.sports||[]).length?"SELECTED":"UNSPECIFIED"), sportCodes:(d.sports||[]).map(n=>RSO_D04.codeOf("Sport",n)).filter(Boolean), sports:[...(d.sports||[])], city:d.city, region:d.region,
     age:"", ageCode:"", size:"", sizeCode:"", foundedYear:"", logoData:"", photosCount:0, videoUrl:"",
-    shortSummary:d.shortSummary.trim(), desc:d.desc.trim(), leadsEmail:d.leadsEmail.trim(), pubEmail:d.pubEmail.trim(), pubPhone:d.pubPhone.trim(),
+    shortSummary:d.shortSummary.trim() || Array.from(d.desc.trim()).slice(0,200).join(""), desc:d.desc.trim(), leadsEmail:d.leadsEmail.trim(), pubEmail:d.pubEmail.trim(), pubPhone:d.pubPhone.trim(),
     site:"", socials:{telegram:"",vk:"",max:"",youtube:"",rutube:"",dzen:""},
     inn:d.inn.replace(/\s+/g,""), kpp:d.form==="IP"?"":d.kpp.trim(), ogrn:d.ogrn.trim(), legalAddr:"", signer:"", signerRole:"",
     bank:"", bankInn:"", bik:"", rs:"", ks:"",
@@ -2232,7 +2214,7 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Агентство", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
@@ -2291,7 +2273,19 @@ function render() {
   else app.innerHTML = renderFullProfilePage();
 }
 
-let S = makeState();
+S = makeState();
+const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes"];
+try {
+  const existing=loadState();
+  if (localStorage.getItem(STORAGE_KEY) && existing.user) {
+    for (const key of sharedProfileFields) if (existing.user[key]!==undefined) S.user[key]=existing.user[key];
+    S.user.directions=(S.user.directionCodes||[]).map(c=>RSO_D04.nameOf("SportDirection",c));
+  }
+} catch(e) {toast("Не удалось загрузить сохранённый профиль");}
+document.addEventListener("input",e=>{
+  const field={"pf-fn":"firstName","pf-ln":"lastName","pf-occ":"occupation","pf-about":"about","pf-birth":"birthDate"}[e.target.id];
+  if(field) S.user[field]=e.target.value;
+});
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("embed") === "1") {
   document.body.classList.add("embed-mode");
 }
@@ -2307,4 +2301,3 @@ render();
 <script src="org-addon.js"></script>
 </body>
 </html>
-

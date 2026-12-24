@@ -16,9 +16,9 @@ function defaultCompanies() {
       activeDealsCount: 1, hasDisputes: false,
       shortSummary: "Многофункциональная ледовая арена для матчей, форумов и коммерческих активаций брендов",
       coverImg: "img/cover-arena.jpg",
-      audience: ["Спортивный клуб или команда", "Лига, турнир или чемпионат", "Орган государственной власти"],
+      audience: ["Спортивный клуб или команда", "Лига или организатор соревнований", "Орган власти"],
       desc: "Управляем ледовой ареной вместимостью 7 500 зрителей: принимаем матчи профессиональных и любительских лиг, отраслевые форумы, концерты и деловые мероприятия. Помогаем брендам запускать спонсорские интеграции под ключ с подтверждённой отчётностью.",
-      categoryCodes: ["venues", "marketing"], niches: ["Управление и эксплуатация объектов", "Реклама, маркетинг и спонсорство"],
+      categoryCodes: ["venues", "marketing"], niches: ["Спортивная недвижимость", "Спортивный маркетинг и реклама"],
       directionCodes: ["professional", "mass"],
       sportScope: "ALL", sportCodes: [], sports: ["Все виды спорта"],
       leadsEmail: "leads@arena-pro.demo", pubEmail: "info@arena-pro.demo", site: "https://arena-pro.demo",
@@ -68,7 +68,7 @@ function defaultCompanies() {
     },
     {
       id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", form: "LEGAL",
-      orgTypeCode: "agency", orgType: "Агентство", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
+      orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
       okved: "62.01", okvedName: "Разработка компьютерного программного обеспечения",
       foundedYear: "2021", regDate: "2021-12-24", headcount: 28, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
       country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", geoScope: "Россия и СНГ",
@@ -76,7 +76,7 @@ function defaultCompanies() {
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий",
       coverImg: "img/cover-sporttech.jpg",
-      audience: ["Спортивный клуб или команда", "Спортивная школа или секция", "Общероссийская федерация"],
+      audience: ["Спортивный клуб или команда", "Спортивная школа или секция", "Спортивная федерация"],
       desc: "Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды с интеграцией в CRM и видеоанализ.",
       categoryCodes: ["tech"], niches: ["Спортивные технологии и ПО"],
       directionCodes: ["professional", "youth"],
@@ -117,7 +117,7 @@ function defaultCompanies() {
     },
     {
       id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", form: "LEGAL",
-      orgTypeCode: "agency", orgType: "Агентство", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
+      orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
       okved: "73.11", okvedName: "Деятельность рекламных агентств",
       foundedYear: "2019", regDate: "2019-03-10", headcount: 34, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
       country: "Россия", city: "Москва", region: "г. Москва", geoScope: "Вся Россия",
@@ -125,9 +125,9 @@ function defaultCompanies() {
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Спонсорские активации, брендинг арен и медиаподдержка спортивных лиг",
       coverImg: "img/cover-person.jpg",
-      audience: ["Спортивный клуб или команда", "Агентство", "Общероссийская федерация"],
+      audience: ["Спортивный клуб или команда", "Компания, оказывающая услуги", "Спортивная федерация"],
       desc: "Разрабатываем и реализуем спонсорские интеграции для банков, букмекеров и FMCG-брендов в профессиональном и массовом спорте.",
-      categoryCodes: ["marketing", "events"], niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
+      categoryCodes: ["marketing", "events"], niches: ["Спортивный маркетинг и реклама", "Событийная индустрия"],
       directionCodes: ["professional", "mass"],
       sportScope: "SELECTED", sportCodes: ["football", "icehockey", "basketball"], sports: ["Футбол", "Хоккей с шайбой", "Баскетбол"],
       leadsEmail: "newbiz@sportmedia.demo", pubEmail: "hello@sportmedia.demo", site: "https://sportmedia.demo",
@@ -144,7 +144,7 @@ function defaultCompanies() {
     },
     {
       id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", form: "LEGAL",
-      orgTypeCode: "agency", orgType: "Агентство", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
+      orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
       okved: "41.20", okvedName: "Строительство жилых и нежилых зданий",
       foundedYear: "2016", regDate: "2016-06-01", headcount: 85, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
       country: "Россия", city: "Казань", region: "Республика Татарстан", geoScope: "Вся Россия",
@@ -154,7 +154,7 @@ function defaultCompanies() {
       coverImg: "img/cover-arena.jpg",
       audience: ["Оператор спортивного объекта", "Фитнес-клуб или сеть", "Государственное или муниципальное учреждение"],
       desc: "Выполняем модернизацию спортивных объектов под ключ: ледовые поля, мультимедиа-борта, трибуны и инженерные системы.",
-      categoryCodes: ["venues", "build"], niches: ["Управление и эксплуатация объектов", "Строительство и реконструкция"],
+      categoryCodes: ["venues", "build"], niches: ["Спортивная недвижимость", "Спортивное строительство"],
       directionCodes: ["professional", "youth"],
       sportScope: "SELECTED", sportCodes: ["icehockey", "football"], sports: ["Хоккей с шайбой", "Футбол"],
       leadsEmail: "tenders@arenastroy.demo", pubEmail: "info@arenastroy.demo", site: "https://arenastroy.demo",
@@ -175,7 +175,7 @@ function defaultOtherUsers() {
       about: "Отвечаю за коммерческие пакеты ледовой арены «Арена Про», сопровождение банковских и розничных брендов на матчах и деловых форумах.",
       country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-darya.jpg", coverImg: "img/cover-arena.jpg",
       categoryCodes: ["marketing", "events"],
-      niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
+      niches: ["Спортивный маркетинг и реклама", "Событийная индустрия"],
       specializationCodes: ["fund", "bizdev"],
       specs: ["Привлечение спонсоров и средств", "Развитие партнёрств"],
       sportScope: "SELECTED",
@@ -195,8 +195,8 @@ function defaultOtherUsers() {
       country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", avatarData: "img/avatar-igor.jpg", coverImg: "img/cover-sporttech.jpg",
       categoryCodes: ["tech"],
       niches: ["Спортивные технологии и ПО"],
-      specializationCodes: ["dev", "analytics"],
-      specs: ["Разработка ПО", "Спортивная аналитика"],
+      specializationCodes: ["dev", "analysis"],
+      specs: ["Разработка ПО", "Анализ спортивных результатов"],
       sportScope: "SELECTED",
       sportCodes: ["football", "icehockey"],
       sports: ["Футбол", "Хоккей с шайбой"],
@@ -213,7 +213,7 @@ function defaultOtherUsers() {
       about: "Организация корпоративных и городских спортивных событий под ключ в Сочи и Краснодарском крае.",
       country: "Россия", city: "Сочи", region: "Краснодарский край", avatarData: "img/avatar-maria.jpg", coverImg: "img/cover-person.jpg",
       categoryCodes: ["events"],
-      niches: ["Организация и обслуживание мероприятий"],
+      niches: ["Событийная индустрия"],
       specializationCodes: ["event"],
       specs: ["Организация мероприятий"],
       sportScope: "SELECTED",
@@ -232,7 +232,7 @@ function defaultOtherUsers() {
       about: "Сопровождаю реконструкцию ледовых арен и коммерческое планирование спортивных комплексов в регионах РФ.",
       country: "Россия", city: "Казань", region: "Республика Татарстан", avatarData: "img/avatar-dmitry.jpg", coverImg: "img/cover-arena.jpg",
       categoryCodes: ["venues", "build"],
-      niches: ["Управление и эксплуатация объектов", "Строительство и реконструкция"],
+      niches: ["Спортивная недвижимость", "Спортивное строительство"],
       specializationCodes: ["strategy", "pm", "fund"],
       specs: ["Стратегическое консультирование", "Управление проектами", "Привлечение спонсоров и средств"],
       sportScope: "SELECTED",
@@ -257,12 +257,12 @@ function defaultOffers() {
       whatIncluded: ["Интервью с руководством и коммерческим блоком", "Разбор билетной воронки и спонсорских пакетов", "План роста выручки и презентация для совета директоров"],
       whatExcluded: ["Прямые продажи спонсорских контрактов", "Разработка нового сайта"],
       buyerReq: "Доступ к статистике продаж за прошлый сезон и календарю мероприятий.",
-      price: "от 150 000 ₽", priceMin: 150000, priceUnit: "за проект", workFormat: "Онлайн и на месте", geo: "РФ и СНГ", deadline: "2027-06-30",
-      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для участников РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для участников РСО." }, mode: "Онлайн и на месте · РФ и СНГ",
+      price: "от 150 000 ₽", priceMin: 150000, priceUnit: "за проект", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", deadline: "2027-06-30",
+      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для участников РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "+28% выручка",
       kpis: [["12 лет", "опыт работы с аренами", "2014–2026"], ["+28%", "ср. рост спонсорской выручки", "3 кейса 2025–2026"], ["14 дней", "срок проведения аудита", "по договору"]],
       offerFormatCode: "expert_offer_advisory", workFormatCode: "hybrid", geoScopeCode: "cis",
-      categoryCodes: ["venues", "consult"], segments: ["Управление и эксплуатация объектов", "Консалтинг и аудит"],
+      categoryCodes: ["venues", "consult"], segments: ["Спортивная недвижимость", "Консалтинг и аудит"],
       specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
       audienceCodes: ["club", "venue"], audience: ["Спортивный клуб или команда", "Оператор спортивного объекта"],
@@ -281,16 +281,16 @@ function defaultOffers() {
       kpiText: "1 200+ участников",
       kpis: [["1 200+", "участников B2B", "прогноз 2027"], ["45 000", "охват Telegram", "факт 2026"], ["4", "города серии", "календарь 2027"]],
       offerFormatCode: "sponsor_inventory_placement", workFormatCode: "offline", geoScopeCode: "city",
-      categoryCodes: ["marketing", "events"], segments: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
+      categoryCodes: ["marketing", "events"], segments: ["Спортивный маркетинг и реклама", "Событийная индустрия"],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional", "corporate"],
-      audienceCodes: ["agency"], audience: ["Агентство"],
+      audienceCodes: ["agency"], audience: ["Компания, оказывающая услуги"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["alcohol", "tobacco"], restrictions: ["Алкоголь", "Табак и вейпы"],
       media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "КСО / спонсорство",
+      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "Социальное партнёрство или спонсорство",
       title: "Школьная программа «Открытый лёд» — поиск партнёров",
       desc: "Социальная инициатива для 6 региональных спортшкол: ищем бренды и фонды на экипировку и мастер-классы с тренерами.",
       whatIncluded: ["Отчётность по расходованию средств", "Фото- и видеоотчёт из всех 6 школ", "Упоминание партнёра в релизах"],
@@ -299,16 +299,16 @@ function defaultOffers() {
       price: "по договорённости / бартер", priceMin: null, priceUnit: "", workFormat: "На месте", geo: "Вся Россия", deadline: "2027-05-01", mode: "На месте · Вся Россия",
       kpiText: "320 детей", kpis: [["320", "участников", "план сезона"], ["6", "регионов", "подтверждённые школы"]],
       offerFormatCode: "project_initiative_csr", workFormatCode: "offline", geoScopeCode: "country",
-      categoryCodes: ["education"], segments: ["Образование и повышение квалификации"],
+      categoryCodes: ["education"], segments: ["Профессиональное образование"],
       specializationCodes: [], specs: [],
-      sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "school"],
-      audienceCodes: ["school_academy", "agency"], audience: ["Спортивная школа или секция", "Агентство"],
+      sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth"],
+      audienceCodes: ["school_academy", "agency"], audience: ["Спортивная школа или секция", "Компания, оказывающая услуги"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/cover-arena.jpg", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
       status: "PENDING_REVIEW", suspended: false, createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o4", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "LED / баннеры / поверхности",
+      id: "o4", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "Реклама на экранах и баннерах",
       title: "Годовой спонсорский пакет ледовой арены «Арена Про»",
       desc: "Размещение бренда на бортах, LED-кубе, билетной системе, в трансляциях и совместных активациях на 48 матчах сезона с ежемесячной отчётностью по охватам.",
       whatIncluded: ["Размещение на 40 пог. м LED-бортов и медиакубе", "Логотип в билетной системе и соцсетях", "2 VIP-ложи на ключевые матчи"],
@@ -318,10 +318,10 @@ function defaultOffers() {
       kpiText: "180 тыс. зрителей",
       kpis: [["180 тыс.", "зрителей за сезон", "факт 2025/26"], ["48", "домашних матчей", "календарь"], ["12 мес.", "срок контракта", "фиксирован"]],
       offerFormatCode: "sponsor_inventory_outdoor", workFormatCode: "offline", geoScopeCode: "city",
-      categoryCodes: ["venues", "marketing"], segments: ["Управление и эксплуатация объектов", "Реклама, маркетинг и спонсорство"],
+      categoryCodes: ["venues", "marketing"], segments: ["Спортивная недвижимость", "Спортивный маркетинг и реклама"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
-      audienceCodes: ["agency"], audience: ["Агентство"],
+      audienceCodes: ["agency"], audience: ["Компания, оказывающая услуги"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["tobacco"], restrictions: ["Табак и вейпы"],
       media: { photo: "img/offer-sponsor.jpg", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-14", publishedAt: "2026-12-14", rejectReason: "", deletedAt: ""
@@ -338,10 +338,10 @@ function defaultOffers() {
       kpiText: "до 7 500 мест",
       kpis: [["7 500", "вместимость трибун", "паспорт объекта"], ["600", "паркомест", "охраняемая зона"], ["4 зала", "конференц-блок", "от 50 до 400 чел."]],
       workFormatCode: "offline", geoScopeCode: "city",
-      categoryCodes: ["venues", "events"], segments: ["Управление и эксплуатация объектов", "Организация и обслуживание мероприятий"],
+      categoryCodes: ["venues", "events"], segments: ["Спортивная недвижимость", "Событийная индустрия"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["professional", "mass"],
-      audienceCodes: ["fed_national", "club", "agency"], audience: ["Общероссийская федерация", "Спортивный клуб или команда", "Агентство"],
+      audienceCodes: ["federation", "club", "agency"], audience: ["Спортивная федерация", "Спортивный клуб или команда", "Компания, оказывающая услуги"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-venue.jpg", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-19", publishedAt: "2026-12-19", rejectReason: "", deletedAt: ""
@@ -353,15 +353,15 @@ function defaultOffers() {
       whatIncluded: ["Комплект датчиков на 25 спортсменов", "Облачный кабинет тренера и врача", "Обучение персонала и техподдержка"],
       whatExcluded: ["Интеграция с кастомной 1С клуба"],
       buyerReq: "Стабильный Wi-Fi или LTE на тренировочной базе.",
-      price: "от 90 000 ₽/мес", priceMin: 90000, priceUnit: "в месяц", workFormat: "Онлайн и на месте", geo: "РФ и СНГ", deadline: "2027-12-31",
-      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−20% + пилот 14 дней", specialPrice: "от 72 000 ₽/мес", text: "Скидка 20% на первый год лицензии и бесплатный 14-дневный пилот для всех участников РСО." }, mode: "Онлайн и на месте · РФ и СНГ",
+      price: "от 90 000 ₽/мес", priceMin: 90000, priceUnit: "в месяц", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", deadline: "2027-12-31",
+      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−20% + пилот 14 дней", specialPrice: "от 72 000 ₽/мес", text: "Скидка 20% на первый год лицензии и бесплатный 14-дневный пилот для всех участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "Запуск 14 дней",
       kpis: [["14 дней", "срок внедрения", "типовой пилот"], ["−22%", "снижение травм", "кейс академии 2026"], ["4", "академии", "действующие клиенты"]],
       workFormatCode: "hybrid", geoScopeCode: "cis",
       categoryCodes: ["tech"], segments: ["Спортивные технологии и ПО"],
       specializationCodes: [], specs: [],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"],
-      audienceCodes: ["club", "fed_national", "school_academy"], audience: ["Спортивный клуб или команда", "Общероссийская федерация", "Спортивная школа или секция"],
+      audienceCodes: ["club", "federation", "school_academy"], audience: ["Спортивный клуб или команда", "Спортивная федерация", "Спортивная школа или секция"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-tech.jpg", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-20", publishedAt: "2026-12-20", rejectReason: "", deletedAt: ""
@@ -380,7 +380,7 @@ function defaultOffers() {
       categoryCodes: [], segments: [],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: [],
-      audienceCodes: ["agency"], audience: ["Агентство"],
+      audienceCodes: ["agency"], audience: ["Компания, оказывающая услуги"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-franchise.jpg", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
@@ -391,7 +391,7 @@ function defaultOffers() {
       desc: "Программа прошлого сезона — снята автором.",
       whatIncluded: [], whatExcluded: [], buyerReq: "",
       price: "от 60 000 ₽", priceMin: 60000, priceUnit: "", workFormat: "Онлайн", geo: "Вся Россия", deadline: "2026-12-01", mode: "Онлайн",
-      kpiText: "", kpis: [], segments: ["Образование и обучение"], specs: ["Продажи и работа с клиентами"],
+      kpiText: "", kpis: [], segments: ["Профессиональное образование"], specs: ["Продажи и ведение клиентов"],
       audience: ["Оператор спортивного объекта", "Фитнес-клуб или сеть"], restrictions: ["Без ограничений"],
       status: "DELETED", suspended: false, createdAt: "2026-11-01", publishedAt: "", rejectReason: "", deletedAt: "2026-12-18"
     }
@@ -414,7 +414,7 @@ function defaultRequests() {
       workFormatCode: "offline", geoScopeCode: "city",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 2,
-      categoryCodes: ["venues", "equipment"], segments: ["Управление и эксплуатация объектов", "Инвентарь, оборудование и награды"],
+      categoryCodes: ["venues", "equipment"], segments: ["Спортивная недвижимость", "Спортивный инвентарь и оборудование"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
       media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ", access: "PUBLIC" }], photos: [{ name: "Обложка", data: "img/req-led.jpg" }] },
@@ -433,7 +433,7 @@ function defaultRequests() {
       workFormatCode: "hybrid", geoScopeCode: "city",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 0,
-      categoryCodes: ["marketing"], segments: ["Реклама, маркетинг и спонсорство"],
+      categoryCodes: ["marketing"], segments: ["Спортивный маркетинг и реклама"],
       specializationCodes: ["pr", "fund"], specs: ["Связи с общественностью", "Привлечение спонсоров и средств"],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional"],
       media: { files: [], photos: [] },
@@ -447,7 +447,7 @@ function defaultRequests() {
       criteria: "Наличие молодёжной или основной команды, готовность публиковать обезличенную статистику.",
       budget: "софинансирование до 500 000 ₽", budgetMax: 500000, budgetUnit: "на клуб",
       deadline: "2027-02-01", executionDeadline: "2027-08-31",
-      workFormatCode: "hybrid", geoScopeCode: "cis", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", mode: "Онлайн и на месте · Россия и СНГ",
+      workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", mode: "Онлайн и на месте · Россия и СНГ",
       respondentTypeCode: "org", respondentType: "Только представитель компании",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 1,
@@ -465,11 +465,11 @@ function defaultRequests() {
       criteria: "Опыт работы на спортивных мероприятиях от 1 года.",
       budget: "бартер", budgetMax: null, budgetUnit: "экипировка и питание",
       deadline: "2026-11-01", executionDeadline: "2026-12-10",
-      workFormatCode: "offline", geoScopeCode: "city", workFormat: "На месте", geo: "Сочи", mode: "На месте · Сочи",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Сочи", mode: "На месте · Сочи",
       respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь",
       intakeStatus: "CLOSED", outcome: "CLOSED_NO_WINNER", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 0,
-      categoryCodes: ["events"], segments: ["Организация и обслуживание мероприятий"],
+      categoryCodes: ["events"], segments: ["Событийная индустрия"],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"],
       media: { files: [], photos: [{ name: "Обложка", data: "img/req-grant.jpg" }] },
@@ -483,11 +483,11 @@ function defaultRequests() {
       criteria: "Подтверждённые сделки со спонсорами в спорте от 5 млн ₽, готовность к 2 очным сессиям.",
       budget: "от 220 000 ₽", budgetMax: 350000, budgetUnit: "за проект",
       deadline: "2027-02-15", executionDeadline: "2027-04-30",
-      workFormatCode: "hybrid", geoScopeCode: "city", workFormat: "Онлайн и на месте", geo: "Москва", mode: "Онлайн и на месте · Москва",
+      workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Москва", mode: "Онлайн и на месте · Москва",
       respondentTypeCode: "verified", respondentType: "Представитель компании или подтверждённый эксперт",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 1,
-      categoryCodes: ["marketing", "consult"], segments: ["Реклама, маркетинг и спонсорство", "Консалтинг и аудит"],
+      categoryCodes: ["marketing", "consult"], segments: ["Спортивный маркетинг и реклама", "Консалтинг и аудит"],
       specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
       media: { files: [{ name: "Описание_задачи_спонсорство.pdf", size: "0.9 МБ", access: "PUBLIC" }], photos: [] },
@@ -501,11 +501,11 @@ function defaultRequests() {
       criteria: "Наличие сертификатов безопасности, срок поставки не более 45 дней, гарантия от 24 мес.",
       budget: "до 3 800 000 ₽", budgetMax: 3800000, budgetUnit: "с НДС",
       deadline: "2027-03-01", executionDeadline: "2027-06-01",
-      workFormatCode: "offline", geoScopeCode: "city", workFormat: "На месте", geo: "Казань", mode: "На месте · Казань",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Казань", mode: "На месте · Казань",
       respondentTypeCode: "org", respondentType: "Только представитель компании",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 0,
-      categoryCodes: ["venues", "equipment"], segments: ["Управление и эксплуатация объектов", "Инвентарь, оборудование и награды"],
+      categoryCodes: ["venues", "equipment"], segments: ["Спортивная недвижимость", "Спортивный инвентарь и оборудование"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "mass"],
       media: { files: [{ name: "Спецификация_табло_ФОК.pdf", size: "2.1 МБ", access: "PUBLIC" }], photos: [] },
@@ -560,16 +560,16 @@ function defaultState() {
       occupation: "Директор по развитию спортивной арены · Эксперт по коммерциализации и спонсорству",
       about: "12 лет вывожу спортивные объекты, лиги и федерации на самоокупаемость: упаковка спонсорских пакетов, билетные программы, партнёрства с брендами и запуск крупных форумов.",
       country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-sokolov.jpg", coverImg: "img/cover-person.jpg",
-      // Strictly matched to RSO-D04 (Category 28 optional 0-5, Specialization 42, Sport 72 + sportScope, SportDirection 9)
+      // Strictly matched to RSO-D04 (Category 28 optional 0-5, Specialization 42, Sport 72 + sportScope, SportDirection 7)
       categoryCodes: ["venues", "marketing"],
-      niches: ["Управление и эксплуатация объектов", "Реклама, маркетинг и спонсорство"],
+      niches: ["Спортивная недвижимость", "Спортивный маркетинг и реклама"],
       specializationCodes: ["fund", "bizdev", "strategy"],
       specs: ["Привлечение спонсоров и средств", "Развитие партнёрств", "Стратегическое консультирование"],
       sportScope: "SELECTED",
       sportCodes: ["football", "icehockey", "basketball"],
       sports: ["Футбол", "Хоккей с шайбой", "Баскетбол"],
       directionCodes: ["professional", "mass"],
-      publicInterests: ["Управление и эксплуатация объектов", "Спортивные технологии и ПО", "Инвестиционные проекты и ГЧП"],
+      publicInterests: ["Спортивная недвижимость", "Спортивные технологии и ПО", "Инвестиции в спорт"],
       interestCategoryCodes: [],
       interestOrgTypeCodes: [],
       interestOfferKindCodes: [],
@@ -588,7 +588,7 @@ function defaultState() {
       activityCounts: { reviewsWritten: 2, auctionBids: 1 },
       companies: [
         { id: 101, name: "Арена Про", orgTypeCode: "venue", orgType: "Оператор спортивного объекта", role: "Директор по развитию", orgRole: "OWNER", city: "Москва", status: "APPROVED", showPublicly: true, isPrimary: true },
-        { id: 102, name: "СпортТех Сенсор", orgTypeCode: "agency", orgType: "Агентство", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
+        { id: 102, name: "СпортТех Сенсор", orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
       ],
       reviews: [
         { id: "rv-u1", author: "Дарья Крылова", org: "Лига Регион", date: "14.11.2026", score: 5, text: "Помог пересобрать спонсорские пакеты за 3 недели — закрыли два новых контракта." },
@@ -614,6 +614,7 @@ function defaultState() {
 }
 
 function hydrateState(saved) {
+  if (window.RSO_D04) RSO_D04.normalizeRoles(saved);
   const base = defaultState();
   if (!saved || typeof saved !== "object" || !saved.user) return base;
   const out = { ...base, ...saved };
@@ -694,112 +695,229 @@ function hydrateState(saved) {
 }
 
 
+
 function mapLegacyListToD04(dict, list, report, ctxLabel) {
+
   const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
+
   const out = [];
+
   const arr = Array.isArray(list) ? list : [];
+
   for (const raw of arr) {
+
     const val = String(raw || "").trim();
+
     if (!val) continue;
+
     if (val === "Все виды спорта" && dict === "Sport") { out.push("ALL"); continue; }
+
     const code = R ? R.codeOf(dict, val) : "";
+
     if (code) {
+
       if (!out.includes(code)) out.push(code);
+
       report.mapped.push({ ctx: ctxLabel, dict, from: val, to: code });
+
     } else {
+
       report.review.push({ ctx: ctxLabel, dict, from: val, reason: "Неоднозначное или устаревшее значение — сохранено на сверку без автоподмены" });
+
     }
+
   }
+
   return out;
+
 }
 
+
+
 function migrateLegacyToD04(saved, sourceKey) {
+
   const report = {
+
     sourceKey,
+
     migratedAt: nowStamp(),
+
     schemaFrom: saved.schemaVersion || 9,
+
     schemaTo: SCHEMA_VERSION,
+
     mapped: [],
+
     review: [],
+
     transferred: [],
+
     unrecognized: []
+
   };
-  const copy = JSON.parse(JSON.stringify(saved));
+
+  const copy = JSON.parse(JSON.stringify(saved));
+  if (window.RSO_D04) RSO_D04.normalizeRoles(copy);
+
   copy.schemaVersion = SCHEMA_VERSION;
+
   if (copy.user) {
+
     // Industries optional 0-5 equal, never auto-assign primary or copy from employer
+
     if (!Array.isArray(copy.user.categoryCodes)) {
+
       copy.user.categoryCodes = mapLegacyListToD04("Category", copy.user.niches, report, "user.niches").slice(0, 5);
+
     }
+
     if (!Array.isArray(copy.user.specializationCodes)) {
+
       copy.user.specializationCodes = mapLegacyListToD04("Specialization", copy.user.specs, report, "user.specs").slice(0, 5);
+
     }
+
     // Map contextCodes -> directionCodes
+
     if (!Array.isArray(copy.user.directionCodes) && Array.isArray(copy.user.contextCodes)) {
+
       copy.user.directionCodes = [...new Set(copy.user.contextCodes)];
+
       report.transferred.push({ ctx: "user.contextCodes -> directionCodes", count: copy.user.directionCodes.length });
+
     }
+
     if (!Array.isArray(copy.user.directionCodes)) copy.user.directionCodes = [];
+
     // Sport scope mutual exclusion
+
     if (!copy.user.sportScope) {
+
       const sCodes = mapLegacyListToD04("Sport", copy.user.sports, report, "user.sports");
+
       if (sCodes.includes("ALL")) {
+
         copy.user.sportScope = "ALL";
+
         copy.user.sportCodes = [];
+
         if (sCodes.length > 1) report.review.push({ ctx: "user.sports", dict: "Sport", from: copy.user.sports.join(", "), reason: "Одновременно выбрано «Все виды спорта» и конкретные дисциплины — оставлен режим ALL" });
+
       } else {
+
         copy.user.sportScope = sCodes.length ? "SELECTED" : "UNSPECIFIED";
+
         copy.user.sportCodes = sCodes.slice(0, 15);
+
       }
+
     }
+
     // NEVER auto-fill private interests from legacy goals or categories!
+
     if (!Array.isArray(copy.user.interestCategoryCodes)) copy.user.interestCategoryCodes = [];
+
     if (!Array.isArray(copy.user.interestOrgTypeCodes)) copy.user.interestOrgTypeCodes = [];
+
   }
+
   if (Array.isArray(copy.companies)) {
+
     copy.companies.forEach(c => {
+
       if (Array.isArray(c.specs) && c.specs.length) {
+
         c.legacySpecsArchived = [...c.specs];
+
         report.review.push({ ctx: "company:" + c.id + ".specs", dict: "Specialization", from: c.specs.join(", "), reason: "В D04 у компании нет специализаций — архивировано для ручной сверки" });
+
         delete c.specs;
+
       }
+
       delete c.specializationCodes;
+
+      if (Array.isArray(c.specializationCodes)) {
+        c.legacySpecializations = c.specializationCodes;
+        delete c.specializationCodes;
+      }
       if (!Array.isArray(c.categoryCodes)) {
-        c.categoryCodes = mapLegacyListToD04("Category", c.niches, report, "company:" + c.id + ".niches").slice(0, 5);
+
+        const rawCategories = [c.niche,...(c.niches||[]),...(c.segments||[])].filter(Boolean);
+        const all = [...new Set(mapLegacyListToD04("Category",rawCategories,report,"company:"+c.id+".niches"))];
+        c.legacyCategories = rawCategories;
+        if (all.length>5) report.review.push({ctx:"company:"+c.id,from:rawCategories,reason:"Выберите до пяти отраслей без автоматического усечения"});
+        c.categoryCodes = all.length>5?[]:all;
+        c.niches = c.categoryCodes.map(k=>RSO_D04.nameOf("Category",k));
+
       }
+
       if (!c.orgTypeCode && c.orgType) {
+
         const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
+
         const mapped = R ? R.codeOf("OrgType", c.orgType) : "";
+
         if (mapped) { c.orgTypeCode = mapped; report.mapped.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, to: mapped }); }
+
         else { report.review.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, reason: "Тип организации требует уточнения (D04)" }); }
+
       }
+
     });
+
   }
+
   if (copy.user && Array.isArray(copy.user.requests)) {
+
     copy.user.requests.forEach(r => {
+
       if (Array.isArray(r.audience) && r.audience.length) {
+
         r.legacyAudienceArchived = [...r.audience];
+
         report.transferred.push({ ctx: "request:" + r.id + ".audience", count: r.audience.length, note: "Удалено из D04-формы запроса, сохранено в архиве" });
+
         delete r.audience;
+
       }
+
       delete r.audienceCodes;
+
     });
+
   }
+
   copy.migrationReport = report;
-  return copy;
+
+  return window.RSO_D04 ? RSO_D04.normalizeRoles(copy) : copy;
+
 }
 
+
+
 function rollbackLegacyDemo() {
+
   for (const k of LEGACY_KEYS) {
+
     try {
+
       if (localStorage.getItem(k)) {
+
         localStorage.removeItem(STORAGE_KEY);
+
         return { ok: true, restoredFrom: k };
+
       }
+
     } catch (e) {}
+
   }
+
   return { ok: false, msg: "Сохранённый legacy-ключ не найден." };
+
 }
+
 
 function loadState() {
   try {
@@ -819,7 +937,8 @@ function loadState() {
   return defaultState();
 }
 
-let S = loadState();
+const inPersonalCabinet = !!document.currentScript?.hasAttribute("data-cabinet");
+let S = inPersonalCabinet ? null : loadState();
 
 function saveState(opts) {
   const o = opts || {};
