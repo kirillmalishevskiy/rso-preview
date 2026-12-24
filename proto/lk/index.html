@@ -227,9 +227,9 @@ body.embed-mode .shell{padding-top:12px}
   <aside class="sidebar" aria-label="Меню кабинета">
     <div class="snav-lbl">Кабинет</div>
     <button type="button" class="snav-btn" id="snav-profile" onclick="goProfileTab('main')"><span>Личные данные</span><span class="badge b-info num" id="sb-pct">0%</span></button>
+    <button type="button" class="snav-btn" id="snav-companies" onclick="goPage('companies')"><span>Мои компании</span><span class="badge num" id="sb-orgs">0</span></button>
     <button type="button" class="snav-btn" id="snav-offers" onclick="goProfileTab('offers')"><span>Мои предложения</span><span class="badge b-warn num" id="sb-offers">0</span></button>
     <button type="button" class="snav-btn" id="snav-requests" onclick="goProfileTab('requests')"><span>Мои запросы</span><span class="badge num" id="sb-requests">0</span></button>
-    <button type="button" class="snav-btn" id="snav-companies" onclick="goPage('companies')"><span>Мои компании</span><span class="badge num" id="sb-orgs">0</span></button>
     <div class="snav-lbl">Отдельные сценарии</div>
     <button type="button" class="snav-btn" id="snav-add_company" onclick="startAddCompany()"><span>+ Добавить компанию</span></button>
     <button type="button" class="snav-btn" id="snav-register" onclick="startRegister()"><span>Регистрация и вход</span></button>
@@ -1157,24 +1157,21 @@ function renderCompaniesPage() {
   const pendReq = S.accessRequests.filter(r => r.status === "PENDING");
   const tabs = [
     ["list", `Мои компании (${myOrgs.length})`],
-    ["groups", `Группы компаний (${S.groups.length})`],
     ["invites", `Приглашения (${pendInv.length})`],
     ["requests", `Запросы доступа (${pendReq.length})`]
   ];
   let body = "";
-  if (S.compTab === "list") body = renderCompList(myOrgs);
-  else if (S.compTab === "groups") body = renderCompGroups();
-  else if (S.compTab === "invites") body = renderCompInvites();
-  else body = renderCompRequests();
+  if (S.compTab === "invites") body = renderCompInvites();
+  else if (S.compTab === "requests") body = renderCompRequests();
+  else body = renderCompList(myOrgs);
 
   return `
   <div class="row">
     <div>
       <h1>Мои <span>компании</span></h1>
-      <div class="muted">Управление вашими организациями, ролями, приглашениями, запросами доступа и группами компаний.</div>
+      <div class="muted">Управление вашими организациями, ролями, приглашениями и запросами доступа.</div>
     </div>
     <div class="flex">
-      <button type="button" class="btn btn-sm" onclick="openCreateGroupModal()">+ Группа компаний</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="startAddCompany()">+ Добавить компанию</button>
     </div>
   </div>
@@ -1209,23 +1206,21 @@ function renderCompList(myOrgs) {
           <span class="badge">${esc(o.jobTitle||"Должность не задана")}</span>
         </div>
       </div>
-      ${(leadGrp||parents.length)?`<div class="chip-list">
-        ${leadGrp?`<span class="badge b-info">Головная в: ${esc(leadGrp.name)}</span>`:""}
-        ${parents.map(g=>`<span class="badge">Входит в: ${esc(g.name)}</span>`).join("")}
-      </div>`:""}
-      <div class="row">
+      <div class="row" style="gap:12px;padding:10px 12px;background:var(--fill);border:1px solid var(--line);border-radius:10px">
         <div style="flex:1;min-width:180px">
           <div class="row" style="margin-bottom:4px"><span class="small">Заполнение карточки</span><b class="small num">${pct}%</b></div>
           <div class="bar"><i style="width:${pct}%"></i></div>
         </div>
-        <div class="flex">
-          <label class="small flex"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;toast('Отображение в профиле обновлено')"> Показывать в профиле</label>
-          <label class="small flex"><input type="radio" name="prim-org" ${o.isPrimary?"checked":""} onchange="setPrimaryOrg(${o.id})"> Основная</label>
+        <div class="flex" style="gap:12px">
+          <label class="chip ${o.showPublicly?"sel":""}" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> Показывать в моём профиле</label>
+          <label class="chip ${o.isPrimary?"sel":""}" title="Главная компания, отображается первой под именем"><input type="radio" name="prim-org" ${o.isPrimary?"checked":""} onchange="setPrimaryOrg(${o.id})"> Основная</label>
         </div>
       </div>
-      <div class="flex">
-        <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})">Открыть и править</button>
-        <button type="button" class="btn btn-sm" onclick="startFillOrg(${o.id})">Дозаполнить по шагам</button>
+      <div class="flex" style="justify-content:space-between">
+        <div class="flex">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})">Править</button>
+          <button type="button" class="btn btn-sm" onclick="S.activeOrgId=${o.id};goPage('org_public')">Публичная страница ↗</button>
+        </div>
         <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
       </div>
     </div>`;
@@ -1304,7 +1299,6 @@ function renderOrgCardPage() {
   <div class="row">
     <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
     <div class="flex">
-      ${canEdit?`<button type="button" class="btn btn-sm" onclick="startFillOrg(${o.id})">Дозаполнить по шагам</button>`:""}
       <button type="button" class="btn btn-primary btn-sm" onclick="goPage('org_public')">Смотреть на платформе ↗</button>
     </div>
   </div>
@@ -2079,6 +2073,9 @@ function render() {
 let S = makeState();
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("embed") === "1") {
   document.body.classList.add("embed-mode");
+}
+if (typeof location !== "undefined" && new URLSearchParams(location.search).get("tab") === "companies") {
+  S.page = "companies"; S.compTab = "list";
 }
 render();
 </script>

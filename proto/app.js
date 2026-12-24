@@ -12,6 +12,8 @@ function parseRoute() {
   if (!parts.length) return { area: "lk", sub: "profile" };
   if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile" };
   if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle };
+  if (parts[0] === "offers") return { area: "offers", sub: "" };
+  if (parts[0] === "requests") return { area: "requests", sub: "" };
   if (parts[0] === "company") return { area: "company", sub: parts[1] || "next" };
   if (parts[0] === "admin") {
     if (parts[1] === "users") return { area: "admin_user", sub: parts[2] || "4082" };
@@ -50,6 +52,14 @@ function renderStatusStrip(route) {
     cls += " st-warn";
     txt = "<b>В работе · Админка и модерация Offer</b> — изменения сразу видны в ЛК и на /people";
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть /people →</a>`;
+  } else if (route.area === "offers") {
+    cls += " st-warn";
+    txt = "<b>Черновик · Каталог предложений (/offers)</b> — перенесём в основную ветку платформы";
+    right = `<a href="lk/index.html?tab=offers">Мои предложения в ЛК →</a>`;
+  } else if (route.area === "requests") {
+    cls += " st-warn";
+    txt = "<b>Черновик · Запросы и тендеры (/requests)</b> — перенесём в основную ветку платформы";
+    right = `<a href="lk/index.html?tab=requests">Мои запросы в ЛК →</a>`;
   } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
     cls += " st-draft";
     txt = "<b>Не утверждено · следующий этап</b> — блок компаний начнём после закрытия пользователя и Offer";
@@ -87,6 +97,12 @@ function render() {
     else if (r.sub === "settings") app.innerHTML = renderAdminSettings();
     else if (r.sub === "more") app.innerHTML = renderAdminMore();
     else app.innerHTML = renderAdminOverview();
+  } else if (r.area === "offers") {
+    setActiveNav("offers");
+    app.innerHTML = renderOffersCatalog();
+  } else if (r.area === "requests") {
+    setActiveNav("requests");
+    app.innerHTML = renderRequestsCatalog();
   } else if (r.area === "company") {
     setActiveNav("company");
     app.innerHTML = renderCompanyPlaceholder("public");
