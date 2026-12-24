@@ -124,7 +124,11 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:6px;font-size:12px;font-fa
 .tbl th,.tbl td{padding:9px 10px;text-align:left;border-bottom:1px solid #f1f5f9;vertical-align:top}
 .tbl th{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;background:#f8fafc}
 .tbl tr:hover td{background:#fafcff}
-.flag-svg{vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(15,23,42,.12);margin-right:4px}
+.flag-ico{display:inline-block;width:20px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(15,23,42,.18);vertical-align:-2px;flex:0 0 auto;background:#fff}
+.flag-ico.flag-sm{width:16px;height:11px;vertical-align:-1px}
+.geo-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.flag-svg{display:inline-block;width:20px;height:14px;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(15,23,42,.12);margin-right:4px;flex:0 0 auto}
+.p-hero .geo-chip b,.p-hero .geo-chip{color:#fff}
 .tag-btn{border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
 .tag-btn.on{background:#92400e;border-color:#92400e;color:#fff}
 .kpi-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px;cursor:pointer}

@@ -23,8 +23,8 @@ function renderAdminOverview() {
       <div class="kpi-card" onclick="go('#/admin/directory')"><span class="small">Пользователи / компании (живая БД)</span><div class="kpi-v num">104 / 149</div><span class="small">Сверка b2b.rusport.org 24.12</span></div>
     </div>
     <div class="card stack-sm">
-      <h3>Единая структура админки (живая + ТЗ 01)</h3>
-      <div class="small">В этом прототипе полностью синхронизированы <b>карточка пользователя</b>, <b>модерация Offer</b> и <b>ЛК</b>. Остальные разделы показаны как единая навигация без дублей. Старый монолит <code>tz01</code> лежит в <a href="../_archive/tz01-8f4a2c/" target="_blank"><code>_archive/tz01-8f4a2c</code></a>.</div>
+      <div class="row"><h3>Полный прототип единой админки (ТЗ 01 v04)</h3><div class="flex"><a class="btn btn-primary btn-sm" href="admin/index.html">Открыть ТЗ 01 v04 →</a><a class="btn btn-sm" href="dir/index.html">Реестр dir-v01 →</a></div></div>
+      <div class="small">Здесь оставлена только живая связка с ЛК (карточка пользователя и очередь модерации <code>Offer</code>). Полные разделы 01–05 находятся в оригинальном прототипе <code>ТЗ 01 v04</code>.</div>
     </div>
   </div>`;
 }

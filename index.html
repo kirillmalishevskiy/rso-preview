@@ -89,30 +89,29 @@ summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#475569}
   <section>
     <div class="sec-h"><h2>2. Админка — единая панель управления</h2><span>Собрана из живой b2b.rusport.org/admin + ТЗ 01</span></div>
     <div class="grid">
+      <a class="card" href="proto/admin/index.html">
+        <span class="b b-info">Полный прототип · ТЗ 01 v04</span>
+        <h3>Единая админка (01–05: Обзор, Модерация, База, Контент, Настройки)</h3>
+        <p>Оригинальный полный интерактивный прототип из ТЗ 01 v04 (393 КБ): фильтры KPI, графики, воронка, модерация с diff и предпросмотром, редактор контента, теги, справочники, API-ключи.</p>
+        <div class="card-foot"><span>b2b.rusport.org/admin (ТЗ 01 v04)</span><span>Открыть ТЗ 01 →</span></div>
+      </a>
+      <a class="card" href="proto/dir/index.html">
+        <span class="b b-info">Полный прототип · dir-v01</span>
+        <h3>03 · Реестр пользователей, компаний и групп</h3>
+        <p>Полный прототип реестра (158 КБ): таблицы пользователей и компаний, связи, холдинговые группы компаний и переходы между карточками.</p>
+        <div class="card-foot"><span>/admin/directory (dir-v01)</span><span>Открыть реестр →</span></div>
+      </a>
       <a class="card" href="proto/#/admin/users/4082">
-        <span class="b b-warn">В работе · Основная карточка</span>
-        <h3>Админка · Карточка пользователя</h3>
-        <p>Модерация <code>Offer</code> (Одобрить / Отклонить с причиной / Снять), профиль и справочники, внутренние теги <code>USER</code>, заметки команды, <code>Член РСО</code>, выгрузка Excel, <code>AuditLog</code>.</p>
-        <div class="card-foot"><span>/admin/directory/users/:id</span><span>Открыть →</span></div>
-      </a>
-      <a class="card" href="proto/#/admin/moderation">
-        <span class="b b-warn">В работе · Живая очередь</span>
-        <h3>02 · Модерация (очередь Offer)</h3>
-        <p>Сюда в реальном времени падают новые предложения, отправленные пользователем из ЛК. Можно одобрить или отклонить с комментарием прямо из очереди.</p>
-        <div class="card-foot"><span>/admin/moderation</span><span>Открыть →</span></div>
-      </a>
-      <a class="card" href="proto/#/admin/directory">
-        <span class="b b-info">Черновик · из dir-v01 / ТЗ 01</span>
-        <h3>03 · База данных (люди и компании)</h3>
-        <p>Объединённый реестр: переход в карточку пользователя <code>/admin/users/4082</code> и сводка по компаниям. Также доступны разделы Обзор, Контент и Настройки.</p>
-        <div class="card-foot"><span>/admin/directory</span><span>Открыть →</span></div>
+        <span class="b b-warn">В работе · Живая связка с ЛК</span>
+        <h3>Карточка пользователя + очередь Offer</h3>
+        <p>Синхронизирована с вкладкой «Мои предложения» в ЛК: созданные пользователем <code>Offer</code> падают в очередь <b>модерации</b> → одобряешь → появляются на <code>/people</code>.</p>
+        <div class="card-foot"><span>/admin/users/4082 · Модерация</span><span>Открыть →</span></div>
       </a>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-      <a class="btn" href="proto/#/admin/overview">01 · Обзор (дашборд)</a>
-      <a class="btn" href="proto/#/admin/content">04 · Контент</a>
-      <a class="btn" href="proto/#/admin/settings">05 · Настройки и справочники</a>
-      <a class="btn" href="proto/#/admin/more">Общество / Запросы и тендеры / Радар</a>
+      <a class="btn btn-primary" href="proto/admin/index.html">Открыть единую админку (ТЗ 01 v04)</a>
+      <a class="btn" href="proto/#/admin/moderation">Живая очередь модерации Offer</a>
+      <a class="btn" href="proto/dir/index.html">Реестр и группы компаний (dir-v01)</a>
     </div>
   </section>
 
