@@ -14,7 +14,7 @@ function parseRoute() {
   if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle };
   if (parts[0] === "offers") return { area: "offers", sub: "" };
   if (parts[0] === "requests") return { area: "requests", sub: "" };
-  if (parts[0] === "company") return { area: "company", sub: parts[1] || "next" };
+  if (parts[0] === "companies" || parts[0] === "company") return { area: "company", sub: parts[1] || "101" };
   if (parts[0] === "admin") {
     if (parts[1] === "users") return { area: "admin_user", sub: parts[2] || "4082" };
     return { area: "admin", sub: parts[1] || "overview" };
@@ -61,9 +61,9 @@ function renderStatusStrip(route) {
     txt = "<b>Черновик · Запросы и тендеры (/requests)</b> — перенесём в основную ветку платформы";
     right = `<a href="lk/index.html?tab=requests">Мои запросы в ЛК →</a>`;
   } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
-    cls += " st-draft";
-    txt = "<b>Не утверждено · следующий этап</b> — блок компаний начнём после закрытия пользователя и Offer";
-    right = `<a href="lk/index.html?tab=offers">← Вернуться к пользователю</a>`;
+    cls += " st-warn";
+    txt = "<b>В работе · Страница компании (/companies/:id)</b> — вёрстка 2/3 + 1/3: предложения, запросы, портфолио, мероприятия";
+    right = `<a href="lk/index.html?tab=companies">Править компанию в ЛК →</a>`;
   } else {
     cls += " st-draft";
     txt = "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
@@ -105,7 +105,7 @@ function render() {
     app.innerHTML = renderRequestsCatalog();
   } else if (r.area === "company") {
     setActiveNav("company");
-    app.innerHTML = renderCompanyPlaceholder("public");
+    app.innerHTML = renderCompanyPage(r.sub);
   }
 }
 

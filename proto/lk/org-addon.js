@@ -49,7 +49,7 @@
 
     return `<div class="row">
       <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="goPage('org_public')">Смотреть на сайте ↗</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../#/companies/${o.id}'">Смотреть на сайте ↗</button>
     </div>
     <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.orgTab===k?"active":""}" onclick="goOrgTab('${k}')">${l}</button>`).join("")}</div>
     ${body}`;

@@ -1,12 +1,12 @@
 // Single shared state for LK <-> /people/:handle <-> Admin <-> Moderation Queue
-const STORAGE_KEY = "rso_unified_proto_v6";
+const STORAGE_KEY = "rso_unified_proto_v7";
 
 function defaultState() {
   return {
     pvRole: "OWNER",         // GUEST | AUTH | MEMBER | OWNER
     offerFilter: "ALL",      // ALL | expert_offer | sponsor_inventory | project_initiative
     lkOfferFilter: "ALL",    // ALL | APPROVED | PENDING_REVIEW | REJECTED | DRAFT
-    adminUserTab: "offers",  // profile | offers | privacy | companies | preview | security
+    adminUserTab: "profile", // profile | privacy | companies | offers | requests | security
     adminDirTab: "users",    // users | companies
     user: {
       id: 4082,

@@ -1,6 +1,6 @@
 // Shared Offer & Request constants, TZ v01 dicts, SVG media placeholders, and demo data
 window.RSO_OFFER_CFG = {
-  KEY: "rso_unified_proto_v6",
+  KEY: "rso_unified_proto_v7",
   USER_KINDS: ["expert_offer", "sponsor_inventory", "project_initiative"],
   ORG_KINDS: ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"],
   KIND_META: {
