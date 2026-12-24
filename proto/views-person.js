@@ -58,7 +58,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
   const found = getPersonByHandle(targetHandle);
   if (!found) return `<div class="card stack-sm"><h2>Профиль недоступен</h2><div class="small">Пользователь не найден или адрес указан неверно.</div><div><a class="btn btn-primary btn-sm" href="#/people/${esc(S.user.handle)}">Перейти к профилю Алексея Соколова</a></div></div>`;
 
-  const rawU = found.data;
+  const rawU = (window.RSO_RULES && RSO_RULES.sanitizePublicUser) ? RSO_RULES.sanitizePublicUser(found.data) : found.data;
   const role = S.pvRole;
   const isOwner = role === "OWNER" && found.isMainDemo;
   const isAdmin = role === "ADMIN_MOD" || role === "SUPERADMIN";
@@ -137,9 +137,10 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         <section class="card stack-sm">
           <div class="row"><h2>О себе</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Править</a>` : ""}</div>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(rawU.about)}</p>
-          <div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${(rawU.specs||[]).map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")||"—"}</div></div>
-          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${(rawU.niches||[]).map(x => `<span class="badge">${esc(x)}</span>`).join("")||"—"}</div></div>
-          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${(rawU.sports||[]).map(x => `<span class="badge b-ok">${esc(x)}</span>`).join("")||"—"}</div></div>
+          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.niches||[]).length ? `<div class="fact-row"><span class="muted">Отраслевой опыт</span><div class="chips" style="justify-content:flex-end">${rawU.niches.map(x => `<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => `<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
         </section>
 
         <section class="card stack-sm">

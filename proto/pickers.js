@@ -28,18 +28,10 @@ function openHandleModal() {
 }
 
 function calcUserProfile(u) {
-  const checks = [
-    ["Фото профиля", !!u.avatarData, 10, "openAvatarModal()"],
-    ["О себе (20+ зн.)", (u.about || "").trim().length >= 20, 15, ""],
-    ["Город", !!u.city, 15, "openCityPicker()"],
-    ["Отрасли (Category)", (u.niches || []).length > 0, 15, "openMultiPicker('niches','Отрасли (26 в 5 блоках)',DICTS.categoryGroups,5)"],
-    ["Специализации (36)", (u.specs || []).length > 0, 15, "openMultiPicker('specs','Специализации (36 в 6 блоках)',DICTS.specGroups,5)"],
-    ["Виды спорта (72+1)", (u.sports || []).length > 0, 15, "openMultiPicker('sports','Виды спорта (72 + Все)',DICTS.sportGroups,10)"],
-    ["Хотя бы 1 Offer", (u.offers || []).length > 0, 15, "go('#/lk/offers')"]
-  ];
-  const pct = checks.reduce((s, c) => s + (c[1] ? c[2] : 0), 0);
-  const missing = checks.filter(c => !c[1]).map(c => ({ lbl: c[0], pts: c[2], act: c[3] }));
-  return { pct, missing };
+  if (window.RSO_D04 && RSO_D04.calcUserProfileD04) {
+    return RSO_D04.calcUserProfileD04(u);
+  }
+  return { pct: 0, missing: [] };
 }
 
 function openCityPicker() {

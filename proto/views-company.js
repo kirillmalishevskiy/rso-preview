@@ -144,9 +144,10 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${(o.niches||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Компетенции</span><div class="chips" style="justify-content:flex-end">${(o.specs||[]).map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${(o.sports||[]).map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>
+          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>`:"";})()}
+          ${orgOffers.length ? `<div class="fact-row"><span class="muted">Что предлагаем</span><div class="chips" style="justify-content:flex-end">${[...new Map(orgOffers.map(x=>[x.title,x])).values()].slice(0,6).map(x=>`<a class="badge b-navy" style="text-decoration:none" href="#/offers/${esc(x.id)}">${esc(x.title)}</a>`).join("")}</div></div>` : ""}
         </section>
 
         ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="card stack-sm">

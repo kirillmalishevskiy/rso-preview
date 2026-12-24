@@ -34,20 +34,20 @@
 
   const ROLE_LABELS = { OWNER: "Владелец", ADMIN: "Администратор", MANAGER: "Менеджер" };
 
-  // RSO-09 tailored CTA and semantic emphasis for all 6 Offer kinds
+  // D04 + RSO-09 tailored CTA and semantic emphasis for all 6 Offer kinds
   const OFFER_KIND_COPY = {
     service_product: {
-      lbl: "Услуга или товар", short: "Услуга / IT", cta: "Запросить расчёт",
+      lbl: "Товары и услуги", short: "Товары и услуги", cta: "Запросить расчёт",
       highlights: ["Состав и объём работ", "Сроки и доставка", "Стоимость за единицу"],
       badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)"
     },
     sponsor_inventory: {
-      lbl: "Рекламный инвентарь", short: "Спонсорство", cta: "Запросить медиакит",
+      lbl: "Рекламные возможности", short: "Реклама", cta: "Запросить медиакит",
       highlights: ["Права и инвентарь", "Подтверждение охватов", "Ограничения по брендам"],
       badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)"
     },
     project_initiative: {
-      lbl: "Проект / инициатива", short: "Инициатива", cta: "Обсудить участие",
+      lbl: "Проект или инициатива", short: "Инициатива", cta: "Обсудить участие",
       highlights: ["Цель и социальный эффект", "Вклад сторон", "Этап и потребность"],
       badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)"
     },
@@ -57,7 +57,7 @@
       badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)"
     },
     investment_deal: {
-      lbl: "Инвестиционный проект", short: "Инвестиции", cta: "Запросить материалы",
+      lbl: "Инвестиционное предложение", short: "Инвестиции", cta: "Запросить материалы",
       highlights: ["Стадия проекта", "Объём и форма участия", "Доступ к презентации"],
       badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)"
     },
@@ -69,11 +69,11 @@
   };
 
   const REQ_TYPE_COPY = {
-    procurement_rfq: { lbl: "Закупка / тендер", fieldsHint: "Объём, критерии выбора, условия поставки", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+    procurement_rfq: { lbl: "Закупка или тендер", fieldsHint: "Объём, критерии выбора, условия поставки", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)" },
     sponsorship_brief: { lbl: "Бриф бренда", fieldsHint: "Цель кампании, аудитория, измеримый результат", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)" },
-    grant_call: { lbl: "Грант / конкурс", fieldsHint: "Условия допуска, этапы отбора, состав заявки", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)" },
-    job_vacancy: { lbl: "Вакансия / эксперт", fieldsHint: "Роль, занятость, вознаграждение", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)" },
-    investor_mandate: { lbl: "Инвестиционный запрос", fieldsHint: "Назначение средств, стадия, формат участия", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" }
+    grant_call: { lbl: "Грант или конкурс", fieldsHint: "Условия допуска, этапы отбора, состав заявки", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)" },
+    job_vacancy: { lbl: "Вакансия или поиск эксперта", fieldsHint: "Роль, занятость, вознаграждение", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)" },
+    investor_mandate: { lbl: "Поиск проектов для инвестирования", fieldsHint: "Назначение средств, стадия, формат участия", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" }
   };
 
   function getTodayMskIso() { return RSO_TODAY_MSK; }
@@ -241,27 +241,71 @@
       .map(x => x.ownerType === "ORG" ? `ORG:${x.orgId}` : "USER"));
 
     const opts = [];
-    const rule = String(req.respondentType || "Любой пользователь");
-    const allowPersonal = rule === "Любой пользователь" || (rule.includes("эксперт") && currentUser.isVerifiedExpert);
+    const rawRule = String(req.respondentTypeCode || req.respondentType || "any");
+    const rCode = (rawRule === "any" || rawRule === "org" || rawRule === "verified")
+      ? rawRule
+      : (rawRule.includes("эксперт") ? "verified" : (rawRule.includes("компании") ? "org" : "any"));
+    const allowPersonal = rCode === "any" || (rCode === "verified" && currentUser.isVerifiedExpert);
     if (allowPersonal) {
       opts.push({ value: "USER", label: `От себя — ${currentUser.firstName} ${currentUser.lastName}`, alreadySent: activeRespKeys.has("USER") });
     }
-    const allowCompany = rule !== "Только подтверждённый эксперт";
-    if (allowCompany) {
-      activeMyOrgs.forEach(c => {
-        if (req.ownerType === "ORG" && Number(c.id) === Number(req.ownerOrgId)) return;
-        opts.push({ value: `ORG:${c.id}`, label: `От компании — ${c.name}`, alreadySent: activeRespKeys.has(`ORG:${c.id}`) });
-      });
-    }
+    activeMyOrgs.forEach(c => {
+      if (req.ownerType === "ORG" && Number(c.id) === Number(req.ownerOrgId)) return;
+      opts.push({ value: `ORG:${c.id}`, label: `От компании — ${c.name}`, alreadySent: activeRespKeys.has(`ORG:${c.id}`) });
+    });
     if (!opts.length) {
-      const msg = rule.includes("Только представитель компании")
+      const msg = rCode === "org"
         ? "Для отклика нужна активная компания в вашем профиле."
-        : rule.includes("эксперт")
+        : rCode === "verified"
         ? "Участвовать могут представители компаний или подтверждённые платформой эксперты."
         : "Нет доступного профиля для отправки отклика.";
       return { options: [], blockedReason: msg };
     }
     return { options: opts, blockedReason: "" };
+  }
+
+  function validateBrandPolicy(kind, policy, codes) {
+    const allowed = kind === "sponsor_inventory" || kind === "expert_offer";
+    if (!allowed) return { ok: true, policy: "UNSPECIFIED", codes: [] };
+    const p = policy || "UNSPECIFIED";
+    const list = [...new Set(Array.isArray(codes) ? codes.filter(Boolean) : [])];
+    if (p === "UNSPECIFIED") return list.length ? { ok: false, msg: "При статусе «Не указано» список исключений должен быть пустым." } : { ok: true, policy: p, codes: [] };
+    if (p === "NONE") return list.length ? { ok: false, msg: "При выборе «Без ограничений» нельзя выбирать исключаемые категории." } : { ok: true, policy: p, codes: [] };
+    if (p === "EXCLUDE") {
+      if (list.length < 1 || list.length > 5) return { ok: false, msg: "При режиме «Есть ограничения» выберите от 1 до 5 категорий." };
+      return { ok: true, policy: p, codes: list };
+    }
+    return { ok: false, msg: "Недопустимый режим ограничений по брендам." };
+  }
+
+  function validateLimitedCodes(codes, max, label) {
+    const arr = Array.isArray(codes) ? codes.filter(Boolean) : [];
+    const uniq = [...new Set(arr)];
+    if (uniq.length > max) return { ok: false, msg: `${label}: можно выбрать не более ${max} значений.` };
+    return { ok: true, codes: uniq };
+  }
+
+  function matchesSportFilter(entity, selectedSportCodes) {
+    const wanted = Array.isArray(selectedSportCodes) ? selectedSportCodes.filter(Boolean) : [];
+    if (!wanted.length) return true;
+    if (entity.sportScope === "ALL") return true;
+    if (entity.sportScope === "UNSPECIFIED") return false;
+    const have = Array.isArray(entity.sportCodes) ? entity.sportCodes : [];
+    return wanted.some(c => have.includes(c));
+  }
+
+  function sanitizePublicUser(u) {
+    if (!u) return null;
+    const out = { ...u };
+    // D04 §1.1: NEVER expose private professional interests or admin internal tags in public projections
+    delete out.interestCategoryCodes;
+    delete out.interestOrgTypeCodes;
+    delete out.adminTags;
+    delete out.internalNotes;
+    delete out.email;
+    delete out.regPhone;
+    delete out.phone;
+    return out;
   }
 
   function copyToClipboard(text, cb) {
@@ -281,6 +325,7 @@
     getTodayMskIso, isDateExpired, isPastDateInput, fmtRuDate, fmtDeadline, daysLeftLabel,
     parseStructuredPrice, fileExtBadge, fmtBytes, validateUpload, validateVideoUrl,
     safeHref, socialHref, canOrgAction, canViewOffer, canViewRequest,
-    getEligibleSenderOptions, copyToClipboard
+    getEligibleSenderOptions, validateBrandPolicy, validateLimitedCodes, matchesSportFilter,
+    sanitizePublicUser, copyToClipboard
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -73,7 +73,8 @@
         <div class="grid-2">
           <div class="field"><label>Название бренда *</label><input type="text" id="og-name" value="${esc(o.name)}" ${dis}></div>
           <div class="field"><label>Официальное название *</label><input type="text" id="og-legal" value="${esc(o.legalName)}" ${dis}></div>
-          <div class="field"><label>Тип организации</label><select id="og-type" ${dis}>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+          <div class="field"><label>Тип организации</label><select id="og-type" ${dis} onchange="const n=document.getElementById('og-type-other-wrap');if(n)n.style.display=this.value==='Другая организация'?'':'none'">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+          <div class="field" id="og-type-other-wrap" style="${o.orgType==="Другая организация"?"":"display:none"}"><label>Уточните тип организации (2–100 зн.)</label><input type="text" id="og-type-other" maxlength="100" value="${esc(o.orgTypeOther||"")}" placeholder="Например: спортивная типография" ${dis}></div>
           <div class="field"><label>Год основания</label><input type="number" id="og-year" value="${esc(o.foundedYear||"")}" placeholder="2018" ${dis}></div>
           <div class="field"><label>Возраст компании</label><select id="og-age" ${dis}>${DICTS.ages.map(t=>`<option ${o.age===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
           <div class="field"><label>Размер компании</label><select id="og-size" ${dis}>${DICTS.sizes.map(t=>`<option ${o.size===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
@@ -98,11 +99,21 @@
 
   function orgTabDicts(o, canEdit) {
     const row = (lbl, hint, arr, act) => `<div class="field"><label>${lbl}</label><div class="small" style="color:#64748b;margin:-1px 0 3px">${hint}</div><div class="pick-box"><div class="flex" style="gap:5px">${(arr||[]).length ? arr.map(x=>`<span class="off-chip-x">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div>${canEdit?`<button type="button" class="off-btn" onclick="${act}">${(arr||[]).length?"Изменить":"Выбрать"}</button>`:""}</div></div>`;
+    const pubOffers = getOrgOffers(o)
+      .filter(x => x.status === "APPROVED")
+      .slice(0, 6);
+    const whatList = pubOffers.length
+      ? `<div class="flex" style="gap:6px;flex-wrap:wrap">${pubOffers.map(x=>`<span class="badge b-ok">${esc(x.title)}</span>`).join("")}</div>`
+      : `<div class="small">Опубликованных предложений пока нет — блок «Что предлагаем» на публичной странице сформируется автоматически после публикации предложения.</div>`;
     return `<div class="card stack">
-      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге <code>/companies</code> и подбора партнёров.</div></div>
-      ${row("Сегмент отрасли", "К каким областям рынка относится компания (до 3).", o.niches, "openNichesPicker('activeOrg')")}
-      ${row("Специализации", "Ключевые виды деятельности команды.", o.specs, "openSpecsPicker('activeOrg')")}
-      ${row("Виды спорта", "Профильные виды спорта или «Все виды спорта».", o.sports, "openSportsPicker('activeOrg')")}
+      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
+      ${row("Отрасли", "Необязательно: до 5 равноправных отраслей (без основной и дополнительных).", o.niches, "openNichesPicker('activeOrg')")}
+      ${row("Виды спорта", "До 30 видов спорта или взаимоисключающая опция «Все виды спорта».", o.sports, "openSportsPicker('activeOrg')")}
+      ${row("Направления спорта", "Необязательно: до 9 направлений работы компании.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
+      <div class="card-soft stack-sm" style="padding:12px 14px">
+        <div class="row"><div><b>Что предлагаем</b> <span class="badge">${pubOffers.length}</span><div class="small">Формируется автоматически из опубликованных предложений компании (до 6). Отдельный список услуг больше не дублируется.</div></div>${canEdit?`<button type="button" class="btn btn-sm btn-primary" onclick="goOrgTab('offers')">Управлять предложениями →</button>`:""}</div>
+        ${whatList}
+      </div>
     </div>`;
   }
 

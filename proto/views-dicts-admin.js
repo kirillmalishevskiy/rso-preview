@@ -1,27 +1,27 @@
 // Full interactive Dictionaries Manager page (#/admin/settings) — all approved dictionaries pre-filled with search/add/toggle/edit
 function getAdminDictsStore() {
   if (!S.adminDicts) {
-    S.adminDicts = { tab: "orgTypes", q: "", disabled: {}, custom: {} };
+    S.adminDicts = { tab: "OrgType", q: "", disabled: {}, custom: {} };
   }
   return S.adminDicts;
 }
 
 function getDictDefinitions() {
-  const offerFmtGroups = Object.entries(OFFER_DICTS.offerFormats || {}).map(([k, items]) => ({
-    group: (RSO_RULES.OFFER_KIND_COPY[k] || {}).lbl || k,
-    items
-  }));
-  const reqTypeItems = Object.entries(RSO_RULES.REQ_TYPE_COPY || {}).map(([, v]) => `${v.lbl} — ${v.fieldsHint}`);
+  const R = window.RSO_D04;
+  if (!R) return [];
+  const mkG = (dict) => R.grouped(dict, true).map(g => ({ group: g.group, items: g.items.map(x => x.name + (x.code ? " [" + x.code + "]" : "")) }));
+  const total = (d) => R.byDict(d, true).length;
   return [
-    { key: "orgTypes", title: "Типы организаций", count: 20, meta: "20 типов в 5 группах (без partnerType)", groups: DICTS.orgTypeGroups },
-    { key: "categories", title: "Отрасли", count: 26, meta: "26 плоских отраслей в 5 блоках", groups: DICTS.categoryGroups },
-    { key: "specs", title: "Специализации", count: 36, meta: "36 ролей в 6 блоках", groups: DICTS.specGroups },
-    { key: "sports", title: "Виды спорта", count: 73, meta: "72 вида + спец-опция «Все виды спорта»", groups: DICTS.sportGroups },
-    { key: "geo", title: "Страны и города", count: DICTS.countries.length + DICTS.cities.length, meta: `16 стран · ${DICTS.cities.length} городов в демо (целевой импорт ФИАС ~1 126 + 14 столиц) · SVG-флаги`, isGeo: true },
-    { key: "companyParams", title: "Параметры компании", count: DICTS.sizes.length + DICTS.ages.length, meta: "Размер (5) и возраст (3) без отдельного справочника ОПФ", groups: [{ group: "Размер компании (5)", items: DICTS.sizes }, { group: "Возраст компании (3)", items: DICTS.ages }] },
-    { key: "offerFormats", title: "Предложения (6 типов)", count: offerFmtGroups.reduce((s, g) => s + g.items.length, 0), meta: "3 типа для человека / 6 для компании и все форматы", groups: offerFmtGroups },
-    { key: "requestTypes", title: "Типы запросов (5)", count: reqTypeItems.length, meta: "Зеркальный слой к предложениям", groups: [{ group: "Типы задач", items: reqTypeItems }] },
-    { key: "audRestr", title: "ЦА и ограничения", count: OFFER_DICTS.targetAudiences.length + OFFER_DICTS.brandRestrictions.length, meta: "Целевая аудитория (7) и ограничения по брендам (5)", groups: [{ group: "Целевая аудитория (7)", items: OFFER_DICTS.targetAudiences }, { group: "Ограничения по брендам (5)", items: OFFER_DICTS.brandRestrictions }] }
+    { key: "OrgType", title: "Типы организаций", count: total("OrgType"), meta: "D04: 28 типов (банк отдельно, фонд ≠ УК)", groups: mkG("OrgType") },
+    { key: "Category", title: "Отрасли", count: total("Category"), meta: "D04: 28 плоских отраслей (везде необязательны, 0–5)", groups: mkG("Category") },
+    { key: "Specialization", title: "Специализации", count: total("Specialization"), meta: "D04: 42 роли (человек 0–5, expert_offer 0–3, job_vacancy 0–3; у компании нет)", groups: mkG("Specialization") },
+    { key: "Sport", title: "Виды спорта", count: total("Sport"), meta: "D04: 72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)", groups: mkG("Sport") },
+    { key: "SportDirection", title: "Направления спорта", count: total("SportDirection"), meta: "D04: 9 направлений (бывш. contextCodes → directionCodes)", groups: mkG("SportDirection") },
+    { key: "geo", title: "Страны и города", count: total("Country") + (DICTS.cities ? DICTS.cities.length : 0), meta: "D04: 16 стран + столицы; полный ФИАС подключается на сервере", isGeo: true },
+    { key: "companyParams", title: "Параметры и площадки", count: total("CompanySize")+total("CompanyAge")+total("WorkFormat")+total("GeoScope")+total("VenueType")+total("VenueAmenity"), meta: "Размер (5), возраст (3), формат (3), охват (5), тип площадки (8), оснащение (3)", groups: [...mkG("CompanySize"), ...mkG("CompanyAge"), ...mkG("WorkFormat"), ...mkG("GeoScope"), ...mkG("VenueType"), ...mkG("VenueAmenity")] },
+    { key: "offers", title: "Предложения и форматы", count: total("OfferKind")+total("OfferFormat")+total("TargetAudience")+total("BrandRestriction"), meta: "6 типов, 35 форматов (вкл. 7 плоских service_product), ЦА (7), ограничения брендов (5)", groups: [...mkG("OfferKind"), ...mkG("OfferFormat"), ...mkG("TargetAudience"), ...mkG("BrandRestriction")] },
+    { key: "requests", title: "Запросы и допуск", count: total("RequestType")+total("RespondentType"), meta: "5 типов запросов и 3 режима допуска (any/org/verified)", groups: [...mkG("RequestType"), ...mkG("RespondentType")] },
+    { key: "tags", title: "Внутренние теги (админ)", count: total("UserTag")+total("OrgTag"), meta: "UserTag (9) и OrgTag (8) — НИКОГДА не публикуются", groups: [...mkG("UserTag"), ...mkG("OrgTag")] }
   ];
 }
 

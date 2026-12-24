@@ -250,6 +250,7 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="../reference-data.js"></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -432,56 +433,43 @@ function openHandleModal() {
 }
 
 
+// All D04 dictionary collections are sourced strictly from window.RSO_D04 (proto/reference-data.js).
+const _D04 = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
+const _d04Groups = (d) => _D04 ? _D04.grouped(d).map(g => ({ group: g.group, items: g.items.map(x => x.name), codes: g.items.map(x => x.code) })) : [];
+const _d04Names = (d) => _D04 ? _D04.byDict(d).map(x => x.name) : [];
+const _d04OfferFormats = () => {
+  const out = {};
+  if (!_D04) return out;
+  for (const k of _D04.byDict("OfferKind")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
+  return out;
+};
+const _d04KindMeta = {
+  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Обсудить задачу"},
+  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Обсудить размещение"},
+  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Поддержать проект"},
+  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить КП"},
+  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Обсудить условия"},
+  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Получить финмодель"}
+};
+
 const DICTS = {
-  nichesTree: [
-    { name:"Проектирование и архитектура объектов", sub:[] },
-    { name:"Строительство и девелопмент объектов", sub:[] },
-    { name:"Управление и эксплуатация объектов", sub:[] },
-    { name:"Экипировка, одежда и атрибутика", sub:[] },
-    { name:"Инвентарь, оборудование и награды", sub:[] },
-    { name:"Спортивные технологии и IT", sub:[] },
-    { name:"Маркетинг, реклама и спонсорство", sub:[] },
-    { name:"Медиа, контент и трансляции", sub:[] },
-    { name:"Мероприятия и соревнования", sub:[] },
-    { name:"Логистика и транспорт", sub:[] },
-    { name:"Гостиницы, туризм и сборы", sub:[] },
-    { name:"Кейтеринг и питание на событиях", sub:[] },
-    { name:"Медицина и реабилитация", sub:[] },
-    { name:"Спортивное питание и фармацевтика", sub:[] },
-    { name:"Спортивная психология", sub:[] },
-    { name:"Инвестиции и ГЧП", sub:[] },
-    { name:"Банки и финансы", sub:[] },
-    { name:"Страхование", sub:[] },
-    { name:"Букмекерство и беттинг", sub:[] },
-    { name:"Консалтинг и аудит", sub:[] },
-    { name:"Юридические услуги", sub:[] },
-    { name:"HR и подбор персонала", sub:[] },
-    { name:"Охрана и безопасность", sub:[] },
-    { name:"Образование и обучение", sub:[] },
-    { name:"Корпоративный спорт", sub:[] },
-    { name:"Другое", sub:[] }
-  ],
-  specGroups: [{"group": "Управление и бизнес", "items": ["Руководитель / директор / владелец", "Спортивный директор / функционер", "Управление проектами (PM)", "Управляющий объектом / фитнес-клубом", "Администрирование и АХО"]}, {"group": "Коммерция, партнёрства и закупки", "items": ["Продажи и работа с клиентами", "Развитие бизнеса и партнёрств", "Спонсорство и фандрайзинг", "Закупки и тендеры"]}, {"group": "Маркетинг, медиа и события", "items": ["Маркетинг и бренд", "PR и работа со СМИ", "SMM и контент", "Журналистика и редактура", "Креатив и дизайн", "Фото, видео и продакшн", "Организация мероприятий (Event)"]}, {"group": "Спорт, медицина и образование", "items": ["Тренер / инструктор", "Преподаватель / методист", "Судейство и проведение соревнований", "Агент и скаутинг", "Спортивная аналитика", "Спортивная медицина и реабилитация", "Нутрициология и питание", "Спортивная психология"]}, {"group": "Стройка и технологии", "items": ["Архитектура и проектирование", "Строительство и инженерия", "Эксплуатация и тех. обеспечение", "IT, разработка и продукт", "Данные, BI и автоматизация"]}, {"group": "Право, финансы, HR и обеспечение", "items": ["Юриспруденция и право", "Финансы и бухгалтерия", "Инвестиции и ГЧП", "HR и подбор персонала", "Безопасность и охрана", "Консалтинг и стратегия", "Логистика и travel-менеджмент"]}],
-  sportGroups: [
-    { group:"Спец-опция", items:["Все виды спорта"] },
-    { group:"Летние олимпийские", items:["Бадминтон","Баскетбол","Бейсбол","Бокс","Борьба","Брейкинг","Велосипедный спорт","Водное поло","Волейбол","Гандбол","Гольф","Гребля на байдарках и каноэ","Гребной слалом","Гребной спорт","Дзюдо","Карате","Конный спорт","Лёгкая атлетика","Настольный теннис","Парусный спорт","Плавание","Прыжки в воду","Прыжки на батуте","Регби","Сёрфинг","Синхронное плавание","Скалолазание","Сквош","Скейтбординг","Современное пятиборье","Софтбол","Спортивная гимнастика","Стрельба","Стрельба из лука","Теннис","Триатлон","Тхэквондо","Тяжёлая атлетика","Фехтование","Футбол","Хоккей на траве","Художественная гимнастика"] },
-    { group:"Зимние олимпийские", items:["Альпинизм","Биатлон","Бобслей","Горнолыжный спорт","Кёрлинг","Конькобежный спорт","Лыжное двоеборье","Лыжные гонки","Прыжки на лыжах с трамплина","Санный спорт","Скелетон","Сноуборд","Фигурное катание","Фристайл","Хоккей","Шорт-трек"] },
-    { group:"Неолимпийские", items:["Автоспорт","Боулинг","Единоборства (MMA / рукопашный бой)","Падел","Самбо","Танцевальный спорт","Фитнес","Футзал (мини-футбол)","Шахматы"] },
-    { group:"Киберспорт", items:["Киберспорт (общее)","CS2 / шутеры","Dota 2 / MOBA и спортивные симуляторы (FC)"] },
-    { group:"Адаптивный спорт", items:["Паралимпийские дисциплины","Сурдлимпийские дисциплины"] }
-  ],
-  categoryGroups: [{"group": "Инфраструктура и материальная база", "items": ["Проектирование и архитектура объектов", "Строительство и девелопмент объектов", "Управление и эксплуатация объектов", "Экипировка, одежда и атрибутика", "Инвентарь, оборудование и награды"]}, {"group": "Технологии, маркетинг и события", "items": ["Спортивные технологии и IT", "Маркетинг, реклама и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования"]}, {"group": "Сервисы, туризм и здоровье", "items": ["Логистика и транспорт", "Гостиницы, туризм и сборы", "Кейтеринг и питание на событиях", "Медицина и реабилитация", "Спортивное питание и фармацевтика", "Спортивная психология"]}, {"group": "Финансы, инвестиции и беттинг", "items": ["Инвестиции и ГЧП", "Банки и финансы", "Страхование", "Букмекерство и беттинг"]}, {"group": "Бизнес-услуги, образование и прочее", "items": ["Консалтинг и аудит", "Юридические услуги", "HR и подбор персонала", "Охрана и безопасность", "Образование и обучение", "Корпоративный спорт", "Другое"]}],
-  orgTypeGroups: [{"group": "Спортивные организации", "items": ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция"]}, {"group": "Площадки и фитнес", "items": ["Стадион / арена / объект", "Фитнес-клуб / сеть"]}, {"group": "Государство и НКО", "items": ["Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд"]}, {"group": "Бизнес, сервис и медиа", "items": ["Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация"]}, {"group": "Спонсоры и капитал", "items": ["Корпорация / бренд", "Банк / инвестор", "Букмекер"]}],
-  orgTypes: ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция", "Стадион / арена / объект", "Фитнес-клуб / сеть", "Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд", "Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация", "Корпорация / бренд", "Банк / инвестор", "Букмекер"],
-  sportOrgTypes: new Set(["Всероссийская федерация","Региональная федерация","Клуб / команда","Лига","Школа / академия / секция"]),
-  ages: ["Стартап (0–3 года)","Молодая компания (3–5 лет)","Давно в бизнесе (5+ лет)"],
-  sizes: ["1–10 сотрудников","11–50 сотрудников","51–200 сотрудников","201–1000 сотрудников","более 1000 сотрудников"],
-  partnerTypes: ["Агентство","Поставщик","Официальный дилер","Экипировщик","Технологичная компания","Спонсор","Подрядчик","Инфопартнёр"],
-  countries: [
-    "Россия","Беларусь","Казахстан","Азербайджан","Армения","Грузия",
-    "Китай","Кыргызстан","ОАЭ","Пакистан","Саудовская Аравия","Сербия",
-    "Туркменистан","Турция","Узбекистан","Другая страна"
-  ],
+  refVersion: _D04 ? _D04.version : "RSO-D04",
+  nichesTree: _d04Names("Category").map(name => ({ name, sub: [] })),
+  specGroups: _d04Groups("Specialization"),
+  sportGroups: [{ group:"Спец-опция", items:["Все виды спорта"], codes:["ALL"] }].concat(_d04Groups("Sport")),
+  directionGroups: _d04Groups("SportDirection"),
+  categoryGroups: _d04Groups("Category"),
+  orgTypeGroups: _d04Groups("OrgType"),
+  orgTypes: _d04Names("OrgType"),
+  sportOrgTypes: new Set(["fed_national","fed_regional","league","club","school_academy","Общероссийская федерация","Региональная федерация","Лига","Спортивный клуб или команда","Спортивная школа или секция"]),
+  ages: _d04Names("CompanyAge"),
+  sizes: _d04Names("CompanySize"),
+  countries: _d04Names("Country"),
+  workFormats: _d04Names("WorkFormat"),
+  geoScopes: _d04Names("GeoScope"),
+  venueTypes: _d04Names("VenueType"),
+  venueAmenities: _d04Names("VenueAmenity"),
+  respondentTypes: _d04Names("RespondentType"),
   cities: [{"city": "Минск", "region": "Столица РБ", "country": "Беларусь"}, {"city": "Астана", "region": "Столица РК", "country": "Казахстан"}, {"city": "Баку", "region": "Столица АР", "country": "Азербайджан"}, {"city": "Ереван", "region": "Столица РА", "country": "Армения"}, {"city": "Тбилиси", "region": "Столица Грузии", "country": "Грузия"}, {"city": "Пекин", "region": "Столица КНР", "country": "Китай"}, {"city": "Бишкек", "region": "Столица КР", "country": "Кыргызстан"}, {"city": "Абу-Даби", "region": "Столица ОАЭ", "country": "ОАЭ"}, {"city": "Исламабад", "region": "Столица Пакистана", "country": "Пакистан"}, {"city": "Эр-Рияд", "region": "Столица КСА", "country": "Саудовская Аравия"}, {"city": "Белград", "region": "Столица Сербии", "country": "Сербия"}, {"city": "Ашхабад", "region": "Столица Туркменистана", "country": "Туркменистан"}, {"city": "Анкара", "region": "Столица Турции", "country": "Турция"}, {"city": "Ташкент", "region": "Столица РУз", "country": "Узбекистан"}, {"city": "Москва", "region": "г. Москва", "country": "Россия"}, {"city": "Санкт-Петербург", "region": "г. Санкт-Петербург", "country": "Россия"}, {"city": "Севастополь", "region": "г. Севастополь", "country": "Россия"}, {"city": "Майкоп", "region": "Республика Адыгея", "country": "Россия"}, {"city": "Горно-Алтайск", "region": "Республика Алтай", "country": "Россия"}, {"city": "Уфа", "region": "Республика Башкортостан", "country": "Россия"}, {"city": "Улан-Удэ", "region": "Республика Бурятия", "country": "Россия"}, {"city": "Махачкала", "region": "Республика Дагестан", "country": "Россия"}, {"city": "Донецк", "region": "ДНР", "country": "Россия"}, {"city": "Магас", "region": "Республика Ингушетия", "country": "Россия"}, {"city": "Нальчик", "region": "Кабардино-Балкарская Республика", "country": "Россия"}, {"city": "Элиста", "region": "Республика Калмыкия", "country": "Россия"}, {"city": "Черкесск", "region": "Карачаево-Черкесская Республика", "country": "Россия"}, {"city": "Петрозаводск", "region": "Республика Карелия", "country": "Россия"}, {"city": "Сыктывкар", "region": "Республика Коми", "country": "Россия"}, {"city": "Симферополь", "region": "Республика Крым", "country": "Россия"}, {"city": "Луганск", "region": "ЛНР", "country": "Россия"}, {"city": "Йошкар-Ола", "region": "Республика Марий Эл", "country": "Россия"}, {"city": "Саранск", "region": "Республика Мордовия", "country": "Россия"}, {"city": "Якутск", "region": "Республика Саха (Якутия)", "country": "Россия"}, {"city": "Владикавказ", "region": "Республика Северная Осетия", "country": "Россия"}, {"city": "Казань", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Кызыл", "region": "Республика Тыва", "country": "Россия"}, {"city": "Ижевск", "region": "Удмуртская Республика", "country": "Россия"}, {"city": "Абакан", "region": "Республика Хакасия", "country": "Россия"}, {"city": "Грозный", "region": "Чеченская Республика", "country": "Россия"}, {"city": "Чебоксары", "region": "Чувашская Республика", "country": "Россия"}, {"city": "Барнаул", "region": "Алтайский край", "country": "Россия"}, {"city": "Чита", "region": "Забайкальский край", "country": "Россия"}, {"city": "Петропавловск-Камчатский", "region": "Камчатский край", "country": "Россия"}, {"city": "Краснодар", "region": "Краснодарский край", "country": "Россия"}, {"city": "Красноярск", "region": "Красноярский край", "country": "Россия"}, {"city": "Пермь", "region": "Пермский край", "country": "Россия"}, {"city": "Владивосток", "region": "Приморский край", "country": "Россия"}, {"city": "Ставрополь", "region": "Ставропольский край", "country": "Россия"}, {"city": "Хабаровск", "region": "Хабаровский край", "country": "Россия"}, {"city": "Благовещенск", "region": "Амурская область", "country": "Россия"}, {"city": "Архангельск", "region": "Архангельская область", "country": "Россия"}, {"city": "Астрахань", "region": "Астраханская область", "country": "Россия"}, {"city": "Белгород", "region": "Белгородская область", "country": "Россия"}, {"city": "Брянск", "region": "Брянская область", "country": "Россия"}, {"city": "Владимир", "region": "Владимирская область", "country": "Россия"}, {"city": "Волгоград", "region": "Волгоградская область", "country": "Россия"}, {"city": "Вологда", "region": "Вологодская область", "country": "Россия"}, {"city": "Воронеж", "region": "Воронежская область", "country": "Россия"}, {"city": "Мелитополь", "region": "Запорожская область", "country": "Россия"}, {"city": "Иваново", "region": "Ивановская область", "country": "Россия"}, {"city": "Иркутск", "region": "Иркутская область", "country": "Россия"}, {"city": "Калининград", "region": "Калининградская область", "country": "Россия"}, {"city": "Калуга", "region": "Калужская область", "country": "Россия"}, {"city": "Кемерово", "region": "Кемеровская область", "country": "Россия"}, {"city": "Киров", "region": "Кировская область", "country": "Россия"}, {"city": "Кострома", "region": "Костромская область", "country": "Россия"}, {"city": "Курган", "region": "Курганская область", "country": "Россия"}, {"city": "Курск", "region": "Курская область", "country": "Россия"}, {"city": "Гатчина", "region": "Ленинградская область", "country": "Россия"}, {"city": "Липецк", "region": "Липецкая область", "country": "Россия"}, {"city": "Магадан", "region": "Магаданская область", "country": "Россия"}, {"city": "Красногорск", "region": "Московская область", "country": "Россия"}, {"city": "Мурманск", "region": "Мурманская область", "country": "Россия"}, {"city": "Нижний Новгород", "region": "Нижегородская область", "country": "Россия"}, {"city": "Великий Новгород", "region": "Новгородская область", "country": "Россия"}, {"city": "Новосибирск", "region": "Новосибирская область", "country": "Россия"}, {"city": "Омск", "region": "Омская область", "country": "Россия"}, {"city": "Оренбург", "region": "Оренбургская область", "country": "Россия"}, {"city": "Орёл", "region": "Орловская область", "country": "Россия"}, {"city": "Пенза", "region": "Пензенская область", "country": "Россия"}, {"city": "Псков", "region": "Псковская область", "country": "Россия"}, {"city": "Ростов-на-Дону", "region": "Ростовская область", "country": "Россия"}, {"city": "Рязань", "region": "Рязанская область", "country": "Россия"}, {"city": "Самара", "region": "Самарская область", "country": "Россия"}, {"city": "Саратов", "region": "Саратовская область", "country": "Россия"}, {"city": "Южно-Сахалинск", "region": "Сахалинская область", "country": "Россия"}, {"city": "Екатеринбург", "region": "Свердловская область", "country": "Россия"}, {"city": "Смоленск", "region": "Смоленская область", "country": "Россия"}, {"city": "Тамбов", "region": "Тамбовская область", "country": "Россия"}, {"city": "Тверь", "region": "Тверская область", "country": "Россия"}, {"city": "Томск", "region": "Томская область", "country": "Россия"}, {"city": "Тула", "region": "Тульская область", "country": "Россия"}, {"city": "Тюмень", "region": "Тюменская область", "country": "Россия"}, {"city": "Ульяновск", "region": "Ульяновская область", "country": "Россия"}, {"city": "Геническ", "region": "Херсонская область", "country": "Россия"}, {"city": "Челябинск", "region": "Челябинская область", "country": "Россия"}, {"city": "Ярославль", "region": "Ярославская область", "country": "Россия"}, {"city": "Биробиджан", "region": "Еврейская АО", "country": "Россия"}, {"city": "Нарьян-Мар", "region": "Ненецкий АО", "country": "Россия"}, {"city": "Ханты-Мансийск", "region": "ХМАО — Югра", "country": "Россия"}, {"city": "Анадырь", "region": "Чукотский АО", "country": "Россия"}, {"city": "Салехард", "region": "ЯНАО", "country": "Россия"}, {"city": "Сочи", "region": "Краснодарский край", "country": "Россия"}, {"city": "Анапа", "region": "Краснодарский край", "country": "Россия"}, {"city": "Новороссийск", "region": "Краснодарский край", "country": "Россия"}, {"city": "Тольятти", "region": "Самарская область", "country": "Россия"}, {"city": "Химки", "region": "Московская область", "country": "Россия"}, {"city": "Одинцово", "region": "Московская область", "country": "Россия"}, {"city": "Подольск", "region": "Московская область", "country": "Россия"}, {"city": "Мытищи", "region": "Московская область", "country": "Россия"}, {"city": "Балашиха", "region": "Московская область", "country": "Россия"}, {"city": "Набережные Челны", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Нижнекамск", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Магнитогорск", "region": "Челябинская область", "country": "Россия"}, {"city": "Новокузнецк", "region": "Кемеровская область", "country": "Россия"}, {"city": "Череповец", "region": "Вологодская область", "country": "Россия"}],
   visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
   visInteract: [["AUTH","Зарегистрированным"],["NONE","Никому"]],
@@ -511,9 +499,18 @@ function makeState() {
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Управление и эксплуатация объектов","Маркетинг, реклама и спонсорство"],
+      niches:["Спортивные объекты","Реклама, маркетинг и спонсорство"],
+      categoryCodes:["venues","marketing"],
       specs:[],
-      sports:["Футбол","Хоккей","Падел"],
+      specializationCodes:[],
+      sports:["Футбол","Хоккей с шайбой","Падел"],
+      sportScope:"SELECTED",
+      sportCodes:["football","icehockey","padel"],
+      directions:["Профессиональный спорт","Массовый и любительский спорт"],
+      directionCodes:["professional","mass"],
+      // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK)
+      interestCategoryCodes:[],
+      interestOrgTypeCodes:[],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
         profile:"PUBLIC", inCatalog:true, noIndex:false,
@@ -529,11 +526,10 @@ function makeState() {
     orgs: [
       {
         id:101, name:"Арена Про", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
-        orgType:"Стадион / арена / объект", niche:"Управление и эксплуатация объектов",
-        niches:["Управление и эксплуатация объектов","Маркетинг, реклама и спонсорство"],
-        specs:["Управление проектами (PM)","Спонсорство и фандрайзинг"],
-        extraNiches:["Маркетинг, реклама и спонсорство"],
-        sports:["Футбол","Хоккей"], city:"Москва", region:"г. Москва", age:"Давно в бизнесе (5+ лет)", size:"201–1000 сотрудников",
+        orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
+        categoryCodes:["venues","marketing"], niches:["Спортивные объекты","Реклама, маркетинг и спонсорство"],
+        directionCodes:["professional","mass"], directions:["Профессиональный спорт","Массовый и любительский спорт"],
+        sportScope:"ALL", sportCodes:[], sports:["Все виды спорта"], city:"Москва", region:"г. Москва", age:"5 лет и более", size:"201–1000",
         foundedYear:"2018", logoData:"", photosCount:4, videoUrl:"",
         shortSummary:"Эксплуатация арен и коммерциализация спонсорских пакетов под ключ.",
         desc:"Управляем многофункциональной ледовой ареной вместимостью 7 500 зрителей: принимаем матчи лиг, отраслевые форумы, концерты и коммерческие активации брендов.",
@@ -558,10 +554,10 @@ function makeState() {
       },
       {
         id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
-        orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT",
-        niches:["Спортивные технологии и IT"], specs:["IT, разработка и продукт","Спортивная аналитика"],
-        extraNiches:[],
-        sports:["Футбол","Хоккей","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
+        orgTypeCode:"it_platform", orgType:"Технологическая компания", niche:"",
+        categoryCodes:["tech"], niches:["Спортивные технологии и ПО"],
+        directionCodes:["professional","youth"], directions:["Профессиональный спорт","Детско-юношеский спорт"],
+        sportScope:"SELECTED", sportCodes:["football","icehockey","basketball"], sports:["Футбол","Хоккей с шайбой","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"5 лет и более", size:"11–50",
         foundedYear:"2021", logoData:"", photosCount:0, videoUrl:"",
         shortSummary:"Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий.",
         desc:"Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды.",
@@ -580,10 +576,10 @@ function makeState() {
       },
       {
         id:103, name:"МедиаСтарт", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
-        orgType:"Медиа / СМИ", niche:"Медиа, контент и трансляции",
-        niches:["Медиа, контент и трансляции"], specs:["Журналистика и редактура"],
-        extraNiches:[],
-        sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
+        orgTypeCode:"media", orgType:"Редакция или медиакомпания", niche:"",
+        categoryCodes:["media"], niches:["Медиа и трансляции"],
+        directionCodes:["mass"], directions:["Массовый и любительский спорт"],
+        sportScope:"SELECTED", sportCodes:["basketball"], sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Менее 3 лет", size:"1–10",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
         shortSummary:"Прямые трансляции и хайлайты турниров.", desc:"Внешняя компания в базе РСО для демонстрации поиска по ИНН.",
         leadsEmail:"info@mediastart-demo.ru", pubEmail:"info@mediastart-demo.ru", pubPhone:"+78431002030",
@@ -728,18 +724,20 @@ function checkOgrn(v, form, country) {
 function checkPhone(v) { const d=String(v||"").replace(/\D/g,""); return d.length===11&&(d[0]==="7"||d[0]==="8") ? null : "Формат: +7 и 10 цифр"; }
 
 function calcUserProfile(u) {
+  const hasPub = !!(u.pubContacts && (u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site));
+  const hasSports = (u.sportScope === "ALL") || (Array.isArray(u.sports) && u.sports.length > 0);
+  // RSO-02 §2.1 / D04: 100% total. Industries, directions & private interests = 0%!
   const checks = [
     {ok:u.emailVerified, pts:10, lbl:"Подтвердить email", act:"focusContactField('ac-email')"},
     {ok:!!u.regPhone, pts:10, lbl:"Телефон регистрации", act:"focusContactField('ac-phone')"},
     {ok:!!u.firstName&&!!u.lastName, pts:10, lbl:"Имя и фамилия", act:"focusProfileField('pf-fn')"},
-    {ok:!!u.occupation && u.about.trim().length>=20, pts:10, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
+    {ok:!!u.occupation && String(u.about||"").trim().length>=20, pts:25, lbl:"Занятие и «О себе» (≥20 зн.)", act:"focusProfileField('pf-about')"},
     {ok:!!u.birthDate, pts:5, lbl:"Дата рождения", act:"focusProfileField('pf-birth')"},
     {ok:!!u.country, pts:5, lbl:"Страна", act:"focusProfileField('pf-country')"},
     {ok:!!u.city, pts:10, lbl:"Город", act:"openCityPicker('user')"},
-    {ok:u.niches.length>0, pts:15, lbl:"Отрасли", act:"openNichesPicker('user')"},
-    {ok:u.specs.length>0, pts:10, lbl:"Специализации", act:"openSpecsPicker('user')"},
-    {ok:u.sports.length>0, pts:10, lbl:"Виды спорта", act:"openSportsPicker('user')"},
-    {ok:!!(u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site), pts:5, lbl:"Публичный контакт", act:"focusContactField('pc-phone')"}
+    {ok:Array.isArray(u.specs)&&u.specs.length>0, pts:10, lbl:"Профессиональные специализации", act:"openSpecsPicker('user')"},
+    {ok:hasSports, pts:10, lbl:"Виды спорта", act:"openSportsPicker('user')"},
+    {ok:hasPub, pts:5, lbl:"Публичный контакт", act:"focusContactField('pc-phone')"}
   ];
   const pct = checks.reduce((s,c)=>s+(c.ok?c.pts:0),0);
   return { pct, missing: checks.filter(c=>!c.ok) };
@@ -863,24 +861,96 @@ function updateMultiPickerList() {
   const sb = $("mp-save"); if (sb) sb.textContent = `Сохранить (${p.sel.length})`;
 }
 function toggleMpItem(it) {
-  const p = window._mp, i = p.sel.indexOf(it);
+  const p = window._mp;
+  if (p.field === "sports") {
+    if (it === "Все виды спорта") {
+      p.sel = p.sel.includes(it) ? [] : ["Все виды спорта"];
+      return updateMultiPickerList();
+    }
+    p.sel = p.sel.filter(x => x !== "Все виды спорта");
+  }
+  const i = p.sel.indexOf(it);
   if (i>=0) p.sel.splice(i,1);
   else if (p.sel.length < p.max) p.sel.push(it);
   else return toast(`Можно выбрать не более ${p.max}`);
   updateMultiPickerList();
 }
-function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
+function applyMp() {
+  const p = window._mp, obj = getTargetObj(p.target);
+  const uniq = [...new Set(p.sel)];
+  obj[p.field] = uniq;
+  if (p.onApply) p.onApply(obj, uniq);
+  if (p.field === "sports") {
+    if (uniq.includes("Все виды спорта")) { obj.sportScope = "ALL"; obj.sportCodes = []; obj.sports = ["Все виды спорта"]; }
+    else if (uniq.length) { obj.sportScope = "SELECTED"; obj.sportCodes = uniq.map(n => window.RSO_D04 ? window.RSO_D04.codeOf("Sport", n) : "").filter(Boolean); }
+    else { obj.sportScope = "UNSPECIFIED"; obj.sportCodes = []; }
+  }
+  if (p.field === "niches" && window.RSO_D04) {
+    obj.categoryCodes = uniq.map(n => window.RSO_D04.codeOf("Category", n)).filter(Boolean);
+  }
+  if (p.field === "specs" && window.RSO_D04) {
+    obj.specializationCodes = uniq.map(n => window.RSO_D04.codeOf("Specialization", n)).filter(Boolean);
+  }
+  if (p.field === "directions" && window.RSO_D04) {
+    obj.directionCodes = uniq.map(n => window.RSO_D04.codeOf("SportDirection", n)).filter(Boolean);
+  }
+  if (p.target === "user" && typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
+  closeModal(); render(); toast("Сохранено");
+}
 function openNichesPicker(target) {
-  openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 3,
-    "Источник: справочник <b>Category</b> (<b>26</b> отраслей в 5 блоках — без склейки финансов/инвестиций/страхования и консалтинга/права/HR/безопасности; без подсегментов). Включая «Спортивная психология». Свои варианты не добавляются.");
+  openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 5,
+    "Необязательно: выберите от 0 до 5 равноправных отраслей (без основной и дополнительных).");
 }
 function openSpecsPicker(target) {
-  openMultiPicker(target, "specs", "Специализации", DICTS.specGroups, target==="user"?5:6,
-    "Источник: единый справочник <b>Specialization</b> (ТЗ справочников v02): <b>36</b> раздельных ролей в 6 блоках (сверена с <code>in_Sport 365</code>, <code>hh.ru</code> и <code>SportHunter</code>). Свои варианты не добавляются.");
+  if (target === "activeOrg" || target === "addOrg" || target === "fillOrg") {
+    return toast("У компании нет специализаций — они указываются только у человека.");
+  }
+  openMultiPicker(target, "specs", "Профессиональные специализации", DICTS.specGroups, 5,
+    "Выберите до 5 специализаций, соответствующих вашему опыту.");
 }
 function openSportsPicker(target) {
-  openMultiPicker(target, "sports", "Виды спорта", DICTS.sportGroups, 15,
-    "Источник: единый справочник <b>Sport</b> (админка <code>05 · Настройки → Справочники</code>, ТЗ 01 v3.0): 72 вида спорта в 5 группах + спец-опция <b>«Все виды спорта»</b> (<code>isSpecialAll = true</code>). Свои варианты не добавляются.");
+  const max = target === "user" ? 15 : 30;
+  openMultiPicker(target, "sports", "Виды спорта", DICTS.sportGroups, max,
+    `Выберите до ${max} видов спорта или отметьте «Все виды спорта» (режим взаимоисключающий).`);
+}
+function openDirectionsPicker(target) {
+  openMultiPicker(target, "directions", "Направления спорта", DICTS.directionGroups, 9,
+    "Необязательно: отметьте направления, в которых у вас есть опыт (0–9).");
+}
+function openInterestCategoriesPicker() {
+  const R = window.RSO_D04; if (!R) return;
+  const groups = R.grouped("Category").map(g => ({ group: g.group, items: g.items.map(x => x.name), entries: g.items.map(x => ({ val: x.code, lbl: x.name })) }));
+  window._mp = { target:"user", field:"interestCategoryCodes", title:"Интересующие отрасли", groups, max:5, sourceNote:"Необязательно (0–5). Видно только вам — не влияет на заполненность, публичный профиль и опыт.", q:"", sel:[...(S.user.interestCategoryCodes||[])] };
+  renderMultiPicker();
+}
+function openInterestOrgTypesPicker() {
+  const R = window.RSO_D04; if (!R) return;
+  const groups = R.grouped("OrgType").map(g => {
+    const allowed = g.items.filter(x => x.code !== "other");
+    return { group: g.group, items: allowed.map(x => x.name), entries: allowed.map(x => ({ val: x.code, lbl: x.name })) };
+  }).filter(g => g.entries.length);
+  window._mp = { target:"user", field:"interestOrgTypeCodes", title:"Интересующие типы организаций", groups, max:5, sourceNote:"Необязательно (0–5, без «Другая организация»). Видно только вам.", q:"", sel:[...(S.user.interestOrgTypeCodes||[])] };
+  renderMultiPicker();
+}
+function syncLkInterestsToUnified() {
+  try {
+    const raw = localStorage.getItem("rso_unified_proto_d04_v11");
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && data.user) {
+      data.user.interestCategoryCodes = [...(S.user.interestCategoryCodes || [])];
+      data.user.interestOrgTypeCodes = [...(S.user.interestOrgTypeCodes || [])];
+      data.user.categoryCodes = [...(S.user.categoryCodes || [])];
+      data.user.specializationCodes = [...(S.user.specializationCodes || [])];
+      data.user.directionCodes = [...(S.user.directionCodes || [])];
+      data.user.sportScope = S.user.sportScope || (S.user.sports && S.user.sports.length ? "SELECTED" : "UNSPECIFIED");
+      data.user.sportCodes = [...(S.user.sportCodes || [])];
+      data.user.niches = [...(S.user.niches || [])];
+      data.user.specs = [...(S.user.specs || [])];
+      data.user.sports = [...(S.user.sports || [])];
+      localStorage.setItem("rso_unified_proto_d04_v11", JSON.stringify(data));
+    }
+  } catch (e) {}
 }
 
 function renderProfilePage() {
@@ -974,10 +1044,23 @@ function renderProfileMain(u) {
       </div>
 
       <div class="card-soft">
-        <h3 style="margin-bottom:4px">Профиль в отрасли</h3>
-        ${pickBlock("Отрасли","(до 3)",u.niches,"openNichesPicker('user')")}
-        ${pickBlock("Специализации","(до 5)",u.specs,"openSpecsPicker('user')")}
-        ${pickBlock("Виды спорта","(до 15)",u.sports,"openSportsPicker('user')")}
+        <h3 style="margin-bottom:4px">Опыт и специализация</h3>
+        ${pickBlock("Профессиональные специализации","(до 5)",u.specs,"openSpecsPicker('user')")}
+        ${pickBlock("Отраслевой опыт","(необязательно, до 5)",u.niches,"openNichesPicker('user')")}
+        ${pickBlock("Виды спорта","(до 15 или «Все виды спорта»)",u.sports,"openSportsPicker('user')")}
+        ${pickBlock("Направления спорта","(необязательно, до 9)",u.directions||[],"openDirectionsPicker('user')")}
+      </div>
+
+      <div class="card-soft" id="lk-private-interests" style="border:1px dashed #94a3b8;background:#f8fafc">
+        <div class="row" style="margin-bottom:4px">
+          <div>
+            <h3 style="margin:0">Профессиональные интересы</h3>
+            <div class="small" style="color:var(--muted)">Что вам интересно в работе? <b>Видно только вам.</b></div>
+          </div>
+          <span class="badge" style="background:#e2e8f0;color:#334155">Только для вас</span>
+        </div>
+        ${pickBlock("Интересующие отрасли","(необязательно, 0–5)",(u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
+        ${pickBlock("Интересующие типы организаций","(необязательно, 0–5)",(u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
       </div>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
@@ -1792,13 +1875,23 @@ function saveOrgMain(id) {
   const nm = ($("og-name").value||"").trim(), lg = ($("og-legal").value||"").trim();
   if (!nm || !lg) return toast("Бренд и официальное название обязательны");
   const renamed = (nm !== o.name || lg !== o.legalName) && o.modStatus === "APPROVED";
-  o.name=nm; o.legalName=lg; o.orgType=$("og-type").value;
+  const ot = $("og-type").value;
+  const otOther = $("og-type-other") ? ($("og-type-other").value||"").trim() : "";
+  if (ot === "Другая организация" && (otOther.length < 2 || otOther.length > 100)) {
+    return toast("Для «Другая организация» уточните тип (2–100 символов).");
+  }
+  o.name=nm; o.legalName=lg; o.orgType=ot;
+  o.orgTypeCode = window.RSO_D04 ? window.RSO_D04.codeOf("OrgType", ot) : "";
+  o.orgTypeOther = ot === "Другая организация" ? otOther : "";
+  delete o.specs; delete o.specializationCodes;
   o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
   o.foundedYear=($("og-year")?($("og-year").value||"").trim():o.foundedYear);
+  if (window.RSO_D04 && o.foundedYear) o.ageCode = window.RSO_D04.calcCompanyAgeCode(o.foundedYear, o.regDate);
   if ($("og-pdf")) o.pdf=($("og-pdf").value||"").trim();
   if ($("og-video")) o.videoUrl=($("og-video").value||"").trim();
-  if (o.niches && o.niches.length) o.niche = o.niches[0].split(":")[0];
+  // D04: industries are optional 0-5 equal — NEVER assign a primary niche
+  o.niche = "";
   if (renamed) o.modStatus = "PENDING_REVIEW";
   render(); toast(renamed?"Сохранено. Компания отправлена на повторную модерацию":"Карточка компании сохранена");
 }
@@ -1940,6 +2033,7 @@ function saveProfileMain() {
   const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), ct=$("pf-country").value, bd=$("pf-birth").value;
   if (!fn || !ln) return toast("Имя и фамилия обязательны");
   S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.country=ct; S.user.birthDate=bd;
+  if (typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
   render(); toast("Личные данные сохранены");
 }
 function onCountryChange(ct) {

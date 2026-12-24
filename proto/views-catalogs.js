@@ -188,7 +188,7 @@ function renderRequestsCatalog() {
     (st === "ALL" || r.status === st) &&
     (wf === "ALL" || (r.workFormat || "Онлайн и офлайн") === wf) &&
     (geo === "ALL" || String(r.geo || r.mode || "").includes(geo)) &&
-    matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) && matchAny(r.audience, selAud) &&
+    matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
     (!withDoc || (r.media && ((Array.isArray(r.media.files) && r.media.files.length) || r.media.docName))) &&
     (!q || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
   );
@@ -244,7 +244,7 @@ function renderRequestsCatalog() {
           <div class="flt-lbl">Справочники</div>
           ${renderMultiSelect("ri", "Отрасли", "catReqInd", DICTS.categoryGroups)}
           ${renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups)}
-          ${renderMultiSelect("ra", "Для кого", "catReqAud", audGroups)}
+          
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Формат, география и ТЗ</div>
@@ -253,7 +253,7 @@ function renderRequestsCatalog() {
           <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withDoc?"checked":""} onchange="S.catReqDoc=this.checked;render()"> Только с файлами ТЗ</span></label>
           <div class="chips" style="margin-top:4px">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>
         </div>
-        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqAud=[];S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
       </aside>
 
       <div class="stack-sm">
