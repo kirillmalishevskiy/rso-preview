@@ -54,7 +54,7 @@
       : r.status === "PENDING_REVIEW"
       ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','DRAFT')">Отозвать</button>`
       : `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','PENDING_REVIEW')">На проверку</button>`;
-    return `${statusAct}<button type="button" class="off-btn" onclick="${cf}openLkReqModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
+    return `${statusAct}<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
   }
 
   window._lkReqFilter = "ALL";

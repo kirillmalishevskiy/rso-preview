@@ -241,8 +241,11 @@ body.embed-mode .shell{padding-top:12px}
 
 <dialog id="modal" aria-modal="true">
   <div class="dlg-head">
-    <h2 id="modal-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis">Окно</h2>
-    <button type="button" class="btn btn-sm" onclick="closeModal()">Закрыть</button>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+      <button type="button" class="btn btn-sm" id="modal-back" style="display:none;flex-shrink:0" onclick="modalBack()">← Назад</button>
+      <h2 id="modal-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Окно</h2>
+    </div>
+    <button type="button" class="btn btn-sm" id="modal-close" onclick="closeModal()">Закрыть</button>
   </div>
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
@@ -646,8 +649,49 @@ function brandIcon(kind) {
 }
 const orgShort = o => (o.name||"К").replace(/[^А-Яа-яA-Za-z0-9]/g,"").slice(0,2).toUpperCase() || "К";
 function toast(msg) { const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._tm); toast._tm=setTimeout(()=>{t.style.display="none";},3000); }
-function openM(title, html) { $("modal-title").textContent=title; $("modal-body").innerHTML=html; if(!$("modal").open) $("modal").showModal(); }
-function closeModal() { if($("modal").open) $("modal").close(); }
+window._modalStack = [];
+function _syncModalHeader(title) {
+  $("modal-title").textContent = title;
+  const nested = window._modalStack.length > 1;
+  const bk = $("modal-back"); if (bk) bk.style.display = nested ? "inline-flex" : "none";
+  const cl = $("modal-close"); if (cl) cl.textContent = nested ? "Закрыть всё" : "Закрыть";
+}
+function openM(title, html, opts) {
+  const dlg = $("modal"), st = window._modalStack, replace = opts && opts.replace;
+  if (!dlg.open) {
+    st.length = 0; st.push({ title, html });
+  } else if (replace || (st.length && st[st.length - 1].title === title)) {
+    st[st.length - 1] = { title, html };
+  } else {
+    st.push({ title, html });
+  }
+  _syncModalHeader(title);
+  $("modal-body").innerHTML = html;
+  if (!dlg.open) dlg.showModal();
+}
+function modalBack() {
+  const st = window._modalStack;
+  if (st.length <= 1) { closeModal(); return; }
+  st.pop();
+  const prev = st[st.length - 1];
+  _syncModalHeader(prev.title);
+  $("modal-body").innerHTML = prev.html;
+}
+function modalPopSilently() {
+  if (window._modalStack.length > 1) window._modalStack.pop();
+}
+function closeModal() {
+  window._modalStack.length = 0;
+  const bk = $("modal-back"); if (bk) bk.style.display = "none";
+  if ($("modal").open) $("modal").close();
+}
+(function(){
+  const d = typeof document !== "undefined" && document.getElementById("modal");
+  if (d && d.addEventListener) d.addEventListener("cancel", e => {
+    if (window._modalStack.length > 1) { e.preventDefault(); modalBack(); }
+    else { window._modalStack.length = 0; }
+  });
+})();
 function toggleEmbed() { if(document.body) document.body.classList.toggle("embed-mode"); }
 
 function checkInn(v, form, country) {

@@ -99,7 +99,7 @@
       : o.status === "PENDING_REVIEW"
       ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','DRAFT')">Отозвать</button>`
       : `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','PENDING_REVIEW')">На проверку</button>`;
-    return `${statusAct}<button type="button" class="off-btn" onclick="${cf}openLkOfferModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkOffer('${id}')">Удалить</button>`;
+    return `${statusAct}<button type="button" class="off-btn" onclick="openLkOfferModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkOffer('${id}')">Удалить</button>`;
   }
   function mediaTags(o) {
     const m = o.media || {}, out = [];
@@ -246,7 +246,7 @@
     openM(p.title, `<div class="stack">
       <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
       <div class="pick-list-box">${listHtml}</div>
-      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="window[window._ddp.rerenderFnName]()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
+      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
   };
@@ -257,6 +257,7 @@
   };
   window.applyDraftDictPicker = function () {
     const p = window._ddp; window[p.targetObjName][p.field] = [...p.sel];
+    if (typeof modalPopSilently === "function") modalPopSilently();
     window[p.rerenderFnName]();
   };
 
