@@ -257,9 +257,6 @@
       audience: ex ? [...((ex.audience&&ex.audience.length)?ex.audience:(ex.audienceCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("TargetAudience",c):c))] : [],
       brandPolicy: ex ? (ex.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED",
       restrictions: ex ? [...((ex.restrictions&&ex.restrictions.length)?ex.restrictions:(ex.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c))].filter(x => x !== "Без ограничений") : [],
-      venueTypeCode: ex ? (ex.venueTypeCode || "") : "",
-      venueCapacity: ex && ex.venueCapacity != null ? String(ex.venueCapacity) : "",
-      venueAmenities: ex ? [...(ex.venueAmenities || [])] : [],
       rsoBenefit: ex && ex.rsoBenefit ? { ...ex.rsoBenefit } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" },
       media: ex && ex.media ? { ...ex.media } : { photo: "", videoUrl: "", docName: "", docSize: "" }
     };
@@ -279,8 +276,6 @@
       if (opt && opt.dataset && opt.dataset.code) d.offerFormatCode = opt.dataset.code;
       else if (window.RSO_D04) d.offerFormatCode = RSO_D04.codeOf("OfferFormat", sel.value);
     }
-    if (g("lko-vtype")) d.venueTypeCode = g("lko-vtype").value;
-    if (g("lko-vcap")) d.venueCapacity = g("lko-vcap").value;
     if (!d.rsoBenefit) d.rsoBenefit = { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
     if (g("lko-rb-en")) d.rsoBenefit.enabled = !!g("lko-rb-en").checked;
     if (g("lko-rb-scope")) d.rsoBenefit.scope = g("lko-rb-scope").value;
@@ -297,8 +292,8 @@
   window.setLkDraftKind = function (k, skipConfirm) {
     syncLkDraft(); const d = window._lkDraft;
     if (k === d.kind) return;
-    const hasCond = (d.specs && d.specs.length) || d.venueTypeCode || d.venueCapacity || (d.venueAmenities && d.venueAmenities.length) || (d.restrictions && d.restrictions.length);
-    if (!skipConfirm && hasCond && !confirm("При смене типа предложения поля, недоступные для нового типа (специализации, площадка или ограничения брендов), будут очищены. Продолжить?")) {
+    const hasCond = (d.specs && d.specs.length) || (d.restrictions && d.restrictions.length);
+    if (!skipConfirm && hasCond && !confirm("При смене типа предложения поля, недоступные для нового типа (специализации или ограничения брендов), будут очищены. Продолжить?")) {
       renderLkOfferModal(); return;
     }
     d.kind = k;
@@ -306,20 +301,11 @@
     d.offerFormatCode = fmts[0] ? fmts[0].code : "";
     d.format = fmts[0] ? fmts[0].name : (C.FORMATS[k] ? C.FORMATS[k][0] : "");
     if (k !== "expert_offer") d.specs = [];
-    if (k !== "service_product") { d.venueTypeCode = ""; d.venueCapacity = ""; d.venueAmenities = []; }
     if (k !== "sponsor_inventory" && k !== "expert_offer") { d.brandPolicy = "UNSPECIFIED"; d.restrictions = []; }
     renderLkOfferModal();
   };
   window.onLkFmtChange = function () {
-    syncLkDraft(); const d = window._lkDraft;
-    if (d.offerFormatCode !== "service_product_venue") { d.venueTypeCode = ""; d.venueCapacity = ""; d.venueAmenities = []; }
-    renderLkOfferModal();
-  };
-  window.toggleLkVenueAmenity = function (code) {
-    syncLkDraft(); const d = window._lkDraft;
-    if (!Array.isArray(d.venueAmenities)) d.venueAmenities = [];
-    const i = d.venueAmenities.indexOf(code);
-    if (i >= 0) d.venueAmenities.splice(i, 1); else d.venueAmenities.push(code);
+    syncLkDraft();
     renderLkOfferModal();
   };
   window.toggleLkDraftChip = function (field, val, max) { syncLkDraft(); const arr = window._lkDraft[field]; const i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); else if (max && arr.length >= max) return toast(`Максимум: ${max}`); else arr.push(val); renderLkOfferModal(); };
@@ -416,14 +402,6 @@
           }
           return (window.RSO_D04 ? RSO_D04.formatsFor(d.kind) : []).map(it => `<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("");
         })()}</select></div></div>
-        ${(d.kind === "service_product" && d.offerFormatCode === "service_product_venue") ? `<div class="card-soft stack-sm" id="lko-venue-box" style="padding:10px 12px">
-          <div class="small" style="font-weight:700;color:#1e293b">Параметры площадки (только для аренды площадки)</div>
-          <div class="grid-2">
-            <div class="field"><label>Тип площадки</label><select id="lko-vtype" onchange="syncLkDraft()"><option value="">Не указано</option>${(window.RSO_D04?RSO_D04.byDict("VenueType"):[]).map(v=>`<option value="${esc(v.code)}" ${d.venueTypeCode===v.code?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
-            <div class="field"><label>Вместимость (мест)</label><input type="number" id="lko-vcap" min="0" step="1" value="${esc(d.venueCapacity||"")}" placeholder="Например: 7500"></div>
-          </div>
-          <div class="field"><label>Оснащение</label><div class="flex" style="gap:6px;flex-wrap:wrap">${(window.RSO_D04?RSO_D04.byDict("VenueAmenity"):[]).map(a=>{const on=(d.venueAmenities||[]).includes(a.code);return `<button type="button" class="chip ${on?"sel":""}" onclick="toggleLkVenueAmenity('${esc(a.code)}')">${on?"✓ ":""}${esc(a.name)}</button>`;}).join("")}</div></div>
-        </div>` : ""}
         <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="Короткое понятное название"></div>
         <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="Что получит заказчик или партнёр…">${esc(d.desc)}</textarea></div>
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
@@ -508,16 +486,12 @@
     if (!vid.ok) return toast(vid.msg);
     const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(d.kind, d.brandPolicy, d.restrictions) : { ok: true, policy: d.brandPolicy || "UNSPECIFIED", codes: [] };
     if (!bp.ok) { d.tab = "seg"; renderLkOfferModal(); return toast(bp.msg); }
-    const isVenue = d.kind === "service_product" && d.offerFormatCode === "service_product_venue";
-    if (isVenue && d.venueCapacity !== "" && (!/^\d+$/.test(String(d.venueCapacity).trim()))) {
-      d.tab = "main"; renderLkOfferModal(); return toast("Вместимость площадки — целое неотрицательное число.");
-    }
     const sArr = Array.isArray(d.sports) ? d.sports : [];
     const sportScope = sArr.includes("Все виды спорта") ? "ALL" : (sArr.length ? "SELECTED" : "UNSPECIFIED");
     const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const directionCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
     const rbClean = (d.rsoBenefit && d.rsoBenefit.enabled) ? { enabled: true, scope: "AUTH", badge: (d.rsoBenefit.badge || "Условия для РСО").trim(), specialPrice: (d.rsoBenefit.specialPrice || "").trim(), text: (d.rsoBenefit.text || "").trim() } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
-    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, venueTypeCode: isVenue ? d.venueTypeCode : "", venueCapacity: isVenue && d.venueCapacity !== "" ? Number(d.venueCapacity) : null, venueAmenities: isVenue ? [...(d.venueAmenities||[])] : [], rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };

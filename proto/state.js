@@ -328,7 +328,6 @@ function defaultOffers() {
     },
     {
       id: "o7", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "service_product", offerFormatCode: "service_product_venue", format: "Аренда площадки",
-      venueTypeCode: "ice", venueCapacity: 7500, venueAmenities: ["stands", "changing", "parking"],
       title: "Аренда конференц-зала и ледовой чаши под форум или турнир",
       desc: "Трансформация основной площадки до 7 500 мест, 4 конференц-зала, кейтеринг, охрана, медиацентр и парковка на 600 машин.",
       whatIncluded: ["Аренда основной чаши и 4 конференц-залов", "Базовый свет, звук и служба охраны", "Парковка на 600 машино-мест"],

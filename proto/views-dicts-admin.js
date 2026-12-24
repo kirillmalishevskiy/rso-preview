@@ -19,10 +19,8 @@ function getDictDefinitions() {
     { key: "Sport", title: "Виды спорта", count: total("Sport"), meta: "72 вида спорта + режим sportScope (ALL / SELECTED / UNSPECIFIED)", rows: mkRows("Sport") },
     { key: "SportDirection", title: "Направления спорта", count: total("SportDirection"), meta: "9 направлений среды работы (directionCodes)", rows: mkRows("SportDirection") },
     { key: "geo", title: "Страны и города", count: total("Country") + (DICTS.cities ? DICTS.cities.length : 0), meta: "16 стран + города и авто-регионы (в продакшене ФИАС / DaData)", isGeo: true },
-    { key: "companyParams", title: "Параметры и площадки", count: total("CompanySize")+total("CompanyAge")+total("WorkFormat")+total("GeoScope")+total("VenueType")+total("VenueAmenity"), meta: "Размер (5), возраст (3), формат (3), охват (5), тип площадки (8), оснащение (3)", rows: [...mkRows("CompanySize"), ...mkRows("CompanyAge"), ...mkRows("WorkFormat"), ...mkRows("GeoScope"), ...mkRows("VenueType"), ...mkRows("VenueAmenity")] },
-    { key: "offers", title: "Предложения и форматы", count: total("OfferKind")+total("OfferFormat")+total("TargetAudience")+total("BrandRestriction"), meta: "6 типов, 35 форматов, ЦА (7), ограничения брендов (5)", rows: [...mkRows("OfferKind"), ...mkRows("OfferFormat"), ...mkRows("TargetAudience"), ...mkRows("BrandRestriction")] },
-    { key: "requests", title: "Запросы и допуск", count: total("RequestType")+total("RespondentType"), meta: "5 типов запросов и 3 режима допуска (any / org / verified)", rows: [...mkRows("RequestType"), ...mkRows("RespondentType")] },
-    { key: "tags", title: "Внутренние теги", count: total("UserTag")+total("OrgTag"), meta: "UserTag (9) и OrgTag (8) — только для админки, никогда не публикуются", rows: [...mkRows("UserTag"), ...mkRows("OrgTag")] }
+    { key: "companyParams", title: "Параметры компании", count: total("CompanySize") + total("CompanyAge"), meta: "Количество сотрудников (5) и срок работы (3). Параметры площадок и оснащения пока убраны.", rows: [...mkRows("CompanySize"), ...mkRows("CompanyAge")] },
+    { key: "tags", title: "Внутренние теги", count: total("UserTag") + total("OrgTag"), meta: "Внутренние пометки админки: пользователи (9) и организации (8). Никогда не публикуются.", rows: [...mkRows("UserTag"), ...mkRows("OrgTag")] }
   ];
 }
 
@@ -126,7 +124,7 @@ function renderAdminSettings() {
       <div>
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">Единый реестр справочников платформы D04 (20 словарей, 300 значений — на утверждении). Используемые значения не удаляются — их можно безопасно отключить.</div>
+        <div class="small">Единый реестр управляемых справочников платформы (8 разделов). Используемые значения не удаляются — их можно безопасно отключить.</div>
       </div>
       <a class="btn btn-sm" href="admin/index.html">← Единая панель управления</a>
     </div>
@@ -137,6 +135,17 @@ function renderAdminSettings() {
       </div>
       <div style="border-top:1px solid var(--line);padding-top:12px">${bodyHtml}</div>
     </div>
+
+    <details class="card" style="padding:14px 18px">
+      <summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#334155">Системные списки форм (не редактируются в таблице)</summary>
+      <div class="small" style="margin-top:8px;line-height:1.55">
+        Эти списки задают логику форм, фильтров и правил доступа, поэтому они меняются только вместе с разработкой и не выносятся в общую таблицу справочников:<br>
+        • <b>Формат работы (3)</b> — Онлайн, На месте, Онлайн и на месте.<br>
+        • <b>Охват территории (5)</b> — город, регион, страна, Россия и СНГ, весь мир.<br>
+        • <b>Предложения (6 типов, 35 форматов), целевая аудитория (7) и ограничения по брендам (5)</b> — определяют состав полей и подсказок в форме предложения.<br>
+        • <b>Типы запросов (5) и допуск к откликам (3)</b> — кто может откликаться (любой участник, только компания, компания или подтверждённый эксперт); это правило прав доступа, его нельзя менять вручную как строку списка.
+      </div>
+    </details>
 
     <div class="card row">
       <div><b>Витрина «Запросы и тендеры» (/requests)</b><div class="small">Системный флаг запуска раздела (в продакшене находится в Единая панель управления → Настройки → API и доступ).</div></div>

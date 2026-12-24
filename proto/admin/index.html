@@ -1514,7 +1514,7 @@ const DICT_DATA={
   sports:_d4Rows("Sport"),
   directions:_d4Rows("SportDirection"),
   orgtypes:_d4Rows("OrgType"),
-  params:[..._d4Rows("CompanyAge"),..._d4Rows("CompanySize"),..._d4Rows("WorkFormat"),..._d4Rows("GeoScope"),..._d4Rows("VenueType"),..._d4Rows("VenueAmenity")],
+  params:[..._d4Rows("CompanySize"),..._d4Rows("CompanyAge")],
   specs:_d4Rows("Specialization"),
   offers:[..._d4Rows("OfferKind"),..._d4Rows("OfferFormat"),..._d4Rows("TargetAudience"),..._d4Rows("BrandRestriction"),..._d4Rows("RequestType"),..._d4Rows("RespondentType")],
   other:[{name:"RUB (₽)",grp:"Валюта",meta:"Российский рубль",st:"Активно"},{name:"Telegram",grp:"Соцсеть",meta:"tg",st:"Активно"},{name:"VK",grp:"Соцсеть",meta:"vk",st:"Активно"},{name:"Rutube",grp:"Видео",meta:"rutube",st:"Активно"},{name:"VK Видео",grp:"Видео",meta:"vkvideo",st:"Активно"}]
@@ -1588,7 +1588,7 @@ const DICT_META={
   sports:{lbl:"Виды спорта (Sport)",grpLbl:"Группа",note:"72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)."},
   directions:{lbl:"Направления спорта",grpLbl:"Группа",note:"9 направлений спорта (вместо устаревшего contextCodes → directionCodes)."},
   orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"28 типов организаций. Банк — отдельный тип; инвестор — роль в сделке."},
-  params:{lbl:"Параметры и площадки",grpLbl:"Справочник",note:"Возраст (3), размер (5), формат (3), география (5), тип площадки (8), оснащение (3)."},
+  params:{lbl:"Параметры компании",grpLbl:"Справочник",note:"Количество сотрудников (5) и срок работы (3). Типы площадок и оснащение пока убраны."},
   specs:{lbl:"Специализации (Specialization)",grpLbl:"Группа",note:"42 роли. Используются у человека (0–5), в expert_offer (0–3) и job_vacancy (0–3). У компании запрещены."},
   offers:{lbl:"Предложения и запросы",grpLbl:"Справочник",note:"Типы и форматы предложений, ЦА (7), ограничения брендов (5), типы запросов (5), допуск (3)."},
   other:{lbl:"Соцсети и валюты",grpLbl:"Тип",note:"Вспомогательные справочники."}

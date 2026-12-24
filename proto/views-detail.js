@@ -98,13 +98,6 @@ function renderOfferDetail(id) {
           ${o.buyerReq ? `<div class="card-soft" style="margin-top:4px"><span class="small" style="font-weight:700">Требования к заказчику:</span> <span style="font-size:13.5px">${esc(o.buyerReq)}</span></div>` : ""}
         </section>` : ""}
 
-        ${(o.kind === "service_product" && o.offerFormatCode === "service_product_venue") ? `<section class="card stack-sm" id="sec-venue-params">
-          <h2>Параметры площадки</h2>
-          <div class="fact-row"><span class="muted">Тип площадки</span><b>${esc(window.RSO_D04 && o.venueTypeCode ? RSO_D04.nameOf("VenueType", o.venueTypeCode) : "Не указано")}</b></div>
-          <div class="fact-row"><span class="muted">Вместимость</span><b>${o.venueCapacity != null ? o.venueCapacity.toLocaleString("ru-RU") + " мест" : "Не указана"}</b></div>
-          ${(o.venueAmenities||[]).length ? `<div class="fact-row"><span class="muted">Оснащение</span><div class="chips" style="justify-content:flex-end">${o.venueAmenities.map(c=>`<span class="badge b-ok">${esc(window.RSO_D04?RSO_D04.nameOf("VenueAmenity",c):c)}</span>`).join("")}</div></div>` : ""}
-        </section>` : ""}
-
         <section class="card stack-sm">
           <h2>Классификация и аудитория</h2>
           ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
@@ -290,7 +283,6 @@ function renderRequestDetail(id) {
           <h2>Параметры и допуск</h2>
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
           ${r.reqType === "procurement_rfq" && r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет закупки</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
-          ${r.reqType === "procurement_rfq" && r.subjectCode === "service_product_venue" && (r.venueTypeCode || r.venueCapacityMin != null) ? `<div class="fact-row"><span class="muted">Требования к площадке</span><span>${esc(r.venueTypeCode&&window.RSO_D04?RSO_D04.nameOf("VenueType",r.venueTypeCode):"Любой тип")}${r.venueCapacityMin!=null?` · от ${r.venueCapacityMin} мест`:""}</span></div>` : ""}
           ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}

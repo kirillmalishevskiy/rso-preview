@@ -20,7 +20,6 @@ function openOfferModal(editId, fromAdmin) {
   };
   const showSpecs = k === "expert_offer";
   const showRestr = k === "sponsor_inventory" || k === "expert_offer";
-  const showVenue = k === "service_product" && fmtCode === "service_product_venue";
   const kinds = (existing && existing.ownerType === "ORG")
     ? ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"]
     : ["expert_offer", "sponsor_inventory", "project_initiative"];
@@ -34,16 +33,8 @@ function openOfferModal(editId, fromAdmin) {
         </select>
       </div>
       <div class="field"><label>${k==="service_product"?"Что предлагаете (7 вариантов)":"Формат предложения"}</label>
-        <select id="mo-fmt" onchange="updateOfferModalVenue()">${fmtOptionsHtml(k, fmtCode)}</select>
+        <select id="mo-fmt">${fmtOptionsHtml(k, fmtCode)}</select>
       </div>
-    </div>
-    <div id="mo-venue-wrap" class="card-soft stack-sm" style="display:${showVenue?"grid":"none"};padding:10px 12px">
-      <div class="small" style="font-weight:700">Параметры площадки</div>
-      <div class="grid-2">
-        <div class="field"><label>Тип площадки</label><select id="mo-vtype"><option value="">Не указано</option>${(R?R.byDict("VenueType"):[]).map(v=>`<option value="${esc(v.code)}" ${existing&&existing.venueTypeCode===v.code?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>Вместимость (мест)</label><input type="number" id="mo-vcap" min="0" step="1" value="${esc(existing&&existing.venueCapacity!=null?existing.venueCapacity:"")}"></div>
-      </div>
-      <div class="chips">${(R?R.byDict("VenueAmenity"):[]).map(a=>`<label class="chip chip-btn"><input type="checkbox" name="mo-vamen" value="${esc(a.code)}" ${existing&&(existing.venueAmenities||[]).includes(a.code)?"checked":""}>${esc(a.name)}</label>`).join("")}</div>
     </div>
     <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="Например: Аудит спонсорских пакетов клуба"></div>
     <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="Что получит заказчик или партнёр…">${esc(existing ? existing.desc : "")}</textarea></div>
@@ -95,12 +86,6 @@ function updateOfferModalD04() {
   }
   $("mo-specs-wrap").style.display = k === "expert_offer" ? "grid" : "none";
   $("mo-restr-wrap").style.display = (k === "sponsor_inventory" || k === "expert_offer") ? "grid" : "none";
-  updateOfferModalVenue();
-}
-
-function updateOfferModalVenue() {
-  const isVenue = $("mo-kind").value === "service_product" && $("mo-fmt").value === "service_product_venue";
-  $("mo-venue-wrap").style.display = isVenue ? "grid" : "none";
 }
 
 function saveOfferModal(targetStatus) {
@@ -116,9 +101,6 @@ function saveOfferModal(targetStatus) {
   const resCodes = bpVal === "EXCLUDE" ? [...document.querySelectorAll('input[name="mo-res"]:checked')].map(el => el.value) : [];
   const bpCheck = RSO_RULES.validateBrandPolicy(k, bpVal, resCodes);
   if (!bpCheck.ok) return toast(bpCheck.msg);
-  const isVenue = k === "service_product" && fmtCode === "service_product_venue";
-  const vCapRaw = isVenue ? $("mo-vcap").value.trim() : "";
-  if (isVenue && vCapRaw && !/^\d+$/.test(vCapRaw)) return toast("Вместимость площадки — целое неотрицательное число.");
   const ctx = window._offCtx || {};
   const payload = {
     kind: k,
@@ -138,9 +120,6 @@ function saveOfferModal(targetStatus) {
     brandPolicy: bpCheck.policy,
     brandRestrictionCodes: bpCheck.codes,
     restrictions: bpCheck.codes.map(c => R ? R.nameOf("BrandRestriction", c) : c),
-    venueTypeCode: isVenue ? $("mo-vtype").value : "",
-    venueCapacity: isVenue && vCapRaw !== "" ? Number(vCapRaw) : null,
-    venueAmenities: isVenue ? [...document.querySelectorAll('input[name="mo-vamen"]:checked')].map(el => el.value) : [],
     status: targetStatus,
     rejectReason: ""
   };

@@ -149,9 +149,6 @@
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       reqType: ex ? ex.reqType : "procurement_rfq",
       subjectCode: ex ? (ex.subjectCode || "") : "",
-      venueTypeCode: ex ? (ex.venueTypeCode || "") : "",
-      venueCapacityMin: ex && ex.venueCapacityMin != null ? String(ex.venueCapacityMin) : "",
-      venueAmenities: ex ? [...(ex.venueAmenities || [])] : [],
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
       budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
       workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
@@ -178,8 +175,6 @@
     if (g("lkr-org")) d.ownerOrgId = Number(g("lkr-org").value);
     if (g("lkr-type")) d.reqType = g("lkr-type").value;
     if (g("lkr-subj")) d.subjectCode = g("lkr-subj").value;
-    if (g("lkr-vtype")) d.venueTypeCode = g("lkr-vtype").value;
-    if (g("lkr-vcap")) d.venueCapacityMin = g("lkr-vcap").value;
   };
   window.setLkReqTab = function (t) { syncLkReqDraft(); window._lkReqDraft.tab = t; renderLkReqModal(); };
   window.setLkReqOwner = function (ot) { syncLkReqDraft(); window._lkReqDraft.ownerType = ot; renderLkReqModal(); };
@@ -224,15 +219,11 @@
         ${d.ownerType === "ORG" && orgs.length ? `<select id="lkr-org" style="flex:1;min-width:180px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
       </div>
       <div class="grid-2" style="gap:10px">
-        <div class="field"><label>Тип задачи</label><select id="lkr-type" onchange="syncLkReqDraft();if(this.value!=='procurement_rfq'){window._lkReqDraft.subjectCode='';window._lkReqDraft.venueTypeCode='';window._lkReqDraft.venueCapacityMin='';window._lkReqDraft.venueAmenities=[];}if(this.value!=='job_vacancy')window._lkReqDraft.specs=[];renderLkReqModal()">${REQ_KIND_LIST.map(k => `<option value="${k}" ${d.reqType===k?"selected":""}>${esc(C.REQ_TYPES[k].lbl)}</option>`).join("")}</select></div>
-        ${d.reqType === "procurement_rfq" && window.RSO_D04 ? `<div class="field"><label>Предмет закупки (необязательно)</label><select id="lkr-subj" onchange="syncLkReqDraft();if(this.value!=='service_product_venue'){window._lkReqDraft.venueTypeCode='';window._lkReqDraft.venueCapacityMin='';window._lkReqDraft.venueAmenities=[];}renderLkReqModal()"><option value="">Не указано</option>${RSO_D04.serviceSubjectMenu().map(entry => entry.kind === "group"
+        <div class="field"><label>Тип задачи</label><select id="lkr-type" onchange="syncLkReqDraft();if(this.value!=='procurement_rfq'){window._lkReqDraft.subjectCode='';}if(this.value!=='job_vacancy')window._lkReqDraft.specs=[];renderLkReqModal()">${REQ_KIND_LIST.map(k => `<option value="${k}" ${d.reqType===k?"selected":""}>${esc(C.REQ_TYPES[k].lbl)}</option>`).join("")}</select></div>
+        ${d.reqType === "procurement_rfq" && window.RSO_D04 ? `<div class="field"><label>Предмет закупки (необязательно)</label><select id="lkr-subj" onchange="syncLkReqDraft();renderLkReqModal()"><option value="">Не указано</option>${RSO_D04.serviceSubjectMenu().map(entry => entry.kind === "group"
           ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.code)}" ${d.subjectCode===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
           : `<option value="${esc(entry.item.code)}" ${d.subjectCode===entry.item.code?"selected":""}>${esc(entry.item.name)}</option>`).join("")}</select></div>` : `<div></div>`}
       </div>
-      ${(d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue") ? `<div class="card-soft stack-sm" style="padding:10px 12px">
-        <div class="small" style="font-weight:700">Минимальные требования к площадке</div>
-        <div class="grid-2"><div class="field"><label>Тип площадки</label><select id="lkr-vtype" onchange="syncLkReqDraft()"><option value="">Любой</option>${(window.RSO_D04?RSO_D04.byDict("VenueType"):[]).map(v=>`<option value="${esc(v.code)}" ${d.venueTypeCode===v.code?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div><div class="field"><label>Мин. вместимость</label><input type="number" id="lkr-vcap" min="0" step="1" value="${esc(d.venueCapacityMin||"")}" placeholder="Например: 500"></div></div>
-      </div>` : ""}
       <div class="field"><label>Что нужно *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="Коротко: например, подрядчик на LED-борта 240 пог. м"></div>
       <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="3" placeholder="Опишите объём, ключевые требования и ожидаемый результат…">${esc(d.desc)}</textarea></div>
       <div class="grid-3" style="gap:10px">
@@ -319,7 +310,7 @@
     const rSportScope = rsArr.includes("Все виды спорта") ? "ALL" : (rsArr.length ? "SELECTED" : "UNSPECIFIED");
     const rSportCodes = rSportScope === "SELECTED" ? rsArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const rDirCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
-    const payload = { sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: d.reqType === "procurement_rfq" ? d.subjectCode : "", venueTypeCode: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue") ? d.venueTypeCode : "", venueCapacityMin: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue" && d.venueCapacityMin !== "") ? Number(d.venueCapacityMin) : null, respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("RespondentType", d.respondentType) || "any") : "any", showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], specs: d.reqType === "job_vacancy" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    const payload = { sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: d.reqType === "procurement_rfq" ? d.subjectCode : "", respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("RespondentType", d.respondentType) || "any") : "any", showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], specs: d.reqType === "job_vacancy" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
     updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "r" + Date.now(), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-24", responsesCnt: 0, ...payload }); }, d.id ? "Изменение запроса" : "Создание запроса", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
   };
