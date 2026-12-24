@@ -111,11 +111,39 @@ function deleteOffer(id, actor) {
 }
 
 function openOfferInquiryModal(id) {
-  const o = S.user.offers.find(x => x.id === id); if (!o) return;
-  openM("Запрос по предложению", `
-    <div class="card-soft"><b>${esc(o.title)}</b><div class="small">${esc(o.format)} · ${esc(o.price)}</div></div>
+  const o = (S.user.offers || []).find(x => x.id === id); if (!o) return;
+  const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+  const recipient = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : fullName(S.user);
+  openM(kc.cta, `
+    <div class="card-soft">
+      <b>${esc(o.title)}</b>
+      <div class="small">${esc(o.format)} · ${esc(o.price)}</div>
+      <div class="small" style="margin-top:4px">Кому: <b>${esc(recipient)}</b></div>
+    </div>
     ${S.pvRole === "GUEST"
-      ? `<div class="notice notice-warn">Чтобы отправить запрос, нужно войти или зарегистрироваться на платформе.</div>`
-      : `<div class="field"><label>Сообщение автору</label><textarea placeholder="Опишите задачу, сроки и бюджет…"></textarea></div>
-         <div class="flex"><button class="btn btn-primary" onclick="closeM();toast('Запрос отправлен в сообщения')">Отправить</button><button class="btn" onclick="closeM()">Отмена</button></div>`}`);
+      ? `<div class="notice notice-warn">Чтобы отправить обращение, войдите в аккаунт на платформе.</div>
+         <div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openOfferInquiryModal('${esc(o.id)}')">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>`
+      : `<div class="field"><label>От кого</label><input type="text" value="${esc(fullName(S.user))}" disabled></div>
+         <div class="field"><label>Сообщение и задача *</label><textarea id="inq-msg" placeholder="Опишите объём, сроки и удобный способ связи…"></textarea></div>
+         <div class="small">Создаётся личное обращение. В общем каталоге запросов оно не публикуется.</div>
+         <div class="flex"><button type="button" class="btn btn-primary" id="inq-send-btn" onclick="submitOfferInquiry('${esc(o.id)}')">Отправить обращение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>`}`);
+}
+
+function submitOfferInquiry(offerId) {
+  const o = (S.user.offers || []).find(x => x.id === offerId); if (!o) return;
+  const msg = ($("inq-msg").value || "").trim();
+  if (!msg) return toast("Опишите задачу или вопрос");
+  const btn = $("inq-send-btn"); if (btn) btn.disabled = true;
+  if (!Array.isArray(S.inquiries)) S.inquiries = [];
+  const toName = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : fullName(S.user);
+  S.inquiries.unshift({
+    id: "inq-" + Date.now(), targetType: "OFFER", targetId: o.id, targetTitle: o.title,
+    fromType: "USER", fromUserId: S.user.id, fromName: fullName(S.user),
+    toType: o.ownerType, toOrgId: o.ownerOrgId || null, toUserId: o.ownerUserId || null, toName,
+    message: msg, status: "OPEN", createdAt: nowStamp()
+  });
+  pushNotification(`Новое обращение по «${o.title}»`, msg.slice(0, 90), `#/offers/${o.id}`, "INQUIRY");
+  logAudit("Обращение по предложению", `${o.title} → ${toName}`, fullName(S.user));
+  closeM();
+  toast("Обращение отправлено. История сохранена в переписке.");
 }

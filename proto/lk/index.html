@@ -557,14 +557,14 @@ function makeState() {
         team:[{name:"Алексей Соколов",role:"OWNER",jobTitle:"Генеральный директор"},{name:"Елена Орлова",role:"ADMIN",jobTitle:"Операционный директор"}]
       },
       {
-        id:102, name:"СпортТех Сенсор (Компания Б)", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
+        id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
         orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT",
-        niches:["Спортивные технологии и IT"], specs:["IT, разработка и продукт"],
-        extraNiches:[], partnerType:"Технологичная компания",
-        sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
-        foundedYear:"2022", logoData:"", photosCount:2, videoUrl:"",
-        shortSummary:"Датчики посещаемости и аналитика загрузки площадок.",
-        desc:"Технологическая компания Б. Входит в состав компании А и группы Г.",
+        niches:["Спортивные технологии и IT"], specs:["IT, разработка и продукт","Спортивная аналитика"],
+        extraNiches:[],
+        sports:["Футбол","Хоккей","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
+        foundedYear:"2021", logoData:"", photosCount:0, videoUrl:"",
+        shortSummary:"Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий.",
+        desc:"Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды.",
         leadsEmail:"sales@sporttech-demo.ru", pubEmail:"", pubPhone:"+74952223344",
         site:"https://sporttech-demo.ru",
         socials:{ telegram:"", vk:"", max:"", youtube:"", rutube:"", dzen:"" },
@@ -579,13 +579,13 @@ function makeState() {
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
       },
       {
-        id:103, name:"МедиаСтарт (Компания В)", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
+        id:103, name:"МедиаСтарт", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
         orgType:"Медиа / СМИ", niche:"Медиа, контент и трансляции",
         niches:["Медиа, контент и трансляции"], specs:["Журналистика и редактура"],
-        extraNiches:[], partnerType:"Поставщик",
+        extraNiches:[],
         sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
-        shortSummary:"Прямые трансляции и хайлайты турниров.", desc:"Внешняя компания в базе РСО для демонстрации поиска по ИНН и групп.",
+        shortSummary:"Прямые трансляции и хайлайты турниров.", desc:"Внешняя компания в базе РСО для демонстрации поиска по ИНН.",
         leadsEmail:"info@mediastart-demo.ru", pubEmail:"info@mediastart-demo.ru", pubPhone:"+78431002030",
         site:"https://mediastart-demo.ru",
         socials:{ telegram:"", vk:"", max:"", youtube:"", rutube:"", dzen:"" },
@@ -660,10 +660,13 @@ function _syncModalHeader(title) {
 function openM(title, html, opts) {
   const dlg = $("modal"), st = window._modalStack, replace = opts && opts.replace;
   if (!dlg.open) {
+    window._modalOpener = document.activeElement;
     st.length = 0; st.push({ title, html });
   } else if (replace || (st.length && st[st.length - 1].title === title)) {
     st[st.length - 1] = { title, html };
   } else {
+    // Keep the real nodes, including form values entered after rendering.
+    st[st.length - 1].nodes = Array.from($("modal-body").childNodes);
     st.push({ title, html });
   }
   _syncModalHeader(title);
@@ -676,7 +679,8 @@ function modalBack() {
   st.pop();
   const prev = st[st.length - 1];
   _syncModalHeader(prev.title);
-  $("modal-body").innerHTML = prev.html;
+  if (prev.nodes) $("modal-body").replaceChildren(...prev.nodes);
+  else $("modal-body").innerHTML = prev.html;
 }
 function modalPopSilently() {
   if (window._modalStack.length > 1) window._modalStack.pop();
@@ -685,6 +689,10 @@ function closeModal() {
   window._modalStack.length = 0;
   const bk = $("modal-back"); if (bk) bk.style.display = "none";
   if ($("modal").open) $("modal").close();
+  if (window._modalOpener && typeof window._modalOpener.focus === "function") {
+    try { window._modalOpener.focus(); } catch (e) {}
+    window._modalOpener = null;
+  }
 }
 (function(){
   const d = typeof document !== "undefined" && document.getElementById("modal");
@@ -2155,6 +2163,7 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
+<script src="../core-rules.js"></script>
 <script src="offers-data.js"></script>
 <script src="offers-addon.js"></script>
 <script src="requests-addon.js"></script>

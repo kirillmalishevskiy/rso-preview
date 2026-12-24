@@ -53,15 +53,21 @@
       const raw = localStorage.getItem(C.KEY);
       if (raw) { const p = JSON.parse(raw); if (p && p.user && Array.isArray(p.user.offers)) return p; }
     } catch (e) {}
-    return { user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] } };
+    return { schemaVersion: 10, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
-  function saveShared(data) { try { localStorage.setItem(C.KEY, JSON.stringify(data)); } catch (e) {} }
+  function saveShared(data) {
+    try {
+      data.schemaVersion = 10; data.version = (data.version || 0) + 1;
+      localStorage.setItem(C.KEY, JSON.stringify(data));
+      return true;
+    } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере (превышен лимит хранилища)."); return false; }
+  }
   function getOffers() { return loadShared().user.offers; }
   function getRequests() { const d = loadShared(); return Array.isArray(d.user.requests) ? d.user.requests : C.DEFAULT_REQUESTS; }
   function getUserOrgs() {
-    return (typeof S !== "undefined" && Array.isArray(S.orgs) && S.orgs.length)
+    return (typeof S !== "undefined" && Array.isArray(S.orgs) )
       ? S.orgs.filter(o => o.role).map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
-      : [{ id: 101, name: "Арена Про" }, { id: 102, name: "СпортТех Сенсор" }];
+      : [];
   }
   function updateOffers(mutator, action, detail) {
     const data = loadShared(); mutator(data.user.offers);
@@ -261,8 +267,18 @@
   window.setLkDraftOwner = function (ot) { syncLkDraft(); const d = window._lkDraft; d.ownerType = ot; const al = ot === "ORG" ? C.ORG_KINDS : C.USER_KINDS; if (!al.includes(d.kind)) { d.kind = al[0]; d.format = C.FORMATS[d.kind][0]; } renderLkOfferModal(); };
   window.setLkDraftKind = function (k) { syncLkDraft(); const d = window._lkDraft; d.kind = k; d.format = C.FORMATS[k][0]; renderLkOfferModal(); };
   window.toggleLkDraftChip = function (field, val, max) { syncLkDraft(); const arr = window._lkDraft[field]; const i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); else if (max && arr.length >= max) return toast(`Максимум: ${max}`); else arr.push(val); renderLkOfferModal(); };
-  window.pickLkOfferPhoto = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkDraft(); const r = new FileReader(); r.onload = () => { window._lkDraft.media.photo = r.result; renderLkOfferModal(); }; r.readAsDataURL(f); };
-  window.pickLkOfferDoc = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkDraft(); window._lkDraft.media.docName = f.name; window._lkDraft.media.docSize = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ"; renderLkOfferModal(); };
+  window.pickLkOfferPhoto = function (inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "offerPhoto", 0, 0) : { ok: f.size <= 5 * 1048576 };
+    if (!v.ok) return toast(v.msg || "Нужно изображение JPG, PNG или WebP до 5 МБ");
+    syncLkDraft(); const r = new FileReader(); r.onload = () => { window._lkDraft.media.photo = r.result; renderLkOfferModal(); }; r.readAsDataURL(f);
+  };
+  window.pickLkOfferDoc = function (inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "offerDoc", 0, 0) : { ok: f.size <= 20 * 1048576 };
+    if (!v.ok) return toast(v.msg || "Нужен PDF, PPTX или DOCX до 20 МБ");
+    syncLkDraft(); window._lkDraft.media.docName = f.name; window._lkDraft.media.docSize = v.sizeLabel || (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ"); renderLkOfferModal();
+  };
 
   // Shared clean searchable picker inside the modal (no scary 62-chip walls!)
   window.openDraftDictPicker = function (targetObjName, rerenderFnName, field, title, groups, maxCount) {
@@ -317,7 +333,7 @@
 
   window.renderLkOfferModal = function () {
     const d = window._lkDraft, orgs = getUserOrgs(), al = d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
-    const km = C.KIND_META[d.kind] || C.KIND_META.expert_offer, orgObj = orgs.find(o => o.id === d.ownerOrgId) || orgs[0];
+    const km = C.KIND_META[d.kind] || C.KIND_META.expert_offer, orgObj = orgs.find(o => o.id === d.ownerOrgId);
     const showRestr = d.kind === "sponsor_inventory" || d.kind === "expert_offer";
     const catList = (typeof DICTS !== "undefined" && DICTS.categoryGroups) ? DICTS.categoryGroups : [];
     const specList = (typeof DICTS !== "undefined" && DICTS.specGroups) ? DICTS.specGroups : [];
@@ -326,8 +342,8 @@
     let body = "";
     if (d.tab === "main") {
       body = `<div class="stack">
-        <div class="row" style="gap:10px"><div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkDraftOwner('USER')">Личное</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" onclick="setLkDraftOwner('ORG')">От компании</button></div>${d.ownerType === "ORG" ? `<select id="lko-org" style="flex:1;min-width:180px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" onchange="syncLkDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}</div>
-        <div class="grid-2"><div class="field"><label>Тип предложения (${al.length})</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${al.map(k => `<option value="${k}" ${d.kind===k?"selected":""}>${esc(C.KIND_META[k].lbl)}</option>`).join("")}</select></div><div class="field"><label>Формат (OfferFormat)</label><select id="lko-fmt" onchange="syncLkDraft()">${C.FORMATS[d.kind].map(x => `<option ${d.format===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div></div>
+        <div class="row" style="gap:10px"><div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkDraftOwner('USER')">Личное</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkDraftOwner('ORG')">От компании</button>${!orgs.length?`<span class="small">Нет активной компании</span>`:""}</div>${d.ownerType === "ORG" && orgs.length ? `<select id="lko-org" style="flex:1;min-width:180px" onchange="syncLkDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}</div>
+        <div class="grid-2"><div class="field"><label>Тип предложения (${al.length})</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${al.map(k => `<option value="${k}" ${d.kind===k?"selected":""}>${esc(C.KIND_META[k].lbl)}</option>`).join("")}</select></div><div class="field"><label>Формат размещения</label><select id="lko-fmt" onchange="syncLkDraft()">${C.FORMATS[d.kind].map(x => `<option ${d.format===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div></div>
         <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="Короткое понятное название"></div>
         <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="Что получит заказчик или партнёр…">${esc(d.desc)}</textarea></div>
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
@@ -367,12 +383,12 @@
     const isEditingLive = d.id && (getOffers().find(x => x.id === d.id)?.status === "APPROVED");
     const idx = tabs.findIndex(x => x[0] === d.tab);
     openM(d.id ? "Редактировать предложение" : "Новое предложение", `<div class="stack">
-      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованное предложение после сохранения изменений снова уйдёт <b>на проверку</b>. Чтобы просто временно убрать его с сайта без проверки — нажмите «Скрыть» в списке.</div>` : ""}
+      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованное предложение после нажатия «На проверку» снова уйдёт <b>на проверку</b>. «Черновик» снимет публикацию. Чтобы просто временно убрать его с сайта без проверки — нажмите «Скрыть» в списке.</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${d.tab===k?"active":""}" onclick="setLkOfferTab('${k}')">${l}</button>`).join("")}</div>
       ${body}
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">
         <div class="off-acts">${idx>0?`<button type="button" class="off-btn" onclick="setLkOfferTab('${tabs[idx-1][0]}')">← Назад</button>`:""}${idx<tabs.length-1?`<button type="button" class="off-btn" onclick="setLkOfferTab('${tabs[idx+1][0]}')">Далее →</button>`:""}</div>
-        <div class="off-acts"><button type="button" class="off-btn" onclick="saveLkOffer('DRAFT')">Черновик</button><button type="button" class="off-btn prim" onclick="saveLkOffer('PENDING_REVIEW')">На проверку</button></div>
+        <div class="off-acts"><button type="button" class="off-btn" onclick="saveLkOffer('DRAFT')">${isEditingLive?"Снять и сохранить черновик":"Сохранить черновик"}</button><button type="button" class="off-btn prim" onclick="saveLkOffer('PENDING_REVIEW')">${isEditingLive?"Отправить изменения на проверку":"Отправить на проверку"}</button></div>
       </div>
     </div>`);
   };
@@ -380,10 +396,15 @@
   window.saveLkOffer = function (st) {
     syncLkDraft(); const d = window._lkDraft;
     if (!d.title.trim() || !d.desc.trim()) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
-    const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId) || orgs[0]) : null;
+    const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
+    if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
+    if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальную дату");
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
-    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: [...d.restrictions], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
-    updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload }; } else arr.unshift({ id: "o" + Date.now(), createdAt: "24.12.2026", ...payload }); }, d.id ? "OFFER_EDIT" : "OFFER_CREATE", `${payload.title} (${payload.ownerType}) → ${st}`);
+    const priceNum = window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.price) : null;
+    const vid = window.RSO_RULES ? RSO_RULES.validateVideoUrl(d.media.videoUrl || "") : { ok: true, url: d.media.videoUrl || "" };
+    if (!vid.ok) return toast(vid.msg);
+    const payload = { ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };
   window.setLkOfferStatus = function (id, st) { let t = ""; updateOffers(arr => { const o = arr.find(x => x.id === id); if (o) { o.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") o.rejectReason = ""; t = o.title; } }, "OFFER_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Скрыто" : st === "APPROVED" ? "Опубликовано" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };

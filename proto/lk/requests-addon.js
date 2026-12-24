@@ -9,14 +9,20 @@
       const raw = localStorage.getItem(C.KEY);
       if (raw) { const p = JSON.parse(raw); if (p && p.user && Array.isArray(p.user.requests)) return p; }
     } catch (e) {}
-    return { user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] } };
+    return { schemaVersion: 10, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
-  function saveShared(data) { try { localStorage.setItem(C.KEY, JSON.stringify(data)); } catch (e) {} }
+  function saveShared(data) {
+    try {
+      data.schemaVersion = 10; data.version = (data.version || 0) + 1;
+      localStorage.setItem(C.KEY, JSON.stringify(data));
+      return true;
+    } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере."); return false; }
+  }
   function getReqs() { return loadShared().user.requests; }
   function getUserOrgs() {
-    return (typeof S !== "undefined" && Array.isArray(S.orgs) && S.orgs.length)
+    return (typeof S !== "undefined" && Array.isArray(S.orgs) )
       ? S.orgs.filter(o => o.role).map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
-      : [{ id: 101, name: "Арена Про" }, { id: 102, name: "СпортТех Сенсор" }];
+      : [];
   }
   function updateReqs(mutator, action, detail) {
     const data = loadShared(); if (!Array.isArray(data.user.requests)) data.user.requests = [];
@@ -53,8 +59,9 @@
   function actionButtons(r, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "", id = esc(r.id);
     if (r.status === "DELETED") return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkReq('${id}')">Восстановить</button>`;
+    if (r.status === "COMPLETED") return `<span class="badge">Приём закрыт</span><button type="button" class="off-btn" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
     const statusAct = r.status === "APPROVED"
-      ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','HIDDEN')">Скрыть</button>`
+      ? `<button type="button" class="off-btn" onclick="if(confirm('Закрыть приём откликов? Это не подтверждает сделку.')) {${cf}setLkReqStatus('${id}','COMPLETED')}">Завершить приём</button><button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','HIDDEN')">Скрыть</button>`
       : r.status === "HIDDEN"
       ? `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','APPROVED')">Показать</button>`
       : r.status === "PENDING_REVIEW"
@@ -136,17 +143,20 @@
 
   window.openLkReqModal = function (id) {
     const ex = id ? getReqs().find(x => x.id === id) : null, orgs = getUserOrgs();
+    if(ex?.status==="COMPLETED") return openLkReqViewModal(id);
     window._lkReqDraft = {
       id: id || null, tab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       reqType: ex ? ex.reqType : "procurement_rfq",
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
-      budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "",
+      budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
       workFormat: ex ? (ex.workFormat || "Онлайн и офлайн") : "Онлайн и офлайн",
       geo: ex ? (ex.geo || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       segments: ex ? [...(ex.segments || [])] : [],
+      specs: ex ? [...(ex.specs || [])] : [],
+      audience: ex ? [...(ex.audience || [])] : [],
       media: normReqMedia(ex && ex.media)
     };
     renderLkReqModal();
@@ -155,6 +165,7 @@
     const d = window._lkReqDraft; if (!d) return; const g = id => document.getElementById(id);
     if (g("lkr-title")) d.title = g("lkr-title").value; if (g("lkr-desc")) d.desc = g("lkr-desc").value;
     if (g("lkr-budget")) d.budget = g("lkr-budget").value; if (g("lkr-deadline")) d.deadline = g("lkr-deadline").value;
+    if (g("lkr-exec-dl")) d.executionDeadline = g("lkr-exec-dl").value;
     if (g("lkr-wf")) d.workFormat = g("lkr-wf").value; if (g("lkr-resp")) d.respondentType = g("lkr-resp").value;
     if (g("lkr-ref")) d.media.refUrl = g("lkr-ref").value;
     if (g("lkr-org")) d.ownerOrgId = Number(g("lkr-org").value); if (g("lkr-type")) d.reqType = g("lkr-type").value;
@@ -163,19 +174,32 @@
   window.setLkReqOwner = function (ot) { syncLkReqDraft(); window._lkReqDraft.ownerType = ot; renderLkReqModal(); };
   window.pickLkReqPhotos = function (inp) {
     const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
-    let left = fl.length;
-    fl.forEach(f => {
+    const curFiles = window._lkReqDraft.media.files.length, curPhotos = window._lkReqDraft.media.photos.length;
+    const totalBytes = [...window._lkReqDraft.media.files, ...window._lkReqDraft.media.photos].reduce((s,x)=>s+(x.bytes||0),0);
+    let runningBytes = totalBytes, valid = [];
+    for (const f of fl) {
+      const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "reqPhoto", curPhotos + valid.length, runningBytes) : { ok: f.size <= 8 * 1048576 };
+      if (!v.ok) return toast(v.msg || "Проверьте формат и размер фото (до 8 МБ)");
+      runningBytes += f.size; valid.push(f);
+    }
+    let left = valid.length;
+    valid.forEach(f => {
       const r = new FileReader();
-      r.onload = () => { window._lkReqDraft.media.photos.push({ name: f.name, data: r.result }); if (--left === 0) renderLkReqModal(); };
+      r.onload = () => { window._lkReqDraft.media.photos.push({ name: f.name, bytes: f.size, data: r.result }); if (--left === 0) renderLkReqModal(); };
       r.readAsDataURL(f);
     });
   };
   window.pickLkReqDocs = function (inp) {
     const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
-    fl.forEach(f => {
-      const sz = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ";
-      window._lkReqDraft.media.files.push({ name: f.name, size: sz });
-    });
+    const curDocs = window._lkReqDraft.media.files.length;
+    let runningBytes = [...window._lkReqDraft.media.files, ...window._lkReqDraft.media.photos].reduce((s,x)=>s+(x.bytes||0),0);
+    for (const f of fl) {
+      const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "reqDoc", curDocs, runningBytes) : { ok: f.size <= 20 * 1048576 && /\.(pdf|pptx|docx|xlsx|dwg|zip)$/i.test(f.name) };
+      if (!v.ok) return toast(v.msg || "Проверьте формат и размер документов (до 20 МБ)");
+      runningBytes += f.size;
+      const sz = v.sizeLabel || (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ");
+      window._lkReqDraft.media.files.push({ name: f.name, size: sz, bytes: f.size });
+    }
     renderLkReqModal();
   };
 
@@ -185,15 +209,16 @@
     const tabs = [["main", "1. Суть запроса"], ["more", "2. Детали и ТЗ"]];
     const body = d.tab === "main" ? `<div class="stack">
       <div class="row" style="gap:10px">
-        <div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkReqOwner('USER')">От себя</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" onclick="setLkReqOwner('ORG')">От компании</button></div>
-        ${d.ownerType === "ORG" ? `<select id="lkr-org" style="flex:1;min-width:180px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
+        <div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkReqOwner('USER')">От себя</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkReqOwner('ORG')">От компании</button>${!orgs.length?`<span class="small">Нет активной компании</span>`:""}</div>
+        ${d.ownerType === "ORG" && orgs.length ? `<select id="lkr-org" style="flex:1;min-width:180px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
       </div>
       <div class="field"><label>Тип задачи</label><select id="lkr-type" onchange="syncLkReqDraft()">${REQ_KIND_LIST.map(k => `<option value="${k}" ${d.reqType===k?"selected":""}>${esc(C.REQ_TYPES[k].lbl)}</option>`).join("")}</select></div>
       <div class="field"><label>Что нужно *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="Коротко: например, подрядчик на LED-борта 240 пог. м"></div>
       <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="3" placeholder="Опишите объём, ключевые требования и ожидаемый результат…">${esc(d.desc)}</textarea></div>
-      <div class="grid-2" style="gap:10px">
+      <div class="grid-3" style="gap:10px">
         <div class="field"><label>Бюджет</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="до 500 000 ₽"></div>
-        <div class="field"><label>Срок откликов</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
+        <div class="field"><label>Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
+        <div class="field"><label>Срок исполнения</label><input type="date" id="lkr-exec-dl" value="${esc(d.executionDeadline||"")}"></div>
       </div>
       <div class="grid-2" style="gap:10px">
         <div class="field"><label>Формат работы</label><select id="lkr-wf" onchange="syncLkReqDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
@@ -205,9 +230,15 @@
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Входит пользователь — от себя или от компании.</div>
           <select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
         </div>
-        <div class="field"><label>Сегмент отрасли</label>
+        <div class="field"><label>Отрасль</label>
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">К какой области относится запрос (до 2).</div>
-          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Сегмент отрасли',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Отрасли',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+        </div>
+        <div class="field"><label>Специализации (опц.)</label>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.specs.length ? d.specs.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.specs;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${d.specs.length ? "+ Ещё" : "Выбрать"}</button></div>
+        </div>
+        <div class="field"><label>Для кого (опц.)</label>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.audience.length ? d.audience.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.audience;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','audience','Для кого',window._rsoAudGroups,7)">${d.audience.length ? "+ Ещё" : "Выбрать"}</button></div>
         </div>
         <div class="field"><label>Ссылка на материалы</label>
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Диск или папка с документами.</div>
@@ -233,12 +264,12 @@
 
     const isEditingLive = d.id && (getReqs().find(x => x.id === d.id)?.status === "APPROVED");
     openM(d.id ? "Редактировать запрос" : "Новый запрос", `<div class="stack">
-      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованный запрос после сохранения изменений снова уйдёт <b>на проверку</b>. Чтобы временно убрать без проверки — нажмите «Скрыть» в списке.</div>` : ""}
+      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованный запрос после нажатия «На проверку» снова уйдёт <b>на проверку</b>. «Черновик» снимет публикацию. Чтобы временно убрать без проверки — нажмите «Скрыть» в списке.</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${d.tab===k?"active":""}" onclick="setLkReqTab('${k}')">${l}</button>`).join("")}</div>
       ${body}
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">
         <div class="off-acts">${d.tab==="more"?`<button type="button" class="off-btn" onclick="setLkReqTab('main')">← Назад</button>`:`<button type="button" class="off-btn" onclick="setLkReqTab('more')">Детали и ТЗ →</button>`}</div>
-        <div class="off-acts"><button type="button" class="off-btn" onclick="saveLkReq('DRAFT')">Черновик</button><button type="button" class="off-btn prim" onclick="saveLkReq('PENDING_REVIEW')">На проверку</button></div>
+        <div class="off-acts"><button type="button" class="off-btn" onclick="saveLkReq('DRAFT')">${isEditingLive?"Снять и сохранить черновик":"Сохранить черновик"}</button><button type="button" class="off-btn prim" onclick="saveLkReq('PENDING_REVIEW')">${isEditingLive?"Отправить изменения на проверку":"Отправить на проверку"}</button></div>
       </div>
     </div>`);
   };
@@ -246,10 +277,16 @@
   window.saveLkReq = function (st) {
     syncLkReqDraft(); const d = window._lkReqDraft;
     if (!d.title.trim() || !d.desc.trim()) { d.tab = "main"; renderLkReqModal(); return toast("Заполните «Что нужно» и «Требования»"); }
-    const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId) || orgs[0]) : null;
+    const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
+    if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
+    if(st==="PENDING_REVIEW" && !d.deadline) return toast("Для публикации запроса укажите срок приёма откликов");
+    if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальный срок приёма откликов");
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
-    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", deadline: d.deadline, workFormat: d.workFormat, geo: d.geo, mode: modeCombined, respondentType: d.respondentType, segments: [...d.segments], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
-    updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload }; } else arr.unshift({ id: "r" + Date.now(), createdAt: "24.12.2026", responsesCnt: 0, ...payload }); }, d.id ? "REQ_EDIT" : "REQ_CREATE", `${payload.title} (${payload.ownerType}) → ${st}`);
+    const link=(d.media.refUrl || "").trim();
+    if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ return toast("Проверьте ссылку HTTPS") }}
+    const budgetMax = window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.budget) : null;
+    const payload = { ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, respondentType: d.respondentType, segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "r" + Date.now(), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-24", responsesCnt: 0, ...payload }); }, d.id ? "Изменение запроса" : "Создание запроса", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
   };
   window.setLkReqStatus = function (id, st) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") r.rejectReason = ""; t = r.title; } }, "REQ_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Запрос скрыт" : st === "APPROVED" ? "Запрос опубликован" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };

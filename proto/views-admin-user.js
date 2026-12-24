@@ -1,24 +1,44 @@
 // Admin User Card (/admin/users/:id) aligned with live b2b.rusport.org/admin & LK structure (2/3 + 1/3)
-function renderAdminUserPage() {
-  const u = S.user;
+function renderAdminUserPage(idRaw) {
+  const found = idRaw ? getPersonById(idRaw) : { data: S.user, isMainDemo: true };
+  if (!found) return `<div class="card stack-sm"><h2>Пользователь не найден</h2><div class="small">Запись с указанным идентификатором отсутствует.</div><div><a class="btn btn-primary btn-sm" href="#/admin/directory">← Вернуться в базу данных</a></div></div>`;
+  const u = found.data;
+  if (!found.isMainDemo) {
+    document.title = `${fullName(u)} — админка · РСО`;
+    return `<div class="stack">
+      <div class="card stack-sm">
+        <div class="row">
+          <div class="flex" style="gap:14px">${avatarHtml(u, "avatar-sm")}<div><div class="flex"><h2>${esc(fullName(u))}</h2><span class="badge">ID #${u.id}</span>${u.isMember?`<span class="badge b-warn">Член РСО</span>`:""}</div><div class="small">${esc(u.occupation||"")} · ${esc(u.city||"")}</div></div></div>
+          <div class="flex"><a class="btn btn-sm" href="#/admin/directory">← База данных</a><a class="btn btn-sm btn-primary" href="#/people/${esc(u.handle)}">Публичная страница ↗</a></div>
+        </div>
+        <div class="fact-row"><span class="muted">О себе</span><span>${esc(u.about||"—")}</span></div>
+        <div class="fact-row"><span class="muted">Отрасли</span><span>${(u.niches||[]).join(", ")||"—"}</span></div>
+        <div class="fact-row"><span class="muted">Специализации</span><span>${(u.specs||[]).join(", ")||"—"}</span></div>
+        <div class="fact-row"><span class="muted">Дата регистрации</span><span>${esc(u.joinedAt||"—")}</span></div>
+      </div>
+    </div>`;
+  }
   const { pct } = calcUserProfile(u);
   const reqs = Array.isArray(u.requests) ? u.requests : [];
   const tabs = [
     ["profile", "Основное"],
     ["privacy", "Контакты и видимость"],
-    ["companies", `Компании (${u.companies.length})`],
+    ["companies", `Компании (${(S.companies||[]).filter(c=>!c.deleted && !(S.deletedOrgIds||[]).includes(c.id)).length})`],
     ["offers", `Предложения (${u.offers.filter(o=>o.status!=="DELETED").length})`],
     ["requests", `Запросы (${reqs.filter(r=>r.status!=="DELETED").length})`],
+    ["inbox", `Обращения (${(S.inquiries||[]).length})`],
     ["security", "История и безопасность"]
   ];
   const valid = tabs.map(t => t[0]);
   if (!valid.includes(S.adminUserTab)) S.adminUserTab = "profile";
+  document.title = `${fullName(u)} — карточка в админке · РСО`;
 
   let main = "";
   if (S.adminUserTab === "privacy") main = adminTabPrivacy(u);
   else if (S.adminUserTab === "companies") main = adminTabCompanies(u);
   else if (S.adminUserTab === "offers") main = adminTabOffers(u);
   else if (S.adminUserTab === "requests") main = adminTabRequests(reqs);
+  else if (S.adminUserTab === "inbox") main = adminTabInbox();
   else if (S.adminUserTab === "security") main = adminTabSecurity(u);
   else main = adminTabProfile(u);
 
@@ -183,11 +203,30 @@ function adminTabCompanies(u) {
   return `<div class="card stack-sm"><h3>Привязанные компании (${u.companies.length})</h3>${u.companies.map(c => `<div class="comp-mini"><div><b>${esc(c.name)}</b><div class="small">${esc(c.orgType)} · ${esc(c.role)} · ${esc(c.city)}</div></div><button class="btn btn-sm" onclick="go('#/companies/${c.id}')">Открыть страницу →</button></div>`).join("")}</div>`;
 }
 
+function adminTabInbox() {
+  const inqs = Array.isArray(S.inquiries) ? S.inquiries : [];
+  const notifs = Array.isArray(S.notifications) ? S.notifications : [];
+  return `<div class="stack">
+    <div class="card stack-sm">
+      <h3>Обращения и сообщения (${inqs.length})</h3>
+      ${inqs.length ? inqs.map(x => `<div class="card-soft stack-sm" style="gap:4px">
+        <div class="row"><b>${esc(x.targetTitle)}</b><span class="small">${esc(x.createdAt)}</span></div>
+        <div class="small">От: <b>${esc(x.fromName)}</b> → Кому: <b>${esc(x.toName)}</b></div>
+        <div style="font-size:13.2px">${esc(x.message)}</div>
+      </div>`).join("") : `<div class="notice">Обращений пока нет.</div>`}
+    </div>
+    <div class="card stack-sm">
+      <h3>Системные уведомления (${notifs.length})</h3>
+      ${notifs.length ? notifs.slice(0,10).map(n => `<div class="contact-row"><div><b>${esc(n.title)}</b><div class="small">${esc(n.body)}</div></div><span class="small">${esc(n.ts)}</span></div>`).join("") : `<div class="notice">Уведомлений пока нет.</div>`}
+    </div>
+  </div>`;
+}
+
 function adminTabSecurity(u) {
   return `<div class="card stack-sm">
-    <h3>История действий (AuditLog)</h3>
-    <table class="tbl"><thead><tr><th>Время</th><th>Кто</th><th>Событие</th><th>Детали</th></tr></thead>
-      <tbody>${u.audit.slice(0, 20).map(a => `<tr><td class="num small">${esc(a.ts)}</td><td>${esc(a.actor)}</td><td><code>${esc(a.action)}</code></td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody>
-    </table>
+    <h3>История действий</h3>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Время</th><th>Кто</th><th>Событие</th><th>Детали</th></tr></thead>
+      <tbody>${u.audit.slice(0, 20).map(a => `<tr><td class="num small">${esc(a.ts)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody>
+    </table></div>
   </div>`;
 }

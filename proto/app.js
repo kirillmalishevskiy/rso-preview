@@ -26,7 +26,7 @@ function updateHeaderBadges() {
   const pend = S.user.offers.filter(o => o.status === "PENDING_REVIEW").length;
   const lkCnt = $("cnt-lk-off"), modCnt = $("cnt-mod");
   if (lkCnt) lkCnt.textContent = String(S.user.offers.length);
-  if (modCnt) modCnt.textContent = String(pend + S.demoModQueueOrgs.length);
+  if (modCnt) modCnt.textContent = String(pend + S.demoModQueueOrgs.length + S.user.requests.filter(r=>r.status==="PENDING_REVIEW").length);
 }
 
 function setActiveNav(key) {
@@ -36,45 +36,38 @@ function setActiveNav(key) {
 function renderStatusStrip(route) {
   const el = $("status-strip");
   let cls = "status-strip", txt = "", right = "";
-  if (route.area === "lk" && route.sub !== "offers" && route.sub !== "companies") {
-    cls += " st-ok";
-    txt = "<b>Утверждено · «Мои данные»</b> — перенесено из lk-v01 (единый state с /people и админкой)";
-    right = `<a href="#/lk/offers">Перейти к Offer →</a>`;
-  } else if (route.area === "lk" && route.sub === "offers") {
-    cls += " st-warn";
-    txt = "<b>В работе · Offer пользователя</b> — любой зарегистрированный создаёт 3 типа, публикация идёт <b>на модерацию</b>";
-    right = `<a href="#/admin/moderation">Проверить очередь модерации →</a>`;
-  } else if (route.area === "person") {
+  if (route.area === "person") {
     cls += " st-info";
-    txt = "<b>На ревью · Публичная страница пользователя (/people/:handle)</b> — предложения, о себе, контакты с брендовыми иконками, компании";
-    right = `<a href="lk/index.html?tab=offers">Править Offer в ЛК →</a>`;
+    txt = "<b>На ревью · Профиль участника</b> — разделены личные и корпоративные публикации, проверена приватность";
+    right = `<a href="lk/index.html">Личный кабинет →</a>`;
   } else if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
     cls += " st-info";
-    txt = "<b>На ревью · Админка и модерация</b> — изменения синхронны с ЛК и публичными карточками";
-    right = `<a href="#/people/${esc(S.user.handle)}">Открыть /people →</a>`;
+    txt = "<b>На ревью · Администрирование и модерация</b> — единая очередь предложений, запросов и заявок компаний";
+    right = `<a href="#/people/${esc(S.user.handle)}">Открыть профиль →</a>`;
   } else if (route.area === "offers") {
     cls += " st-info";
-    txt = "<b>На ревью · Каталог предложений (/offers)</b> — сайдбар фильтров, переключение «Плитка / Список», чипсы условий";
-    right = `<a href="lk/index.html?tab=offers">Мои предложения в ЛК →</a>`;
+    txt = "<b>На ревью · Каталог предложений</b> — фильтры, чипсы условий, сортировка по реальной цене и дате";
+    right = `<a href="lk/index.html?tab=offers">Мои предложения →</a>`;
   } else if (route.area === "offer_detail") {
     cls += " st-info";
-    txt = "<b>На ревью · Карточка предложения (/offers/:id)</b> — 2/3 описание, KPI, классификация, файлы · 1/3 цена, автор и CTA";
-    right = `<a href="#/offers">← В каталог предложений</a>`;
+    txt = "<b>На ревью · Карточка предложения</b> — структура под 6 типов, состав, показатели, личное обращение";
+    right = `<a href="#/offers">← В каталог</a>`;
   } else if (route.area === "requests") {
     cls += " st-info";
-    txt = "<b>На ревью · Запросы и тендеры (/requests)</b> — единый стиль с /offers, статусы «Опубликовано / Завершено»";
-    right = `<a href="lk/index.html?tab=requests">Мои запросы в ЛК →</a>`;
+    txt = "<b>На ревью · Запросы и тендеры</b> — единый стиль с каталогом предложений, статусы публикации и приёма";
+    right = `<a href="lk/index.html?tab=requests">Мои запросы →</a>`;
   } else if (route.area === "req_detail") {
     cls += " st-info";
-    txt = "<b>На ревью · Карточка запроса (/requests/:id)</b> — 2/3 ТЗ, воронка сделки, файлы · 1/3 бюджет, срок и отклик";
+    txt = "<b>На ревью · Карточка запроса</b> — 6 ролей, допуск, входящие отклики, выбор исполнителя и итог";
     right = `<a href="#/requests">← К списку запросов</a>`;
   } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
     cls += " st-info";
-    txt = "<b>На ревью · Страница компании (/companies/:id)</b> — вёрстка 2/3 + 1/3: предложения, запросы, медиа, портфолио, мероприятия";
-    right = `<a href="lk/index.html?tab=company-101">Править компанию в ЛК →</a>`;
+    const cObj = findCompanyPub(route.sub);
+    txt = "<b>На ревью · Страница компании</b> — позиционирование, предложения, запросы, кейсы, документы, отзывы, новости";
+    right = `<a href="lk/index.html?tab=company-${cObj ? cObj.id : 101}">Управлять в ЛК →</a>`;
   } else {
     cls += " st-draft";
-    txt = "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    txt = route.sub==="settings" ? "<b>Состав утверждён</b> · Показан образец данных" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
     right = `<a href="../index.html">← Хаб прототипов</a>`;
   }
   el.className = cls;
@@ -93,10 +86,10 @@ function render() {
     else { location.replace("lk/index.html"); }
   } else if (r.area === "person") {
     setActiveNav("person");
-    app.innerHTML = renderPersonPage(false);
+    app.innerHTML = renderPersonPage(false, r.sub);
   } else if (r.area === "admin_user") {
     setActiveNav("admin_user");
-    app.innerHTML = renderAdminUserPage();
+    app.innerHTML = renderAdminUserPage(r.sub);
   } else if (r.area === "admin") {
     setActiveNav(r.sub === "moderation" ? "admin_mod" : "admin_more");
     if (r.sub === "moderation") app.innerHTML = renderAdminModeration();

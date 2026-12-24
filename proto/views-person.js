@@ -1,67 +1,133 @@
-// Public person page (/people/:handle) with clean 2/3 + 1/3 layout
+// Redesigned public Person page (/people/:handle) supporting all real demo users, privacy states, reviews & Inquiry
 function allowComm(rule, role) {
   if (role === "OWNER") return true;
   if (rule === "NONE") return false;
-  return role === "AUTH" || role === "MEMBER";
+  return role === "AUTH" || role === "MEMBER" || role === "ADMIN_MOD" || role === "SUPERADMIN";
 }
 
 function socBrandSvg(label) {
   const k = String(label || "").toLowerCase();
-  if (k.includes("rutube")) return `<span class="soc-ico" style="background:#00a8e8"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M5 4h9.5c3 0 5 1.8 5 4.7 0 2.1-1.1 3.7-3.1 4.4L20 20h-4.4l-3.1-6.2H9V20H5V4Zm4 3.4v3.4h4.8c1.1 0 1.8-.6 1.8-1.7s-.7-1.7-1.8-1.7H9Z"/></svg></span>`;
-  if (k.includes("vk видео") || k.includes("вк видео") || k.includes("vkvideo")) return `<span class="soc-ico" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><polygon points="8,5 19,12 8,19"/></svg></span>`;
-  if (k.includes("вконтакте") || k === "vk") return `<span class="soc-ico" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M3 7h3.2c.2 3.8 1.8 5.5 3.2 5.9V7h3v3.3c1.3-.1 2.7-1.7 3.2-3.3h3c-.4 2-1.9 3.6-3 4.3 1.1.5 2.7 1.8 3.4 4.7h-3.3c-.7-2.2-2.4-3.8-4.3-4v4h-.4C5.7 16 3.2 12.2 3 7Z"/></svg></span>`;
-  if (k.includes("telegram")) return `<span class="soc-ico" style="background:#26a5e4"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="m20.5 4.6-16 6.2c-1.1.4-1.1 1.1-.2 1.3l4.1 1.3 9.5-6c.5-.3.9-.1.5.2l-7.7 7-.3 4.2c.4 0 .6-.2.9-.4l2.1-2 4.3 3.2c.8.4 1.4.2 1.6-.8l2.8-13.2c.3-1.1-.4-1.6-1.6-1Z"/></svg></span>`;
-  if (k.includes("whatsapp")) return `<span class="soc-ico" style="background:#25d366"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3Zm4.8 12.7c-.2.6-1.2 1.1-1.7 1.2-.5 0-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.6-.7c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.4 0 .2 0 .7-.2 1.3Z"/></svg></span>`;
-  if (k.includes("max")) return `<span class="soc-ico" style="background:#5b21b6;font-size:8px;font-weight:800">M</span>`;
-  return `<span class="soc-ico" style="background:#334155"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.3 4.6"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></span>`;
+  if (k.includes("rutube")) return `<span class="soc-ico" aria-hidden="true" style="background:#00a8e8"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M5 4h9.5c3 0 5 1.8 5 4.7 0 2.1-1.1 3.7-3.1 4.4L20 20h-4.4l-3.1-6.2H9V20H5V4Zm4 3.4v3.4h4.8c1.1 0 1.8-.6 1.8-1.7s-.7-1.7-1.8-1.7H9Z"/></svg></span>`;
+  if (k.includes("vk видео") || k.includes("вк видео") || k.includes("vkvideo")) return `<span class="soc-ico" aria-hidden="true" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><polygon points="8,5 19,12 8,19"/></svg></span>`;
+  if (k.includes("вконтакте") || k === "vk") return `<span class="soc-ico" aria-hidden="true" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M3 7h3.2c.2 3.8 1.8 5.5 3.2 5.9V7h3v3.3c1.3-.1 2.7-1.7 3.2-3.3h3c-.4 2-1.9 3.6-3 4.3 1.1.5 2.7 1.8 3.4 4.7h-3.3c-.7-2.2-2.4-3.8-4.3-4v4h-.4C5.7 16 3.2 12.2 3 7Z"/></svg></span>`;
+  if (k.includes("telegram") || k.includes("t.me")) return `<span class="soc-ico" aria-hidden="true" style="background:#26a5e4"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="m20.5 4.6-16 6.2c-1.1.4-1.1 1.1-.2 1.3l4.1 1.3 9.5-6c.5-.3.9-.1.5.2l-7.7 7-.3 4.2c.4 0 .6-.2.9-.4l2.1-2 4.3 3.2c.8.4 1.4.2 1.6-.8l2.8-13.2c.3-1.1-.4-1.6-1.6-1Z"/></svg></span>`;
+  if (k.includes("whatsapp") || k.includes("wa.me")) return `<span class="soc-ico" aria-hidden="true" style="background:#25d366"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3Zm4.8 12.7c-.2.6-1.2 1.1-1.7 1.2-.5 0-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.6-.7c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.4 0 .2 0 .7-.2 1.3Z"/></svg></span>`;
+  if (k.includes("max")) return `<span class="soc-ico" aria-hidden="true" style="background:linear-gradient(135deg,#5b21b6,#2563eb)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6l7 7 7-7v12"/></svg></span>`;
+  if (k.includes("почта") || k.includes("email")) return `<span class="soc-ico" aria-hidden="true" style="background:#16337f"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>`;
+  if (k.includes("телефон") || k.includes("phone")) return `<span class="soc-ico" aria-hidden="true" style="background:#047857"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L9 11a16 16 0 0 0 4 4l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></span>`;
+  return `<span class="soc-ico" aria-hidden="true" style="background:#334155"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.3 4.6"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></span>`;
 }
 
-function renderPersonPage(embedded = false) {
-  const u = S.user, role = S.pvRole, isOwner = role === "OWNER";
-  const allOffers = u.offers.filter(o => o.status === "APPROVED" && (o.ownerType || "USER") === "USER");
-  const shownOffers = S.offerFilter === "ALL" ? allOffers : allOffers.filter(o => o.kind === S.offerFilter);
-  const userReqs = (Array.isArray(u.requests) ? u.requests : []).filter(r => r.status === "APPROVED" && (r.ownerType || "USER") === "USER");
-  const avg = u.reviews.length ? (u.reviews.reduce((s, r) => s + r.score, 0) / u.reviews.length).toFixed(1) : "—";
-  const canMsg = allowComm(u.privacy.messages, role);
-  const cMeta = [["telegram","Telegram"],["whatsapp","WhatsApp"],["email","Email"],["phone","Телефон"],["vk","ВКонтакте"],["max","MAX"],["site","Сайт"]];
-  const visContacts = cMeta.filter(([k]) => u.contacts[k] && (isOwner || u.visContacts[k] === "PUBLIC"));
+function contactLinkHtml(k, val) {
+  const v = String(val || "").trim();
+  if (!v) return "";
+  if (k === "email") return `<a href="mailto:${esc(v)}"><b>${esc(v)}</b></a>`;
+  if (k === "phone") return `<a href="tel:${esc(v.replace(/[^+\d]/g, ""))}"><b>${esc(v)}</b></a>`;
+  const href = RSO_RULES.socialHref(k, v);
+  return href ? `<a href="${esc(href)}" target="_blank" rel="noopener"><b>${esc(v)}</b></a>` : `<b>${esc(v)}</b>`;
+}
 
-  return `
-  <div class="stack">
-    ${!embedded ? `
-    <div class="row">
-      <div class="small"><code>rusport.org/people/${esc(u.handle)}</code> · публичная страница человека</div>
+function openWritePersonModal(handle) {
+  const found = getPersonByHandle(handle); if (!found) return;
+  const u = found.data;
+  if (S.pvRole === "GUEST") {
+    return openM("Войдите, чтобы написать", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить личное сообщение пользователю <b>${esc(fullName(u))}</b>, войдите в аккаунт. После входа вы вернётесь на этот профиль.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openWritePersonModal('${esc(u.handle)}')">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+  }
+  openM(`Сообщение · ${fullName(u)}`, `<div class="stack-sm">
+    <div class="card-soft"><div class="small">Кому: <b>${esc(fullName(u))}</b></div></div>
+    <div class="field"><label>Текст сообщения *</label><textarea id="pm-msg" placeholder="Коротко представьтесь и опишите задачу…"></textarea></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('pm-msg').value.trim();if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'PERSON',targetId:${u.id},targetTitle:'${esc(fullName(u))}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'USER',toUserId:${u.id},toName:'${esc(fullName(u))}',message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое сообщение от ${esc(fullName(S.user))}',m.slice(0,90),'#/people/${esc(u.handle)}','MESSAGE');saveState();closeM();toast('Сообщение отправлено в переписку')">Отправить</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
+
+function openPersonReviewModal(handle) {
+  const found = getPersonByHandle(handle); if (!found) return;
+  const u = found.data;
+  if (S.pvRole === "OWNER" && found.isMainDemo) return toast("Нельзя оставить отзыв о самом себе.");
+  if (S.pvRole === "GUEST") return openM("Оставить отзыв", `<div class="notice notice-warn">Войдите в аккаунт, чтобы оставить отзыв.</div>`);
+  openM(`Отзыв о специалисте · ${fullName(u)}`, `<div class="stack-sm">
+    <div class="field"><label>Оценка</label><select id="prv-score"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — есть замечания</option><option value="1">1 — не рекомендую</option></select></div>
+    <div class="field"><label>Текст отзыва *</label><textarea id="prv-text" placeholder="Опишите ваш опыт сотрудничества…"></textarea></div>
+    <div class="small">Отзыв публикуется как личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const t=$('prv-text').value.trim();if(t.length<10)return toast('Напишите минимум 10 символов');const tgt=getPersonByHandle('${esc(u.handle)}');if(tgt){if(!Array.isArray(tgt.data.reviews))tgt.data.reviews=[];tgt.data.reviews.unshift({id:'rv-'+Date.now(),author:'Демо-участник',org:'',date:'24.12.2026',score:Number($('prv-score').value),text:t});saveState();}closeM();render();toast('Отзыв опубликован')">Опубликовать отзыв</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
+
+function renderPersonPage(embedded = false, handleOverride = "") {
+  const targetHandle = handleOverride || (location.hash.match(/^#\/people\/([^/?#]+)/) || [])[1] || S.user.handle;
+  const found = getPersonByHandle(targetHandle);
+  if (!found) return `<div class="card stack-sm"><h2>Профиль недоступен</h2><div class="small">Пользователь не найден или адрес указан неверно.</div><div><a class="btn btn-primary btn-sm" href="#/people/${esc(S.user.handle)}">Перейти к профилю Алексея Соколова</a></div></div>`;
+
+  const rawU = found.data;
+  const role = S.pvRole;
+  const isOwner = role === "OWNER" && found.isMainDemo;
+  const isAdmin = role === "ADMIN_MOD" || role === "SUPERADMIN";
+  const priv = rawU.privacy || { profile: "PUBLIC", messages: "AUTH", invites: "AUTH", reviews: "AUTH" };
+  if (!isOwner && !isAdmin && (rawU.blocked || priv.profile === "HIDDEN" || (priv.profile === "AUTH" && role === "GUEST"))) {
+    return `<div class="card stack-sm"><h2>Профиль недоступен</h2><div class="small">${priv.profile === "AUTH" && role === "GUEST" ? "Войдите в аккаунт, чтобы просмотреть профиль." : "Владелец ограничил видимость профиля. Личные публикации временно приостановлены; публикации компаний сохраняются за организациями."}</div><div><a class="btn btn-sm" href="#/offers">В каталог предложений</a></div></div>`;
+  }
+  document.title = `${fullName(rawU)} — профиль · РСО`;
+
+  // Compute permitted companies strictly from live S.companies + showPublicly
+  const pubCompanies = (S.companies || [])
+    .filter(c => !c.deleted && !(S.deletedOrgIds || []).includes(c.id))
+    .map(c => {
+      const m = (c.team || []).find(t => Number(t.userId) === Number(rawU.id) && t.active !== false);
+      if (!m) return null;
+      const legacy = (found.isMainDemo && (S.user.companies || []).find(x => Number(x.id) === Number(c.id))) || {};
+      const showPub = legacy.showPublicly !== undefined ? legacy.showPublicly : m.showPublicly !== false;
+      const isPrim = legacy.isPrimary !== undefined ? legacy.isPrimary : !!m.isPrimary;
+      if (!isOwner && !showPub) return null;
+      return { id: c.id, name: c.name, orgType: c.orgType, role: m.jobTitle || c.role, city: c.city, isPrimary: isPrim };
+    })
+    .filter(Boolean)
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+
+  const profileHiddenSuspend = priv.profile === "HIDDEN";
+  const allOffers = (S.user.offers || []).filter(o => o.ownerType === "USER" && Number(o.ownerUserId || 4082) === Number(rawU.id) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !profileHiddenSuspend && !o.suspended);
+  const shownOffers = S.offerFilter === "ALL" ? allOffers : allOffers.filter(o => o.kind === S.offerFilter);
+  const userReqs = (S.user.requests || []).filter(r => r.ownerType === "USER" && Number(r.ownerUserId || 4082) === Number(rawU.id) && r.status === "APPROVED" && !profileHiddenSuspend);
+  const reviews = Array.isArray(rawU.reviews) ? rawU.reviews : [];
+  const avg = reviews.length ? (reviews.reduce((s, r) => s + r.score, 0) / reviews.length).toFixed(1) : null;
+  const canMsg = allowComm(priv.messages, role);
+  const cMeta = [["telegram","Telegram"],["whatsapp","WhatsApp"],["email","Почта"],["phone","Телефон"],["vk","ВКонтакте"],["max","MAX"],["site","Сайт"]];
+  const visContacts = cMeta.filter(([k]) => (rawU.contacts || {})[k] && (isOwner || (rawU.visContacts || {})[k] === "PUBLIC"));
+
+  return `<div class="stack">
+    ${!embedded ? `<div class="row">
+      <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/people/${esc(rawU.handle)}</code></div>
       <div class="flex">
-        <div class="role-bar" style="background:#e2e8f0">
+        <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
           ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
             `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
           ).join("")}
         </div>
-        <button class="btn btn-sm" onclick="go('#/admin/users/4082')">В админку →</button>
+        <a class="btn btn-sm" href="#/admin/users/${rawU.id}">В админку →</a>
       </div>
     </div>` : ""}
 
     <section class="p-hero">
       <div class="p-hero-top">
-        <div class="flex" style="align-items:center;gap:16px">
-          ${avatarHtml(u, "p-avatar")}
-          <div style="display:grid;gap:5px">
+        <div class="flex" style="align-items:center;gap:16px;min-width:0">
+          ${avatarHtml(rawU, "p-avatar")}
+          <div style="display:grid;gap:5px;min-width:0">
             <div class="flex">
-              <h1>${esc(fullName(u))}</h1>
-              ${u.isMember ? `<span class="badge" style="background:#fde68a;color:#78350f">Член РСО</span>` : ""}
-              ${u.openToOffers ? `<span class="badge" style="background:#a7f3d0;color:#065f46">Открыт к предложениям</span>` : ""}
+              <h1>${esc(fullName(rawU))}</h1>
+              ${rawU.isMember ? `<span class="badge" style="background:#fde68a;color:#78350f">Член РСО</span>` : ""}
+              ${rawU.isVerifiedExpert ? `<span class="badge" style="background:#dbeafe;color:#1e3a8a">Подтверждённый эксперт</span>` : ""}
+              ${rawU.openToOffers ? `<span class="badge" style="background:#a7f3d0;color:#065f46">Открыт к предложениям</span>` : ""}
             </div>
-            <div class="p-sub">${esc(u.occupation)}</div>
+            <div class="p-sub">${esc(rawU.occupation)}</div>
             <div class="p-sub" style="font-size:12.5px">
-              ${geoInlineHtml(u.country, u.city, u.region, {sm:true})}
-              ${u.companies[0] ? ` · ${esc(u.companies[0].role)}, <a href="#/companies/${u.companies[0].id}" style="color:#fff;text-decoration:underline">${esc(u.companies[0].name)}</a>` : ""}
+              ${geoInlineHtml(rawU.country, rawU.city, rawU.region, {sm:true})}
+              ${pubCompanies[0] ? ` · ${esc(pubCompanies[0].role)}, <a href="#/companies/${pubCompanies[0].id}" style="color:#fff;text-decoration:underline">${esc(pubCompanies[0].name)}</a>` : ""}
             </div>
           </div>
         </div>
         <div class="flex">
           ${isOwner
-            ? `<button class="btn btn-red" onclick="location.href='lk/index.html'">Редактировать в ЛК</button>`
-            : `<button class="btn btn-red" onclick="${canMsg ? "toast('Открыт чат')" : "toast('Войдите, чтобы написать')"}" ${!canMsg && role!=="GUEST" ? "disabled" : ""}>${canMsg ? "Связаться" : role==="GUEST" ? "Войдите, чтобы написать" : "Сообщения закрыты"}</button>`}
+            ? `<a class="btn btn-red" href="lk/index.html">Редактировать в ЛК</a>`
+            : `<button type="button" class="btn btn-red" onclick="openWritePersonModal('${esc(rawU.handle)}')" ${!canMsg && (role !== "GUEST" || priv.messages === "NONE") ? "disabled" : ""}>${canMsg ? "Написать" : role === "GUEST" && priv.messages !== "NONE" ? "Войдите, чтобы написать" : "Личные сообщения отключены"}</button>`}
         </div>
       </div>
     </section>
@@ -69,67 +135,71 @@ function renderPersonPage(embedded = false) {
     <div class="grid-thirds">
       <div class="col-2 stack">
         <section class="card stack-sm">
-          <div class="row"><h2>О себе</h2>${isOwner ? `<button class="btn btn-sm" onclick="location.href='lk/index.html'">Править</button>` : ""}</div>
-          <p style="margin:0;font-size:14px;color:#1e293b;line-height:1.55">${esc(u.about)}</p>
-          <div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${u.specs.map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${u.niches.map(x => `<span class="badge">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${u.sports.map(x => `<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>
+          <div class="row"><h2>О себе</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Править</a>` : ""}</div>
+          <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(rawU.about)}</p>
+          <div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${(rawU.specs||[]).map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")||"—"}</div></div>
+          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${(rawU.niches||[]).map(x => `<span class="badge">${esc(x)}</span>`).join("")||"—"}</div></div>
+          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${(rawU.sports||[]).map(x => `<span class="badge b-ok">${esc(x)}</span>`).join("")||"—"}</div></div>
         </section>
 
         <section class="card stack-sm">
           <div class="row">
-            <h2>Предложения (${shownOffers.length})</h2>
+            <h2>Личные предложения (${shownOffers.length})</h2>
             <div class="flex">
-              <div class="chips">${[["ALL","Все"],["expert_offer","Экспертиза"],["sponsor_inventory","Спонсорство"],["project_initiative","Проекты"]].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${l}</button>`).join("")}</div>
-              ${isOwner ? `<button class="btn btn-sm btn-primary" onclick="location.href='lk/index.html?tab=offers'">+ Добавить</button>` : ""}
+              ${allOffers.length ? `<div class="chips">${[["ALL","Все"],["expert_offer","Экспертиза"],["sponsor_inventory","Спонсорство"],["project_initiative","Инициативы"]].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${l}</button>`).join("")}</div>` : ""}
+              ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
             </div>
           </div>
           ${shownOffers.length ? `<div class="case-grid">${shownOffers.map(o => {
-            const km = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) || { lbl: o.kind, badge: "b-info", grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
+            const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
+            const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
             const m = o.media || {};
-            return `<article class="cat-card cat-card-link" onclick="go('#/offers/${esc(o.id)}')">
-              <div class="cat-cover" style="height:108px;background:${m.photo?"#0f172a":km.grad}">
-                ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${km.svg}</svg>`}
-                <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.lbl)}</span>
-                <span class="cat-cover-price">${esc(o.price)}</span>
-              </div>
-              <div class="cat-body">
-                <div class="cat-title">${esc(o.title)}</div>
-                <div class="cat-desc">${esc(o.desc)}</div>
-              </div>
-              <div class="cat-foot"><span class="small">${esc(o.format)}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openOfferInquiryModal('${esc(o.id)}')">Запросить</button></div>
+            return `<article class="cat-card">
+              <a href="#/offers/${esc(o.id)}" style="color:inherit;display:contents">
+                <div class="cat-cover" style="height:108px;background:${m.photo?"#0f172a":km.grad}">
+                  ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${csvg}</svg>`}
+                  <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.short)}</span>
+                  <span class="cat-cover-price">${esc(o.price)}</span>
+                </div>
+                <div class="cat-body"><div class="cat-title">${esc(o.title)}</div><div class="cat-desc">${esc(o.desc)}</div></div>
+              </a>
+              <div class="cat-foot"><span class="small">${esc(o.format)}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(km.cta)}</button></div>
             </article>`;
-          }).join("")}</div>` : `<div class="notice">Опубликованных предложений пока нет.</div>`}
+          }).join("")}</div>` : `<div class="notice">Опубликованных личных предложений пока нет. Корпоративные предложения представлены на страницах компаний.</div>`}
         </section>
 
         ${userReqs.length ? `<section class="card stack-sm">
-          <div class="row"><h2>Запросы (${userReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
-          ${userReqs.map(r => `<div class="comp-mini" style="cursor:pointer" onclick="go('#/requests/${esc(r.id)}')"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(r.deadline||"")}</div></div><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();go('#/requests/${esc(r.id)}')">Открыть</button></div>`).join("")}
+          <div class="row"><h2>Открытые личные запросы (${userReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
+          ${userReqs.map(r => `<a href="#/requests/${esc(r.id)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(RSO_RULES.fmtDeadline(r.deadline))}</div></div><span class="btn btn-sm btn-primary">Открыть</span></a>`).join("")}
         </section>` : ""}
 
         <section class="card stack-sm">
-          <div class="row"><h2>Репутация · ★ ${avg}</h2><span class="small">Отзывов: ${u.reviews.length}</span></div>
-          <div class="case-grid">${u.reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org)}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>
+          <div class="row">
+            <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
+            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+          </div>
+          ${reviews.length ? `<div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>` : `<div class="notice">Отзывов пока нет.</div>`}
         </section>
       </div>
 
       <aside class="col-1 stack">
         <section class="card stack-sm">
-          <h3>Контакты и соцсети</h3>
-          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><b style="font-size:12.5px">${esc(u.contacts[k])}</b></div>`).join("") : `<div class="small">Контакты скрыты.</div>`}
+          <h3>Контакты и каналы</h3>
+          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><span style="font-size:12.5px;text-align:right;word-break:break-word">${contactLinkHtml(k, rawU.contacts[k])}</span></div>`).join("") : `<div class="small">Пользователь скрыл контакты.</div>`}
+          <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Профиль ${esc(fullName(rawU))}','rusport.org/people/${esc(rawU.handle)}')">Сообщить об ошибке</button>
         </section>
 
-        <section class="card stack-sm">
-          <h3>Компании (${u.companies.length})</h3>
-          ${u.companies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div><span class="badge">${esc(c.orgType)}</span></a>`).join("")}
-        </section>
+        ${pubCompanies.length ? `<section class="card stack-sm">
+          <h3>Компании (${pubCompanies.length})</h3>
+          ${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div><span class="badge">${esc(c.orgType)}</span></a>`).join("")}
+        </section>` : ""}
 
         <section class="card stack-sm">
           <h3>Сводка</h3>
-          <div class="fact-row"><span class="muted">Предложений</span><b class="num">${allOffers.length}</b></div>
-          <div class="fact-row"><span class="muted">Компаний</span><b class="num">${u.companies.length}</b></div>
-          <div class="fact-row"><span class="muted">Отзывов</span><b class="num">${u.reviews.length}</b></div>
-          <div class="fact-row"><span class="muted">На платформе с</span><span>${esc(u.joinedAt)}</span></div>
+          <div class="fact-row"><span class="muted">Личных предложений</span><b class="num">${allOffers.length}</b></div>
+          <div class="fact-row"><span class="muted">Компаний</span><b class="num">${pubCompanies.length}</b></div>
+          <div class="fact-row"><span class="muted">Отзывов</span><b class="num">${reviews.length}</b></div>
+          <div class="fact-row"><span class="muted">На платформе с</span><span>${esc(rawU.joinedAt)}</span></div>
         </section>
       </aside>
     </div>

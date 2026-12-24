@@ -1,214 +1,562 @@
-// Single shared state for LK <-> /people/:handle <-> Admin <-> Moderation Queue
-const STORAGE_KEY = "rso_unified_proto_v9";
+// Unified RSO v10 client store (LK <-> People <-> Companies <-> Offers <-> Requests <-> Responses <-> Inquiries <-> Admin)
+// NOTE: Demo persistence uses localStorage; production must enforce auth, RBAC, transactions, files and audit server-side.
+const STORAGE_KEY = "rso_unified_proto_v10";
+const SCHEMA_VERSION = 10;
+
+function defaultCompanies() {
+  return [
+    {
+      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", form: "LEGAL",
+      orgType: "Стадион / арена / объект", inn: "7701234567", kpp: "770101001", ogrn: "1187746001234",
+      okved: "93.11", okvedName: "Деятельность спортивных объектов",
+      foundedYear: "2018", age: "Давно в бизнесе (5+ лет)", size: "51–200 сотрудников",
+      country: "Россия", city: "Москва", region: "г. Москва", geoScope: "Москва и ЦФО",
+      fnsChecked: true, fnsCheckedAt: "20.12.2026", rsoMember: true, modStatus: "APPROVED", suspended: false, deleted: false,
+      activeDealsCount: 1, hasDisputes: false,
+      shortSummary: "Многофункциональная ледовая арена для матчей, форумов и коммерческих активаций брендов",
+      desc: "Управляем ледовой ареной вместимостью 7 500 зрителей: принимаем матчи профессиональных и любительских лиг, отраслевые форумы, концерты и деловые мероприятия. Помогаем брендам запускать спонсорские интеграции под ключ с подтверждённой отчётностью.",
+      niches: ["Управление и эксплуатация объектов", "Маркетинг, реклама и спонсорство"],
+      specs: ["Спонсорство и фандрайзинг", "Развитие бизнеса и партнёрств"],
+      sports: ["Хоккей", "Фигурное катание", "Все виды спорта"],
+      leadsEmail: "leads@arena-pro.demo", pubEmail: "info@arena-pro.demo", site: "https://arena-pro.demo",
+      phones: [{ label: "Приёмная", val: "+7 495 111-22-33" }, { label: "Спонсорство", val: "+7 495 111-22-44" }],
+      addresses: [{ label: "Главная арена", val: "Москва, ул. Спортивная, д. 1" }, { label: "Офис продаж", val: "Москва, Пресненская наб., д. 8" }],
+      legalAddr: "123022, г. Москва, ул. Спортивная, д. 1", signer: "Соколов Алексей", signerRole: "Директор по развитию",
+      bank: "ПАО Демо-Банк", bankInn: "7707000000", bankAddr: "Москва, ул. Вавилова, д. 19", bik: "044525225", rs: "40702810900000012345", ks: "30101810400000000225",
+      socials: [
+        { platform: "Telegram", label: "Telegram", url: "https://t.me/arenapro_demo" },
+        { platform: "ВКонтакте", label: "ВКонтакте", url: "https://vk.com/arenapro_demo" },
+        { platform: "VK Видео", label: "VK Видео", url: "https://vkvideo.ru/@arenapro_demo" },
+        { platform: "Rutube", label: "Rutube", url: "https://rutube.ru/channel/arenapro_demo" }
+      ],
+      gallery: [
+        { title: "Ледовая чаша и трибуны", palette: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+        { title: "VIP-ложа и медиазона", palette: "linear-gradient(135deg,#1e3a8a,#4f46e5)" },
+        { title: "Конференц-зал форума", palette: "linear-gradient(135deg,#065f46,#10b981)" }
+      ],
+      presentations: [
+        { name: "Презентация_АренаПро_2027.pdf", size: "4.2 МБ", kind: "Презентация", verified: true, access: "PUBLIC" },
+        { name: "Медиакит_борта_LED.pptx", size: "8.7 МБ", kind: "Медиакит", verified: true, access: "PUBLIC" }
+      ],
+      videos: [
+        { title: "Обзор ледовой арены и VIP-лож", url: "https://rutube.ru/video/demo-company" },
+        { title: "Кейс трансформации под форум", url: "https://vkvideo.ru/video-demo" }
+      ],
+      cases: [
+        { id: "c101-1", title: "Годовое спонсорское партнёрство с банком", client: "ПАО «СпортБанк»", year: "2026", desc: "Полный пакет на бортах, LED-кубе и в билетной системе на 48 матчах сезона.", result: "+34% к спонсорской выручке" },
+        { id: "c101-2", title: "Зимний бизнес-форум на ледовой площадке", client: "Лига Регион", year: "2026", desc: "Трансформация арены в деловую площадку на 1 200 участников за 18 часов.", result: "1 200+ гостей · 96% NPS" }
+      ],
+      events: [
+        { id: "ev1", day: "18", mon: "мар", year: "2027", date: "18.03.2027", title: "Отраслевой форум «СпортБизнес 2027»", city: "Москва", role: "Площадка и партнёр", desc: "Ключевая деловая конференция по коммерциализации спортивных объектов и спонсорским активациям.", url: "https://rusport.org/events/sportbusiness-2027" },
+        { id: "ev2", day: "05", mon: "апр", year: "2027", date: "05.04.2027", title: "Финал корпоративного кубка по хоккею", city: "Москва", role: "Организатор", desc: "Итоговый турнир среди 16 корпоративных команд со зрительской программой и трансляцией.", url: "https://rusport.org/events/corp-cup-2027" }
+      ],
+      news: [
+        { id: "nw1", date: "15.12.2026", title: "Обновили медиацентр и систему билетной аналитики", text: "Открыли 2 новые переговорные зоны для спонсоров и внедрили сквозной отчёт по охватам после каждого матча." },
+        { id: "nw2", date: "28.11.2026", title: "Открыто бронирование слотов на деловой сезон 2027", text: "Доступны даты на март–ноябрь 2027 года для форумов, корпоративных турниров и презентаций брендов." }
+      ],
+      reviews: [
+        { id: "rv-c1", author: "Мария Иванова", org: "Агентство Старт", date: "09.12.2026", score: 5, text: "Чёткая работа техслужбы: площадку перестроили за ночь, все договорённости по LED-роликам соблюдены." },
+        { id: "rv-c2", author: "Игорь Петров", org: "Федерация Юг", date: "21.10.2026", score: 5, text: "Удобная логистика для команд и журналистов, прозрачная смета без скрытых доплат." }
+      ],
+      team: [
+        { userId: 4082, name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Директор по развитию", role: "OWNER", showPublicly: true, isPrimary: true, active: true },
+        { userId: 4083, name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Руководитель спонсорства", role: "ADMIN", showPublicly: true, isPrimary: false, active: true }
+      ]
+    },
+    {
+      id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", form: "LEGAL",
+      orgType: "IT-компания / платформа", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
+      okved: "62.01", okvedName: "Разработка компьютерного программного обеспечения",
+      foundedYear: "2021", age: "Молодая компания (3–5 лет)", size: "11–50 сотрудников",
+      country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", geoScope: "Россия и СНГ",
+      fnsChecked: true, fnsCheckedAt: "18.12.2026", rsoMember: false, modStatus: "APPROVED", suspended: false, deleted: false,
+      activeDealsCount: 0, hasDisputes: false,
+      shortSummary: "Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий",
+      desc: "Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды с интеграцией в CRM и видеоанализ.",
+      niches: ["Спортивные технологии и IT"],
+      specs: ["IT, разработка и продукт", "Спортивная аналитика"],
+      sports: ["Футбол", "Хоккей", "Баскетбол"],
+      leadsEmail: "sales@sporttech.demo", pubEmail: "hello@sporttech.demo", site: "https://sporttech.demo",
+      phones: [{ label: "Отдел продаж", val: "+7 812 333-44-55" }],
+      addresses: [{ label: "Офис разработки", val: "Санкт-Петербург, Лиговский пр., д. 50" }],
+      legalAddr: "191040, г. Санкт-Петербург, Лиговский пр., д. 50", signer: "Петров Игорь", signerRole: "Генеральный директор",
+      bank: "АО ТехБанк", bankInn: "7800000000", bankAddr: "Санкт-Петербург, Невский пр., д. 1", bik: "044030111", rs: "40702810800000054321", ks: "30101810500000000111",
+      socials: [
+        { platform: "Telegram", label: "Telegram", url: "https://t.me/sporttech_sensor" },
+        { platform: "Rutube", label: "Rutube", url: "https://rutube.ru/channel/sporttech" }
+      ],
+      gallery: [],
+      presentations: [{ name: "Техспецификация_SaaS.pdf", size: "1.9 МБ", kind: "Документация", verified: true, access: "PUBLIC" }],
+      videos: [{ title: "Демо платформы за 3 минуты", url: "https://rutube.ru/video/demo-saas" }],
+      cases: [
+        { id: "c102-1", title: "Внедрение в 4 хоккейных академиях", client: "Академия Северо-Запад", year: "2026", desc: "Подключили 140 спортсменов и тренеров к дашборду нагрузки.", result: "−22% мышечных травм за сезон" }
+      ],
+      events: [
+        { id: "ev3", day: "24", mon: "мая", year: "2027", date: "24.05.2027", title: "Демо-день спортивных технологий", city: "Санкт-Петербург", role: "Организатор", desc: "Презентация новых датчиков и разбор кейсов с тренерами клубов.", url: "https://rusport.org/events/sporttech-demo" }
+      ],
+      news: [
+        { id: "nw3", date: "02.12.2026", title: "Запустили модуль прогнозирования усталости для вратарей", text: "Новый алгоритм снижает риск перегрузки в плотном игровом календаре." }
+      ],
+      reviews: [],
+      team: [
+        { userId: 4084, name: "Игорь Петров", handle: "i_petrov", jobTitle: "Генеральный директор", role: "OWNER", showPublicly: true, isPrimary: true, active: true },
+        { userId: 4082, name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Советник по развитию", role: "MANAGER", showPublicly: true, isPrimary: false, active: true }
+      ]
+    }
+  ];
+}
+
+function defaultOtherUsers() {
+  return [
+    {
+      id: 4083, firstName: "Дарья", lastName: "Крылова", handle: "d_krylova",
+      occupation: "Руководитель спонсорства и партнёрских программ",
+      about: "Отвечаю за коммерческие пакеты ледовой арены «Арена Про», сопровождение банковских и розничных брендов на матчах и деловых форумах.",
+      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "",
+      niches: ["Маркетинг, реклама и спонсорство", "Мероприятия и соревнования"],
+      specs: ["Спонсорство и фандрайзинг", "Развитие бизнеса и партнёрств"],
+      sports: ["Хоккей", "Фигурное катание"],
+      contacts: { telegram: "@d_krylova", email: "darya@arena-pro.demo", phone: "", whatsapp: "", vk: "https://vk.com/dkrylova", max: "", site: "" },
+      visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "PUBLIC", max: "NONE", site: "NONE" },
+      privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
+      isMember: true, isVerifiedExpert: false, openToOffers: true, blocked: false, joinedAt: "18.04.2026",
+      reviews: [{ id: "rv-d1", author: "Алексей Соколов", org: "Арена Про", date: "10.12.2026", score: 5, text: "Системно ведёт все переговоры со спонсорами и сдаёт отчётность в срок." }]
+    },
+    {
+      id: 4084, firstName: "Игорь", lastName: "Петров", handle: "i_petrov",
+      occupation: "Генеральный директор «СпортТех Сенсор»",
+      about: "Строю решения телеметрии и спортивной аналитики для клубов и академий. Помогаю внедрять контроль нагрузки в тренерских штабах.",
+      country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", avatarData: "",
+      niches: ["Спортивные технологии и IT"],
+      specs: ["IT, разработка и продукт", "Спортивная аналитика"],
+      sports: ["Футбол", "Хоккей"],
+      contacts: { telegram: "@i_petrov", email: "igor@sporttech.demo", phone: "", whatsapp: "", vk: "", max: "", site: "https://sporttech.demo" },
+      visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "PUBLIC" },
+      privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
+      isMember: false, isVerifiedExpert: true, openToOffers: true, blocked: false, joinedAt: "02.06.2026",
+      reviews: []
+    },
+    {
+      id: 4085, firstName: "Мария", lastName: "Иванова", handle: "m_ivanova",
+      occupation: "Продюсер спортивных мероприятий",
+      about: "Организация корпоративных и городских спортивных событий под ключ в Сочи и Краснодарском крае.",
+      country: "Россия", city: "Сочи", region: "Краснодарский край", avatarData: "",
+      niches: ["Мероприятия и соревнования"],
+      specs: ["Организация мероприятий (Event)"],
+      sports: ["Лёгкая атлетика", "Футбол"],
+      contacts: { telegram: "@m_ivanova", email: "", phone: "", whatsapp: "", vk: "", max: "", site: "" },
+      visContacts: { telegram: "PUBLIC", email: "NONE", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
+      privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
+      isMember: false, isVerifiedExpert: false, openToOffers: true, blocked: false, joinedAt: "15.08.2026",
+      reviews: []
+    }
+  ];
+}
+
+function defaultOffers() {
+  return [
+    {
+      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консалтинг / аудит",
+      title: "Аудит коммерциализации спортивного объекта или лиги",
+      desc: "Комплексный разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев. Включает интервью с командой, аудит прайсов, матрицу партнёрских активаций и защиту стратегии перед руководством.",
+      whatIncluded: ["Интервью с руководством и коммерческим блоком", "Разбор билетной воронки и спонсорских пакетов", "План роста выручки и презентация для совета директоров"],
+      whatExcluded: ["Прямые продажи спонсорских контрактов", "Разработка нового сайта"],
+      buyerReq: "Доступ к статистике продаж за прошлый сезон и календарю мероприятий.",
+      price: "от 150 000 ₽", priceMin: 150000, priceUnit: "за проект", workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", deadline: "2027-06-30", mode: "Онлайн и офлайн · РФ и СНГ",
+      kpiText: "+28% выручка",
+      kpis: [["12 лет", "опыт работы с аренами", "2014–2026"], ["+28%", "ср. рост спонсорской выручки", "3 кейса 2025–2026"], ["14 дней", "срок проведения аудита", "по договору"]],
+      segments: ["Управление и эксплуатация объектов", "Консалтинг и аудит"],
+      specs: ["Спонсорство и фандрайзинг", "Консалтинг и стратегия"],
+      audience: ["Клубы и лиги", "Объекты и фитнес"], restrictions: ["Без ограничений"],
+      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-10", publishedAt: "2026-12-10", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o2", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "sponsor_inventory", format: "Интеграция на мероприятии",
+      title: "Партнёрские слоты на форумах «СпортБизнес 2027»",
+      desc: "Брендирование деловой зоны, доступ к ЛПР клубов и арен, нативные кейсы со сцены и упоминания в каналах организаторов. Доступны пакеты «Официальный партнёр» и «Партнёр сессии».",
+      whatIncluded: ["Стенд 6 м² и брендирование деловой зоны", "Выступление спикера в профильной сессии", "Публикации в Telegram-канале и рассылке участников"],
+      whatExcluded: ["Печать промо-материалов и застройка нестандартного стенда"],
+      buyerReq: "Согласование бренд-бука не позднее чем за 14 дней до форума.",
+      price: "от 250 000 ₽", priceMin: 250000, priceUnit: "за пакет", workFormat: "Офлайн", geo: "Москва", deadline: "2027-03-15", mode: "Офлайн · Москва",
+      kpiText: "1 200+ участников",
+      kpis: [["1 200+", "участников B2B", "прогноз 2027"], ["45 000", "охват Telegram", "факт 2026"], ["4", "города серии", "календарь 2027"]],
+      segments: ["Маркетинг, реклама и спонсорство", "Мероприятия и соревнования"],
+      specs: ["Организация мероприятий (Event)"],
+      audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Алкоголь", "Табак / вейпы"],
+      media: { photo: "", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "КСО / спонсорство",
+      title: "Школьная программа «Открытый лёд» — поиск партнёров",
+      desc: "Социальная инициатива для 6 региональных спортшкол: ищем бренды и фонды на экипировку и мастер-классы с тренерами.",
+      whatIncluded: ["Отчётность по расходованию средств", "Фото- и видеоотчёт из всех 6 школ", "Упоминание партнёра в релизах"],
+      whatExcluded: [],
+      buyerReq: "Готовность поддержать минимум одну школу или предоставить экипировку.",
+      price: "по договорённости / бартер", priceMin: null, priceUnit: "", workFormat: "Офлайн", geo: "Вся Россия", deadline: "2027-05-01", mode: "Офлайн · Вся Россия",
+      kpiText: "320 детей", kpis: [["320", "участников", "план сезона"], ["6", "регионов", "подтверждённые школы"]],
+      segments: ["Образование и обучение"], specs: ["Спонсорство и фандрайзинг"],
+      audience: ["Детско-юношеский спорт и школы", "Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
+      media: { photo: "", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
+      status: "PENDING_REVIEW", suspended: false, createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o4", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "LED / баннеры / поверхности",
+      title: "Годовой спонсорский пакет ледовой арены «Арена Про»",
+      desc: "Размещение бренда на бортах, LED-кубе, билетной системе, в трансляциях и совместных активациях на 48 матчах сезона с ежемесячной отчётностью по охватам.",
+      whatIncluded: ["Размещение на 40 пог. м LED-бортов и медиакубе", "Логотип в билетной системе и соцсетях", "2 VIP-ложи на ключевые матчи"],
+      whatExcluded: ["Изготовление креативных видеороликов"],
+      buyerReq: "Соответствие требованиям закона о рекламе и ограничениям арены.",
+      price: "от 1 200 000 ₽", priceMin: 1200000, priceUnit: "за сезон", workFormat: "Офлайн", geo: "Москва", deadline: "2027-09-01", mode: "Офлайн · Москва",
+      kpiText: "180 тыс. зрителей",
+      kpis: [["180 тыс.", "зрителей за сезон", "факт 2025/26"], ["48", "домашних матчей", "календарь"], ["12 мес.", "срок контракта", "фиксирован"]],
+      segments: ["Управление и эксплуатация объектов", "Маркетинг, реклама и спонсорство"],
+      specs: ["Развитие бизнеса и партнёрств"],
+      audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Табак / вейпы"],
+      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-14", publishedAt: "2026-12-14", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o7", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "service_product", format: "Аренда (площадка / техника)",
+      title: "Аренда конференц-зала и ледовой чаши под форум или турнир",
+      desc: "Трансформация основной площадки до 7 500 мест, 4 конференц-зала, кейтеринг, охрана, медиацентр и парковка на 600 машин.",
+      whatIncluded: ["Аренда основной чаши и 4 конференц-залов", "Базовый свет, звук и служба охраны", "Парковка на 600 машино-мест"],
+      whatExcluded: ["Индивидуальная застройка сцены", "Питание и трансфер участников"],
+      buyerReq: "Техническое задание и схема застройки за 21 день до события.",
+      price: "от 450 000 ₽", priceMin: 450000, priceUnit: "за день", workFormat: "Офлайн", geo: "Москва", deadline: "2027-12-31", mode: "Офлайн · Москва",
+      kpiText: "до 7 500 мест",
+      kpis: [["7 500", "вместимость трибун", "паспорт объекта"], ["600", "паркомест", "охраняемая зона"], ["4 зала", "конференц-блок", "от 50 до 400 чел."]],
+      segments: ["Управление и эксплуатация объектов", "Мероприятия и соревнования"],
+      specs: ["Организация мероприятий (Event)"],
+      audience: ["Федерации и ассоциации", "Клубы и лиги", "Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
+      media: { photo: "", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-19", publishedAt: "2026-12-19", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o8", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "service_product", format: "ПО / SaaS",
+      title: "Платформа телеметрии и контроля нагрузки для клубов",
+      desc: "Внедрение носимых датчиков, контроль интенсивности тренировок, предупреждение травм и аналитические отчёты для тренерского штаба.",
+      whatIncluded: ["Комплект датчиков на 25 спортсменов", "Облачный кабинет тренера и врача", "Обучение персонала и техподдержка"],
+      whatExcluded: ["Интеграция с кастомной 1С клуба"],
+      buyerReq: "Стабильный Wi-Fi или LTE на тренировочной базе.",
+      price: "от 90 000 ₽/мес", priceMin: 90000, priceUnit: "в месяц", workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", deadline: "2027-12-31", mode: "Онлайн и офлайн · РФ и СНГ",
+      kpiText: "Запуск 14 дней",
+      kpis: [["14 дней", "срок внедрения", "типовой пилот"], ["−22%", "снижение травм", "кейс академии 2026"], ["4", "академии", "действующие клиенты"]],
+      segments: ["Спортивные технологии и IT"],
+      specs: ["IT, разработка и продукт", "Спортивная аналитика"],
+      audience: ["Клубы и лиги", "Федерации и ассоциации", "Детско-юношеский спорт и школы"], restrictions: ["Без ограничений"],
+      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-20", publishedAt: "2026-12-20", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o9", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "franchise", format: "Региональная / моно-точка",
+      title: "Партнёрское представительство технологий контроля нагрузки в регионе",
+      desc: "Эксклюзивные права на поставку и сопровождение систем телеметрии для спортшкол и клубов вашего региона с готовой методикой продаж.",
+      whatIncluded: ["Эксклюзив на закреплённый регион", "Обучение инженера и менеджера продаж", "Маркетинговые материалы и демо-комплект"],
+      whatExcluded: ["Закупка складского запаса сверх стартового пакета"],
+      buyerReq: "Опыт работы со спортивными организациями региона и команда от 2 человек.",
+      price: "от 800 000 ₽", priceMin: 800000, priceUnit: "паушальный взнос", workFormat: "Онлайн и офлайн", geo: "Вся Россия", deadline: "2027-10-01", mode: "Онлайн и офлайн · Вся Россия",
+      kpiText: "Окупаемость 9 мес.",
+      kpis: [["9 мес.", "расчётная окупаемость", "финмодель 2026"], ["15%", "роялти", "от подписки"], ["1", "регион", "эксклюзив"]],
+      segments: ["Спортивные технологии и IT", "Инвестиции и ГЧП"],
+      specs: ["Развитие бизнеса и партнёрств"],
+      audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
+      media: { photo: "", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг",
+      title: "Закрытый воркшоп по продажам абонементов (архивный)",
+      desc: "Программа прошлого сезона — снята автором.",
+      whatIncluded: [], whatExcluded: [], buyerReq: "",
+      price: "от 60 000 ₽", priceMin: 60000, priceUnit: "", workFormat: "Онлайн", geo: "Вся Россия", deadline: "2026-12-01", mode: "Онлайн",
+      kpiText: "", kpis: [], segments: ["Образование и обучение"], specs: ["Продажи и работа с клиентами"],
+      audience: ["Объекты и фитнес"], restrictions: ["Без ограничений"],
+      status: "DELETED", suspended: false, createdAt: "2026-11-01", publishedAt: "", rejectReason: "", deletedAt: "2026-12-18"
+    }
+  ];
+}
+
+function defaultRequests() {
+  return [
+    {
+      id: "r1", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про",
+      reqType: "procurement_rfq",
+      title: "Подрядчик на модернизацию LED-бортов (240 пог. м)",
+      desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28. Требуется гарантия не менее 36 месяцев и выездное сервисное обслуживание в Москве.",
+      criteria: "Цена (40%), подтверждённые кейсы на ледовых аренах (35%), срок поставки и гарантия (25%).",
+      budget: "до 6 500 000 ₽", budgetMax: 6500000, budgetUnit: "с НДС, под ключ",
+      deadline: "2027-01-20", executionDeadline: "2027-06-15",
+      workFormat: "Офлайн", geo: "Москва", mode: "Офлайн · Москва",
+      respondentType: "Только представитель компании",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 2,
+      segments: ["Управление и эксплуатация объектов"], specs: ["Закупки и тендеры"], audience: ["Объекты и фитнес"],
+      media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ", access: "PUBLIC" }], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r2", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "",
+      reqType: "job_vacancy",
+      title: "PR-директор / спикер по спонсорству на серию форумов",
+      desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году. Проектная занятость 4 месяца с возможностью продления.",
+      criteria: "Опыт переговоров с федеральными брендами, портфолио публикаций.",
+      budget: "по договорённости", budgetMax: null, budgetUnit: "в месяц",
+      deadline: "2027-01-15", executionDeadline: "2027-05-30",
+      workFormat: "Онлайн и офлайн", geo: "Москва", mode: "Онлайн и офлайн · Москва",
+      respondentType: "Любой пользователь",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 0,
+      segments: ["Маркетинг, реклама и спонсорство"], specs: ["PR и работа со СМИ"], audience: ["Бизнес / бренды / спонсоры"],
+      media: { files: [], photos: [] },
+      status: "PENDING_REVIEW", createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r3", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор",
+      reqType: "sponsorship_brief",
+      title: "Пилотные клубы для совместного спецпроекта с брендами",
+      desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии с последующим освещением результатов.",
+      criteria: "Наличие молодёжной или основной команды, готовность публиковать обезличенную статистику.",
+      budget: "софинансирование до 500 000 ₽", budgetMax: 500000, budgetUnit: "на клуб",
+      deadline: "2027-02-01", executionDeadline: "2027-08-31",
+      workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", mode: "Онлайн и офлайн · РФ и СНГ",
+      respondentType: "Только представитель компании",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 1,
+      segments: ["Спортивные технологии и IT"], specs: ["Спортивная аналитика"], audience: ["Клубы и лиги"],
+      media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ", access: "PUBLIC" }], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-22", publishedAt: "2026-12-22", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r4", version: 1, ownerType: "USER", ownerUserId: 4085, ownerOrgId: null, ownerOrgName: "",
+      reqType: "grant_call",
+      title: "Волонтёрский корпус на зимний кубок (приём закрыт)",
+      desc: "Набор координаторов площадок и пресс-зоны на зимний кубок в Сочи завершён.",
+      criteria: "Опыт работы на спортивных мероприятиях от 1 года.",
+      budget: "бартер", budgetMax: null, budgetUnit: "экипировка и питание",
+      deadline: "2026-11-01", executionDeadline: "2026-12-10",
+      workFormat: "Офлайн", geo: "Сочи", mode: "Офлайн · Сочи",
+      respondentType: "Любой пользователь",
+      intakeStatus: "CLOSED", outcome: "CLOSED_NO_WINNER", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 0,
+      segments: ["Мероприятия и соревнования"], specs: ["Организация мероприятий (Event)"], audience: ["Частные лица / болельщики (B2C)"],
+      media: { files: [], photos: [] },
+      status: "COMPLETED", createdAt: "2026-10-10", publishedAt: "2026-10-10", rejectReason: "", deletedAt: ""
+    }
+  ];
+}
+
+function defaultResponses() {
+  return [
+    { id: "resp-1", requestId: "r1", requestVersion: 1, authorUserId: 4084, authorName: "Игорь Петров", ownerType: "ORG", orgId: 102, orgName: "СпортТех Сенсор", price: "5 900 000 ₽", priceNum: 5900000, days: "45 дней", message: "Готовы поставить модули и интегрировать управление роликами со статистикой охватов.", files: [{ name: "КП_СпортТех_LED.pdf", size: "1.8 МБ" }], status: "ACTIVE", createdAt: "2026-12-22 14:10" },
+    { id: "resp-2", requestId: "r1", requestVersion: 1, authorUserId: 4085, authorName: "Мария Иванова", ownerType: "ORG", orgId: null, orgName: "ИП Иванова (подрядчик)", price: "6 250 000 ₽", priceNum: 6250000, days: "38 дней", message: "Опыт монтажа бортов на двух аренах. Предоставим расширенную гарантию 42 месяца.", files: [], status: "ACTIVE", createdAt: "2026-12-23 11:25" },
+    { id: "resp-3", requestId: "r3", requestVersion: 1, authorUserId: 4082, authorName: "Алексей Соколов", ownerType: "ORG", orgId: 101, orgName: "Арена Про", price: "софинансирование", priceNum: null, days: "пилот 3 мес.", message: "Предлагаем нашу домашнюю хоккейную академию на 60 юниоров для запуска пилота.", files: [], status: "ACTIVE", createdAt: "2026-12-23 16:40" }
+  ];
+}
 
 function defaultState() {
+  const companies = defaultCompanies();
   return {
-    pvRole: "OWNER",         // GUEST | AUTH | MEMBER | OWNER
-    offerFilter: "ALL",      // ALL | expert_offer | sponsor_inventory | project_initiative
-    lkOfferFilter: "ALL",    // ALL | APPROVED | PENDING_REVIEW | REJECTED | DRAFT
-    adminUserTab: "profile", // profile | privacy | companies | offers | requests | security
-    adminDirTab: "users",    // users | companies
+    schemaVersion: SCHEMA_VERSION,
+    version: 1,
+    pvRole: "OWNER",         // GUEST | AUTH | MEMBER | OWNER | ADMIN_MOD | SUPERADMIN
+    offerFilter: "ALL",
+    lkOfferFilter: "ALL",
+    adminUserTab: "profile",
+    adminDirTab: "users",
+    adminReqFilter: "ACTIVE",
+    adminOfferFilter: "ACTIVE",
+    featureFlags: { requestsPublic: true },
+    catalogMemo: { offers: {}, requests: {} },
+    companies,
+    deletedOrgIds: [],
+    otherUsers: defaultOtherUsers(),
+    responses: defaultResponses(),
+    inquiries: [
+      { id: "inq-1", targetType: "OFFER", targetId: "o1", targetTitle: "Аудит коммерциализации спортивного объекта или лиги", fromType: "USER", fromUserId: 4084, fromName: "Игорь Петров", toType: "USER", toUserId: 4082, toName: "Алексей Соколов", message: "Добрый день! Интересен аудит для партнёрского клуба в Петербурге на февраль.", status: "OPEN", createdAt: "2026-12-23 15:20" }
+    ],
+    notifications: [
+      { id: "nt-1", kind: "SYSTEM", title: "Новый отклик на закупку «LED-борта»", body: "От компании «СпортТех Сенсор» — 5 900 000 ₽, срок 45 дней.", link: "#/requests/r1", read: false, ts: "22.12.2026 14:10" },
+      { id: "nt-2", kind: "MODERATION", title: "Запрос ожидает проверки", body: "«PR-директор / спикер по спонсорству» передан модераторам.", link: "#/admin/moderation", read: false, ts: "23.12.2026 18:12" }
+    ],
+    moderationDecisions: [],
+    deletionRequest: null,
     user: {
       id: 4082,
       firstName: "Алексей",
       lastName: "Соколов",
       handle: "a_sokolov",
       handleChangedAt: "15.12.2026",
+      handleHistory: ["alexey"],
       birthDate: "1987-04-19",
       occupation: "Директор по развитию спортивной арены · Эксперт по коммерциализации и спонсорству",
       about: "12 лет вывожу спортивные объекты, лиги и федерации на самоокупаемость: упаковка спонсорских пакетов, билетные программы, партнёрства с брендами и запуск крупных форумов.",
-      country: "Россия",
-      city: "Москва",
-      region: "г. Москва",
-      avatarData: "",
-      niches: ["Спортивные объекты и арены", "Спортивный маркетинг и спонсорство"],
-      specs: ["Спонсорство и партнёрства", "Коммерциализация объектов", "Развитие бизнеса (BD)"],
-      sports: ["Все виды спорта", "Футбол", "Хоккей с шайбой", "Баскетбол"],
-      loginEmail: "alexey@arena-demo.ru",
-      emailVerified: true,
-      regPhone: "+7 999 000-11-22",
-      phoneFilled: true,
-      contacts: {
-        email: "alexey@arena-demo.ru",
-        phone: "+7 999 000-11-22",
-        telegram: "@a_sokolov",
-        whatsapp: "+7 999 000-11-22",
-        vk: "https://vk.com/asokolov",
-        max: "",
-        site: "https://sokolov-demo.ru"
-      },
+      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "",
+      // Strictly matched to approved DICTS.categoryGroups (26), specGroups (36), sportGroups (72+1)
+      niches: ["Управление и эксплуатация объектов", "Маркетинг, реклама и спонсорство"],
+      specs: ["Спонсорство и фандрайзинг", "Развитие бизнеса и партнёрств", "Консалтинг и стратегия"],
+      sports: ["Все виды спорта", "Футбол", "Хоккей", "Баскетбол"],
+      loginEmail: "alexey@arena-demo.ru", emailVerified: true,
+      regPhone: "+7 999 000-11-22", phoneFilled: true,
+      contacts: { email: "alexey@arena-demo.ru", phone: "+7 999 000-11-22", telegram: "@a_sokolov", whatsapp: "+7 999 000-11-22", vk: "https://vk.com/asokolov", max: "", site: "https://sokolov-demo.ru" },
       visContacts: { email: "PUBLIC", phone: "NONE", telegram: "PUBLIC", whatsapp: "PUBLIC", vk: "PUBLIC", max: "NONE", site: "PUBLIC" },
-      privacy: { messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
-      channels: { telegramBot: true, tgNotify: true, maxSoon: true, emailDigest: true },
-      inCatalog: true,
-      openToOffers: true,
-      isMember: true,
-      isTest: false,
-      blocked: false,
+      privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
+      channels: { telegramBot: true, tgNotify: true, maxSoon: true, emailDigest: true, emailSystem: true },
+      inCatalog: true, openToOffers: true, isMember: true, isVerifiedExpert: true, isTest: false, blocked: false,
       source: "Регистрация по приглашению · Форум РСО 2026",
-      joinedAt: "12.03.2026",
-      lastLogin: "24.12.2026, 13:18",
+      joinedAt: "12.03.2026", lastLogin: "24.12.2026, 13:18",
       tags: ["VIP", "Спикер", "Эксперт / ментор"],
       teamNotes: "Подтвердил опыт на Арена Про. Кандидат в спикеры осенней сессии РСО.",
-      activityCounts: { reviewsWritten: 2, auctionBids: 1, talentLegacy: "Перенесено в Offer" },
+      activityCounts: { reviewsWritten: 2, auctionBids: 1 },
       companies: [
-        { id: 101, name: "Арена Про", orgType: "Спортивный объект", role: "Директор по развитию", city: "Москва", status: "APPROVED" },
-        { id: 102, name: "СпортТех Сенсор", orgType: "IT / SportTech", role: "Советник", city: "Санкт-Петербург", status: "APPROVED" }
+        { id: 101, name: "Арена Про", orgType: "Стадион / арена / объект", role: "Директор по развитию", orgRole: "OWNER", city: "Москва", status: "APPROVED", showPublicly: true, isPrimary: true },
+        { id: 102, name: "СпортТех Сенсор", orgType: "IT-компания / платформа", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
       ],
       reviews: [
-        { author: "Дарья Крылова", org: "Лига Регион", date: "14.11.2026", score: 5, text: "Помог пересобрать спонсорские пакеты за 3 недели — закрыли два новых контракта." },
-        { author: "Игорь Петров", org: "Федерация Юг", date: "02.10.2026", score: 5, text: "Чёткий аудит арены без воды: понятная экономика билетной воронки и загрузка слотов." }
+        { id: "rv-u1", author: "Дарья Крылова", org: "Лига Регион", date: "14.11.2026", score: 5, text: "Помог пересобрать спонсорские пакеты за 3 недели — закрыли два новых контракта." },
+        { id: "rv-u2", author: "Игорь Петров", org: "Федерация Юг", date: "02.10.2026", score: 5, text: "Чёткий аудит арены без воды: понятная экономика билетной воронки и загрузка слотов." }
       ],
-      offers: [
-        {
-          id: "o1", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консалтинг / аудит",
-          title: "Аудит коммерциализации спортивного объекта или лиги",
-          desc: "Комплексный разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев. Включает интервью с командой, аудит прайсов, матрицу партнёрских активаций и защиту стратегии перед руководством.",
-          price: "от 150 000 ₽", workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", deadline: "2027-06-30", mode: "Онлайн и офлайн · РФ и СНГ",
-          kpiText: "+28% выручка",
-          kpis: [["12 лет", "опыт на аренах"], ["+28%", "ср. рост выручки"], ["14 дней", "срок аудита"]],
-          segments: ["Управление и эксплуатация объектов", "Консалтинг и аудит"],
-          specs: ["Спонсорство и фандрайзинг", "Консалтинг и стратегия"],
-          audience: ["Клубы и лиги", "Объекты и фитнес"], restrictions: ["Без ограничений"],
-          media: { photo: "", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
-          status: "APPROVED", createdAt: "10.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o2", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "sponsor_inventory", format: "Интеграция на мероприятии",
-          title: "Партнёрские слоты на форумах «СпортБизнес 2027»",
-          desc: "Брендирование деловой зоны, доступ к ЛПР клубов и арен, нативные кейсы со сцены и упоминания в Telegram-каналах организаторов. Доступны пакеты «Официальный партнёр» и «Партнёр сессии».",
-          price: "от 250 000 ₽", workFormat: "Офлайн", geo: "Москва", deadline: "2027-03-15", mode: "Офлайн · Москва",
-          kpiText: "1 200+ B2B · 45 тыс. TG",
-          kpis: [["1 200+", "участников B2B"], ["45 000", "охват Telegram"], ["4", "города серии"]],
-          segments: ["Маркетинг, реклама и спонсорство", "Мероприятия и соревнования"],
-          specs: ["Организация мероприятий (Event)"],
-          audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Алкоголь", "Табак / вейпы"],
-          media: { photo: "", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
-          status: "APPROVED", createdAt: "12.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o3", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "КСО / спонсорство",
-          title: "Школьная программа «Открытый лёд» — поиск партнёров",
-          desc: "Инициатива для 6 региональных спортшкол: ищем бренды и фонды на форму и мастер-классы с тренерами.",
-          price: "по договорённости / бартер", workFormat: "Офлайн", geo: "Вся Россия", deadline: "2027-05-01", mode: "Офлайн · Вся Россия",
-          kpiText: "320 детей",
-          kpis: [["320", "детей"], ["6", "регионов"]],
-          segments: ["Образование и обучение"], specs: ["Спонсорство и фандрайзинг"],
-          audience: ["Детско-юношеский спорт и школы", "Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
-          media: { photo: "", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
-          status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o4", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "LED / баннеры / поверхности",
-          title: "Годовой спонсорский пакет ледовой арены «Арена Про»",
-          desc: "Размещение бренда на бортах, LED-кубе, билетной системе, в ТВ-трансляциях и совместных B2C-активациях на 48 матчах сезона. Индивидуальная отчётность по охватам после каждого игрового месяца.",
-          price: "от 1 200 000 ₽", workFormat: "Офлайн", geo: "Москва", deadline: "2027-09-01", mode: "Офлайн · Москва",
-          kpiText: "180 тыс. зрителей",
-          kpis: [["180 тыс.", "зрителей/сезон"], ["48", "матчей"], ["12 мес.", "контракт"]],
-          segments: ["Управление и эксплуатация объектов", "Маркетинг, реклама и спонсорство"],
-          specs: ["Развитие бизнеса и партнёрств"],
-          audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Табак / вейпы"],
-          media: { photo: "", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
-          status: "APPROVED", createdAt: "14.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o7", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "service_product", format: "Аренда (площадка / техника)",
-          title: "Аренда конференц-зала и ледовой чаши под форум или турнир",
-          desc: "Трансформация основной площадки до 7 500 мест, 4 конференц-зала, кейтеринг, охрана, медиацентр и парковка на 600 машин.",
-          price: "от 450 000 ₽", workFormat: "Офлайн", geo: "Москва", deadline: "2027-12-31", mode: "Офлайн · Москва",
-          kpiText: "до 7 500 мест",
-          kpis: [["7 500", "вместимость"], ["600", "паркомест"], ["4 зала", "конференц"]],
-          segments: ["Управление и эксплуатация объектов", "Мероприятия и соревнования"],
-          specs: ["Организация мероприятий (Event)"],
-          audience: ["Федерации и ассоциации", "Клубы и лиги", "Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
-          media: { photo: "", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
-          status: "APPROVED", createdAt: "19.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o8", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "service_product", format: "ПО / SaaS",
-          title: "Платформа телеметрии и контроля нагрузки для клубов",
-          desc: "Внедрение носимых датчиков, контроль интенсивности тренировок, предупреждение травм и аналитические отчёты для тренерского штаба.",
-          price: "от 90 000 ₽/мес", workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", deadline: "2027-12-31", mode: "Онлайн и офлайн · РФ и СНГ",
-          kpiText: "Запуск 14 дней",
-          kpis: [["14 дней", "внедрение"], ["-22%", "травматизм"], ["4", "академии"]],
-          segments: ["Спортивные технологии и IT"],
-          specs: ["IT, разработка и продукт", "Спортивная аналитика"],
-          audience: ["Клубы и лиги", "Федерации и ассоциации", "Детско-юношеский спорт и школы"], restrictions: ["Без ограничений"],
-          media: { photo: "", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
-          status: "APPROVED", createdAt: "20.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o9", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "franchise", format: "Региональная / моно-точка",
-          title: "Партнёрское представительство SportTech в регионе",
-          desc: "Эксклюзивные условия на поставку и сопровождение систем телеметрии для спортшкол и клубов вашего региона.",
-          price: "от 800 000 ₽", workFormat: "Онлайн и офлайн", geo: "Вся Россия", deadline: "2027-10-01", mode: "Онлайн и офлайн · Вся Россия",
-          kpiText: "Окупаемость 9 мес.",
-          kpis: [["9 мес.", "окупаемость"], ["15%", "маржа сервиса"]],
-          segments: ["Спортивные технологии и IT", "Инвестиции и ГЧП"],
-          specs: ["Развитие бизнеса и партнёрств"],
-          audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
-          media: { photo: "", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
-          status: "APPROVED", createdAt: "21.12.2026", rejectReason: "", deletedAt: ""
-        },
-        {
-          id: "o6", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг",
-          title: "Закрытый воркшоп по продажам абонементов (архивный)",
-          desc: "Старая программа прошлого сезона — пользователь сам удалил предложение.",
-          price: "от 60 000 ₽", workFormat: "Онлайн", geo: "Вся Россия", deadline: "2026-12-01", mode: "Онлайн",
-          kpiText: "", kpis: [], segments: ["Образование и обучение"], specs: ["Продажи и работа с клиентами"],
-          audience: ["Объекты и фитнес"], restrictions: ["Без ограничений"],
-          status: "DELETED", createdAt: "01.11.2026", rejectReason: "", deletedAt: "18.12.2026"
-        }
-      ],
-      requests: [
-        { id: "r1", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", reqType: "procurement_rfq", title: "Подрядчик на модернизацию LED-бортов (240 пог. м)", desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28.", budget: "до 6 500 000 ₽", deadline: "2027-01-20", workFormat: "Офлайн", geo: "Москва", mode: "Офлайн · Москва", respondentType: "Только представитель компании", responsesCnt: 4, segments: ["Управление и эксплуатация объектов"], specs: ["Закупки и тендеры"], audience: ["Объекты и фитнес"], media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ" }], photos: [] }, status: "APPROVED", createdAt: "21.12.2026", rejectReason: "", deletedAt: "" },
-        { id: "r2", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", reqType: "job_vacancy", title: "Ищу PR-директора / спикера по спонсорству на проект", desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году.", budget: "по договорённости", deadline: "2027-01-15", workFormat: "Онлайн и офлайн", geo: "Москва", mode: "Онлайн и офлайн · Москва", respondentType: "Любой пользователь", responsesCnt: 0, segments: ["Маркетинг, реклама и спонсорство"], specs: ["PR и работа со СМИ"], audience: ["Бизнес / бренды / спонсоры"], media: { files: [], photos: [] }, status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: "" },
-        { id: "r3", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", reqType: "sponsorship_brief", title: "Ищем пилотные клубы для совместного спецпроекта с брендами", desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии.", budget: "софинансирование до 500 000 ₽", deadline: "2027-02-01", workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", mode: "Онлайн и офлайн · РФ и СНГ", respondentType: "Только представитель компании", responsesCnt: 2, segments: ["Спортивные технологии и IT"], specs: ["Спортивная аналитика"], audience: ["Клубы и лиги"], media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ" }], photos: [] }, status: "APPROVED", createdAt: "22.12.2026", rejectReason: "", deletedAt: "" },
-        { id: "r4", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", reqType: "grant_call", title: "Волонтёрский корпус на зимний кубок (закрыт)", desc: "Набор успешно завершён, выбраны 40 координаторов.", budget: "бартер", deadline: "2026-11-01", workFormat: "Офлайн", geo: "Москва", mode: "Офлайн · Москва", respondentType: "Любой пользователь", responsesCnt: 11, segments: ["Мероприятия и соревнования"], specs: ["Организация мероприятий (Event)"], audience: ["Частные лица / болельщики (B2C)"], media: { files: [], photos: [] }, status: "COMPLETED", createdAt: "10.10.2026", rejectReason: "", deletedAt: "" }
-      ],
+      offers: defaultOffers(),
+      requests: defaultRequests(),
       audit: [
-        { ts: "24.12.2026 13:18", actor: "Алексей Соколов", action: "LOGIN", detail: "Вход через email + 2FA-код" },
-        { ts: "23.12.2026 18:04", actor: "Алексей Соколов", action: "OFFER_SUBMIT", detail: "Отправлено на модерацию: «Открытый лёд»" },
-        { ts: "15.12.2026 11:22", actor: "Алексей Соколов", action: "HANDLE_CHANGE", detail: "alexey → a_sokolov (кулдаун 3 дня)" }
+        { ts: "24.12.2026 13:18", actor: "Алексей Соколов", action: "Вход в систему", detail: "Подтверждение по электронной почте" },
+        { ts: "23.12.2026 18:04", actor: "Алексей Соколов", action: "Подача предложения", detail: "Отправлено на проверку: «Открытый лёд»" },
+        { ts: "15.12.2026 11:22", actor: "Алексей Соколов", action: "Смена адреса профиля", detail: "alexey → a_sokolov (следующая смена через 72 ч.)" }
       ]
     },
     demoOtherUsers: [
-      { id: 4083, name: "Дарья Крылова", handle: "d_krylova", city: "Санкт-Петербург", role: "Участник", offers: 2, member: true },
-      { id: 4084, name: "Игорь Петров", handle: "i_petrov", city: "Казань", role: "Участник", offers: 1, member: false },
+      { id: 4083, name: "Дарья Крылова", handle: "d_krylova", city: "Москва", role: "Участник", offers: 0, member: true },
+      { id: 4084, name: "Игорь Петров", handle: "i_petrov", city: "Санкт-Петербург", role: "Участник", offers: 2, member: false },
       { id: 4085, name: "Мария Иванова", handle: "m_ivanova", city: "Сочи", role: "Участник", offers: 0, member: false }
     ],
     demoModQueueOrgs: [
-      { id: "co1", type: "Компания", name: "ООО «АренаСвет»", detail: "Запрос на публикацию в каталоге", status: "PENDING_REVIEW", ts: "24.12.2026" }
+      { id: "co1", type: "Компания", name: "ООО «АренаСвет»", detail: "Заявка на публикацию в каталоге", status: "PENDING_REVIEW", ts: "24.12.2026" }
     ]
   };
+}
+
+function hydrateState(saved) {
+  const base = defaultState();
+  if (!saved || typeof saved !== "object" || !saved.user) return base;
+  const out = { ...base, ...saved };
+  out.schemaVersion = SCHEMA_VERSION;
+  out.user = { ...base.user, ...saved.user };
+  out.user.privacy = { ...base.user.privacy, ...(saved.user.privacy || {}) };
+  out.user.contacts = { ...base.user.contacts, ...(saved.user.contacts || {}) };
+  out.user.visContacts = { ...base.user.visContacts, ...(saved.user.visContacts || {}) };
+  if (!Array.isArray(out.user.offers)) out.user.offers = base.user.offers;
+  if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
+  if (!Array.isArray(out.user.companies)) out.user.companies = base.user.companies;
+  if (!Array.isArray(out.user.reviews)) out.user.reviews = base.user.reviews;
+  if (!Array.isArray(out.user.audit)) out.user.audit = base.user.audit;
+  if (!Array.isArray(out.companies)) out.companies = base.companies;
+  if (!Array.isArray(out.deletedOrgIds)) out.deletedOrgIds = [];
+  if (!Array.isArray(out.otherUsers)) out.otherUsers = base.otherUsers;
+  if (!Array.isArray(out.responses)) out.responses = base.responses;
+  if (!Array.isArray(out.inquiries)) out.inquiries = base.inquiries;
+  if (!Array.isArray(out.notifications)) out.notifications = base.notifications;
+  if (!Array.isArray(out.moderationDecisions)) out.moderationDecisions = [];
+  out.featureFlags = { ...base.featureFlags, ...(saved.featureFlags || {}) };
+  return out;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return hydrateState(JSON.parse(raw));
   } catch (e) {}
   return defaultState();
 }
 
 let S = loadState();
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
-  updateHeaderBadges();
+
+function saveState(opts) {
+  const o = opts || {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw && o.checkVersion) {
+      const disk = JSON.parse(raw);
+      if (disk && typeof disk.version === "number" && disk.version > (S.version || 0)) {
+        return { ok: false, conflict: true, error: "Данные обновлены в другой вкладке. Обновите страницу перед сохранением." };
+      }
+    }
+    S.version = (S.version || 0) + 1;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    if (typeof updateHeaderBadges === "function") updateHeaderBadges();
+    return { ok: true };
+  } catch (e) {
+    const msg = "Не удалось сохранить изменения в браузере (возможно, превышен лимит хранилища).";
+    if (typeof toast === "function") toast(msg);
+    return { ok: false, error: msg };
+  }
 }
+
 function resetDemo() {
   if (!confirm("Сбросить все изменения демо к исходному состоянию?")) return;
-  localStorage.removeItem(STORAGE_KEY);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   S = defaultState();
-  render();
-  toast("Демо сброшено");
+  if (typeof render === "function") render();
+  if (typeof toast === "function") toast("Демо сброшено к исходным данным");
 }
+
 function nowStamp() {
   const d = new Date();
   const p = n => String(n).padStart(2, "0");
-  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
-function logAudit(action, detail, actor = "Админ / прототип") {
+function logAudit(action, detail, actor = "Администратор") {
   S.user.audit.unshift({ ts: nowStamp(), actor, action, detail });
   saveState();
+}
+function pushNotification(title, body, link, kind = "SYSTEM") {
+  if (!Array.isArray(S.notifications)) S.notifications = [];
+  S.notifications.unshift({ id: "nt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), kind, title, body, link, read: false, ts: nowStamp() });
+  saveState();
+}
+function getCompanyById(id) {
+  const cid = Number(id);
+  if (S.deletedOrgIds && S.deletedOrgIds.includes(cid)) return null;
+  const c = (S.companies || []).find(x => Number(x.id) === cid && !x.deleted);
+  return c || null;
+}
+function getUserOrgRolesMap() {
+  const map = {};
+  (S.companies || []).forEach(c => {
+    if (c.deleted || (S.deletedOrgIds || []).includes(c.id)) return;
+    const m = (c.team || []).find(t => Number(t.userId) === Number(S.user.id) && t.active !== false);
+    if (m) map[c.id] = m.role;
+  });
+  return map;
+}
+function getMyCompaniesList() {
+  const roleMap = getUserOrgRolesMap();
+  return (S.companies || []).filter(c => !c.deleted && !(S.deletedOrgIds || []).includes(c.id) && roleMap[c.id]).map(c => ({ ...c, myRole: roleMap[c.id] }));
+}
+function getPersonByHandle(handle) {
+  const h = String(handle || "").trim().toLowerCase();
+  if (h === String(S.user.handle || "").toLowerCase()) return { data: S.user, isMainDemo: true };
+  const other = (S.otherUsers || []).find(u => String(u.handle || "").toLowerCase() === h);
+  if (other) return { data: other, isMainDemo: false };
+  return null;
+}
+function getPersonById(id) {
+  const uid = Number(id);
+  if (uid === Number(S.user.id)) return { data: S.user, isMainDemo: true };
+  const other = (S.otherUsers || []).find(u => Number(u.id) === uid);
+  if (other) return { data: other, isMainDemo: false };
+  return null;
+}
+function recomputeRequestCount(reqId) {
+  const r = (S.user.requests || []).find(x => x.id === reqId);
+  if (!r) return;
+  r.responsesCnt = (S.responses || []).filter(x => x.requestId === reqId && x.status !== "WITHDRAWN").length;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", ev => {
+    if (ev.key === STORAGE_KEY && ev.newValue) {
+      try { S = hydrateState(JSON.parse(ev.newValue)); if (typeof render === "function") render(); } catch (e) {}
+    }
+  });
 }

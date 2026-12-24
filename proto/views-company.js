@@ -1,155 +1,259 @@
-// Full public Company page (/companies/:id) in clean 2/3 + 1/3 layout
-const DEMO_COMPANIES_PUB = {
-  101: {
-    id: 101, name: "Арена Про", legalName: "ООО «Арена Про»", orgType: "Стадион / арена / объект",
-    inn: "7701234567", foundedYear: "2018", age: "Давно в бизнесе (5+ лет)", size: "51–200 сотрудников",
-    country: "Россия", city: "Москва", region: "г. Москва", fnsChecked: true,
-    shortSummary: "Современный многофункциональный ледовый комплекс для матчей, форумов и коммерческих активаций",
-    desc: "Управляем ледовой ареной вместимостью 7 500 зрителей: принимаем матчи профессиональных и любительских лиг, отраслевые форумы, концерты и B2B-мероприятия. Помогаем брендам запускать спонсорские интеграции под ключ.",
-    niches: ["Управление и эксплуатация объектов", "Маркетинг, реклама и спонсорство"],
-    specs: ["Спонсорство и фандрайзинг", "Развитие бизнеса и партнёрств"],
-    sports: ["Хоккей", "Фигурное катание", "Все виды спорта"],
-    phones: [{ label: "Приёмная", val: "+7 495 111-22-33" }, { label: "Спонсорство", val: "+7 495 111-22-44" }],
-    pubEmail: "info@arena-pro.demo", site: "https://arena-pro.demo",
-    addresses: [{ label: "Главная арена", val: "Москва, ул. Спортивная, д. 1" }, { label: "Офис продаж", val: "Москва, Пресненская наб., д. 8" }],
-    socials: [["Telegram", "t.me/arenapro"], ["ВКонтакте", "vk.com/arenapro"], ["VK Видео", "vkvideo.ru/@arenapro"], ["Rutube", "rutube.ru/arenapro"]],
-    cases: [
-      { title: "Годовое спонсорское партнёрство с банком", client: "ПАО «СпортБанк»", year: "2026", desc: "Полный пакет на бортах, LED-кубе и в билетной системе на 48 матчах сезона.", result: "+34% к спонсорской выручке" },
-      { title: "Зимний бизнес-форум на ледовой площадке", client: "Лига Регион", year: "2026", desc: "Трансформация арены в деловую площадку на 1 200 участников за 18 часов.", result: "1 200+ гостей · 96% NPS" }
-    ],
-    presentations: [{ name: "Презентация_АренаПро_2027.pdf", size: "4.2 МБ" }, { name: "Медиакит_борта_LED.pptx", size: "8.7 МБ" }],
-    videos: [{ title: "Обзор ледовой арены и VIP-лож", url: "https://rutube.ru/video/demo-company" }, { title: "Кейс трансформации под форум", url: "https://vkvideo.ru/video-demo" }],
-    events: [
-      { day: "18", mon: "мар", year: "2027", title: "Отраслевой форум «СпортБизнес 2027»", city: "Москва", role: "Площадка и партнёр" },
-      { day: "05", mon: "апр", year: "2027", title: "Финал корпоративного кубка по хоккею", city: "Москва", role: "Организатор" }
-    ],
-    team: [
-      { name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Директор по развитию", role: "Владелец" },
-      { name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Руководитель спонсорства", role: "Администратор" }
-    ]
-  },
-  102: {
-    id: 102, name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", orgType: "IT-компания / платформа",
-    inn: "7804567890", foundedYear: "2021", age: "Молодая компания (3–5 лет)", size: "11–50 сотрудников",
-    country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", fnsChecked: true,
-    shortSummary: "Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий",
-    desc: "Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды.",
-    niches: ["Спортивные технологии и IT"], specs: ["IT, разработка и продукт", "Спортивная аналитика"], sports: ["Футбол", "Хоккей", "Баскетбол"],
-    phones: [{ label: "Продажи", val: "+7 812 333-44-55" }], pubEmail: "hello@sporttech.demo", site: "https://sporttech.demo",
-    addresses: [{ label: "Офис R&D", val: "Санкт-Петербург, Лиговский пр., д. 50" }],
-    socials: [["Telegram", "t.me/sporttech_sensor"], ["Rutube", "rutube.ru/sporttech"]],
-    cases: [{ title: "Внедрение в 4 хоккейных академиях", client: "Академия Северо-Запад", year: "2026", desc: "Подключили 140 спортсменов и тренеров к дашборду нагрузки.", result: "-22% мышечных травм" }],
-    presentations: [{ name: "Техспецификация_SaaS.pdf", size: "1.9 МБ" }],
-    videos: [{ title: "Демо платформы за 3 минуты", url: "https://rutube.ru/video/demo-saas" }],
-    events: [{ day: "24", mon: "мая", year: "2027", title: "Демо-день SportTech Lab", city: "Санкт-Петербург", role: "Организатор" }],
-    team: [{ name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Советник", role: "Администратор" }]
+// Redesigned public Company page (/companies/:idOrSlug) grounded in RSO-09 and live b2b.rusport.org
+function findCompanyPub(idOrSlug) {
+  const key = String(idOrSlug || "").trim().toLowerCase();
+  const list = S.companies || [];
+  const c = list.find(x => String(x.id) === key || String(x.slug || "").toLowerCase() === key);
+  if (!c || c.deleted || (S.deletedOrgIds || []).includes(c.id)) return null;
+  if (c.suspended && S.pvRole !== "OWNER" && S.pvRole !== "ADMIN_MOD" && S.pvRole !== "SUPERADMIN") return null;
+  return c;
+}
+function scrollToSec(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function openCompanyCompareModal(baseId) {
+  const list = (S.companies || []).filter(c => !c.deleted && !(S.deletedOrgIds || []).includes(c.id));
+  if (list.length < 2) return toast("Для сравнения нужно минимум две доступные компании.");
+  const rows = [
+    ["Тип организации", c => c.orgType],
+    ["Город / география", c => `${c.city || "—"} · ${c.geoScope || "Не указана"}`],
+    ["Год основания", c => c.foundedYear ? `${c.foundedYear} г.` : "—"],
+    ["Размер команды", c => c.size || "—"],
+    ["Проверка ФНС", c => c.fnsChecked ? `Подтверждена (${c.fnsCheckedAt || "дата уточняется"})` : "Не проверялась"],
+    ["Опубликовано предложений", c => String((S.user.offers || []).filter(o => o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(c.id) && o.status === "APPROVED").length)],
+    ["Открытых запросов", c => String((S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(c.id) && r.status === "APPROVED").length)],
+    ["Кейсов в портфолио", c => String((c.cases || []).length)],
+    ["Отзывы", c => (c.reviews || []).length ? `${(c.reviews.reduce((s, r) => s + r.score, 0) / c.reviews.length).toFixed(1)} (${c.reviews.length})` : "Пока нет"]
+  ];
+  openM("Сравнение компаний", `<div class="stack-sm">
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Параметр</th>${list.map(c => `<th>${c.id === baseId ? "★ " : ""}${esc(c.name)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(([lbl, fn]) => `<tr><td class="muted">${lbl}</td>${list.map(c => `<td>${esc(fn(c))}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    <div class="row"><span class="small">Сравнение строится только по публичным подтверждённым сведениям.</span><button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button></div>
+  </div>`);
+}
+function openCompanyEventModal(orgId, evId) {
+  const o = getCompanyById(orgId); if (!o) return;
+  const e = (o.events || []).find(x => String(x.id) === String(evId)); if (!e) return;
+  openM(e.title, `<div class="stack-sm">
+    <div class="flex"><span class="badge b-navy">${esc(e.date || `${e.day} ${e.mon} ${e.year}`)}</span><span class="badge">${esc(e.city)}</span><span class="badge b-ok">${esc(e.role)}</span></div>
+    <p style="margin:0;line-height:1.55">${esc(e.desc || "Подробная программа уточняется у организатора.")}</p>
+    <div class="row">
+      ${e.url ? `<a class="btn btn-primary btn-sm" href="${esc(RSO_RULES.safeHref(e.url))}" target="_blank" rel="noopener">Страница события ↗</a>` : `<span></span>`}
+      <button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button>
+    </div>
+  </div>`);
+}
+function openReportIssueModal(entityLabel, entityUrl) {
+  openM("Сообщить об ошибке или неточности", `<div class="stack-sm">
+    <div class="card-soft"><b>${esc(entityLabel)}</b><div class="small">${esc(entityUrl)}</div></div>
+    <div class="field"><label>Что нужно уточнить или исправить *</label><textarea id="rep-msg" placeholder="Опишите неточность в реквизитах, контактах или описании…"></textarea></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('rep-msg').value.trim();if(!m)return toast('Опишите проблему');logAudit('Жалоба на данные','${esc(entityLabel)}: '+m,'Участник');closeM();toast('Сообщение передано модераторам (в демо сохранено в журнале)')">Отправить</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
+function openWriteCompanyInquiry(orgId) {
+  const o = getCompanyById(orgId); if (!o) return;
+  if (S.pvRole === "GUEST") {
+    return openM("Написать компании", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить обращение в компанию «${esc(o.name)}», войдите в аккаунт.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openWriteCompanyInquiry(${orgId})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
   }
-};
+  openM(`Обращение в компанию «${o.name}»`, `<div class="stack-sm">
+    <div class="card-soft">
+      <div class="small">От кого: <b>${esc(fullName(S.user))}</b></div>
+      <div class="small">Кому: <b>${esc(o.name)}</b> (уполномоченный представитель организации)</div>
+    </div>
+    <div class="field"><label>Тема и задача *</label><textarea id="ci-msg" placeholder="Опишите задачу, желаемые сроки и способ обратной связи…"></textarea></div>
+    <div class="small">Обращение сохраняется в переписке компании и не публикуется в общем каталоге запросов.</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('ci-msg').value.trim();if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'COMPANY',targetId:${o.id},targetTitle:'${esc(o.name)}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'ORG',toOrgId:${o.id},toName:'${esc(o.name)}',message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое обращение в «${esc(o.name)}»',m.slice(0,90),'#/companies/${o.id}','INQUIRY');saveState();closeM();toast('Сообщение отправлено в кабинет компании')">Отправить сообщение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
+function openCompanyReviewModal(orgId) {
+  const o = getCompanyById(orgId); if (!o) return;
+  if (S.pvRole === "GUEST") return openM("Оставить отзыв", `<div class="notice notice-warn">Войдите в аккаунт, чтобы оставить отзыв о компании.</div>`);
+  openM(`Отзыв о компании «${o.name}»`, `<div class="stack-sm">
+    <div class="field"><label>Оценка</label><select id="crv-score"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — есть замечания</option><option value="1">1 — не рекомендую</option></select></div>
+    <div class="field"><label>Ваш опыт работы *</label><textarea id="crv-text" placeholder="Коротко расскажите о проекте, сроках и результате…"></textarea></div>
+    <div class="small">Отзыв отражает личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const t=$('crv-text').value.trim();if(t.length<10)return toast('Напишите хотя бы 10 символов');if(!Array.isArray(S.companies.find(c=>c.id===${o.id}).reviews))S.companies.find(c=>c.id===${o.id}).reviews=[];S.companies.find(c=>c.id===${o.id}).reviews.unshift({id:'rv-'+Date.now(),author:'${esc(fullName(S.user))}',org:'',date:'24.12.2026',score:Number($('crv-score').value),text:t});saveState();closeM();render();toast('Отзыв опубликован')">Опубликовать отзыв</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
 
 function renderCompanyPage(idRaw) {
-  const cid = Number(idRaw) || 101;
-  const o = DEMO_COMPANIES_PUB[cid] || DEMO_COMPANIES_PUB[101];
-  const orgOffers = S.user.offers.filter(x => x.ownerType === "ORG" && x.status === "APPROVED" && (x.ownerOrgId === o.id || x.ownerOrgName === o.name));
-  const orgReqs = (Array.isArray(S.user.requests) ? S.user.requests : []).filter(r => r.ownerType === "ORG" && r.status === "APPROVED" && (r.ownerOrgId === o.id || r.ownerOrgName === o.name));
+  const o = findCompanyPub(idRaw);
+  if (!o) return `<div class="card stack-sm"><h2>Компания недоступна</h2><div class="small">Страница была удалена, приостановлена или адрес указан неверно.</div><div><a class="btn btn-primary btn-sm" href="#/offers">Перейти в каталог предложений</a></div></div>`;
+  document.title = `${o.name} — компания · РСО`;
+
+  const roleMap = getUserOrgRolesMap();
+  const canManage = !!roleMap[o.id];
+  const orgOffers = (S.user.offers || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.id) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended);
+  const orgReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED"));
+  const pubTeam = (o.team || []).filter(t => t.active !== false && t.showPublicly !== false);
+  const reviews = Array.isArray(o.reviews) ? o.reviews : [];
+  const avgScore = reviews.length ? (reviews.reduce((s, r) => s + r.score, 0) / reviews.length).toFixed(1) : null;
+  const recipient = pubTeam.find(t => t.role === "OWNER") || pubTeam[0] || null;
+  const allDemos = (S.companies || []).filter(c => !c.deleted && !(S.deletedOrgIds || []).includes(c.id));
+
+  const anchors = [
+    ["sec-co-about", "О компании", ""],
+    orgOffers.length ? ["sec-co-offers", `Предложения (${orgOffers.length})`, ""] : null,
+    orgReqs.length ? ["sec-co-reqs", `Запросы (${orgReqs.length})`, ""] : null,
+    (o.cases || []).length ? ["sec-co-cases", `Кейсы (${o.cases.length})`, ""] : null,
+    ((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? ["sec-co-media", "Документы и медиа", ""] : null,
+    ["sec-co-reviews", reviews.length ? `Отзывы (${reviews.length})` : "Отзывы", ""],
+    (o.events || []).length ? ["sec-co-events", `Мероприятия (${o.events.length})`, ""] : null,
+    (o.news || []).length ? ["sec-co-news", `Новости (${o.news.length})`, ""] : null,
+    ["sec-co-legal", "Об организации", ""]
+  ].filter(Boolean);
 
   return `<div class="stack">
     <div class="row">
-      <div class="small"><code>b2b.rusport.org/companies/${o.id}</code> · публичная страница компании</div>
+      <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/companies/${esc(o.slug || o.id)}</code></div>
       <div class="flex">
-        <div class="chips">${Object.values(DEMO_COMPANIES_PUB).map(c=>`<button class="chip chip-btn ${c.id===o.id?"active":""}" onclick="go('#/companies/${c.id}')">${esc(c.name)}</button>`).join("")}</div>
-        <button class="btn btn-sm" onclick="location.href='lk/index.html?tab=companies'">Править в ЛК</button>
+        <div class="chips">${allDemos.map(c => `<a class="chip chip-btn ${c.id===o.id?"active":""}" href="#/companies/${c.id}">${esc(c.name)}</a>`).join("")}</div>
+        <button type="button" class="btn btn-sm" onclick="openCompanyCompareModal(${o.id})">Сравнить</button>
+        ${canManage ? `<a class="btn btn-sm" href="lk/index.html?tab=company-${o.id}">Управлять компанией</a>` : ""}
       </div>
     </div>
 
     <section class="p-hero">
       <div class="p-hero-top">
-        <div class="flex" style="align-items:center;gap:16px">
+        <div class="flex" style="align-items:center;gap:16px;min-width:0">
           <div class="p-avatar" style="background:rgba(255,255,255,.16)">${esc(o.name.slice(0,2).toUpperCase())}</div>
-          <div style="display:grid;gap:5px">
-            <div class="flex"><h1>${esc(o.name)}</h1><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">${esc(o.orgType)}</span>${o.fnsChecked?`<span class="badge" style="background:#a7f3d0;color:#065f46">ФНС ✓</span>`:""}</div>
+          <div style="display:grid;gap:5px;min-width:0">
+            <div class="flex">
+              <h1>${esc(o.name)}</h1>
+              <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">${esc(o.orgType)}</span>
+              ${o.fnsChecked ? `<span class="badge" style="background:#a7f3d0;color:#065f46" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквизиты проверены ✓</span>` : ""}
+              ${o.rsoMember ? `<span class="badge" style="background:#fde68a;color:#78350f">Член РСО</span>` : ""}
+            </div>
             <div class="p-sub">${esc(o.shortSummary)}</div>
-            <div class="p-sub" style="font-size:12.5px">${geoInlineHtml(o.country, o.city, o.region, {sm:true})} · ${esc(o.legalName)}</div>
+            <div class="p-sub" style="font-size:12.5px">${geoInlineHtml(o.country, o.city, o.region, {sm:true})} · География работы: <b>${esc(o.geoScope || "Не указана")}</b></div>
           </div>
         </div>
-        <div class="flex"><button class="btn btn-red" onclick="toast('Открыт диалог с представителем компании')">Связаться</button></div>
+        <div class="flex">
+          <button type="button" class="btn btn-red" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
+        </div>
       </div>
     </section>
 
+    <div class="tabs" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 8px">
+      ${anchors.map(([id, lbl]) => `<button type="button" class="tab" onclick="scrollToSec('${id}')">${lbl}</button>`).join("")}
+    </div>
+
     <div class="grid-thirds">
       <div class="col-2 stack">
-        <section class="card stack-sm">
-          <div class="row"><h2>Предложения компании (${orgOffers.length})</h2><a class="btn btn-sm" href="#/offers">Все предложения ↗</a></div>
-          ${orgOffers.length ? `<div class="case-grid">${orgOffers.map(x => {
-            const km = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) || { lbl: x.kind, grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
-            return `<article class="cat-card cat-card-link" onclick="go('#/offers/${esc(x.id)}')">
-              <div class="cat-cover" style="height:108px;background:${km.grad}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8">${km.svg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.lbl)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
-              <div class="cat-body"><div class="cat-title">${esc(x.title)}</div><div class="cat-desc">${esc(x.desc)}</div></div>
-              <div class="cat-foot"><span class="small">${esc(x.format)}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openOfferInquiryModal('${esc(x.id)}')">Запросить КП</button></div>
-            </article>`;
-          }).join("")}</div>` : `<div class="small">Опубликованных предложений пока нет.</div>`}
+        <section id="sec-co-about" class="card stack-sm">
+          <h2>Чем занимается компания</h2>
+          <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
+          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${(o.niches||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>
+          <div class="fact-row"><span class="muted">Компетенции</span><div class="chips" style="justify-content:flex-end">${(o.specs||[]).map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
+          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${(o.sports||[]).map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>
         </section>
 
-        <section class="card stack-sm">
-          <div class="row"><h2>Запросы и тендеры (${orgReqs.length})</h2><a class="btn btn-sm" href="#/requests">Все запросы ↗</a></div>
-          ${orgReqs.length ? orgReqs.map(r => {
-            const rm = (typeof CAT_REQ_META !== "undefined" && CAT_REQ_META[r.reqType]) || { lbl: "Закупка", badge: "b-navy", color: "#12367c", grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
-            return `<article class="req-item cat-card-link" style="border-left-color:${rm.color};box-shadow:none" onclick="go('#/requests/${esc(r.id)}')">
-              <div class="req-cover" style="width:86px;height:66px;flex:0 0 86px;background:${rm.grad}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${rm.svg}</svg></div>
-              <div style="flex:1;min-width:0;display:grid;gap:4px">
-                <div class="row"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><b class="offer-price num">${esc(r.budget)}</b></div>
-                <div style="font-weight:700">${esc(r.title)}</div>
-                <div class="row"><span class="small">Откликов: ${r.responsesCnt||0} · ${esc(r.deadline||"")}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();go('#/requests/${esc(r.id)}')">Открыть →</button></div>
-              </div>
-            </article>`;
-          }).join("") : `<div class="small">Активных запросов сейчас нет.</div>`}
-        </section>
-
-        <section class="card stack-sm">
-          <h2>О компании и деятельность</h2>
-          <p style="margin:0;font-size:14px;color:#1e293b;line-height:1.55">${esc(o.desc)}</p>
-          <div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
-          <div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>
-        </section>
-
-        <section class="card stack-sm">
-          <h2>Медиа и документы</h2>
-          <div class="gallery-grid">
-            ${["Ледовая чаша и трибуны", "VIP-ложа и медиазона", "Конференц-зал форума"].map((lbl,i)=>`<div class="gallery-tile" style="background:linear-gradient(135deg,${["#12367c","#1e3a8a","#0f766e"][i]},${["#3b82f6","#6366f1","#34d399"][i]});color:#fff;display:flex;align-items:end;padding:9px 11px;font-size:12px;font-weight:700">${lbl}</div>`).join("")}
+        ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="card stack-sm">
+          <div class="row">
+            <h2>Предложения компании (${orgOffers.length})</h2>
+            <div class="flex">
+              <button type="button" class="btn btn-sm" onclick="S.catOfferOrgId=${o.id};S.catOfferOwner='ORG';go('#/offers')">Все предложения компании</button>
+              <a class="btn btn-sm" href="#/offers" onclick="S.catOfferOrgId=null;S.catOfferOwner='ALL'">Весь рынок ↗</a>
+            </div>
           </div>
-          ${o.presentations.map(p=>{const ext=(p.name.split(".").pop()||"DOC").toUpperCase();return `<div class="file-row"><div class="flex"><span class="badge b-info">${esc(ext)}</span><b>${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div><button class="btn btn-sm" onclick="toast('Скачивание презентации (демо)')">Скачать</button></div>`;}).join("")}
-          ${o.videos.map(v=>`<div class="file-row"><div class="flex">${socBrandSvg(v.url)}<b>${esc(v.title)}</b></div><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">Смотреть ↗</a></div>`).join("")}
+          ${orgOffers.length ? `<div class="case-grid">${orgOffers.map(x => {
+            const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+            const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
+            return `<article class="cat-card">
+              <a href="#/offers/${esc(x.id)}" style="color:inherit;display:contents">
+                <div class="cat-cover" style="height:108px;background:${km.grad}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8">${csvg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.short)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
+                <div class="cat-body"><div class="cat-title">${esc(x.title)}</div><div class="cat-desc">${esc(x.desc)}</div>${x.kpiText?`<div><span class="badge b-ok">${esc(x.kpiText)}</span></div>`:""}</div>
+              </a>
+              <div class="cat-foot"><span class="small">${esc(x.geo||"Не указана")}${x.deadline?` · ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>
+            </article>`;
+          }).join("")}</div>` : `<div class="notice">Опубликованных предложений пока нет. ${canManage?`<a href="lk/index.html?tab=offers"><b>Добавить первое предложение →</b></a>`:""}</div>`}
+        </section>` : ""}
+
+        ${orgReqs.length ? `<section id="sec-co-reqs" class="card stack-sm">
+          <div class="row"><h2>Открытые запросы и задачи (${orgReqs.length})</h2><a class="btn btn-sm" href="#/requests">Все запросы рынка ↗</a></div>
+          ${orgReqs.map(r => {
+            const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+            return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)">
+              <div style="flex:1;min-width:0;display:grid;gap:4px">
+                <div class="row"><div class="flex"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
+                <div style="font-weight:700;font-size:15px">${esc(r.title)}</div>
+                <div class="row"><span class="small">Допуск: ${esc(r.respondentType)} · Приём ${esc(RSO_RULES.fmtDeadline(r.deadline))} · Откликов: ${r.responsesCnt||0}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+              </div>
+            </a>`;
+          }).join("")}
+        </section>` : ""}
+
+        ${(o.cases || []).length ? `<section id="sec-co-cases" class="card stack-sm">
+          <h2>Кейсы и результаты</h2>
+          <div class="case-grid">${o.cases.map(c => `<div class="case-card"><div class="row" style="align-items:flex-start"><b style="font-size:14px;flex:1;min-width:0">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155">${esc(c.desc)}</div><span class="case-res">${esc(c.result)}</span></div>`).join("")}</div>
+        </section>` : ""}
+
+        ${((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? `<section id="sec-co-media" class="card stack-sm">
+          <h2>Документы и медиа</h2>
+          ${(o.gallery || []).length ? `<div class="gallery-grid">${o.gallery.map(g => `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>` : ""}
+          ${(o.presentations || []).map(p => `<div class="file-row"><div class="flex" style="min-width:0"><span class="badge b-info">${esc(RSO_RULES.fileExtBadge(p.name))}</span><b style="word-break:break-word">${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div><button type="button" class="btn btn-sm" onclick="toast('Демо-режим: на стенде файл выдаётся по защищённой временной ссылке')">Скачать</button></div>`).join("")}
+          ${(o.videos || []).map(v => `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(v.url)}<b style="word-break:break-word">${esc(v.title)}</b></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(v.url))}" target="_blank" rel="noopener">Смотреть ↗</a></div>`).join("")}
+        </section>` : ""}
+
+        <section id="sec-co-reviews" class="card stack-sm">
+          <div class="row">
+            <h2>${avgScore ? `Отзывы и репутация · ★ ${avgScore}` : "Отзывы"}</h2>
+            <button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">Оставить отзыв</button>
+          </div>
+          ${reviews.length ? `<div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>` : `<div class="notice">Отзывов пока нет. Если вы работали с компанией — поделитесь опытом.</div>`}
         </section>
 
-        <section class="card stack-sm">
-          <h2>Портфолио</h2>
-          <div class="case-grid">${o.cases.map(c=>`<div class="case-card"><div class="row" style="align-items:flex-start"><b style="font-size:14px">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155">${esc(c.desc)}</div><span class="case-res">${esc(c.result)}</span></div>`).join("")}</div>
-        </section>
-
-        <section class="card stack-sm">
+        ${(o.events || []).length ? `<section id="sec-co-events" class="card stack-sm">
           <h2>Мероприятия (${o.events.length})</h2>
-          ${o.events.map(e=>`<div class="ev-card"><div class="ev-date">${esc(e.day)}<span>${esc(e.mon)}</span></div><div style="flex:1"><b>${esc(e.title)}</b><div class="small">${esc(e.city)} · ${esc(e.year)} · ${esc(e.role)}</div></div><span class="badge b-ok">Участие</span></div>`).join("")}
+          ${o.events.map(e => `<div class="ev-card" style="cursor:pointer" onclick="openCompanyEventModal(${o.id},'${esc(e.id)}')"><div class="ev-date">${esc(e.day)}<span>${esc(e.mon)}</span></div><div style="flex:1;min-width:0"><b>${esc(e.title)}</b><div class="small">${esc(e.city)} · ${esc(e.year)} · ${esc(e.role)}</div></div><span class="btn btn-sm">Подробнее</span></div>`).join("")}
+        </section>` : ""}
+
+        ${(o.news || []).length ? `<section id="sec-co-news" class="card stack-sm">
+          <h2>Новости компании (${o.news.length})</h2>
+          ${o.news.map(n => `<article class="card-soft stack-sm" style="gap:4px"><div class="row"><b>${esc(n.title)}</b><span class="small">${esc(n.date)}</span></div><div style="font-size:13.2px;color:#334155">${esc(n.text)}</div></article>`).join("")}
+        </section>` : ""}
+
+        <section id="sec-co-legal" class="card stack-sm">
+          <h2>Об организации</h2>
+          <div class="grid-2">
+            <div>
+              <div class="fact-row"><span class="muted">Юридическое название</span><b>${esc(o.legalName)}</b></div>
+              <div class="fact-row"><span class="muted">ИНН</span><b class="num">${esc(o.inn)}</b></div>
+              <div class="fact-row"><span class="muted">КПП / ОГРН</span><span class="num">${esc(o.kpp||"—")} / ${esc(o.ogrn||"—")}</span></div>
+            </div>
+            <div>
+              <div class="fact-row"><span class="muted">Основной ОКВЭД</span><span>${esc(o.okved||"—")}</span></div>
+              <div class="fact-row"><span class="muted">Юридический адрес</span><span style="text-align:right">${esc(o.legalAddr||"—")}</span></div>
+              <div class="fact-row"><span class="muted">Проверка данных ФНС</span><span>${o.fnsChecked ? `Подтверждена ${esc(o.fnsCheckedAt||"")}` : "Не проводилась"}</span></div>
+            </div>
+          </div>
+          <div class="small">Банковские реквизиты и служебный адрес уведомлений скрыты из публичного доступа.</div>
         </section>
       </div>
 
       <aside class="col-1 stack">
-        <section class="card stack-sm">
-          <h3>Контакты</h3>
-          ${o.phones.map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><b>${esc(p.val)}</b></div>`).join("")}
-          <div class="fact-row"><span class="muted">Email</span><b>${esc(o.pubEmail)}</b></div>
-          <div class="fact-row"><span class="muted">Сайт</span><b>${esc(o.site)}</b></div>
-          ${o.addresses.map(a=>`<div class="fact-row" style="flex-direction:column;gap:2px"><span class="muted">${esc(a.label)}</span><span>${esc(a.val)}</span></div>`).join("")}
-          <div class="chips" style="padding-top:4px">${o.socials.map(([l,u])=>`<span class="soc-pill">${socBrandSvg(l)}<span>${esc(l)}</span></span>`).join("")}</div>
+        <section class="card stack-sm" style="position:sticky;top:64px">
+          <h3>Связаться с компанией</h3>
+          ${recipient ? `<div class="card-soft"><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div>` : ""}
+          <button type="button" class="btn btn-red" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
+          <div style="border-top:1px solid var(--line);padding-top:8px">
+            ${(o.phones||[]).map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><a href="tel:${esc(p.val.replace(/[^+\d]/g,''))}"><b>${esc(p.val)}</b></a></div>`).join("")}
+            ${o.pubEmail?`<div class="fact-row"><span class="muted">Почта</span><a href="mailto:${esc(o.pubEmail)}"><b>${esc(o.pubEmail)}</b></a></div>`:""}
+            ${o.site?`<div class="fact-row"><span class="muted">Сайт</span><a href="${esc(RSO_RULES.safeHref(o.site))}" target="_blank" rel="noopener"><b>${esc(o.site.replace(/^https?:\/\//,""))} ↗</b></a></div>`:""}
+            ${(o.addresses||[]).map(a=>`<div class="fact-row" style="flex-direction:column;gap:2px"><span class="muted">${esc(a.label)}</span><span>${esc(a.val)}</span></div>`).join("")}
+          </div>
+          ${(o.socials||[]).length ? `<div class="chips">${o.socials.map(s=>`<a class="soc-pill" href="${esc(RSO_RULES.socialHref(s.platform, s.url))}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${socBrandSvg(s.platform)}<span>${esc(s.label)}</span></a>`).join("")}</div>` : ""}
+          <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Компания «${esc(o.name)}»','rusport.org/companies/${esc(o.slug||o.id)}')">Сообщить об ошибке</button>
         </section>
 
-        <section class="card stack-sm">
-          <h3>Команда (${o.team.length})</h3>
-          ${o.team.map(t=>`<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="badge">${esc(t.role)}</span></a>`).join("")}
-        </section>
+        ${pubTeam.length ? `<section class="card stack-sm">
+          <h3>Команда (${pubTeam.length})</h3>
+          ${pubTeam.map(t => t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="badge">${esc(RSO_RULES.ROLE_LABELS[t.role]||t.role)}</span></a>` : `<div class="comp-mini"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="badge">${esc(RSO_RULES.ROLE_LABELS[t.role]||t.role)}</span></div>`).join("")}
+        </section>` : ""}
 
         <section class="card stack-sm">
           <h3>Короткие факты</h3>
-          <div class="fact-row"><span class="muted">ИНН</span><b class="num">${esc(o.inn)}</b></div>
           <div class="fact-row"><span class="muted">Основана</span><span>${esc(o.foundedYear)} г.</span></div>
           <div class="fact-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
           <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
@@ -159,4 +263,5 @@ function renderCompanyPage(idRaw) {
   </div>`;
 }
 
+const DEMO_COMPANIES_PUB = new Proxy({}, { get: (_, prop) => getCompanyById(prop), ownKeys: () => (S.companies||[]).map(c=>String(c.id)), getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 function renderCompanyPlaceholder() { return renderCompanyPage(101); }

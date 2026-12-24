@@ -18,13 +18,13 @@
     try {
       const raw = localStorage.getItem(C.KEY);
       const arr = raw ? JSON.parse(raw).user.offers : C.DEFAULT_OFFERS;
-      return (arr || []).filter(x => x.ownerType === "ORG" && x.status !== "DELETED" && (x.ownerOrgId === o.id || x.ownerOrgName === orgKey(o)));
+      return (arr || []).filter(x => x.ownerType === "ORG" && x.status !== "DELETED" && (x.ownerOrgId === o.id));
     } catch (e) { return []; }
   }
 
   window.renderOrgCardPage = function () {
     const o = ensureOrgExtras(S.orgs.find(x => x.id === S.activeOrgId) || S.orgs[0]);
-    const canEdit = !!o.role;
+    const canEdit = ["OWNER","ADMIN"].includes(o.role);
     const valid = ["main", "dicts", "media", "contacts", "offers", "portfolio", "team", "events", "req"];
     if (!valid.includes(S.orgTab)) S.orgTab = "main";
     const orgOffers = getOrgOffers(o);
@@ -43,10 +43,10 @@
     if (S.orgTab === "dicts") body = orgTabDicts(o, canEdit);
     else if (S.orgTab === "media") body = orgTabMedia(o, canEdit);
     else if (S.orgTab === "contacts") body = orgTabContacts(o, canEdit);
-    else if (S.orgTab === "offers") body = orgTabOffers(o, orgOffers, canEdit);
-    else if (S.orgTab === "portfolio") body = orgTabPortfolio(o, canEdit);
+    else if (S.orgTab === "offers") body = orgTabOffers(o, orgOffers, !!o.role);
+    else if (S.orgTab === "portfolio") body = orgTabPortfolio(o, !!o.role);
     else if (S.orgTab === "team") body = orgTabTeam(o);
-    else if (S.orgTab === "events") body = orgTabEvents(o, canEdit);
+    else if (S.orgTab === "events") body = orgTabEvents(o, !!o.role);
     else if (S.orgTab === "req") body = renderOrgReq(o);
     else body = orgTabMain(o, canEdit);
 
@@ -294,7 +294,7 @@
     const others = team.filter(t => t.role !== "OWNER");
     return `<div class="card stack-sm">
       <div class="row">
-        <div><h2 style="margin:0">Команда (${team.length})</h2><div class="small">У компании всегда <b>ровно один владелец</b>. Клик по имени открывает страницу человека.</div></div>
+        <div><h2 style="margin:0">Команда (${team.length})</h2><div class="small">У компании всегда <b>ровно один владелец</b>. Администратор может управлять только ролью «Менеджер».</div></div>
         <div class="flex" style="gap:6px">
           ${isOwner && others.length ? `<button type="button" class="btn btn-sm" onclick="openTransferOwnerModal(${o.id})">Передать права владельца</button>` : ""}
           ${canTeam ? `<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить</button>` : ""}
@@ -302,12 +302,12 @@
       </div>
       <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:190px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
         ${team.map((t,i)=>`<tr>
-          <td><a href="../#/people/${esc(t.handle||"a_sokolov")}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a></td>
+          <td>${t.handle ? `<a href="../#/people/${esc(t.handle)}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a>` : `<b>${esc(t.name)}</b>`}</td>
           <td>${esc(t.jobTitle||"—")}</td>
           <td>${t.role==="OWNER"
             ? `<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Владелец</span>`
-            : (canTeam ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Сотрудник</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
-          ${canTeam ? `<td style="text-align:right">${t.role!=="OWNER"?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
+            : (isOwner ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Менеджер</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
+          ${canTeam ? `<td style="text-align:right">${((isOwner && t.role!=="OWNER") || (o.role==="ADMIN" && t.role==="MANAGER"))?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
         </tr>`).join("")}
       </tbody></table></div>
       <div class="small">Инвариант: нельзя назначить второго владельца напрямую. Чтобы сменить владельца, нажмите «Передать права владельца» — прежний владелец станет Администратором.</div>
@@ -325,12 +325,29 @@
   };
   window.confirmTransferOwner = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    if (o.role !== "OWNER") return;
     const idx = Number($("tr-owner").value);
     const target = o.team[idx]; if (!target) return;
     o.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
     target.role = "OWNER";
     o.role = (target.handle && target.handle === S.user.handle) ? "OWNER" : "ADMIN";
-    closeModal(); render(); toast(`Владелец изменён: ${target.name} (вы теперь Администратор)`);
+    try {
+      const raw = localStorage.getItem(C.KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        const dc = (data.companies || []).find(c => Number(c.id) === Number(orgId));
+        if (dc && Array.isArray(dc.team)) {
+          dc.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
+          const dt = dc.team.find(t => t.name === target.name);
+          if (dt) dt.role = "OWNER";
+        }
+        const uc = (data.user && data.user.companies || []).find(c => Number(c.id) === Number(orgId));
+        if (uc) uc.orgRole = o.role;
+        data.version = (data.version || 0) + 1;
+        localStorage.setItem(C.KEY, JSON.stringify(data));
+      }
+    } catch (e) {}
+    closeModal(); render(); toast(`Владелец изменён: ${target.name}. Вы теперь Администратор.`);
   };
 
   function orgTabEvents(o, canEdit) {
@@ -361,44 +378,51 @@
 
   window.openDeleteOrgModal = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
-    if (o.role !== "OWNER") return toast("Удалить компанию может только владелец (OWNER)");
+    if (o.role !== "OWNER") return toast("Удалить компанию может только владелец");
     const offCnt = getOrgOffers(o).length;
-    let reqCnt = 0;
+    let reqCnt = 0, activeDeals = 0, hasDisputes = false;
     try {
       const raw = localStorage.getItem(C.KEY);
-      const rArr = raw ? (JSON.parse(raw).user.requests || []) : C.DEFAULT_REQUESTS;
-      reqCnt = rArr.filter(r => r.ownerType === "ORG" && r.status !== "DELETED" && (r.ownerOrgId === o.id || r.ownerOrgName === orgKey(o))).length;
+      const data = raw ? JSON.parse(raw) : null;
+      const rArr = data ? (data.user.requests || []) : C.DEFAULT_REQUESTS;
+      reqCnt = rArr.filter(r => r.ownerType === "ORG" && r.status !== "DELETED" && (r.ownerOrgId === o.id)).length;
+      const sc = data && (data.companies || []).find(c => Number(c.id) === Number(o.id));
+      if (sc) { activeDeals = sc.activeDealsCount || 0; hasDisputes = !!sc.hasDisputes; }
     } catch (e) {}
     const teamCnt = (o.team || []).length;
+    const blocked = activeDeals > 0 || hasDisputes;
     openM("Удаление компании", `<div class="stack">
+      ${blocked ? `<div class="notice notice-warn"><b>Автоматическое удаление приостановлено:</b> у компании есть незавершённые сделки (${activeDeals})${hasDisputes?" или открытый спор":""}. Завершите расчёты и закройте обязательства либо передайте права владельца другому сотруднику.</div>` : ""}
       <div class="notice notice-err">
-        <b>Внимание! Вы удаляете «${esc(o.name)}» (ИНН ${esc(o.inn||"—")}).</b>
+        <b>Последствия удаления «${esc(o.name)}» (ИНН ${esc(o.inn||"—")}):</b>
         <ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px">
           <li>Сотрудников в команде: <b>${teamCnt}</b> — потеряют доступ к кабинету компании.</li>
-          <li>Активных предложений (Offer): <b>${offCnt}</b> — будут сняты с публикации и переведены в «Удалённые».</li>
-          <li>Активных запросов (Request): <b>${reqCnt}</b> — будут закрыты и переведены в «Удалённые».</li>
-          <li>Публичная страница <code>/companies/${o.id}</code> станет недоступна (404).</li>
+          <li>Предложений: <b>${offCnt}</b> — будут сняты с публикации и перенесены в архив.</li>
+          <li>Запросов: <b>${reqCnt}</b> — будут закрыты и перенесены в архив.</li>
+          <li>Публичная страница <code>/companies/${o.id}</code> станет недоступна.</li>
         </ul>
       </div>
-      <label class="chip" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><input type="checkbox" id="del-org-chk" onchange="$('del-org-go').disabled=!this.checked"> Подтверждаю удаление компании и снятие всех её публикаций</label>
+      <label class="chip" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><input type="checkbox" id="del-org-chk" ${blocked?"disabled":""} onchange="$('del-org-go').disabled=!this.checked"> Подтверждаю удаление компании и снятие всех её публикаций</label>
       <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" id="del-org-go" disabled onclick="confirmDeleteOrg(${o.id})">Удалить компанию</button></div>
     </div>`);
   };
   window.confirmDeleteOrg = function (orgId) {
     const idx = S.orgs.findIndex(x => x.id === orgId); if (idx < 0) return;
-    const o = S.orgs[idx], nm = o.name, ok = orgKey(o);
+    const o = S.orgs[idx], nm = o.name; if (o.role !== "OWNER") return;
     try {
       const raw = localStorage.getItem(C.KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        (data.user.offers || []).forEach(x => { if (x.ownerType==="ORG" && (x.ownerOrgId===orgId || x.ownerOrgName===ok)) { x.status="DELETED"; x.deletedAt="24.12.2026"; } });
-        (data.user.requests || []).forEach(x => { if (x.ownerType==="ORG" && (x.ownerOrgId===orgId || x.ownerOrgName===ok)) { x.status="DELETED"; x.deletedAt="24.12.2026"; } });
-        localStorage.setItem(C.KEY, JSON.stringify(data));
-      }
-    } catch (e) {}
+      const data = raw ? JSON.parse(raw) : { schemaVersion: 10, version: 1, companies: [], user: { offers: C.DEFAULT_OFFERS, requests: C.DEFAULT_REQUESTS, companies: [] } };
+      data.deletedOrgIds = [...new Set([...(data.deletedOrgIds || []), orgId])];
+      if (data.companies) { const dc = data.companies.find(c => Number(c.id) === Number(orgId)); if (dc) dc.deleted = true; }
+      if (data.user.companies) data.user.companies = data.user.companies.filter(c => c.id !== orgId);
+      (data.user.offers || []).forEach(x => { if (x.ownerType === "ORG" && x.ownerOrgId === orgId) { x.status = "DELETED"; x.deletedAt = "24.12.2026"; } });
+      (data.user.requests || []).forEach(x => { if (x.ownerType === "ORG" && x.ownerOrgId === orgId) { x.status = "DELETED"; x.deletedAt = "24.12.2026"; } });
+      data.version = (data.version || 0) + 1;
+      localStorage.setItem(C.KEY, JSON.stringify(data));
+    } catch (e) { return toast("Не удалось сохранить удаление"); }
     S.orgs.splice(idx, 1);
     closeModal(); S.page = "companies"; S.compTab = "list"; render();
-    toast(`Компания «${nm}» удалена, её предложения и запросы перенесены в «Удалённые»`);
+    toast(`Компания «${nm}» удалена, её предложения и запросы перенесены в архив`);
   };
 
   window.renderOrgPublicPage = function () {

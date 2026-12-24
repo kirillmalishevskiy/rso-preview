@@ -3,7 +3,7 @@ window.RSO_OFFER_CFG = {
   WORK_FORMATS: ["Онлайн", "Офлайн", "Онлайн и офлайн"],
   GEO_SCOPES: ["Вся Россия", "РФ и СНГ"],
   fmtDateRu: d => { if (!d) return ""; const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `до ${m[3]}.${m[2]}.${m[1]}` : String(d); },
-  KEY: "rso_unified_proto_v9",
+  KEY: "rso_unified_proto_v10",
   USER_KINDS: ["expert_offer", "sponsor_inventory", "project_initiative"],
   ORG_KINDS: ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"],
   KIND_META: {
