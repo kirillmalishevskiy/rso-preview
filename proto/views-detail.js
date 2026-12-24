@@ -66,18 +66,13 @@ function renderOfferDetail(id) {
           <div style="position:absolute;left:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(kc.lbl)}</span>
             <span class="badge" style="background:rgba(15,23,42,.72);color:#fff">${esc(o.format)}</span>
-            ${offerStatusBadge(o.status)}
+            ${o.status !== "APPROVED" ? offerStatusBadge(o.status) : ""}
           </div>
-          ${o.deadline ? `<span class="badge" style="position:absolute;right:16px;bottom:16px;background:rgba(15,23,42,.84);color:#fff">${esc(fmtRuDateDetail(o.deadline))}</span>` : ""}
         </div>
 
         <section class="card stack-sm">
           <h1>${esc(o.title)}</h1>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          <div class="card-soft stack-sm" style="gap:6px">
-            <div class="small" style="font-weight:700;text-transform:uppercase;letter-spacing:.3px">Ключевые акценты · ${esc(kc.lbl)}</div>
-            <div class="chips">${kc.highlights.map(h => `<span class="badge b-info">${esc(h)}</span>`).join("")}</div>
-          </div>
           ${kpis.length ? `<div class="grid-3">${kpis.map(k => `<div class="card-soft" style="text-align:center"><b class="num" style="font-size:19px;color:var(--navy)">${esc(k[0])}</b><div style="font-size:12.5px;color:#1e293b;font-weight:600">${esc(k[1]||"")}</div>${k[2]?`<div class="small">${esc(k[2])}</div>`:""}</div>`).join("")}</div>` : ""}
         </section>
 
@@ -99,10 +94,10 @@ function renderOfferDetail(id) {
 
         <section class="card stack-sm">
           <h2>Классификация и аудитория</h2>
-          ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${o.kind === "expert_offer" && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>`<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
-          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${o.kind === "expert_offer" && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>`<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
+          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
           ${showRestr ? `<div class="fact-row"><span class="muted">Ограничения по брендам</span><div class="chips" style="justify-content:flex-end">${(()=>{
             const bp = o.brandPolicy || "UNSPECIFIED";
             if (bp === "UNSPECIFIED") return `<span class="badge">Не указано</span>`;
@@ -190,7 +185,7 @@ function renderRequestDetail(id) {
         <section class="card stack-sm" style="border-top:4px solid ${rc.color}">
           <div class="flex">
             <span class="badge ${rc.badge}">${esc(rc.lbl)}</span>
-            ${reqStatusBadge(isClosed ? "COMPLETED" : r.status)}
+            ${isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" ? reqStatusBadge(r.status) : "")}
             ${r.deadline ? `<span class="badge ${isClosed?"":"b-warn"}">${esc(fmtRuDateDetail(r.deadline))}${!isClosed ? ` · ${esc(daysLeftLabel(r.deadline))}` : ""}</span>` : ""}
           </div>
           <h1>${esc(r.title)}</h1>
@@ -212,15 +207,12 @@ function renderRequestDetail(id) {
 
         <section class="card stack-sm">
           <h2>Параметры и допуск</h2>
-          <div class="small" style="color:#64748b">Обязательно для типа «${esc(rc.lbl)}»: ${esc(rc.fieldsHint)}.</div>
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
-          <div class="fact-row"><span class="muted">Приём откликов</span><b>${esc(fmtRuDateDetail(r.deadline))}</b></div>
-          <div class="fact-row"><span class="muted">Срок исполнения задачи</span><b>${r.executionDeadline ? esc(RSO_RULES.fmtRuDate(r.executionDeadline)) : "Не указан"}</b></div>
           ${r.reqType === "procurement_rfq" && r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет закупки</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
           ${r.reqType === "procurement_rfq" && r.subjectCode === "service_product_venue" && (r.venueTypeCode || r.venueCapacityMin != null) ? `<div class="fact-row"><span class="muted">Требования к площадке</span><span>${esc(r.venueTypeCode&&window.RSO_D04?RSO_D04.nameOf("VenueType",r.venueTypeCode):"Любой тип")}${r.venueCapacityMin!=null?` · от ${r.venueCapacityMin} мест`:""}</span></div>` : ""}
-          ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>`<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
+          ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>`<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
         </section>
 
         ${(files.length || photos.length || m.refUrl) ? `<section class="card stack-sm">

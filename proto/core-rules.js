@@ -42,7 +42,7 @@
       badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)"
     },
     sponsor_inventory: {
-      lbl: "Рекламные возможности", short: "Реклама", cta: "Запросить медиакит",
+      lbl: "Рекламные возможности", short: "Рекламные возможности", cta: "Запросить медиакит",
       highlights: ["Права и инвентарь", "Подтверждение охватов", "Ограничения по брендам"],
       badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)"
     },
@@ -300,6 +300,7 @@
     // D04 §1.1: NEVER expose private professional interests or admin internal tags in public projections
     delete out.interestCategoryCodes;
     delete out.interestOrgTypeCodes;
+    delete out.interestOfferFormatCodes;
     delete out.adminTags;
     delete out.internalNotes;
     delete out.email;

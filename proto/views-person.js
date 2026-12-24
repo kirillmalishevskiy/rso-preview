@@ -113,9 +113,9 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           <div style="display:grid;gap:5px;min-width:0">
             <div class="flex">
               <h1>${esc(fullName(rawU))}</h1>
-              ${rawU.isMember ? `<span class="badge" style="background:#fde68a;color:#78350f">Член РСО</span>` : ""}
-              ${rawU.isVerifiedExpert ? `<span class="badge" style="background:#dbeafe;color:#1e3a8a">Подтверждённый эксперт</span>` : ""}
-              ${rawU.openToOffers ? `<span class="badge" style="background:#a7f3d0;color:#065f46">Открыт к предложениям</span>` : ""}
+              ${rawU.isMember ? `<span class="hero-pill gold">Член РСО</span>` : ""}
+              ${rawU.isVerifiedExpert ? `<span class="hero-pill">Подтверждённый эксперт</span>` : ""}
+              ${rawU.openToOffers ? `<span class="hero-pill">Открыт к предложениям</span>` : ""}
             </div>
             <div class="p-sub">${esc(rawU.occupation)}</div>
             <div class="p-sub" style="font-size:12.5px">
@@ -137,10 +137,9 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         <section class="card stack-sm">
           <div class="row"><h2>О себе</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Править</a>` : ""}</div>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(rawU.about)}</p>
-          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(rawU.niches||[]).length ? `<div class="fact-row"><span class="muted">Отраслевой опыт</span><div class="chips" style="justify-content:flex-end">${rawU.niches.map(x => `<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => `<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => `<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
         </section>
 
         <section class="card stack-sm">

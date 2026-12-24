@@ -121,9 +121,9 @@ function renderCompanyPage(idRaw) {
           <div style="display:grid;gap:5px;min-width:0">
             <div class="flex">
               <h1>${esc(o.name)}</h1>
-              <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">${esc(o.orgType)}</span>
-              ${o.fnsChecked ? `<span class="badge" style="background:#a7f3d0;color:#065f46" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквизиты проверены ✓</span>` : ""}
-              ${o.rsoMember ? `<span class="badge" style="background:#fde68a;color:#78350f">Член РСО</span>` : ""}
+              <span class="hero-pill">${esc(o.orgType)}</span>
+              ${o.fnsChecked ? `<span class="hero-pill" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквизиты проверены ✓</span>` : ""}
+              ${o.rsoMember ? `<span class="hero-pill gold">Член РСО</span>` : ""}
             </div>
             <div class="p-sub">${esc(o.shortSummary)}</div>
             <div class="p-sub" style="font-size:12.5px">${geoInlineHtml(o.country, o.city, o.region, {sm:true})} · География работы: <b>${esc(o.geoScope || "Не указана")}</b></div>
@@ -144,10 +144,9 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>`:"";})()}
-          ${orgOffers.length ? `<div class="fact-row"><span class="muted">Что предлагаем</span><div class="chips" style="justify-content:flex-end">${[...new Map(orgOffers.map(x=>[x.title,x])).values()].slice(0,6).map(x=>`<a class="badge b-navy" style="text-decoration:none" href="#/offers/${esc(x.id)}">${esc(x.title)}</a>`).join("")}</div></div>` : ""}
+          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>`:"";})()}
         </section>
 
         ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="card stack-sm">
@@ -237,7 +236,7 @@ function renderCompanyPage(idRaw) {
         <section class="card stack-sm" style="position:sticky;top:64px">
           <h3>Связаться с компанией</h3>
           ${recipient ? `<div class="card-soft"><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div>` : ""}
-          <button type="button" class="btn btn-red" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
+          <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
           <div style="border-top:1px solid var(--line);padding-top:8px">
             ${(o.phones||[]).map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><a href="tel:${esc(p.val.replace(/[^+\d]/g,''))}"><b>${esc(p.val)}</b></a></div>`).join("")}
             ${o.pubEmail?`<div class="fact-row"><span class="muted">Почта</span><a href="mailto:${esc(o.pubEmail)}"><b>${esc(o.pubEmail)}</b></a></div>`:""}
@@ -250,7 +249,7 @@ function renderCompanyPage(idRaw) {
 
         ${pubTeam.length ? `<section class="card stack-sm">
           <h3>Команда (${pubTeam.length})</h3>
-          ${pubTeam.map(t => t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="badge">${esc(RSO_RULES.ROLE_LABELS[t.role]||t.role)}</span></a>` : `<div class="comp-mini"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="badge">${esc(RSO_RULES.ROLE_LABELS[t.role]||t.role)}</span></div>`).join("")}
+          ${pubTeam.map(t => t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`).join("")}
         </section>` : ""}
 
         <section class="card stack-sm">

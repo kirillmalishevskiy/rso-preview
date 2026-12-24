@@ -114,9 +114,14 @@ function defaultOtherUsers() {
       occupation: "Руководитель спонсорства и партнёрских программ",
       about: "Отвечаю за коммерческие пакеты ледовой арены «Арена Про», сопровождение банковских и розничных брендов на матчах и деловых форумах.",
       country: "Россия", city: "Москва", region: "г. Москва", avatarData: "",
-      niches: ["Маркетинг, реклама и спонсорство", "Мероприятия и соревнования"],
-      specs: ["Спонсорство и фандрайзинг", "Развитие бизнеса и партнёрств"],
-      sports: ["Хоккей", "Фигурное катание"],
+      categoryCodes: ["marketing", "events"],
+      niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
+      specializationCodes: ["fund", "bizdev"],
+      specs: ["Привлечение спонсоров и средств", "Развитие партнёрств"],
+      sportScope: "SELECTED",
+      sportCodes: ["icehockey", "figureskating"],
+      sports: ["Хоккей с шайбой", "Фигурное катание"],
+      directionCodes: ["professional"],
       contacts: { telegram: "@d_krylova", email: "darya@arena-pro.demo", phone: "", whatsapp: "", vk: "https://vk.com/dkrylova", max: "", site: "" },
       visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "PUBLIC", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
@@ -128,9 +133,14 @@ function defaultOtherUsers() {
       occupation: "Генеральный директор «СпортТех Сенсор»",
       about: "Строю решения телеметрии и спортивной аналитики для клубов и академий. Помогаю внедрять контроль нагрузки в тренерских штабах.",
       country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", avatarData: "",
-      niches: ["Спортивные технологии и IT"],
-      specs: ["IT, разработка и продукт", "Спортивная аналитика"],
-      sports: ["Футбол", "Хоккей"],
+      categoryCodes: ["tech"],
+      niches: ["Спортивные технологии и ПО"],
+      specializationCodes: ["dev", "analytics"],
+      specs: ["Разработка ПО", "Спортивная аналитика"],
+      sportScope: "SELECTED",
+      sportCodes: ["football", "icehockey"],
+      sports: ["Футбол", "Хоккей с шайбой"],
+      directionCodes: ["professional", "youth"],
       contacts: { telegram: "@i_petrov", email: "igor@sporttech.demo", phone: "", whatsapp: "", vk: "", max: "", site: "https://sporttech.demo" },
       visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "PUBLIC" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
@@ -142,9 +152,14 @@ function defaultOtherUsers() {
       occupation: "Продюсер спортивных мероприятий",
       about: "Организация корпоративных и городских спортивных событий под ключ в Сочи и Краснодарском крае.",
       country: "Россия", city: "Сочи", region: "Краснодарский край", avatarData: "",
-      niches: ["Мероприятия и соревнования"],
-      specs: ["Организация мероприятий (Event)"],
+      categoryCodes: ["events"],
+      niches: ["Организация и обслуживание мероприятий"],
+      specializationCodes: ["event"],
+      specs: ["Организация мероприятий"],
+      sportScope: "SELECTED",
+      sportCodes: ["athletics", "football"],
       sports: ["Лёгкая атлетика", "Футбол"],
+      directionCodes: ["mass", "corporate"],
       contacts: { telegram: "@m_ivanova", email: "", phone: "", whatsapp: "", vk: "", max: "", site: "" },
       visContacts: { telegram: "PUBLIC", email: "NONE", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
@@ -440,6 +455,7 @@ function defaultState() {
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK, NEVER public or admin!)
       interestCategoryCodes: [],
       interestOrgTypeCodes: [],
+      interestOfferFormatCodes: [],
       loginEmail: "alexey@arena-demo.ru", emailVerified: true,
       regPhone: "+7 999 000-11-22", phoneFilled: true,
       contacts: { email: "alexey@arena-demo.ru", phone: "+7 999 000-11-22", telegram: "@a_sokolov", whatsapp: "+7 999 000-11-22", vk: "https://vk.com/asokolov", max: "", site: "https://sokolov-demo.ru" },
@@ -495,6 +511,7 @@ function hydrateState(saved) {
   if (!out.user.sportScope) out.user.sportScope = out.user.sportCodes.length ? "SELECTED" : "UNSPECIFIED";
   if (!Array.isArray(out.user.interestCategoryCodes)) out.user.interestCategoryCodes = [];
   if (!Array.isArray(out.user.interestOrgTypeCodes)) out.user.interestOrgTypeCodes = [];
+  if (!Array.isArray(out.user.interestOfferFormatCodes)) out.user.interestOfferFormatCodes = [];
   if (!Array.isArray(out.user.offers)) out.user.offers = base.user.offers;
   if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
   if (!Array.isArray(out.user.companies)) out.user.companies = base.user.companies;

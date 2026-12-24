@@ -511,6 +511,7 @@ function makeState() {
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK)
       interestCategoryCodes:[],
       interestOrgTypeCodes:[],
+      interestOfferFormatCodes:[],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
         profile:"PUBLIC", inCatalog:true, noIndex:false,
@@ -932,6 +933,17 @@ function openInterestOrgTypesPicker() {
   window._mp = { target:"user", field:"interestOrgTypeCodes", title:"Интересующие типы организаций", groups, max:5, sourceNote:"Необязательно (0–5, без «Другая организация»). Видно только вам.", q:"", sel:[...(S.user.interestOrgTypeCodes||[])] };
   renderMultiPicker();
 }
+function openInterestOfferFormatsPicker() {
+  const R = window.RSO_D04; if (!R) return;
+  const kindOrder = ["service_product", "sponsor_inventory", "expert_offer", "project_initiative", "investment_deal", "franchise"];
+  const groups = kindOrder.map(k => {
+    const kindName = R.nameOf("OfferKind", k);
+    const items = R.formatsForKind(k);
+    return { group: kindName, items: items.map(x => x.name), entries: items.map(x => ({ val: x.code, lbl: x.name })) };
+  }).filter(g => g.entries.length);
+  window._mp = { target:"user", field:"interestOfferFormatCodes", title:"Услуги и форматы предложений", groups, max:5, sourceNote:"Выбор из существующего справочника форматов предложений и услуг (0–5). Видно только вам.", q:"", sel:[...(S.user.interestOfferFormatCodes||[])] };
+  renderMultiPicker();
+}
 function syncLkInterestsToUnified() {
   try {
     const raw = localStorage.getItem("rso_unified_proto_d04_v11");
@@ -940,6 +952,7 @@ function syncLkInterestsToUnified() {
     if (data && data.user) {
       data.user.interestCategoryCodes = [...(S.user.interestCategoryCodes || [])];
       data.user.interestOrgTypeCodes = [...(S.user.interestOrgTypeCodes || [])];
+      data.user.interestOfferFormatCodes = [...(S.user.interestOfferFormatCodes || [])];
       data.user.categoryCodes = [...(S.user.categoryCodes || [])];
       data.user.specializationCodes = [...(S.user.specializationCodes || [])];
       data.user.directionCodes = [...(S.user.directionCodes || [])];
@@ -1045,22 +1058,22 @@ function renderProfileMain(u) {
 
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Опыт и специализация</h3>
-        ${pickBlock("Профессиональные специализации","(до 5)",u.specs,"openSpecsPicker('user')")}
-        ${pickBlock("Отраслевой опыт","(необязательно, до 5)",u.niches,"openNichesPicker('user')")}
-        ${pickBlock("Виды спорта","(до 15 или «Все виды спорта»)",u.sports,"openSportsPicker('user')")}
-        ${pickBlock("Направления спорта","(необязательно, до 9)",u.directions||[],"openDirectionsPicker('user')")}
+        ${pickBlock("Профессиональные специализации","до 5",u.specs,"openSpecsPicker('user')")}
+        ${pickBlock("Виды спорта","до 15 или «Все виды спорта»",u.sports,"openSportsPicker('user')")}
+        ${pickBlock("Направления спорта","необязательно",u.directions||[],"openDirectionsPicker('user')")}
       </div>
 
-      <div class="card-soft" id="lk-private-interests" style="border:1px dashed #94a3b8;background:#f8fafc">
-        <div class="row" style="margin-bottom:4px">
+      <div class="card-soft" id="lk-private-interests" style="border:1px dashed #cbd5e1;background:#f8fafc">
+        <div class="row" style="margin-bottom:6px">
           <div>
             <h3 style="margin:0">Профессиональные интересы</h3>
-            <div class="small" style="color:var(--muted)">Что вам интересно в работе? <b>Видно только вам.</b></div>
+            <div class="small" style="color:var(--muted)">Что вам интересно на платформе? Необязательно, до 5 в каждом пункте — <b>видно только вам</b>.</div>
           </div>
           <span class="badge" style="background:#e2e8f0;color:#334155">Только для вас</span>
         </div>
-        ${pickBlock("Интересующие отрасли","(необязательно, 0–5)",(u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
-        ${pickBlock("Интересующие типы организаций","(необязательно, 0–5)",(u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
+        ${pickBlock("Отрасли","", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
+        ${pickBlock("Типы организаций","", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
+        ${pickBlock("Услуги и форматы предложений","", (u.interestOfferFormatCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OfferFormat",c):c),"openInterestOfferFormatsPicker()")}
       </div>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
