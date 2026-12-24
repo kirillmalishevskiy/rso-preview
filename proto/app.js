@@ -121,7 +121,7 @@ function renderStatusStrip(route) {
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть профиль →</a>`;
   } else {
     cls += " st-draft";
-    txt = route.sub === "settings" ? "<b>На утверждении</b> · 05 · Настройки · Справочники (8 управляемых разделов, параметры площадок и оснащения убраны)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    txt = route.sub === "settings" ? "<b>На утверждении</b> · 05 · Настройки · Справочники (18 отдельных справочников в 3 группах с паспортами)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
     right = `<a href="../index.html">← Хаб прототипов</a>`;
   }
   el.className = cls;

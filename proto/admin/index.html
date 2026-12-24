@@ -1496,13 +1496,23 @@ const AUDIT_DEMO=[
   {at:"20.12 · 11:02",who:"Система",grp:"Модерация",act:"Скрыт отзыв (причина указана)",obj:"Клуб «Олимп»"}
 ];
 const REF_TABS=[
-  ["cats","Категории и ниши"],
+  ["orgtypes","Типы организаций"],
+  ["cats","Отрасли"],
+  ["specs","Специализации"],
+  ["sports","Виды спорта"],
+  ["directions","Направления спорта"],
   ["countries","Страны"],
   ["cities","Города"],
-  ["sports","Виды спорта"],
-  ["orgtypes","Типы организаций"],
-  ["params","Параметры компании"],
-  ["specs","Специализации"],
+  ["comp_size","Размер компании"],
+  ["comp_age","Срок работы"],
+  ["offer_kind","Типы предложений"],
+  ["offer_fmt","Форматы предложений"],
+  ["audience","Целевая аудитория"],
+  ["brand_restr","Ограничения брендов"],
+  ["req_type","Типы запросов"],
+  ["resp_type","Допуск к откликам"],
+  ["work_fmt","Формат работы"],
+  ["geo_scope","Охват территории"],
   ["other","Соцсети и валюты"]
 ];
 const _R4=window.RSO_D04;
@@ -1514,9 +1524,17 @@ const DICT_DATA={
   sports:_d4Rows("Sport"),
   directions:_d4Rows("SportDirection"),
   orgtypes:_d4Rows("OrgType"),
-  params:[..._d4Rows("CompanySize"),..._d4Rows("CompanyAge")],
+  comp_size:_d4Rows("CompanySize"),
+  comp_age:_d4Rows("CompanyAge"),
   specs:_d4Rows("Specialization"),
-  offers:[..._d4Rows("OfferKind"),..._d4Rows("OfferFormat"),..._d4Rows("TargetAudience"),..._d4Rows("BrandRestriction"),..._d4Rows("RequestType"),..._d4Rows("RespondentType")],
+  offer_kind:_d4Rows("OfferKind"),
+  offer_fmt:_d4Rows("OfferFormat").map(r=>({...r,grp:(_R4&&_R4.nameOf("OfferKind",r.grp))||r.grp})),
+  audience:_d4Rows("TargetAudience"),
+  brand_restr:_d4Rows("BrandRestriction"),
+  req_type:_d4Rows("RequestType"),
+  resp_type:_d4Rows("RespondentType"),
+  work_fmt:_d4Rows("WorkFormat"),
+  geo_scope:_d4Rows("GeoScope"),
   other:[{name:"RUB (₽)",grp:"Валюта",meta:"Российский рубль",st:"Активно"},{name:"Telegram",grp:"Соцсеть",meta:"tg",st:"Активно"},{name:"VK",grp:"Соцсеть",meta:"vk",st:"Активно"},{name:"Rutube",grp:"Видео",meta:"rutube",st:"Активно"},{name:"VK Видео",grp:"Видео",meta:"vkvideo",st:"Активно"}]
 };
 function renderTagsSettingsPage(){
@@ -1587,10 +1605,18 @@ const DICT_META={
   cities:{lbl:"Столицы и города",grpLbl:"Страна",note:"Базовые столицы из D04; полный реестр ФИАС/DaData подключается на сервере."},
   sports:{lbl:"Виды спорта (Sport)",grpLbl:"Группа",note:"72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)."},
   directions:{lbl:"Направления спорта",grpLbl:"Группа",note:"9 направлений спорта (вместо устаревшего contextCodes → directionCodes)."},
-  orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"28 типов организаций. Банк — отдельный тип; инвестор — роль в сделке."},
-  params:{lbl:"Параметры компании",grpLbl:"Справочник",note:"Количество сотрудников (5) и срок работы (3). Типы площадок и оснащение пока убраны."},
-  specs:{lbl:"Специализации (Specialization)",grpLbl:"Группа",note:"42 роли. Используются у человека (0–5), в expert_offer (0–3) и job_vacancy (0–3). У компании запрещены."},
-  offers:{lbl:"Предложения и запросы",grpLbl:"Справочник",note:"Типы и форматы предложений, ЦА (7), ограничения брендов (5), типы запросов (5), допуск (3)."},
+  orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"28 типов организаций. Форма и роль в экосистеме (не путать с отраслями). Банк — отдельно; фонд ≠ УК."},
+  comp_size:{lbl:"Размер компании (CompanySize)",grpLbl:"Диапазон",note:"5 непересекающихся интервалов численности сотрудников. Текущий масштаб команды."},
+  comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
+  specs:{lbl:"Специализации (Specialization)",grpLbl:"Группа",note:"42 роли человека (0–5 в профиле, 0–3 в экспертизе и вакансиях). У компании запрещены; не путать с отраслями."},
+  offer_kind:{lbl:"Типы предложений (OfferKind · системный)",grpLbl:"Тип",note:"6 верхнеуровневых видов предложений. Задаёт поля формы и кнопку действия — меняется с разработкой."},
+  offer_fmt:{lbl:"Форматы предложений (OfferFormat)",grpLbl:"Тип предложения",note:"35 конкретных вариантов, каждый привязан к одному из 6 типов предложений."},
+  audience:{lbl:"Целевая аудитория (TargetAudience)",grpLbl:"Группа",note:"7 групп покупателей/адресатов предложений и компаний."},
+  brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и экспертизы."},
+  req_type:{lbl:"Типы запросов (RequestType · системный)",grpLbl:"Тип",note:"5 сценариев спроса — определяет поля формы запроса. Меняется с разработкой."},
+  resp_type:{lbl:"Допуск к откликам (RespondentType · системный)",grpLbl:"Допуск",note:"3 правила прав доступа: кто может откликнуться на запрос. Меняется с разработкой."},
+  work_fmt:{lbl:"Формат работы (WorkFormat · системный)",grpLbl:"Формат",note:"3 варианта взаимодействия: Онлайн, На месте, Онлайн и на месте."},
+  geo_scope:{lbl:"Охват территории (GeoScope · системный)",grpLbl:"Уровень",note:"5 уровней радиуса работы: город, регион, страна, Россия и СНГ, весь мир."},
   other:{lbl:"Соцсети и валюты",grpLbl:"Тип",note:"Вспомогательные справочники."}
 };
 function openDictRowModal(rt,idx){
