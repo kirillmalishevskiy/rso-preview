@@ -218,7 +218,7 @@ body.embed-mode .shell{padding-top:12px}
     <div class="flex">
       <span class="small" id="top-url" style="font-family:ui-monospace,Consolas,monospace;background:var(--fill);padding:3px 9px;border-radius:8px;border:1px solid var(--line)">id.rusport.org/profile</span>
       <button type="button" class="btn btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>
-      <div class="avatar" style="width:34px;height:34px;font-size:12px" id="top-av">АС</div>
+      <div class="avatar" style="width:34px;height:34px;font-size:12px" id="top-av"><img src="../img/avatar-sokolov.jpg" alt="АС"></div>
     </div>
   </div>
 </header>
@@ -492,7 +492,7 @@ function makeState() {
     orgTab: "main",
     activeOrgId: 101,
     user: {
-      id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"",
+      id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"../img/avatar-sokolov.jpg",
       loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
       birthDate:"",
       occupation:"Директор по развитию спортивной арены",
@@ -501,17 +501,17 @@ function makeState() {
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
       niches:["Спортивные объекты","Реклама, маркетинг и спонсорство"],
       categoryCodes:["venues","marketing"],
-      specs:[],
-      specializationCodes:[],
+      specs:["Привлечение спонсоров и средств","Развитие партнёрств","Стратегическое консультирование"],
+      specializationCodes:["fund","bizdev","strategy"],
       sports:["Футбол","Хоккей с шайбой","Падел"],
       sportScope:"SELECTED",
       sportCodes:["football","icehockey","padel"],
       directions:["Профессиональный спорт","Массовый и любительский спорт"],
       directionCodes:["professional","mass"],
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK)
-      interestCategoryCodes:[],
-      interestOrgTypeCodes:[],
-      interestOfferKindCodes:[],
+      interestCategoryCodes:["tech","capital"],
+      interestOrgTypeCodes:["bank","league"],
+      interestOfferKindCodes:["service_product","sponsor_inventory"],
       interestOfferFormatCodes:[],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
@@ -1074,24 +1074,29 @@ function renderProfileMain(u) {
       </div>
 
       <div class="card-soft" id="lk-private-interests" style="border:1px dashed #cbd5e1;background:#f8fafc">
-        <div class="row" style="margin-bottom:8px">
+        <div class="row" style="margin-bottom:10px">
           <div>
             <h3 style="margin:0">Профессиональные интересы</h3>
-            <div class="small" style="color:var(--muted)">Чтобы платформа показывала релевантные компании и предложения. Необязательно — <b>видно только вам</b>.</div>
+            <div class="small" style="color:var(--muted)">Что на рынке вас интересует? Необязательно — <b>видно только вам</b>.</div>
           </div>
           <span class="badge" style="background:#e2e8f0;color:#334155">Только для вас</span>
         </div>
-        <div style="margin-bottom:10px">
-          <div style="font-size:13px;font-weight:600;margin-bottom:6px">Что вам интересно отслеживать?</div>
+
+        <div class="card stack-sm" style="padding:12px 14px;margin-bottom:10px;background:#fff">
+          <div><b>📦 1. Услуги и предложения рынка</b><div class="small">Какие категории предложений и в каких отраслях вам интересны</div></div>
           <div class="chips" style="gap:6px">
             ${(window.RSO_D04 ? RSO_D04.byDict("OfferKind") : []).map(it => {
               const on = (u.interestOfferKindCodes || []).includes(it.code);
               return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
             }).join("")}
           </div>
+          ${pickBlock("Отрасли услуг и предложений","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
         </div>
-        ${pickBlock("Какие отрасли и услуги вам интересны?","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
-        ${pickBlock("С какими организациями хотите сотрудничать?","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
+
+        <div class="card stack-sm" style="padding:12px 14px;background:#fff">
+          <div><b>🏢 2. Компании рынка</b><div class="small">С какими типами организаций вам интересно взаимодействовать</div></div>
+          ${pickBlock("Типы организаций","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
+        </div>
       </div>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
