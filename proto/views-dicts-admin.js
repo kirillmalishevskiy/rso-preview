@@ -144,34 +144,57 @@ function renderAdminSettings() {
     const gf = groups.includes(st.grp) ? st.grp : "ALL";
     const rows = allRows.filter(r => {
       if (gf !== "ALL" && r.group !== gf) return false;
-      if (q && !`${r.name} ${r.code} ${r.group}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.name} ${r.desc || ""} ${r.code} ${r.group}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const useSectionHeaders = groups.length > 1;
+    const colCount = (useSectionHeaders ? 4 : 5) + (isReadonly ? 0 : 1);
+    const buildRowHtml = (r, num) => {
+      const keyVal = r.name + (r.code && r.code !== "custom" ? " [" + r.code + "]" : "");
+      const off = !isReadonly && disabledSet.has(keyVal);
+      return `<tr style="${off?"opacity:.55":""}">
+        <td class="small" style="color:#64748b">${num}</td>
+        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${esc(r.desc)}</div>` : ""}</td>
+        ${useSectionHeaders ? "" : `<td><span class="tag-soft">${esc(r.group)}</span></td>`}
+        <td class="small"><code>${esc(r.code || "—")}</code></td>
+        <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
+        ${isReadonly ? "" : `<td style="text-align:right"><button type="button" class="btn btn-sm" onclick="toggleDictItemDisabled('${esc(cur.key)}','${esc(keyVal).replace(/'/g,"&#39;")}')">${off ? "Включить" : "Отключить"}</button></td>`}
+      </tr>`;
+    };
+    let tbodyHtml = "";
+    if (!rows.length) {
+      tbodyHtml = `<tr><td colspan="${colCount}" class="small" style="text-align:center;padding:18px">По запросу «${esc(st.q)}» ничего не найдено.</td></tr>`;
+    } else if (useSectionHeaders) {
+      const orderedGroups = [];
+      const grpMap = new Map();
+      rows.forEach(r => {
+        const g = r.group || "Общее";
+        if (!grpMap.has(g)) { grpMap.set(g, []); orderedGroups.push(g); }
+        grpMap.get(g).push(r);
+      });
+      let n = 0;
+      tbodyHtml = orderedGroups.map(g => {
+        const items = grpMap.get(g);
+        return `<tr><td colspan="${colCount}" style="background:#eef2ff;color:#0d2158;font-weight:700;font-size:13px;padding:9px 12px;border-top:2px solid #cbd5e1;border-bottom:1px solid #c7d2fe">${esc(g)} <span style="font-weight:500;color:#475569;margin-left:6px">(${items.length})</span></td></tr>` +
+          items.map(r => buildRowHtml(r, ++n)).join("");
+      }).join("");
+    } else {
+      tbodyHtml = rows.map((r, idx) => buildRowHtml(r, idx + 1)).join("");
+    }
     bodyHtml = `<div class="stack-sm">
       ${renderDictPassport(cur)}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div class="flex" style="flex:1;gap:8px;min-width:0;flex-wrap:wrap">
           <input type="text" class="inp-uni" style="max-width:300px" placeholder="Поиск по справочнику…" value="${esc(st.q||"")}" oninput="getAdminDictsStore().q=this.value;render()">
-          ${groups.length > 1 ? `<select class="inp-uni" style="width:auto;max-width:290px" onchange="getAdminDictsStore().grp=this.value;render()"><option value="ALL">Все группы (${groups.length})</option>${groups.map(g => `<option value="${esc(g)}" ${gf===g?"selected":""}>${esc(g)}</option>`).join("")}</select>` : ""}
+          ${groups.length > 1 ? `<select class="inp-uni" style="width:auto;max-width:290px" onchange="getAdminDictsStore().grp=this.value;render()"><option value="ALL">Все разделы (${groups.length})</option>${groups.map(g => `<option value="${esc(g)}" ${gf===g?"selected":""}>${esc(g)}</option>`).join("")}</select>` : ""}
           ${(q || gf !== "ALL") ? `<button type="button" class="btn btn-sm" onclick="const s=getAdminDictsStore();s.q='';s.grp='ALL';render()">Сбросить</button>` : ""}
         </div>
         ${isReadonly ? `<span class="small" style="color:#92400e;font-weight:600">🔒 Редактирование через разработку</span>` : `<button type="button" class="btn btn-primary btn-sm" onclick="openAddDictItemModal('${esc(cur.key)}', ${esc(JSON.stringify(groups.length ? groups : ["Общее"]))})">+ Добавить строку</button>`}
       </div>
-      <div class="table-wrap" style="max-height:58vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Название</th><th>Группа</th><th style="width:185px">Код</th><th style="width:110px">Статус</th>${isReadonly ? "" : `<th style="width:120px;text-align:right">Действие</th>`}</tr></thead><tbody>
-        ${rows.length ? rows.map((r, idx) => {
-          const keyVal = r.name + (r.code && r.code !== "custom" ? " [" + r.code + "]" : "");
-          const off = !isReadonly && disabledSet.has(keyVal);
-          return `<tr style="${off?"opacity:.55":""}">
-            <td class="small">${idx + 1}</td>
-            <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${esc(r.desc)}</div>` : ""}</td>
-            <td><span class="tag-soft">${esc(r.group)}</span></td>
-            <td class="small"><code>${esc(r.code || "—")}</code></td>
-            <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
-            ${isReadonly ? "" : `<td style="text-align:right"><button type="button" class="btn btn-sm" onclick="toggleDictItemDisabled('${esc(cur.key)}','${esc(keyVal).replace(/'/g,"&#39;")}')">${off ? "Включить" : "Отключить"}</button></td>`}
-          </tr>`;
-        }).join("") : `<tr><td colspan="${isReadonly?5:6}" class="small" style="text-align:center;padding:18px">По запросу «${esc(st.q)}» ничего не найдено.</td></tr>`}
+      <div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Название и пояснение</th>${useSectionHeaders ? "" : `<th>Группа</th>`}<th style="width:185px">Код</th><th style="width:110px">Статус</th>${isReadonly ? "" : `<th style="width:120px;text-align:right">Действие</th>`}</tr></thead><tbody>
+        ${tbodyHtml}
       </tbody></table></div>
-      <div class="small">Показано: <b>${rows.length}</b> из ${allRows.length}</div>
+      <div class="small">Показано: <b>${rows.length}</b> из ${allRows.length}${useSectionHeaders ? ` · разделов: <b>${groups.length}</b>` : ""}</div>
     </div>`;
   }
 
