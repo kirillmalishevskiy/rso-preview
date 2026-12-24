@@ -53,7 +53,7 @@
       const raw = localStorage.getItem(C.KEY);
       if (raw) { const p = JSON.parse(raw); if (p && p.user && Array.isArray(p.user.offers)) return p; }
     } catch (e) {}
-    return { schemaVersion: 10, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
+    return { schemaVersion: 11, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
   function saveShared(data) {
     try {
@@ -250,10 +250,13 @@
       geo: ex ? (ex.geo || "") : "",
       deadline: ex ? (ex.deadline || "") : "",
       kpiText: ex ? (ex.kpiText || "") : "",
-      segments: ex ? [...(ex.segments || [])] : [], specs: ex ? [...(ex.specs || [])] : [],
-      audience: ex ? [...(ex.audience || [])] : [],
+      segments: ex ? [...((ex.segments&&ex.segments.length)?ex.segments:(ex.categoryCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Category",c):c))] : [],
+      specs: ex ? [...((ex.specs&&ex.specs.length)?ex.specs:(ex.specializationCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Specialization",c):c))] : [],
+      sports: ex ? (ex.sportScope === "ALL" ? ["Все виды спорта"] : [...(ex.sports || (ex.sportCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Sport",c):c))]) : [],
+      directions: ex ? [...(ex.directions || (ex.directionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c))] : [],
+      audience: ex ? [...((ex.audience&&ex.audience.length)?ex.audience:(ex.audienceCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("TargetAudience",c):c))] : [],
       brandPolicy: ex ? (ex.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED",
-      restrictions: ex ? [...(ex.restrictions || [])].filter(x => x !== "Без ограничений") : [],
+      restrictions: ex ? [...((ex.restrictions&&ex.restrictions.length)?ex.restrictions:(ex.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c))].filter(x => x !== "Без ограничений") : [],
       venueTypeCode: ex ? (ex.venueTypeCode || "") : "",
       venueCapacity: ex && ex.venueCapacity != null ? String(ex.venueCapacity) : "",
       venueAmenities: ex ? [...(ex.venueAmenities || [])] : [],
@@ -351,7 +354,15 @@
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
   };
   window.toggleDraftDictItem = function (it) {
-    const p = window._ddp, i = p.sel.indexOf(it);
+    const p = window._ddp;
+    if (p.field === "sports") {
+      if (it === "Все виды спорта") {
+        p.sel = p.sel.includes(it) ? [] : ["Все виды спорта"];
+        return renderDraftDictPicker();
+      }
+      p.sel = p.sel.filter(x => x !== "Все виды спорта");
+    }
+    const i = p.sel.indexOf(it);
     if (i >= 0) p.sel.splice(i, 1); else if (p.sel.length >= p.maxCount) return toast(`Максимум: ${p.maxCount}`); else p.sel.push(it);
     renderDraftDictPicker();
   };
@@ -415,19 +426,21 @@
         </div>
       </div>`;
     } else if (d.tab === "seg") {
-      body = `<div class="stack">
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Отрасли","Необязательно: от 0 до 5 равноправных отраслей.","Не выбрано","Отрасли","DICTS.categoryGroups",5,d.segments)}
-        ${d.kind === "expert_offer" ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализации","Только для экспертизы (необязательно, до 3).","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : ""}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория","На какую аудиторию рассчитано предложение.","Не выбрано","Целевая аудитория","window._rsoAudGroups",7,d.audience)}
+      body = `<div class="grid-2" style="gap:10px;align-items:start">
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Отрасли","Необязательно (0–5 равноправных).","Не выбрано","Отрасли","DICTS.categoryGroups",5,d.segments)}
+        ${d.kind === "expert_offer" ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализации","Только для экспертизы (0–3).","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : ""}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","Виды спорта","До 15 или «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","Направления спорта","Необязательно (0–9).","Не выбрано","Направления спорта","DICTS.directionGroups",9,d.directions||[])}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория","Для кого предложение.","Не выбрано","Целевая аудитория","window._rsoAudGroups",7,d.audience)}
         ${showRestr ? `<div class="field"><label>Ограничения по брендам</label>
-          <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()" style="max-width:300px">
+          <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()">
             <option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option>
             <option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option>
             <option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option>
           </select>
-        </div>
-        ${d.brandPolicy === "EXCLUDE" ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Исключаемые категории брендов","Выберите от 1 до 5 категорий.","Не выбрано","Исключаемые категории","window._rsoRestrGroups",5,d.restrictions) : ""}` : ""}
-      </div>`;
+        </div>` : ""}
+      </div>
+      ${showRestr && d.brandPolicy === "EXCLUDE" ? `<div style="margin-top:8px">${renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Исключаемые категории брендов","Выберите от 1 до 5 категорий.","Не выбрано","Исключаемые категории","window._rsoRestrGroups",5,d.restrictions)}</div>` : ""}`;
     } else if (d.tab === "media") {
       body = `<div class="stack">
         <div class="field"><label>Обложка / фото (формат 16:9)</label>
@@ -478,7 +491,11 @@
     if (isVenue && d.venueCapacity !== "" && (!/^\d+$/.test(String(d.venueCapacity).trim()))) {
       d.tab = "main"; renderLkOfferModal(); return toast("Вместимость площадки — целое неотрицательное число.");
     }
-    const payload = { offerFormatCode: d.offerFormatCode, brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, venueTypeCode: isVenue ? d.venueTypeCode : "", venueCapacity: isVenue && d.venueCapacity !== "" ? Number(d.venueCapacity) : null, venueAmenities: isVenue ? [...(d.venueAmenities||[])] : [], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const sArr = Array.isArray(d.sports) ? d.sports : [];
+    const sportScope = sArr.includes("Все виды спорта") ? "ALL" : (sArr.length ? "SELECTED" : "UNSPECIFIED");
+    const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
+    const directionCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
+    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, venueTypeCode: isVenue ? d.venueTypeCode : "", venueCapacity: isVenue && d.venueCapacity !== "" ? Number(d.venueCapacity) : null, venueAmenities: isVenue ? [...(d.venueAmenities||[])] : [], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };

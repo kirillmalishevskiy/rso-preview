@@ -2,14 +2,14 @@
 (function () {
   const C = window.RSO_OFFER_CFG;
   const REQ_KIND_LIST = Object.keys(C.REQ_TYPES);
-  const RESP_OPTS = ["Любой пользователь", "Только представитель компании", "Представитель компании или эксперт"];
+  const RESP_OPTS = (window.RSO_D04 ? RSO_D04.byDict("RespondentType").map(x => x.name) : ["Любой авторизованный пользователь", "Только представитель компании", "Представитель компании или подтверждённый эксперт"]);
 
   function loadShared() {
     try {
       const raw = localStorage.getItem(C.KEY);
       if (raw) { const p = JSON.parse(raw); if (p && p.user && Array.isArray(p.user.requests)) return p; }
     } catch (e) {}
-    return { schemaVersion: 10, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
+    return { schemaVersion: 11, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
   function saveShared(data) {
     try {
@@ -158,8 +158,10 @@
       workFormat: ex ? (ex.workFormat || "Онлайн и офлайн") : "Онлайн и офлайн",
       geo: ex ? (ex.geo || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
-      segments: ex ? [...(ex.segments || [])] : [],
-      specs: ex ? [...(ex.specs || [])] : [],
+      segments: ex ? [...((ex.segments&&ex.segments.length)?ex.segments:(ex.categoryCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Category",c):c))] : [],
+      specs: ex ? [...((ex.specs&&ex.specs.length)?ex.specs:(ex.specializationCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Specialization",c):c))] : [],
+      sports: ex ? (ex.sportScope === "ALL" ? ["Все виды спорта"] : [...(ex.sports || (ex.sportCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Sport",c):c))]) : [],
+      directions: ex ? [...(ex.directions || (ex.directionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c))] : [],
       audience: ex ? [...(ex.audience || [])] : [],
       media: normReqMedia(ex && ex.media)
     };
@@ -255,6 +257,14 @@
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Только для вакансии или поиска эксперта.</div>
           <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.specs.length ? d.specs.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.specs;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${d.specs.length ? "+ Ещё" : "Выбрать"}</button></div>
         </div>` : ""}
+        <div class="field"><label>Виды спорта (необязательно)</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">До 15 видов спорта или «Все виды спорта».</div>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${(d.sports||[]).length ? d.sports.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.sports;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length ? "+ Ещё" : "Выбрать"}</button></div>
+        </div>
+        <div class="field"><label>Направления спорта (необязательно)</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">От 0 до 9 направлений спорта.</div>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${(d.directions||[]).length ? d.directions.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.directions;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','directions','Направления спорта',DICTS.directionGroups,9)">${(d.directions||[]).length ? "+ Ещё" : "Выбрать"}</button></div>
+        </div>
         <div class="field"><label>Ссылка на материалы</label>
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Диск или папка с документами.</div>
           <input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/...">
@@ -300,7 +310,11 @@
     const link=(d.media.refUrl || "").trim();
     if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ return toast("Проверьте ссылку HTTPS") }}
     const budgetMax = window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.budget) : null;
-    const payload = { ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: d.reqType === "procurement_rfq" ? d.subjectCode : "", venueTypeCode: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue") ? d.venueTypeCode : "", venueCapacityMin: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue" && d.venueCapacityMin !== "") ? Number(d.venueCapacityMin) : null, respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("RespondentType", d.respondentType) || "any") : "any", segments: [...d.segments], specs: d.reqType === "job_vacancy" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    const rsArr = Array.isArray(d.sports) ? d.sports : [];
+    const rSportScope = rsArr.includes("Все виды спорта") ? "ALL" : (rsArr.length ? "SELECTED" : "UNSPECIFIED");
+    const rSportCodes = rSportScope === "SELECTED" ? rsArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
+    const rDirCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
+    const payload = { sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: d.reqType === "procurement_rfq" ? d.subjectCode : "", venueTypeCode: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue") ? d.venueTypeCode : "", venueCapacityMin: (d.reqType === "procurement_rfq" && d.subjectCode === "service_product_venue" && d.venueCapacityMin !== "") ? Number(d.venueCapacityMin) : null, respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("RespondentType", d.respondentType) || "any") : "any", segments: [...d.segments], specs: d.reqType === "job_vacancy" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
     updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "r" + Date.now(), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-24", responsesCnt: 0, ...payload }); }, d.id ? "Изменение запроса" : "Создание запроса", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
   };

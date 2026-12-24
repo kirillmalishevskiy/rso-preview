@@ -57,6 +57,13 @@ function openOfferModal(editId, fromAdmin) {
     <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (только для экспертизы, до 3)</label>
       <div class="chips">${(R?R.byDict("Specialization"):[]).slice(0,42).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
     </div>
+    <div class="field"><label>Направления спорта (необязательно, до 9)</label>
+      <div class="chips">${(R?R.byDict("SportDirection"):[]).map(dr=>`<label class="chip chip-btn"><input type="checkbox" name="mo-dir" value="${esc(dr.code)}" ${existing&&(existing.directionCodes||[]).includes(dr.code)?"checked":""}>${esc(dr.name)}</label>`).join("")}</div>
+    </div>
+    <div class="field"><label>Виды спорта (необязательно, до 15 или «Все виды спорта»)</label>
+      <div class="chips"><label class="chip chip-btn"><input type="checkbox" id="mo-sp-all" ${existing&&existing.sportScope==="ALL"?"checked":""} onchange="if(this.checked)document.querySelectorAll('input[name=mo-sp]').forEach(x=>x.checked=false)">Все виды спорта</label></div>
+      <div class="chips" style="max-height:110px;overflow:auto;margin-top:4px">${(R?R.byDict("Sport"):[]).map(sp=>`<label class="chip chip-btn"><input type="checkbox" name="mo-sp" value="${esc(sp.code)}" ${existing&&(existing.sportCodes||[]).includes(sp.code)?"checked":""} onchange="if(this.checked){const a=document.getElementById('mo-sp-all');if(a)a.checked=false;}">${esc(sp.name)}</label>`).join("")}</div>
+    </div>
     <div class="field"><label>Целевая аудитория</label>
       <div class="chips">${(R?R.byDict("TargetAudience"):[]).map(a => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(a.name)}" ${aud.includes(a.name)?"checked":""}>${esc(a.name)}</label>`).join("")}</div>
     </div>
@@ -124,6 +131,9 @@ function saveOfferModal(targetStatus) {
     segments: catCodes.map(c => R ? R.nameOf("Category", c) : c),
     specializationCodes: specCodes,
     specs: specCodes.map(c => R ? R.nameOf("Specialization", c) : c),
+    directionCodes: [...document.querySelectorAll('input[name="mo-dir"]:checked')].map(el => el.value),
+    sportScope: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? "ALL" : (document.querySelectorAll('input[name="mo-sp"]:checked').length ? "SELECTED" : "UNSPECIFIED"),
+    sportCodes: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? [] : [...document.querySelectorAll('input[name="mo-sp"]:checked')].map(el => el.value),
     audience: [...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value),
     brandPolicy: bpCheck.policy,
     brandRestrictionCodes: bpCheck.codes,
