@@ -86,13 +86,13 @@
         const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN";
         const nm = normReqMedia(r.media);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":rm.color}">
-          ${thumbHtml(r, rm, `onclick="openLkReqViewModal('${esc(r.id)}')"`)}
+          ${thumbHtml(r, rm, `onclick="openLkReqModal('${esc(r.id)}')"`)}
           <div class="off-body">
             <div class="off-top">
               <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(r.deadline)}</span>`:""}</div>
               <div class="flex" style="gap:8px"><span class="off-price">${esc(r.budget)}</span>${stBadge(r.status)}</div>
             </div>
-            <button type="button" class="off-title-btn" title="Открыть подробности запроса" onclick="openLkReqViewModal('${esc(r.id)}')">${esc(r.title)}</button>
+            <button type="button" class="off-title-btn" title="Редактировать запрос" onclick="openLkReqModal('${esc(r.id)}')">${esc(r.title)}</button>
             <div class="off-desc">${esc(r.desc || "")}</div>
             ${r.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(r.rejectReason)}</div>` : ""}
             <div class="off-foot">

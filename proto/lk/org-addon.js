@@ -164,7 +164,7 @@
     return `<div class="stack">
       <div class="card stack-sm">
         <div class="row"><h3>Кейсы и реализованные проекты (${cases.length})</h3>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgCaseModal(${o.id}, -1)">+ Новый кейс</button>`:""}</div>
-        ${cases.length ? `<div class="off-list">${cases.map((c,i)=>`<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgCaseModal(${o.id}, ${i})">${esc(c.title)}</button><div class="flex" style="gap:6px"><span class="badge ${c.status==="Опубликован"?"b-ok":"b-info"}">${esc(c.status||"Черновик")}</span></div></div><div class="small">${esc(c.client||"Клиент не указан")} · ${esc(c.year||"—")}</div><div class="off-foot"><div class="off-desc" style="flex:1">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgCaseModal(${o.id}, ${i})">Править</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).cases.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Кейсов пока нет.</div>`}
+        ${cases.length ? `<div class="off-list">${cases.map((c,i)=>`<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgCaseModal(${o.id}, ${i})">${esc(c.title)}</button><div class="flex" style="gap:6px"><span class="badge ${c.status==="Опубликован"?"b-ok":"b-info"}">${esc(c.status||"Черновик")}</span></div></div><div class="small">${esc(c.client||"Клиент не указан")} · ${esc(c.year||"—")}${c.scale?` · ${esc(c.scale)}`:""}${(c.files||[]).length?` · Файлов: ${c.files.length}`:""}${(c.photos||[]).length?` · Фото: ${c.photos.length}`:""}</div><div class="off-foot"><div class="off-desc" style="flex:1">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgCaseModal(${o.id}, ${i})">Править</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).cases.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Кейсов пока нет.</div>`}
       </div>
       <div class="grid-2" style="align-items:start">
         <div class="card stack-sm">
@@ -181,20 +181,71 @@
   window.openOrgCaseModal = function (orgId, idx) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
     o.cases = o.cases || [];
-    const c = idx >= 0 ? o.cases[idx] : { title:"", client:"", year:"2026", desc:"", result:"", status:"Черновик" };
-    openM(idx >= 0 ? "Редактировать кейс" : "Новый кейс", `<div class="stack">
-      <div class="field"><label>Название кейса *</label><input type="text" id="oc-t" value="${esc(c.title||"")}" placeholder="Например: Запуск спонсорского пакета арены"></div>
-      <div class="grid-2"><div class="field"><label>Клиент / партнёр</label><input type="text" id="oc-cl" value="${esc(c.client||"")}"></div><div class="field"><label>Год</label><input type="text" id="oc-y" value="${esc(c.year||"")}" placeholder="2026"></div></div>
-      <div class="field"><label>Описание задачи *</label><textarea id="oc-d" rows="3">${esc(c.desc||"")}</textarea></div>
-      <div class="field"><label>Результат / цифры</label><input type="text" id="oc-r" value="${esc(c.result||"")}" placeholder="+28% выручки за сезон"></div>
-      <div class="field"><label>Статус</label><select id="oc-s"><option ${c.status==="Опубликован"?"selected":""}>Опубликован</option><option ${c.status!=="Опубликован"?"selected":""}>Черновик</option></select></div>
-      <div class="row"><button type="button" class="btn btn-primary btn-sm" onclick="saveOrgCase(${orgId}, ${idx})">Сохранить кейс</button><button type="button" class="off-btn" onclick="closeModal()">Отмена</button></div>
+    const c = idx >= 0 ? o.cases[idx] : { title:"", client:"", year:"2026", scale:"", desc:"", result:"", videoUrl:"", status:"Черновик", files:[], photos:[] };
+    window._ocDraft = {
+      orgId, idx,
+      title: c.title||"", client: c.client||"", year: c.year||"2026", scale: c.scale||"",
+      desc: c.desc||"", result: c.result||"", videoUrl: c.videoUrl||"", status: c.status||"Черновик",
+      files: Array.isArray(c.files) ? [...c.files] : [],
+      photos: Array.isArray(c.photos) ? [...c.photos] : []
+    };
+    renderOrgCaseModal();
+  };
+  window.syncOcDraft = function () {
+    const d = window._ocDraft; if (!d) return;
+    const map = [["oc-t","title"],["oc-cl","client"],["oc-y","year"],["oc-sc","scale"],["oc-d","desc"],["oc-r","result"],["oc-v","videoUrl"],["oc-s","status"]];
+    map.forEach(([id,k]) => { const el = $(id); if (el) d[k] = el.value; });
+  };
+  window.pickOcFiles = function (inp) {
+    syncOcDraft();
+    [...(inp.files||[])].forEach(f => window._ocDraft.files.push({ name:f.name, size: f.size>1048576 ? (f.size/1048576).toFixed(1)+" МБ" : Math.max(1,Math.round(f.size/1024))+" КБ" }));
+    renderOrgCaseModal();
+  };
+  window.pickOcPhotos = function (inp) {
+    syncOcDraft();
+    const fl = [...(inp.files||[])]; let left = fl.length; if (!left) return;
+    fl.forEach(f => { const r = new FileReader(); r.onload = () => { window._ocDraft.photos.push({ name:f.name, data:r.result }); if (--left===0) renderOrgCaseModal(); }; r.readAsDataURL(f); });
+  };
+  window.renderOrgCaseModal = function () {
+    const d = window._ocDraft; if (!d) return;
+    openM(d.idx >= 0 ? "Редактировать кейс" : "Новый кейс", `<div class="stack">
+      <div class="field"><label>Название кейса *</label><input type="text" id="oc-t" value="${esc(d.title)}" placeholder="Например: Запуск спонсорского пакета арены"></div>
+      <div class="grid-3" style="display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:10px">
+        <div class="field"><label>Клиент / партнёр</label><input type="text" id="oc-cl" value="${esc(d.client)}"></div>
+        <div class="field"><label>Год</label><input type="text" id="oc-y" value="${esc(d.year)}" placeholder="2026"></div>
+        <div class="field"><label>Масштаб / бюджет</label><input type="text" id="oc-sc" value="${esc(d.scale)}" placeholder="15 млн ₽"></div>
+      </div>
+      <div class="field"><label>Задача и решение *</label><textarea id="oc-d" rows="3" placeholder="Что сделали для клиента…">${esc(d.desc)}</textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>Результат / цифры</label><input type="text" id="oc-r" value="${esc(d.result)}" placeholder="+28% выручки за сезон"></div>
+        <div class="field"><label>Ссылка на видео / проект</label><input type="url" id="oc-v" value="${esc(d.videoUrl)}" placeholder="https://rutube.ru/..."></div>
+      </div>
+      <div class="grid-2" style="align-items:start">
+        <div class="field"><label>Файлы и презентации</label>
+          <div class="off-drop" style="padding:10px 12px;gap:8px">
+            <div class="flex" style="gap:5px;min-width:0;flex:1">${d.files.length ? d.files.map((f,i)=>`<span class="off-chip-x">${esc(f.name)} (${esc(f.size)})<button type="button" onclick="syncOcDraft();window._ocDraft.files.splice(${i},1);renderOrgCaseModal()">×</button></span>`).join("") : `<span class="small">PDF, PPTX, DOCX, XLSX</span>`}</div>
+            <label class="off-upload-lbl">+ Файлы<input type="file" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx" onchange="pickOcFiles(this)"></label>
+          </div>
+        </div>
+        <div class="field"><label>Фото и скриншоты</label>
+          <div class="off-drop" style="padding:10px 12px;gap:8px">
+            <div class="flex" style="gap:6px;min-width:0;flex:1">${d.photos.length ? d.photos.map((p,i)=>`<span style="position:relative;display:inline-block"><img src="${esc(p.data)}" alt="" style="width:46px;height:36px;object-fit:cover;border-radius:7px;border:1px solid var(--line);display:block"><button type="button" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:99px;border:0;background:#0f172a;color:#fff;font-size:10px;cursor:pointer;line-height:1" onclick="syncOcDraft();window._ocDraft.photos.splice(${i},1);renderOrgCaseModal()">×</button></span>`).join("") : `<span class="small">JPG, PNG, WebP</span>`}</div>
+            <label class="off-upload-lbl">+ Фото<input type="file" multiple accept="image/*" onchange="pickOcPhotos(this)"></label>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)">
+        <select id="oc-s" style="${inpCss};width:160px"><option ${d.status==="Опубликован"?"selected":""}>Опубликован</option><option ${d.status!=="Опубликован"?"selected":""}>Черновик</option></select>
+        <div class="flex" style="gap:6px"><button type="button" class="btn btn-primary btn-sm" onclick="saveOrgCase()">Сохранить кейс</button><button type="button" class="off-btn" onclick="closeModal()">Отмена</button></div>
+      </div>
     </div>`);
   };
-  window.saveOrgCase = function (orgId, idx) {
-    const t = $("oc-t").value.trim(), d = $("oc-d").value.trim(); if (!t || !d) return toast("Заполните название и описание");
-    const o = S.orgs.find(x => x.id === orgId), obj = { title:t, client:$("oc-cl").value.trim(), year:$("oc-y").value.trim(), desc:d, result:$("oc-r").value.trim(), status:$("oc-s").value };
-    if (idx >= 0) o.cases[idx] = { ...o.cases[idx], ...obj }; else o.cases.unshift(obj);
+  window.saveOrgCase = function () {
+    syncOcDraft(); const d = window._ocDraft;
+    if (!d.title.trim() || !d.desc.trim()) return toast("Заполните название и описание");
+    const o = S.orgs.find(x => x.id === d.orgId);
+    const obj = { title:d.title.trim(), client:d.client.trim(), year:d.year.trim(), scale:d.scale.trim(), desc:d.desc.trim(), result:d.result.trim(), videoUrl:d.videoUrl.trim(), status:d.status, files:[...d.files], photos:[...d.photos] };
+    if (d.idx >= 0) o.cases[d.idx] = { ...o.cases[d.idx], ...obj }; else o.cases.unshift(obj);
     closeModal(); render(); toast("Кейс сохранён");
   };
   window.addOrgPres = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); [...(inp.files||[])].forEach(f=>o.presentations.push({name:f.name,size:(f.size/1048576).toFixed(1)+" МБ"})); render(); };

@@ -123,7 +123,7 @@
       <div class="row">
         <div>
           <h2 style="margin:0">Мои предложения</h2>
-          <div class="small" style="margin-top:2px">Личные и от ваших компаний — что вы предлагаете партнёрам.</div>
+          <div class="small" style="margin-top:2px">Личные и от ваших компаний. Клик по названию сразу открывает редактирование.</div>
         </div>
         <button type="button" class="btn btn-primary" onclick="openLkOfferModal(null)">+ Создать предложение</button>
       </div>
@@ -139,7 +139,7 @@
         const seg1 = [...(o.segments || []).slice(0, 1), ...(o.specs || []).slice(0, 1)].map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
         const extra = Math.max(0, (o.segments||[]).length + (o.specs||[]).length - 2);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":km.color}">
-          ${thumbHtml(o, km, `onclick="openLkOfferViewModal('${esc(o.id)}')"`)}
+          ${thumbHtml(o, km, `onclick="openLkOfferModal('${esc(o.id)}')"`)}
           <div class="off-body">
             <div class="off-top">
               <div class="flex" style="gap:6px">
@@ -152,7 +152,7 @@
                 ${stBadge(o.status)}
               </div>
             </div>
-            <button type="button" class="off-title-btn" title="Открыть информацию о предложении" onclick="openLkOfferViewModal('${esc(o.id)}')">${esc(o.title)}</button>
+            <button type="button" class="off-title-btn" title="Редактировать предложение" onclick="openLkOfferModal('${esc(o.id)}')">${esc(o.title)}</button>
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
             <div class="off-foot">
