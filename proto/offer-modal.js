@@ -195,6 +195,9 @@ function deleteOffer(id, actor) {
 function openOfferInquiryModal(id) {
   const o = (S.user.offers || []).find(x => x.id === id); if (!o) return;
   const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+  if (S.pvRole === "GUEST") {
+    return openM("Войдите, чтобы отправить обращение", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить личное обращение по предложению <b>«${esc(o.title)}»</b>, войдите в аккаунт РСО. После входа вы вернётесь на эту страницу.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';saveState();closeM();render();openOfferInquiryModal('${esc(id)}')">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+  }
   const recipient = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : fullName(S.user);
   openM(kc.cta, `
     <div class="card-soft">

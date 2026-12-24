@@ -98,8 +98,10 @@ function renderCompanyPage(idRaw) {
   if (!o) return `<div class="card stack-sm"><h2>Компания недоступна</h2><div class="small">Страница была удалена, приостановлена или адрес указан неверно.</div><div><a class="btn btn-primary btn-sm" href="#/offers">Перейти в каталог предложений</a></div></div>`;
   document.title = `${o.name} — компания · РСО`;
 
+  const role = S.pvRole || "OWNER";
+  const isGuest = role === "GUEST";
   const roleMap = getUserOrgRolesMap();
-  const canManage = !!roleMap[o.id];
+  const canManage = (role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN") && !!roleMap[o.id];
   const orgOffers = (S.user.offers || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.id) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended);
   const orgReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED"));
   const pubTeam = (o.team || []).filter(t => t.active !== false && t.showPublicly !== false);
@@ -124,7 +126,12 @@ function renderCompanyPage(idRaw) {
     <div class="row">
       <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/companies/${esc(o.slug || o.id)}</code></div>
       <div class="flex">
-        <div class="chips">${allDemos.map(c => `<a class="chip chip-btn ${c.id===o.id?"active":""}" href="#/companies/${c.id}">${esc(c.name)}</a>`).join("")}</div>
+        <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
+          ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
+            `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
+          ).join("")}
+        </div>
+        <div class="chips">${allDemos.slice(0,2).map(c => `<a class="chip chip-btn ${c.id===o.id?"active":""}" href="#/companies/${c.id}">${esc(c.name)}</a>`).join("")}</div>
         <button type="button" class="btn btn-sm" onclick="openCompanyCompareModal(${o.id})">Сравнить</button>
         ${canManage ? `<a class="btn btn-sm" href="lk/index.html?tab=company-${o.id}">Управлять компанией</a>` : ""}
       </div>
@@ -153,7 +160,7 @@ function renderCompanyPage(idRaw) {
           </div>
         </div>
         <div class="profile-hero-actions">
-          <button type="button" class="btn btn-red" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
+          <button type="button" class="btn btn-red" onclick="openWriteCompanyInquiry(${o.id})">${isGuest ? "Войдите, чтобы написать" : "Написать компании"}</button>
         </div>
       </div>
     </section>
@@ -203,7 +210,7 @@ function renderCompanyPage(idRaw) {
               <div style="flex:1;min-width:0;display:grid;gap:4px">
                 <div class="row"><div class="flex"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:15px">${esc(r.title)}</div>
-                <div class="row"><span class="small">Допуск: ${esc(r.respondentType)} · Приём ${esc(RSO_RULES.fmtDeadline(r.deadline))} · Откликов: ${r.responsesCnt||0}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+                <div class="row"><span class="small">${isGuest ? `Приём ${esc(RSO_RULES.fmtDeadline(r.deadline))}` : `Допуск: ${esc(r.respondentType)} · Приём ${esc(RSO_RULES.fmtDeadline(r.deadline))} · Откликов: ${r.responsesCnt||0}`}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
               </div>
             </a>`;
           }).join("")}
@@ -260,12 +267,13 @@ function renderCompanyPage(idRaw) {
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Связаться с компанией</h3>
-          ${recipient ? (() => {
+          ${!isGuest && recipient ? (() => {
             const ru = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === recipient.handle || Number(p.id) === Number(recipient.userId)));
             const av = ru && ru.avatarData ? `<img class="avatar-xs" src="${esc(ru.avatarData)}" alt="${esc(recipient.name)}">` : `<div class="avatar-xs">${esc(recipient.name.slice(0,2).toUpperCase())}</div>`;
             return `<div class="card-soft flex" style="gap:10px;align-items:center">${av}<div><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div></div>`;
           })() : ""}
-          <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
+          <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">${isGuest ? "Войдите, чтобы написать" : "Написать компании"}</button>
+          ${isGuest ? `<div class="small" style="text-align:center">Прямые контакты ответственного лица и форма обращения доступны после входа.</div>` : ""}
           <div style="border-top:1px solid var(--line);padding-top:8px">
             ${(o.phones||[]).map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><a href="tel:${esc(p.val.replace(/[^+\d]/g,''))}"><b>${esc(p.val)}</b></a></div>`).join("")}
             ${o.pubEmail?`<div class="fact-row"><span class="muted">Почта</span><a href="mailto:${esc(o.pubEmail)}"><b>${esc(o.pubEmail)}</b></a></div>`:""}

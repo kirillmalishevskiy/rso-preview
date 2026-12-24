@@ -42,7 +42,7 @@ function renderOfferDetail(id) {
   const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
   const m = o.media || {}, isOrg = o.ownerType === "ORG";
   const showRestr = o.kind === "sponsor_inventory" || o.kind === "expert_offer";
-  const isOwnerSide = (isOrg && !!roleMap[o.ownerOrgId]) || (!isOrg && S.pvRole === "OWNER");
+  const isOwnerSide = (S.pvRole === "OWNER") && ((isOrg && !!roleMap[o.ownerOrgId]) || !isOrg);
   const kpis = Array.isArray(o.kpis) && o.kpis.length ? o.kpis : (o.kpiText ? [[o.kpiText, "ориентир", "по данным автора"]] : []);
   const related = (S.user.offers || [])
     .filter(x => x.id !== o.id && RSO_RULES.canViewOffer(x, "GUEST", 0, {}))

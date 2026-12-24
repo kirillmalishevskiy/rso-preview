@@ -102,7 +102,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
           ).join("")}
         </div>
-        <a class="btn btn-sm" href="#/admin/users/${rawU.id}">В админку →</a>
+        ${(isOwner || isAdmin) ? `<a class="btn btn-sm" href="#/admin/users/${rawU.id}">В админку →</a>` : ""}
       </div>
     </div>` : ""}
 
@@ -221,7 +221,9 @@ function renderPersonPage(embedded = false, handleOverride = "") {
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Контакты и каналы</h3>
-          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><span style="font-size:12.5px;text-align:right;word-break:break-word">${contactLinkHtml(k, rawU.contacts[k])}</span></div>`).join("") : `<div class="small">Пользователь скрыл контакты.</div>`}
+          ${role === "GUEST"
+            ? `<div class="card-soft stack-sm" style="gap:6px"><b>Контакты скрыты для гостей</b><div class="small">Войдите в аккаунт РСО, чтобы увидеть открытые контакты специалиста и написать ему.</div><button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти</button></div>`
+            : (visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><span style="font-size:12.5px;text-align:right;word-break:break-word">${contactLinkHtml(k, rawU.contacts[k])}</span></div>`).join("") : `<div class="small">Пользователь скрыл контакты.</div>`)}
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Профиль ${esc(fullName(rawU))}','rusport.org/people/${esc(rawU.handle)}')">Сообщить об ошибке</button>
         </section>
 

@@ -236,13 +236,31 @@ function renderOffersCatalog() {
   selSpec.forEach(x => ac.push([x, `toggleMselVal('catOfferSpec','${esc(x)}')`]));
   selAud.forEach(x => ac.push([x, `toggleMselVal('catOfferAud','${esc(x)}')`]));
 
+  const role = S.pvRole || "OWNER";
+  const isGuest = role === "GUEST";
+  const canUnlockRso = rb => {
+    if (!rb || !rb.enabled) return false;
+    return rb.scope === "AUTH" ? role !== "GUEST" : (role === "MEMBER" || role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN");
+  };
+  const roleBarHtml = `<div class="row">
+      <div class="small"><code>rusport.org/offers</code></div>
+      <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
+        ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
+          `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
+        ).join("")}
+      </div>
+    </div>`;
+
   return `<div class="stack">
+    ${roleBarHtml}
     <section class="cat-hero">
       <div>
         <h1>Каталог предложений <span style="opacity:.7;font-size:18px">(${base.length})</span></h1>
         <p>Услуги, спонсорский инвентарь, экспертиза, инициативы, инвестиции и франшизы от проверенных участников и компаний РСО.</p>
       </div>
-      <div class="flex"><a class="btn btn-red" href="lk/index.html?tab=offers">+ Разместить предложение</a></div>
+      <div class="flex">${isGuest
+        ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
+        : `<a class="btn btn-red" href="lk/index.html?tab=offers">+ Разместить предложение</a>`}</div>
     </section>
 
     <div class="cat-layout">
@@ -332,7 +350,7 @@ function renderOffersCatalog() {
                 <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(o.ownerOrgName):"Личное · "+esc(fullName(S.user))}</span>${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div>
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
-                ${rb ? `<div class="rso-benefit-strip"><b>★ ${rb.scope==="MEMBER"?"Членам РСО":"Участникам РСО"}:</b> <span>${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}</span></div>` : ""}
+                ${rb ? `<div class="rso-benefit-strip"><b>★ ${rb.scope==="MEMBER"?"Членам РСО":"Участникам РСО"}:</b> <span>${canUnlockRso(rb) ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : (isGuest ? "Войдите, чтобы открыть спецусловие" : "Доступно официальным членам РСО")}</span></div>` : ""}
                 <div class="chips">${(o.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}</div>
               </div>
               <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
@@ -391,13 +409,27 @@ function renderRequestsCatalog() {
   selSport.forEach(x => ac.push([x, `toggleMselVal('catReqSport','${esc(x)}')`]));
   if (selSubj && window.RSO_D04) ac.push([RSO_D04.nameOf("OfferFormat", selSubj), "S.catReqSubj='';render()"]);
 
+  const role = S.pvRole || "OWNER";
+  const isGuest = role === "GUEST";
+  const reqRoleBar = `<div class="row">
+      <div class="small"><code>rusport.org/requests</code></div>
+      <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
+        ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Заказчик"]].map(([k,l]) =>
+          `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
+        ).join("")}
+      </div>
+    </div>`;
+
   return `<div class="stack">
+    ${reqRoleBar}
     <section class="cat-hero" style="background:linear-gradient(125deg,#0d2158 0%,#16337f 66%,#047857 100%)">
       <div>
         <h1>Тендеры и запросы <span style="opacity:.7;font-size:18px">(${reqs.length})</span></h1>
         <p>Закупки, брифы брендов, гранты, вакансии и инвестиционные запросы участников РСО.</p>
       </div>
-      <div class="flex"><a class="btn btn-red" href="lk/index.html?tab=requests">+ Разместить запрос</a></div>
+      <div class="flex">${isGuest
+        ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
+        : `<a class="btn btn-red" href="lk/index.html?tab=requests">+ Разместить запрос</a>`}</div>
     </section>
 
     <div class="cat-layout">
