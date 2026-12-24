@@ -1,0 +1,94 @@
+// Hash router & top-level shell for the unified RSO prototype
+function go(hash) {
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+function parseRoute() {
+  const h = (location.hash || "#/lk/profile").replace(/^#\/?/, "");
+  const parts = h.split("/").filter(Boolean);
+  if (!parts.length) return { area: "lk", sub: "profile" };
+  if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile" };
+  if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle };
+  if (parts[0] === "company") return { area: "company", sub: parts[1] || "next" };
+  if (parts[0] === "admin") {
+    if (parts[1] === "users") return { area: "admin_user", sub: parts[2] || "4082" };
+    return { area: "admin", sub: parts[1] || "overview" };
+  }
+  return { area: "lk", sub: "profile" };
+}
+
+function updateHeaderBadges() {
+  const pend = S.user.offers.filter(o => o.status === "PENDING_REVIEW").length;
+  const lkCnt = $("cnt-lk-off"), modCnt = $("cnt-mod");
+  if (lkCnt) lkCnt.textContent = String(S.user.offers.length);
+  if (modCnt) modCnt.textContent = String(pend + S.demoModQueueOrgs.length);
+}
+
+function setActiveNav(key) {
+  document.querySelectorAll("#pb-nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === key));
+}
+
+function renderStatusStrip(route) {
+  const el = $("status-strip");
+  let cls = "status-strip", txt = "", right = "";
+  if (route.area === "lk" && route.sub !== "offers" && route.sub !== "companies") {
+    cls += " st-ok";
+    txt = "<b>Утверждено · «Мои данные»</b> — перенесено из lk-v01 (единый state с /people и админкой)";
+    right = `<a href="#/lk/offers">Перейти к Offer →</a>`;
+  } else if (route.area === "lk" && route.sub === "offers") {
+    cls += " st-warn";
+    txt = "<b>В работе · Offer пользователя</b> — любой зарегистрированный создаёт 3 типа, публикация идёт <b>на модерацию</b>";
+    right = `<a href="#/admin/moderation">Проверить очередь модерации →</a>`;
+  } else if (route.area === "person") {
+    cls += " st-warn";
+    txt = "<b>В работе · /people/:handle</b> — на первом экране одновременно «Что предлагаю» (главное) и «О себе»";
+    right = `<a href="#/lk/offers">Править Offer в ЛК →</a>`;
+  } else if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
+    cls += " st-warn";
+    txt = "<b>В работе · Админка и модерация Offer</b> — изменения сразу видны в ЛК и на /people";
+    right = `<a href="#/people/${esc(S.user.handle)}">Открыть /people →</a>`;
+  } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
+    cls += " st-draft";
+    txt = "<b>Не утверждено · следующий этап</b> — блок компаний начнём после закрытия пользователя и Offer";
+    right = `<a href="#/lk/offers">← Вернуться к пользователю</a>`;
+  } else {
+    cls += " st-draft";
+    txt = "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    right = `<a href="../index.html">← Хаб прототипов</a>`;
+  }
+  el.className = cls;
+  el.innerHTML = `<span>${txt}</span><span>${right}</span>`;
+}
+
+function render() {
+  const r = parseRoute();
+  updateHeaderBadges();
+  renderStatusStrip(r);
+  const app = $("app");
+
+  if (r.area === "lk") {
+    if (r.sub === "companies") { setActiveNav("company"); app.innerHTML = renderCompanyPlaceholder("companies"); }
+    else { setActiveNav(r.sub === "offers" ? "lk_offers" : "lk"); app.innerHTML = renderLkPage(r.sub); }
+  } else if (r.area === "person") {
+    setActiveNav("person");
+    app.innerHTML = renderPersonPage(false);
+  } else if (r.area === "admin_user") {
+    setActiveNav("admin_user");
+    app.innerHTML = renderAdminUserPage();
+  } else if (r.area === "admin") {
+    setActiveNav(r.sub === "moderation" ? "admin_mod" : "admin_more");
+    if (r.sub === "moderation") app.innerHTML = renderAdminModeration();
+    else if (r.sub === "directory") app.innerHTML = renderAdminDirectory();
+    else if (r.sub === "content") app.innerHTML = renderAdminContent();
+    else if (r.sub === "settings") app.innerHTML = renderAdminSettings();
+    else if (r.sub === "more") app.innerHTML = renderAdminMore();
+    else app.innerHTML = renderAdminOverview();
+  } else if (r.area === "company") {
+    setActiveNav("company");
+    app.innerHTML = renderCompanyPlaceholder("public");
+  }
+}
+
+window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
+document.addEventListener("DOMContentLoaded", render);

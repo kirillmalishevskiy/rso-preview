@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>РСО · Единый рабочий прототип (ЛК · Платформа · Админка)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="proto-bar">
+  <div class="pb-left">
+    <a class="pb-hub" href="../index.html">← Хаб прототипов</a>
+    <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
+  </div>
+  <nav class="pb-nav" id="pb-nav">
+    <button type="button" data-nav="lk" onclick="go('#/lk/profile')">ЛК · Профиль</button>
+    <button type="button" data-nav="lk_offers" onclick="go('#/lk/offers')">ЛК · Offer <span class="pb-cnt" id="cnt-lk-off">0</span></button>
+    <button type="button" data-nav="person" onclick="go('#/people/a_sokolov')">Платформа · /people</button>
+    <button type="button" data-nav="admin_user" onclick="go('#/admin/users/4082')">Админка · Пользователь</button>
+    <button type="button" data-nav="admin_mod" onclick="go('#/admin/moderation')">Модерация <span class="pb-cnt red" id="cnt-mod">0</span></button>
+    <button type="button" data-nav="admin_more" onclick="go('#/admin/overview')">Админка ▾</button>
+    <button type="button" data-nav="company" onclick="go('#/lk/companies')">Компания (черновик)</button>
+  </nav>
+  <div class="pb-right">
+    <button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button>
+  </div>
+</header>
+
+<div id="status-strip" class="status-strip"></div>
+<main id="app" class="app"></main>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeM()">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="dicts.js"></script>
+<script src="state.js"></script>
+<script src="pickers.js"></script>
+<script src="views-lk.js"></script>
+<script src="views-person.js"></script>
+<script src="views-admin.js"></script>
+<script src="views-company.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

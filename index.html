@@ -1,1 +1,157 @@
-﻿<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Preview</title><p></p>
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>РСО · Единый хаб прототипов платформы</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--navy:#12367c;--red:#e31e24;--ok:#047857;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--info:#1d4ed8;--info-bg:#eff6ff;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+a{color:inherit;text-decoration:none}
+.top{background:var(--navy);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px;font-size:17px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--red);display:grid;place-items:center;font-weight:900;font-size:14px}
+.top-meta{font-size:12.5px;opacity:.85}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 20px 48px;display:grid;gap:22px}
+.hero{background:linear-gradient(120deg,#fff 0%,#f0f5ff 68%,#fff1f2 100%);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero h1{margin:0 0 6px;font-size:24px}
+.hero p{margin:0;color:var(--muted);max-width:700px;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13.5px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.sec-h h2{margin:0;font-size:17px}
+.sec-h span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.07);border-color:#cbd5e1}
+.card h3{margin:0;font-size:15.5px}
+.card p{margin:0;font-size:13px;color:var(--muted);flex:1}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #f1f5f9;font-size:12.5px;font-weight:600;color:var(--navy)}
+.b{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;width:fit-content}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-info{background:var(--info-bg);color:var(--info)}
+.b-muted{background:#f1f5f9;color:#475569}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;font-size:13.2px}
+.panel ul{margin:8px 0 0;padding-left:18px;color:#334155}
+.panel li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#475569}
+.arch-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(max-width:860px){.grid,.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">РСО</div><div>Единый хаб прототипов платформы</div></div>
+  <div class="top-meta">Только один рабочий прототип · Обновлено 24.12.2026 · Живая сверка с b2b.rusport.org / id.rusport.org</div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Одна точка входа во все экраны прототипа</h1>
+      <p>Разрозненные файлы перенесены в <code>_archive/</code>. Работаем только внутри единого прототипа <b>proto/</b> — у ЛК пользователя, публичной страницы <code>/people/:handle</code> и админки <b>общая живая память</b>: создаёшь Offer в ЛК → он падает на модерацию в админку → после одобрения появляется на странице человека.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="proto/#/lk/profile">Открыть единый прототип →</a>
+      <a class="btn btn-red" href="proto/#/people/a_sokolov">Страница человека (/people)</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>1. Пользователь — текущий фокус</h2><span>Сначала закрываем пользователя и механику Offer</span></div>
+    <div class="grid">
+      <a class="card" href="proto/#/lk/profile">
+        <span class="b b-ok">Утверждено · «Мои данные»</span>
+        <h3>ЛК · Личные данные, контакты, безопасность</h3>
+        <p>Перенесено из <code>lk-v01</code>: справочники (20/26/36/72+1/16/117), SVG-флаги, закрытый handle + кулдаун 3 дня, смена email/телефона через поддержку, рабочие переключатели безопасности.</p>
+        <div class="card-foot"><span>id.rusport.org/profile</span><span>Открыть →</span></div>
+      </a>
+      <a class="card" href="proto/#/lk/offers">
+        <span class="b b-warn">В работе · Новое</span>
+        <h3>ЛК · Мои предложения (Offer)</h3>
+        <p>Создавать может любой зарегистрированный пользователь. 3 типа: <code>expert_offer</code>, <code>sponsor_inventory</code>, <code>project_initiative</code>. Публикация — сначала <b>на модерацию</b>.</p>
+        <div class="card-foot"><span>id.rusport.org/profile#offers</span><span>Открыть →</span></div>
+      </a>
+      <a class="card" href="proto/#/people/a_sokolov">
+        <span class="b b-warn">В работе · Первый экран</span>
+        <h3>Платформа · /people/:handle</h3>
+        <p>На одном первом экране: слева — главное <b>«Что предлагаю / Чем могу помочь» (Offer)</b>, справа — <b>«О себе»</b>, контакты и компании. Переключатель 4 ролей, у владельца — переход в ЛК.</p>
+        <div class="card-foot"><span>b2b.rusport.org/people/:handle</span><span>Открыть →</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>2. Админка — единая панель управления</h2><span>Собрана из живой b2b.rusport.org/admin + ТЗ 01</span></div>
+    <div class="grid">
+      <a class="card" href="proto/#/admin/users/4082">
+        <span class="b b-warn">В работе · Основная карточка</span>
+        <h3>Админка · Карточка пользователя</h3>
+        <p>Модерация <code>Offer</code> (Одобрить / Отклонить с причиной / Снять), профиль и справочники, внутренние теги <code>USER</code>, заметки команды, <code>Член РСО</code>, выгрузка Excel, <code>AuditLog</code>.</p>
+        <div class="card-foot"><span>/admin/directory/users/:id</span><span>Открыть →</span></div>
+      </a>
+      <a class="card" href="proto/#/admin/moderation">
+        <span class="b b-warn">В работе · Живая очередь</span>
+        <h3>02 · Модерация (очередь Offer)</h3>
+        <p>Сюда в реальном времени падают новые предложения, отправленные пользователем из ЛК. Можно одобрить или отклонить с комментарием прямо из очереди.</p>
+        <div class="card-foot"><span>/admin/moderation</span><span>Открыть →</span></div>
+      </a>
+      <a class="card" href="proto/#/admin/directory">
+        <span class="b b-info">Черновик · из dir-v01 / ТЗ 01</span>
+        <h3>03 · База данных (люди и компании)</h3>
+        <p>Объединённый реестр: переход в карточку пользователя <code>/admin/users/4082</code> и сводка по компаниям. Также доступны разделы Обзор, Контент и Настройки.</p>
+        <div class="card-foot"><span>/admin/directory</span><span>Открыть →</span></div>
+      </a>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn" href="proto/#/admin/overview">01 · Обзор (дашборд)</a>
+      <a class="btn" href="proto/#/admin/content">04 · Контент</a>
+      <a class="btn" href="proto/#/admin/settings">05 · Настройки и справочники</a>
+      <a class="btn" href="proto/#/admin/more">Общество / Запросы и тендеры / Радар</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>3. Компания — следующий этап</h2><span>Пока не утверждено и не пересобиралось</span></div>
+    <div class="grid-2">
+      <a class="card" href="proto/#/lk/companies">
+        <span class="b b-muted">Не утверждено · следующий этап</span>
+        <h3>Кабинет компании (/org) и «Мои компании»</h3>
+        <p>После закрытия механики пользователя переносим сюда 6 вкладок живой платформы + новые справочники (<code>OrgType 20</code>, <code>Category 26</code>, <code>ОКВЭД</code>), все 6 типов <code>Offer</code> и отдельный блок <code>Request</code>.</p>
+        <div class="card-foot"><span>b2b.rusport.org/org</span><span>Посмотреть план →</span></div>
+      </a>
+      <a class="card" href="proto/#/company/next">
+        <span class="b b-muted">Не утверждено · следующий этап</span>
+        <h3>Публичная страница /companies/:slug и /admin/orgs/:id</h3>
+        <p>Заготовка следующего шага: разные макеты под типы организаций, витрина <code>Offer</code> (вкл. аренду площадки и франшизу), вкладка <code>Request</code> и теги <code>ORG</code>.</p>
+        <div class="card-foot"><span>/companies/:slug · /admin/orgs/:id</span><span>Посмотреть план →</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <b>Что показала сверка с живой платформой (24.12.2026):</b>
+    <ul>
+      <li>На <code>id.rusport.org</code> («Мои данные», 16 вертикальных блоков) и на <code>b2b.rusport.org/people/:handle</code> <b>сейчас вообще нет раздела Offer / Талант</b> — только «Чем занимаетесь», «Виды спорта», «Ниша», «О себе», «Компании», «Ссылки и каналы» и «Репутация».</li>
+      <li>В живой админке <code>b2b.rusport.org/admin</code> 8 разделов: <code>Обзор</code>, <code>Модерация</code>, <code>База данных</code> (Пользователи 104 / Компании 149), <code>Контент</code>, <code>Общество</code>, <code>Запросы и тендеры</code>, <code>Радар</code>, <code>Настройки</code>.</li>
+      <li>В карточке пользователя в живой админке уже есть поля, которые важно не потерять: <code>Член РСО</code>, <code>Тестовый пользователь</code>, <code>Источник</code>, <code>Последний вход</code>, <code>Отзывы / Ставки / Анкета таланта</code>, <code>Заметки команды</code>, <code>Выгрузить данные (Excel)</code>, <code>Видимость полей</code>. Мы учли их в единой админ-карточке прототипа.</li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>Архив старых прототипов (убраны, чтобы не мешали разработке)</summary>
+    <div class="arch-list">
+      <a class="btn" href="_archive/lk-v01-7a3d9f/">_archive/lk-v01-7a3d9f</a>
+      <a class="btn" href="_archive/person-v01-950395/">_archive/person-v01-950395</a>
+      <a class="btn" href="_archive/dir-v01-4c9e2b/">_archive/dir-v01-4c9e2b</a>
+      <a class="btn" href="_archive/tz01-8f4a2c/">_archive/tz01-8f4a2c</a>
+    </div>
+  </details>
+</main>
+</body>
+</html>
