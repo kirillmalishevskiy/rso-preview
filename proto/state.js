@@ -1,5 +1,5 @@
 // Single shared state for LK <-> /people/:handle <-> Admin <-> Moderation Queue
-const STORAGE_KEY = "rso_unified_proto_v1";
+const STORAGE_KEY = "rso_unified_proto_v2";
 
 function defaultState() {
   return {
@@ -61,31 +61,63 @@ function defaultState() {
       ],
       offers: [
         {
-          id: "o1", kind: "expert_offer", format: "Консалтинг / аудит",
+          id: "o1", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консалтинг / аудит",
           title: "Аудит коммерциализации спортивного объекта или лиги",
           desc: "Разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев.",
           price: "от 150 000 ₽", mode: "Офлайн / онлайн · РФ и СНГ",
+          kpiText: "12 лет опыта · +28% ср. рост выручки",
           kpis: [["12 лет", "опыт на аренах"], ["+28%", "ср. рост выручки"]],
           audience: ["Клубы и лиги", "Объекты и фитнес"], restrictions: ["Без ограничений"],
-          status: "APPROVED", createdAt: "10.12.2026", rejectReason: ""
+          status: "APPROVED", createdAt: "10.12.2026", rejectReason: "", deletedAt: ""
         },
         {
-          id: "o2", kind: "sponsor_inventory", format: "Интеграция на мероприятии",
+          id: "o2", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "sponsor_inventory", format: "Интеграция на мероприятии",
           title: "Партнёрские слоты и выступления на серии форумов «СпортБизнес 2027»",
           desc: "Брендирование деловой зоны, доступ к ЛПР клубов и арен, нативные кейсы и упоминания в каналах.",
           price: "от 250 000 ₽", mode: "Москва / регионы",
+          kpiText: "1 200+ участников B2B · 45 000 охват TG",
           kpis: [["1 200+", "участников B2B"], ["45 000", "охват Telegram"]],
           audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Алкоголь", "Табак / вейпы"],
-          status: "APPROVED", createdAt: "12.12.2026", rejectReason: ""
+          status: "APPROVED", createdAt: "12.12.2026", rejectReason: "", deletedAt: ""
         },
         {
-          id: "o3", kind: "project_initiative", format: "КСО / спонсорство",
+          id: "o3", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "КСО / спонсорство",
           title: "Школьная программа «Открытый лёд» — поиск партнёров на экипировку",
           desc: "Инициатива для 6 региональных спортшкол: ищем бренды и фонды на форму и мастер-классы с тренерами.",
           price: "по договорённости / бартер", mode: "РФ · 6 регионов",
+          kpiText: "320 детей · 6 регионов",
           kpis: [["320", "детей"], ["6", "регионов"]],
           audience: ["Детско-юношеский спорт и школы", "Бизнес / бренды / спонсоры"], restrictions: ["Без ограничений"],
-          status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: ""
+          status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: ""
+        },
+        {
+          id: "o4", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "Брендирование бортов / арены",
+          title: "Годовой спонсорский пакет ледовой арены «Арена Про»",
+          desc: "Размещение на бортах, LED-кубе, билетной системе и совместные B2C-активации на 48 матчах сезона.",
+          price: "от 1 200 000 ₽ / сезон", mode: "Москва · офлайн + ТВ",
+          kpiText: "180 000 зрителей за сезон",
+          kpis: [["180 тыс.", "зрителей/сезон"], ["48", "матчей"]],
+          audience: ["Бизнес / бренды / спонсоры"], restrictions: ["Табак / вейпы"],
+          status: "APPROVED", createdAt: "14.12.2026", rejectReason: "", deletedAt: ""
+        },
+        {
+          id: "o5", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "service_product", format: "SaaS / IT-решение",
+          title: "Пилот системы трекинга и телеметрии для клубов и академий",
+          desc: "Подключение датчиков нагрузки, аналитика травматизма и дашборды для тренерского штаба под ключ.",
+          price: "от 90 000 ₽ / мес", mode: "РФ и СНГ · внедрение 14 дней",
+          kpiText: "Внедрение за 14 дней",
+          kpis: [["14 дней", "внедрение"]],
+          audience: ["Клубы и лиги", "Федерации и ассоциации", "Детско-юношеский спорт и школы"], restrictions: ["Без ограничений"],
+          status: "DRAFT", createdAt: "20.12.2026", rejectReason: "", deletedAt: ""
+        },
+        {
+          id: "o6", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг",
+          title: "Закрытый воркшоп по продажам абонементов (архивный)",
+          desc: "Старая программа прошлого сезона — пользователь сам удалил предложение.",
+          price: "от 60 000 ₽", mode: "Онлайн",
+          kpiText: "", kpis: [],
+          audience: ["Объекты и фитнес"], restrictions: ["Без ограничений"],
+          status: "DELETED", createdAt: "01.11.2026", rejectReason: "", deletedAt: "18.12.2026"
         }
       ],
       audit: [

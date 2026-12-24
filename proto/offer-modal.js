@@ -104,11 +104,10 @@ function setOfferStatus(id, st) {
 }
 
 function deleteOffer(id, actor) {
-  const idx = S.user.offers.findIndex(x => x.id === id); if (idx < 0) return;
-  const t = S.user.offers[idx].title;
-  S.user.offers.splice(idx, 1);
-  logAudit("OFFER_DELETE", t, actor || "Админ");
-  saveState(); render(); toast("Предложение удалено");
+  const o = S.user.offers.find(x => x.id === id); if (!o) return;
+  o.status = "DELETED"; o.deletedAt = "24.12.2026";
+  logAudit("OFFER_SOFT_DELETE", o.title, actor || "Админ");
+  saveState(); render(); toast("Перенесено в «Удалённые»");
 }
 
 function openOfferInquiryModal(id) {

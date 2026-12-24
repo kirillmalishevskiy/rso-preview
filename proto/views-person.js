@@ -7,10 +7,10 @@ function allowComm(rule, role) {
 
 function renderPersonPage(embedded = false) {
   const u = S.user, role = S.pvRole, isOwner = role === "OWNER";
-  const allOffers = isOwner ? u.offers : u.offers.filter(o => o.status === "APPROVED");
+  const allOffers = u.offers.filter(o => o.status !== "DELETED" && (o.ownerType || "USER") === "USER" && (isOwner || o.status === "APPROVED"));
   const shownOffers = S.offerFilter === "ALL" ? allOffers : allOffers.filter(o => o.kind === S.offerFilter);
-  const pubOffersCnt = u.offers.filter(o => o.status === "APPROVED").length;
-  const pendCnt = u.offers.filter(o => o.status === "PENDING_REVIEW").length;
+  const pubOffersCnt = u.offers.filter(o => o.status === "APPROVED" && (o.ownerType || "USER") === "USER").length;
+  const pendCnt = u.offers.filter(o => o.status === "PENDING_REVIEW" && (o.ownerType || "USER") === "USER").length;
   const avg = u.reviews.length ? (u.reviews.reduce((s, r) => s + r.score, 0) / u.reviews.length).toFixed(1) : "—";
   const canMsg = allowComm(u.privacy.messages, role);
   const cMeta = [["telegram","Telegram"],["whatsapp","WhatsApp"],["email","Email"],["phone","Телефон"],["vk","ВКонтакте"],["max","MAX"],["site","Сайт"]];

@@ -51,29 +51,42 @@ function renderAdminUserPage() {
 }
 
 function adminTabOffers(u) {
+  const f = S.adminOfferFilter || "ACTIVE";
+  const list = f === "ACTIVE" ? u.offers.filter(o => o.status !== "DELETED")
+    : f === "USER" ? u.offers.filter(o => (o.ownerType || "USER") === "USER" && o.status !== "DELETED")
+    : f === "ORG" ? u.offers.filter(o => o.ownerType === "ORG" && o.status !== "DELETED")
+    : u.offers.filter(o => o.status === "DELETED");
   return `
   <div class="card stack">
     <div class="row">
-      <div><h2>Предложения человека (<code>Offer</code>)</h2><div class="small">Единая очередь с ЛК: пользователь отправляет → здесь одобряем, снимаем или отклоняем с причиной.</div></div>
+      <div><h2>Предложения (<code>Offer</code>)</h2><div class="small">Единый список предложений от человека и от его компаний, включая удалённые пользователем.</div></div>
       <button class="btn btn-primary btn-sm" onclick="openOfferModal(null, true)">+ Добавить от админа</button>
     </div>
-    ${u.offers.length ? u.offers.map(o => {
-      const km = OFFER_DICTS.offerKindMeta[o.kind];
-      return `<div class="offer-card ${km.cls} ${o.status==="PENDING_REVIEW"?"is-pending":o.status==="REJECTED"?"is-rejected":""}">
+    <div class="chips">
+      ${[["ACTIVE", `Активные (${u.offers.filter(o=>o.status!=="DELETED").length})`],["USER", "От человека"],["ORG", "От компаний"],["DELETED", `Удалённые (${u.offers.filter(o=>o.status==="DELETED").length})`]].map(([k,l]) =>
+        `<button type="button" class="chip chip-btn ${f===k?"active":""}" onclick="S.adminOfferFilter='${k}';render()">${l}</button>`).join("")}
+    </div>
+    ${list.length ? list.map(o => {
+      const km = OFFER_DICTS.offerKindMeta[o.kind] || OFFER_DICTS.offerKindMeta.expert_offer;
+      const isOrg = o.ownerType === "ORG";
+      const isDel = o.status === "DELETED";
+      return `<div class="offer-card ${km.cls} ${o.status==="PENDING_REVIEW"?"is-pending":o.status==="REJECTED"?"is-rejected":""}" style="${isDel?"opacity:.78;border-left-color:#94a3b8;background:#f8fafc":""}">
         <div class="row">
-          <div class="flex"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="badge">${esc(o.format)}</span>${offerStatusBadge(o.status)}<span class="small">${esc(o.createdAt || "")}</span></div>
+          <div class="flex"><span class="badge ${isOrg?"b-navy":""}">${isOrg?`Компания: ${esc(o.ownerOrgName)}`:"От человека"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="badge">${esc(o.format)}</span>${offerStatusBadge(o.status)}<span class="small">${esc(o.createdAt || "")}</span></div>
           <div class="flex">
             <b class="offer-price num">${esc(o.price)}</b>
-            ${o.status !== "APPROVED" ? `<button class="btn btn-sm btn-ok" onclick="setOfferStatus('${esc(o.id)}','APPROVED')">Одобрить</button>` : `<button class="btn btn-sm" onclick="setOfferStatus('${esc(o.id)}','DRAFT')">Снять</button>`}
-            ${o.status !== "REJECTED" ? `<button class="btn btn-sm btn-outline-danger" onclick="openRejectOfferModal('${esc(o.id)}')">Отклонить</button>` : ""}
-            <button class="btn btn-sm" onclick="openOfferModal('${esc(o.id)}', true)">Править</button>
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteOffer('${esc(o.id)}','Админ')">Удалить</button>
+            ${isDel ? `<button class="btn btn-sm btn-primary" onclick="setOfferStatus('${esc(o.id)}','DRAFT')">Восстановить</button>` : `
+              ${o.status !== "APPROVED" ? `<button class="btn btn-sm btn-ok" onclick="setOfferStatus('${esc(o.id)}','APPROVED')">Одобрить</button>` : `<button class="btn btn-sm" onclick="setOfferStatus('${esc(o.id)}','DRAFT')">Снять</button>`}
+              ${o.status !== "REJECTED" ? `<button class="btn btn-sm btn-outline-danger" onclick="openRejectOfferModal('${esc(o.id)}')">Отклонить</button>` : ""}
+              <button class="btn btn-sm" onclick="openOfferModal('${esc(o.id)}', true)">Править</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteOffer('${esc(o.id)}','Админ')">В удалённые</button>`}
           </div>
         </div>
         <div><b>${esc(o.title)}</b><div class="small">${esc(o.desc)}</div></div>
         ${o.rejectReason ? `<div class="notice notice-err">Причина отклонения: ${esc(o.rejectReason)}</div>` : ""}
+        ${isDel && o.deletedAt ? `<div class="small">Удалено пользователем: ${esc(o.deletedAt)}</div>` : ""}
       </div>`;
-    }).join("") : `<div class="notice">Предложений пока нет.</div>`}
+    }).join("") : `<div class="notice">В этом фильтре предложений нет.</div>`}
   </div>`;
 }
 

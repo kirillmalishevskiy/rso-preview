@@ -125,5 +125,6 @@ function offerStatusBadge(st) {
   if (st === "APPROVED") return `<span class="badge b-ok">Опубликовано</span>`;
   if (st === "PENDING_REVIEW") return `<span class="badge b-warn">На модерации</span>`;
   if (st === "REJECTED") return `<span class="badge b-err">Отклонено</span>`;
-  return `<span class="badge">Черновик</span>`;
+  if (st === "DELETED") return `<span class="badge">Удалено</span>`;
+  return `<span class="badge b-info">Черновик</span>`;
 }
