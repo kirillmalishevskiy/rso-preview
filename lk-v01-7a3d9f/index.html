@@ -410,26 +410,34 @@ function openHandleModal() {
 
 const DICTS = {
   nichesTree: [
-    { name:"Строительство и проектирование объектов", sub:[] },
-    { name:"Управление объектами", sub:[] },
-    { name:"Экипировка и атрибутика", sub:[] },
+    { name:"Проектирование и архитектура объектов", sub:[] },
+    { name:"Строительство и девелопмент объектов", sub:[] },
+    { name:"Управление и эксплуатация объектов", sub:[] },
+    { name:"Экипировка, одежда и атрибутика", sub:[] },
     { name:"Инвентарь, оборудование и награды", sub:[] },
     { name:"Спортивные технологии и IT", sub:[] },
-    { name:"Маркетинг и спонсорство", sub:[] },
+    { name:"Маркетинг, реклама и спонсорство", sub:[] },
     { name:"Медиа, контент и трансляции", sub:[] },
     { name:"Мероприятия и соревнования", sub:[] },
     { name:"Логистика и транспорт", sub:[] },
-    { name:"Гостиницы, туризм, сборы и кейтеринг", sub:[] },
-    { name:"Медицина, реабилитация и спортивное питание", sub:[] },
+    { name:"Гостиницы, туризм и сборы", sub:[] },
+    { name:"Кейтеринг и питание на событиях", sub:[] },
+    { name:"Медицина и реабилитация", sub:[] },
+    { name:"Спортивное питание и фармацевтика", sub:[] },
     { name:"Спортивная психология", sub:[] },
-    { name:"Инвестиции, финансы и страхование", sub:[] },
+    { name:"Инвестиции и ГЧП", sub:[] },
+    { name:"Банки и финансы", sub:[] },
+    { name:"Страхование", sub:[] },
     { name:"Букмекерство и беттинг", sub:[] },
+    { name:"Консалтинг и аудит", sub:[] },
+    { name:"Юридические услуги", sub:[] },
+    { name:"HR и подбор персонала", sub:[] },
+    { name:"Охрана и безопасность", sub:[] },
     { name:"Образование и обучение", sub:[] },
-    { name:"Консалтинг, право, HR и безопасность", sub:[] },
     { name:"Корпоративный спорт", sub:[] },
     { name:"Другое", sub:[] }
   ],
-  specGroups: [{"group": "Управление, коммерция и закупки", "items": ["Руководитель / директор / владелец", "Спортивный директор / функционер", "Управление проектами (PM)", "Управляющий объектом / фитнес-клубом", "Продажи и работа с партнёрами", "Спонсорство и фандрайзинг", "Закупки и тендеры"]}, {"group": "Маркетинг, медиа и события", "items": ["Маркетинг, PR и SMM", "Медиа, контент и журналистика", "Организация мероприятий (Event)"]}, {"group": "Спорт, медицина и психология", "items": ["Тренер / методист / преподаватель", "Судейство и проведение соревнований", "Агент и скаутинг", "Спортивная аналитика", "Медицина, реабилитация и питание", "Спортивная психология"]}, {"group": "Стройка, IT и обеспечение", "items": ["Строительство, инженерия и эксплуатация", "IT, продукт и данные", "Юриспруденция, финансы и HR"]}],
+  specGroups: [{"group": "Управление и бизнес", "items": ["Руководитель / директор / владелец", "Спортивный директор / функционер", "Управление проектами (PM)", "Управляющий объектом / фитнес-клубом", "Администрирование и АХО"]}, {"group": "Коммерция, партнёрства и закупки", "items": ["Продажи и работа с клиентами", "Развитие бизнеса и партнёрств", "Спонсорство и фандрайзинг", "Закупки и тендеры"]}, {"group": "Маркетинг, медиа и события", "items": ["Маркетинг и бренд", "PR и работа со СМИ", "SMM и контент", "Журналистика и редактура", "Креатив и дизайн", "Фото, видео и продакшн", "Организация мероприятий (Event)"]}, {"group": "Спорт, медицина и образование", "items": ["Тренер / инструктор", "Преподаватель / методист", "Судейство и проведение соревнований", "Агент и скаутинг", "Спортивная аналитика", "Спортивная медицина и реабилитация", "Нутрициология и питание", "Спортивная психология"]}, {"group": "Стройка и технологии", "items": ["Архитектура и проектирование", "Строительство и инженерия", "Эксплуатация и тех. обеспечение", "IT, разработка и продукт", "Данные, BI и автоматизация"]}, {"group": "Право, финансы, HR и обеспечение", "items": ["Юриспруденция и право", "Финансы и бухгалтерия", "Инвестиции и ГЧП", "HR и подбор персонала", "Безопасность и охрана", "Консалтинг и стратегия", "Логистика и travel-менеджмент"]}],
   sportGroups: [
     { group:"Спец-опция", items:["Все виды спорта"] },
     { group:"Летние олимпийские", items:["Бадминтон","Баскетбол","Бейсбол","Бокс","Борьба","Брейкинг","Велосипедный спорт","Водное поло","Волейбол","Гандбол","Гольф","Гребля на байдарках и каноэ","Гребной слалом","Гребной спорт","Дзюдо","Карате","Конный спорт","Лёгкая атлетика","Настольный теннис","Парусный спорт","Плавание","Прыжки в воду","Прыжки на батуте","Регби","Сёрфинг","Синхронное плавание","Скалолазание","Сквош","Скейтбординг","Современное пятиборье","Софтбол","Спортивная гимнастика","Стрельба","Стрельба из лука","Теннис","Триатлон","Тхэквондо","Тяжёлая атлетика","Фехтование","Футбол","Хоккей на траве","Художественная гимнастика"] },
@@ -438,7 +446,7 @@ const DICTS = {
     { group:"Киберспорт", items:["Киберспорт (общее)","CS2 / шутеры","Dota 2 / MOBA и спортивные симуляторы (FC)"] },
     { group:"Адаптивный спорт", items:["Паралимпийские дисциплины","Сурдлимпийские дисциплины"] }
   ],
-  categoryGroups: [{"group": "Инфраструктура и материальная база", "items": ["Строительство и проектирование объектов", "Управление объектами", "Экипировка и атрибутика", "Инвентарь, оборудование и награды"]}, {"group": "Технологии, маркетинг и события", "items": ["Спортивные технологии и IT", "Маркетинг и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования"]}, {"group": "Сервисы, медицина и туризм", "items": ["Логистика и транспорт", "Гостиницы, туризм, сборы и кейтеринг", "Медицина, реабилитация и спортивное питание", "Спортивная психология"]}, {"group": "Бизнес, финансы и образование", "items": ["Инвестиции, финансы и страхование", "Букмекерство и беттинг", "Образование и обучение", "Консалтинг, право, HR и безопасность", "Корпоративный спорт", "Другое"]}],
+  categoryGroups: [{"group": "Инфраструктура и материальная база", "items": ["Проектирование и архитектура объектов", "Строительство и девелопмент объектов", "Управление и эксплуатация объектов", "Экипировка, одежда и атрибутика", "Инвентарь, оборудование и награды"]}, {"group": "Технологии, маркетинг и события", "items": ["Спортивные технологии и IT", "Маркетинг, реклама и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования"]}, {"group": "Сервисы, туризм и здоровье", "items": ["Логистика и транспорт", "Гостиницы, туризм и сборы", "Кейтеринг и питание на событиях", "Медицина и реабилитация", "Спортивное питание и фармацевтика", "Спортивная психология"]}, {"group": "Финансы, инвестиции и беттинг", "items": ["Инвестиции и ГЧП", "Банки и финансы", "Страхование", "Букмекерство и беттинг"]}, {"group": "Бизнес-услуги, образование и прочее", "items": ["Консалтинг и аудит", "Юридические услуги", "HR и подбор персонала", "Охрана и безопасность", "Образование и обучение", "Корпоративный спорт", "Другое"]}],
   orgTypeGroups: [{"group": "Спортивные организации", "items": ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция"]}, {"group": "Площадки и фитнес", "items": ["Стадион / арена / объект", "Фитнес-клуб / сеть"]}, {"group": "Государство и НКО", "items": ["Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд"]}, {"group": "Бизнес, сервис и медиа", "items": ["Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация"]}, {"group": "Спонсоры и капитал", "items": ["Корпорация / бренд", "Банк / инвестор", "Букмекер"]}],
   orgTypes: ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция", "Стадион / арена / объект", "Фитнес-клуб / сеть", "Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд", "Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация", "Корпорация / бренд", "Банк / инвестор", "Букмекер"],
   sportOrgTypes: new Set(["Всероссийская федерация","Региональная федерация","Клуб / команда","Лига","Школа / академия / секция"]),
@@ -479,13 +487,13 @@ function makeState() {
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Управление объектами","Маркетинг и спонсорство"],
+      niches:["Управление и эксплуатация объектов","Маркетинг, реклама и спонсорство"],
       specs:[],
       sports:["Футбол","Хоккей","Падел"],
-      pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
+      pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
         profile:"PUBLIC", inCatalog:true, noIndex:false,
-        contacts:{ phone:"NONE", email:"NONE", telegram:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC" },
+        contacts:{ phone:"NONE", email:"NONE", telegram:"PUBLIC", whatsapp:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC" },
         messages:"AUTH", invites:"AUTH", reviews:"AUTH"
       },
       channels:{ telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, vkBot:false, maxBot:false, emailFreq:"INSTANT", notifyMsg:true, notifyTeam:true, notifyReviews:true, digest:true, msgTg:true, twoFA:true },
@@ -497,10 +505,10 @@ function makeState() {
     orgs: [
       {
         id:101, name:"Арена Про (Компания А)", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
-        orgType:"Стадион / арена / объект", niche:"Управление объектами",
-        niches:["Управление объектами","Маркетинг и спонсорство"],
+        orgType:"Стадион / арена / объект", niche:"Управление и эксплуатация объектов",
+        niches:["Управление и эксплуатация объектов","Маркетинг, реклама и спонсорство"],
         specs:["Управление проектами (PM)","Спонсорство и фандрайзинг"],
-        extraNiches:["Маркетинг и спонсорство"], partnerType:"Агентство",
+        extraNiches:["Маркетинг, реклама и спонсорство"], partnerType:"Агентство",
         sports:["Футбол","Хоккей"], city:"Москва", region:"г. Москва", age:"Давно в бизнесе (5+ лет)", size:"201–1000 сотрудников",
         foundedYear:"2018", logoData:"", photosCount:4, videoUrl:"",
         shortSummary:"Эксплуатация арен и коммерциализация спонсорских пакетов под ключ.",
@@ -515,8 +523,8 @@ function makeState() {
         role:"OWNER", jobTitle:"Генеральный директор", showPublicly:true, isPrimary:true,
         projectIds:[1,2], servicesCount:2, casesCount:1,
         services:[
-          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"РФ и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
-          {id:2,title:"Операционный аудит спортивного объекта",cat:"Управление объектами",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
+          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг, реклама и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"РФ и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
+          {id:2,title:"Операционный аудит спортивного объекта",cat:"Управление и эксплуатация объектов",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
         ],
         cases:[
           {id:1,title:"Перезапуск коммерческой программы ледовой арены",client:"Демо-Арена",year:"2025",desc:"Обновили тарифную сетку и запустили партнёрскую витрину.",link:"",scale:"12 000 зрителей",result:"Рост небилетной выручки на 28%",source:"Внутренний отчёт",status:"Опубликован"}
@@ -527,7 +535,7 @@ function makeState() {
       {
         id:102, name:"СпортТех Сенсор (Компания Б)", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
         orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT",
-        niches:["Спортивные технологии и IT"], specs:["IT, продукт и данные"],
+        niches:["Спортивные технологии и IT"], specs:["IT, разработка и продукт"],
         extraNiches:[], partnerType:"Технологичная компания",
         sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
         foundedYear:"2022", logoData:"", photosCount:2, videoUrl:"",
@@ -549,7 +557,7 @@ function makeState() {
       {
         id:103, name:"МедиаСтарт (Компания В)", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
         orgType:"Медиа / СМИ", niche:"Медиа, контент и трансляции",
-        niches:["Медиа, контент и трансляции"], specs:["Медиа, контент и журналистика"],
+        niches:["Медиа, контент и трансляции"], specs:["Журналистика и редактура"],
         extraNiches:[], partnerType:"Поставщик",
         sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
@@ -611,6 +619,7 @@ function brandIcon(kind) {
   if (kind==="ya") return `<span class="brand-ico" style="background:#FC3F1D" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14.3 20.5h3V3.5h-4.4c-4.3 0-6.6 2.2-6.6 5.5 0 2.6 1.3 4.2 3.5 5.4l-4 6.1h3.3l4.3-6.6-1.5-.9c-1.8-1-2.6-2-2.6-4.1 0-1.9 1.3-3 3.6-3h1.4v14.6Z" fill="#fff"/></svg></span>`;
   if (kind==="yt") return `<span class="brand-ico" style="background:#FF0000" aria-hidden="true">▶</span>`;
   if (kind==="rt") return `<span class="brand-ico" style="background:#00A550" aria-hidden="true">R</span>`;
+  if (kind==="wa") return `<span class="brand-ico" style="background:#25D366" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.1 8.5c-.3-.5-.7-.5-1-.5s-.6.3-.7.7c-.2.5-.2 1.2.4 2.4.7 1.3 2 2.6 3.5 3.4 1.3.7 2 .6 2.5.4.5-.2.9-.7 1-1.1.1-.3 0-.6-.2-.7l-1.5-.7c-.2-.1-.5-.1-.7.2l-.5.6c-.2.2-.4.2-.7.1-.7-.3-1.6-1-2.2-1.9-.2-.3-.1-.5.1-.7l.4-.5c.2-.2.2-.5.1-.7l-.5-1.7Z" fill="#fff"/></svg></span>`;
   if (kind==="dz") return `<span class="brand-ico" style="background:#111827" aria-hidden="true">✦</span>`;
   return `<span class="brand-ico" style="background:linear-gradient(135deg,#6D28D9,#2563EB)" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3.2c-4.9 0-8.8 3.6-8.8 8.1 0 1.9.7 3.7 1.9 5.1L4 20.8l4.7-1.4c1 .4 2.2.6 3.3.6 4.9 0 8.8-3.6 8.8-8.1S16.9 3.2 12 3.2Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 14.2V9.8l3.5 3.1 3.5-3.1v4.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 }
@@ -789,11 +798,11 @@ function toggleMpItem(it) {
 function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
 function openNichesPicker(target) {
   openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 3,
-    "Источник: справочник <b>Category</b> (18 отраслей в 4 смысловых блоках для удобства выбора; без подсегментов). Включая «Спортивная психология». Свои варианты не добавляются.");
+    "Источник: справочник <b>Category</b> (<b>26</b> отраслей в 5 блоках — без склейки финансов/инвестиций/страхования и консалтинга/права/HR/безопасности; без подсегментов). Включая «Спортивная психология». Свои варианты не добавляются.");
 }
 function openSpecsPicker(target) {
   openMultiPicker(target, "specs", "Специализации", DICTS.specGroups, target==="user"?5:6,
-    "Источник: единый справочник <b>Specialization</b> (ТЗ справочников v01): <b>19</b> ролей в 4 блоках (по базе <code>in_Sport 365</code>, <code>hh.ru</code> и <code>SportHunter</code>). Свои варианты не добавляются.");
+    "Источник: единый справочник <b>Specialization</b> (ТЗ справочников v02): <b>36</b> раздельных ролей в 6 блоках (сверена с <code>in_Sport 365</code>, <code>hh.ru</code> и <code>SportHunter</code>). Свои варианты не добавляются.");
 }
 function openSportsPicker(target) {
   openMultiPicker(target, "sports", "Виды спорта", DICTS.sportGroups, 15,
@@ -905,30 +914,35 @@ function renderProfileMain(u) {
 function renderProfileContacts(u) {
   const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
   const generalContacts = [["phone","Телефон","tel","+7 900 000-00-00"],["email","Email","email","name@company.ru"],["site","Сайт / портфолио","url","https://..."]];
-  const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
+  const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["whatsapp","WhatsApp (номер или ссылка)","tel","+7 900 000-00-00","wa"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
   return `
   <div class="stack">
     <div class="card stack-sm">
       <div class="row"><h2>Аккаунт и каналы входа</h2><span class="badge num">ID #${u.id}</span></div>
       <div class="grid-2">
         <div class="field">
-          <label for="ac-email">Email логина (только чтение)</label>
-          <input type="email" id="ac-email" value="${esc(u.loginEmail)}" disabled>
-          <div class="small">Самостоятельная смена email сейчас не реализована — только через поддержку РСО.</div>
+          <label for="ac-email">Email логина</label>
+          <div class="handle-locked">
+            <span aria-hidden="true">🔒</span>
+            <code>${esc(u.loginEmail)}</code>
+            <button type="button" class="btn btn-sm" onclick="openSupportChangeModal('email')">Изменить</button>
+          </div>
+          <div class="small">Смена только через заявку в поддержку РСО (проверка владельца аккаунта).</div>
         </div>
         <div class="field">
-          <label for="ac-phone">Телефон регистрации (обязателен) *</label>
-          <div class="flex" style="flex-wrap:nowrap">
-            <input type="tel" id="ac-phone" value="${esc(u.regPhone)}" placeholder="+79XXXXXXXXX">
-            <button type="button" class="btn btn-sm btn-primary" onclick="saveRegPhone()">Сохранить</button>
+          <label for="ac-phone">Телефон регистрации</label>
+          <div class="handle-locked">
+            <span aria-hidden="true">🔒</span>
+            <code>${esc(u.regPhone || "Не указан")}</code>
+            <button type="button" class="btn btn-sm" onclick="openSupportChangeModal('phone')">Изменить</button>
           </div>
-          <div class="small">Мобильный РФ (+79...), хранится без SMS-подтверждения.</div>
+          <div class="small">Мобильный РФ (+79…). Для защиты доступа смена — через поддержку РСО.</div>
         </div>
       </div>
       <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("tg")}<div><b>Telegram</b><div class="small">Уведомления и бот-привязка (работает на платформе)</div></div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"Подключён · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход · OAuth 2.1 + PKCE</div></div></div><span class="badge">Скоро</span></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход · OAuth 2.0</div></div></div><span class="badge">Скоро</span></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления · MAX Bot API</div></div></div><span class="badge">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход и привязка · OAuth 2.1 + PKCE</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход и привязка · OAuth 2.0</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления и привязка · MAX Bot API</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
     </div>
 
     <div class="card stack-sm">
@@ -995,13 +1009,14 @@ function renderFullProfilePage() {
     { key:"email", lbl:"Email", ico:"mail", val:u.pubContacts.email, href:v=>`mailto:${v}` },
     { key:"site", lbl:"Сайт", ico:"web", val:u.pubContacts.site, href:v=>v.startsWith("http")?v:`https://${v}` },
     { key:"telegram", lbl:"Telegram", ico:"tg", val:u.pubContacts.telegram, href:v=>`https://t.me/${v.replace(/^@/,"")}` },
+    { key:"whatsapp", lbl:"WhatsApp", ico:"wa", val:u.pubContacts.whatsapp, href:v=>`https://wa.me/${v.replace(/[^\d]/g,"")}` },
     { key:"vk", lbl:"ВКонтакте", ico:"vk", val:u.pubContacts.vk, href:v=>v.startsWith("http")?v:`https://${v}` },
     { key:"max", lbl:"MAX", ico:"max", val:u.pubContacts.max, href:()=>"#" }
   ];
   const openChannels = allChannels.filter(c => c.val && u.privacy.contacts[c.key] === "PUBLIC");
   const hiddenChannels = allChannels.filter(c => !c.val || u.privacy.contacts[c.key] !== "PUBLIC");
   const chIcon = k => {
-    if (k==="tg"||k==="vk"||k==="max") return brandIcon(k);
+    if (k==="tg"||k==="wa"||k==="vk"||k==="max") return brandIcon(k);
     if (k==="tel") return `<span class="brand-ico" style="background:#0f766e" aria-hidden="true">☎</span>`;
     if (k==="mail") return `<span class="brand-ico" style="background:#16337f" aria-hidden="true">✉</span>`;
     return `<span class="brand-ico" style="background:#475569" aria-hidden="true">↗</span>`;
@@ -1871,6 +1886,34 @@ function onAvatarFile(inp) {
   r.readAsDataURL(f);
 }
 function deleteAvatar() { S.user.avatarData = ""; closeModal(); render(); toast("Фото удалено, показаны инициалы"); }
+
+function openSupportChangeModal(kind) {
+  const u = S.user;
+  const isEmail = kind === "email";
+  const lbl = isEmail ? "Email логина" : "Телефон регистрации";
+  const cur = isEmail ? u.loginEmail : (u.regPhone || "Не указан");
+  const ph = isEmail ? "new.name@company.ru" : "+79XXXXXXXXX";
+  openM(`Запрос в поддержку: смена ${isEmail?"email":"телефона"}`, `<div class="stack-sm">
+    <div class="notice notice-info" style="font-size:12px">Для безопасности аккаунта <b>${lbl}</b> меняется только после проверки владельца службой поддержки РСО (обычно до 1 рабочего дня).</div>
+    <div class="field"><label>Текущее значение</label><input value="${esc(cur)}" disabled></div>
+    <div class="field"><label>Новое значение *</label><input id="sup-new" type="${isEmail?"email":"tel"}" placeholder="${ph}"></div>
+    <div class="field"><label>Причина / комментарий</label><textarea id="sup-note" placeholder="Например: сменился рабочий адрес или номер телефона…" style="min-height:70px"></textarea></div>
+    <label style="display:flex;align-items:flex-start;gap:7px;font-size:12.5px;cursor:pointer"><input id="sup-ok" type="checkbox"> Подтверждаю, что новый ${isEmail?"email":"номер"} принадлежит мне и готов(а) пройти проверку владения.</label>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitSupportChange('${kind}')">Отправить заявку в поддержку</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
+  </div>`);
+}
+function submitSupportChange(kind) {
+  const nv = ($("sup-new").value || "").trim();
+  const ok = $("sup-ok").checked;
+  if (!nv) return toast("Укажите новое значение");
+  if (!ok) return toast("Подтвердите владение новым адресом/номером");
+  if (kind === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nv)) return toast("Проверьте формат email");
+  if (kind === "phone" && !/^\+?79\d{9}$/.test(nv.replace(/[\s()-]/g,""))) return toast("Нужен мобильный РФ: +79XXXXXXXXX");
+  const tid = "SUP-" + String(Math.floor(1000 + Math.random()*9000));
+  closeModal();
+  toast(`Заявка #${tid} отправлена в поддержку РСО (ответ до 1 раб. дня)`);
+}
+
 function saveRegPhone() {
   const raw = ($("ac-phone").value||"").trim();
   const digits = raw.replace(/\D/g,"");
