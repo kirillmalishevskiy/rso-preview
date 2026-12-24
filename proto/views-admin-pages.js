@@ -147,14 +147,17 @@ function renderAdminSettings() {
       </div>
     </div>
     <div class="card stack-sm">
-      <h2>Утверждённые справочники (актуальная схема)</h2>
+      <h2>Утверждённые справочники (D04 · 300 значений в 20 справочниках)</h2>
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Справочник</th><th>Состав</th><th>Статус в ТЗ</th></tr></thead><tbody>
-        <tr><td>Типы организаций</td><td>20 значений в 5 группах (без partnerType)</td><td><span class="badge b-ok">Согласовано ТЗ</span></td></tr>
-        <tr><td>Отрасли</td><td>26 плоских значений в 5 блоках</td><td><span class="badge b-ok">Согласовано ТЗ</span></td></tr>
-        <tr><td>Специализации</td><td>36 ролей в 6 блоках</td><td><span class="badge b-ok">Согласовано ТЗ</span></td></tr>
-        <tr><td>Виды спорта</td><td>72 дисциплины + «Все виды спорта»</td><td><span class="badge b-ok">Согласовано ТЗ</span></td></tr>
-        <tr><td>География</td><td>16 стран · ${cityCnt} городов в демо-выборке (целевой импорт ФИАС ~1 126 + 14 столиц) · SVG-флаги</td><td><span class="badge b-ok">Согласовано ТЗ</span></td></tr>
-        <tr><td>Предложения и запросы</td><td>6 типов предложений (3 у человека, 6 у компании) · 5 типов запросов · 7 ЦА · 5 ограничений</td><td><span class="badge b-info">На ревью</span></td></tr>
+        <tr><td>Типы организаций</td><td>28 значений в 5 группах (банк отдельно; фонд ≠ УК; без partnerType)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Отрасли</td><td>28 плоских значений в 5 блоках (повсюду необязательны, 0–5 равноправных)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Специализации</td><td>42 роли (человек 0–5, expert_offer 0–3, job_vacancy 0–3; у компании запрещены)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Виды спорта</td><td>72 дисциплины + отдельный режим <code>sportScope</code> (ALL / SELECTED / UNSPECIFIED)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Направления спорта</td><td>9 значений (бывш. contextCodes → directionCodes)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>География</td><td>16 стран · ${cityCnt} городов в демо (целевой импорт ФИАС ~1 126 + 14 столиц) · SVG-флаги</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Параметры и площадки</td><td>Возраст (3), размер (5), формат работы (3), охват (5), тип площадки (8), оснащение (3)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Предложения и запросы</td><td>6 типов предложений (35 форматов, вкл. 7 плоских <code>service_product</code>), 5 типов запросов, ЦА (7), ограничения брендов (5), допуск (3)</td><td><span class="badge b-ok">D04</span></td></tr>
+        <tr><td>Внутренние теги (админ)</td><td>UserTag (9) и OrgTag (8) — не публикуются</td><td><span class="badge b-ok">D04</span></td></tr>
       </tbody></table></div>
     </div>
   </div>`;

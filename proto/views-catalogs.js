@@ -17,7 +17,7 @@ const CAT_REQ_META = {
 const parseNumPrice = s => { const v = RSO_RULES.parseStructuredPrice(s); return v === null ? null : v; };
 const matchAny = (arr, sel) => !sel.length || sel.some(x => (arr || []).includes(x));
 const GEO_FILTER_OPTS = ["Вся Россия", "РФ и СНГ", "Москва", "Санкт-Петербург", "Сочи", "Казань"];
-const WF_FILTER_OPTS = ["Онлайн", "Офлайн", "Онлайн и офлайн"];
+const WF_FILTER_OPTS = (window.RSO_D04 ? RSO_D04.byDict("WorkFormat").map(x => x.name) : ["Онлайн", "На месте", "Онлайн и на месте"]);
 
 window._openMsel = null;
 function toggleMsel(id) { window._openMsel = window._openMsel === id ? null : id; render(); }
@@ -54,7 +54,7 @@ function renderOffersCatalog() {
   document.title = "Каталог предложений · РСО";
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "new", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
-  const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [];
+  const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
   const audGroups = [{ group: "Для кого", items: OFFER_DICTS.targetAudiences }];
   const base = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
   let list = base.filter(o =>
@@ -64,6 +64,9 @@ function renderOffersCatalog() {
     (geo === "ALL" || String(o.geo || o.mode || "").includes(geo)) &&
     (!withMedia || (o.media && (o.media.docName || o.media.videoUrl || o.media.photo))) &&
     matchAny(o.segments || o.niches, selInd) && matchAny(o.specs, selSpec) && matchAny(o.audience, selAud) &&
+    (!selDir.length || selDir.some(n => (o.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
+    (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(o, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
+    (!selSubj || o.offerFormatCode === selSubj) &&
     (!q || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
   );
   if (sort === "cheap") list = [...list].sort((a,b) => (parseNumPrice(a.price) ?? Number.MAX_SAFE_INTEGER) - (parseNumPrice(b.price) ?? Number.MAX_SAFE_INTEGER));
@@ -113,6 +116,9 @@ function renderOffersCatalog() {
           ${renderMultiSelect("oi", "Отрасли", "catOfferInd", DICTS.categoryGroups)}
           ${renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups)}
           ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
+          ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
+          ${renderMultiSelect("osp", "Виды спорта", "catOfferSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
+          ${window.RSO_D04 ? `<select style="margin-top:6px" onchange="S.catOfferSubj=this.value;render()"><option value="">Любой товар или услуга</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Формат и география</div>
@@ -120,7 +126,7 @@ function renderOffersCatalog() {
           <select onchange="S.catOfferGeo=this.value;render()"><option value="ALL">Любая география</option>${GEO_FILTER_OPTS.map(x=>`<option ${geo===x?"selected":""}>${x}</option>`).join("")}</select>
           <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withMedia?"checked":""} onchange="S.catOfferMedia=this.checked;render()"> С презентацией или видео</span></label>
         </div>
-        <button type="button" class="btn btn-sm" onclick="S.catOfferKind='ALL';S.catOfferOwner='ALL';S.catOfferOrgId=null;S.catOfferWf='ALL';S.catOfferGeo='ALL';S.catOfferMedia=false;S.catOfferInd=[];S.catOfferSpec=[];S.catOfferAud=[];S.catOfferQ='';S.catOfferSort='new';S.catOfferLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        <button type="button" class="btn btn-sm" onclick="S.catOfferKind='ALL';S.catOfferOwner='ALL';S.catOfferOrgId=null;S.catOfferWf='ALL';S.catOfferGeo='ALL';S.catOfferMedia=false;S.catOfferInd=[];S.catOfferSpec=[];S.catOfferAud=[];S.catOfferDir=[];S.catOfferSport=[];S.catOfferSubj='';S.catOfferQ='';S.catOfferSort='new';S.catOfferLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
       </aside>
 
       <div class="stack-sm">
@@ -181,14 +187,16 @@ function renderRequestsCatalog() {
   const reqs = getCatalogRequests();
   const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", sort = S.catReqSort || "new", view = S.catReqView || "grid", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const limit = S.catReqLimit || 12;
-  const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selAud = S.catReqAud || [];
-  const audGroups = [{ group: "Для кого", items: OFFER_DICTS.targetAudiences }];
+  const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
     (f === "ALL" || r.reqType === f) && (ow === "ALL" || (r.ownerType || "USER") === ow) &&
     (st === "ALL" || r.status === st) &&
     (wf === "ALL" || (r.workFormat || "Онлайн и офлайн") === wf) &&
     (geo === "ALL" || String(r.geo || r.mode || "").includes(geo)) &&
     matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
+    (!selDir.length || selDir.some(n => (r.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
+    (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(r, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
+    (!selSubj || (r.reqType === "procurement_rfq" && r.subjectCode === selSubj)) &&
     (!withDoc || (r.media && ((Array.isArray(r.media.files) && r.media.files.length) || r.media.docName))) &&
     (!q || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
   );
@@ -206,7 +214,9 @@ function renderRequestsCatalog() {
   if (withDoc) ac.push(["Только с ТЗ", "S.catReqDoc=false;render()"]);
   selInd.forEach(x => ac.push([x, `toggleMselVal('catReqInd','${esc(x)}')`]));
   selSpec.forEach(x => ac.push([x, `toggleMselVal('catReqSpec','${esc(x)}')`]));
-  selAud.forEach(x => ac.push([x, `toggleMselVal('catReqAud','${esc(x)}')`]));
+  selDir.forEach(x => ac.push([x, `toggleMselVal('catReqDir','${esc(x)}')`]));
+  selSport.forEach(x => ac.push([x, `toggleMselVal('catReqSport','${esc(x)}')`]));
+  if (selSubj && window.RSO_D04) ac.push([RSO_D04.nameOf("OfferFormat", selSubj), "S.catReqSubj='';render()"]);
 
   return `<div class="stack">
     <section class="cat-hero" style="background:linear-gradient(125deg,#0d2158 0%,#16337f 66%,#047857 100%)">
@@ -243,8 +253,10 @@ function renderRequestsCatalog() {
         <div class="flt-sec">
           <div class="flt-lbl">Справочники</div>
           ${renderMultiSelect("ri", "Отрасли", "catReqInd", DICTS.categoryGroups)}
-          ${renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups)}
-          
+          ${renderMultiSelect("rs", "Специализации (вакансии)", "catReqSpec", DICTS.specGroups)}
+          ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
+          ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
+          ${window.RSO_D04 ? `<select style="margin-top:6px" onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет закупки</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Формат, география и ТЗ</div>
@@ -253,7 +265,7 @@ function renderRequestsCatalog() {
           <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withDoc?"checked":""} onchange="S.catReqDoc=this.checked;render()"> Только с файлами ТЗ</span></label>
           <div class="chips" style="margin-top:4px">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>
         </div>
-        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqDir=[];S.catReqSport=[];S.catReqSubj='';S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
       </aside>
 
       <div class="stack-sm">

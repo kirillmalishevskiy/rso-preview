@@ -340,7 +340,6 @@ function defaultRequests() {
       categoryCodes: ["marketing"], segments: ["Реклама, маркетинг и спонсорство"],
       specializationCodes: ["pr", "fund"], specs: ["Связи с общественностью", "Привлечение спонсоров и средств"],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional"],
-      segments: ["Маркетинг, реклама и спонсорство"], specs: ["PR и работа со СМИ"], audience: ["Бизнес / бренды / спонсоры"],
       media: { files: [], photos: [] },
       status: "PENDING_REVIEW", createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
     },
@@ -352,11 +351,13 @@ function defaultRequests() {
       criteria: "Наличие молодёжной или основной команды, готовность публиковать обезличенную статистику.",
       budget: "софинансирование до 500 000 ₽", budgetMax: 500000, budgetUnit: "на клуб",
       deadline: "2027-02-01", executionDeadline: "2027-08-31",
-      workFormat: "Онлайн и офлайн", geo: "РФ и СНГ", mode: "Онлайн и офлайн · РФ и СНГ",
-      respondentType: "Только представитель компании",
+      workFormatCode: "hybrid", geoScopeCode: "cis", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", mode: "Онлайн и на месте · Россия и СНГ",
+      respondentTypeCode: "org", respondentType: "Только представитель компании",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 1,
-      segments: ["Спортивные технологии и IT"], specs: ["Спортивная аналитика"], audience: ["Клубы и лиги"],
+      categoryCodes: ["tech"], segments: ["Спортивные технологии и ПО"],
+      specializationCodes: [], specs: [],
+      sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"],
       media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ", access: "PUBLIC" }], photos: [] },
       status: "APPROVED", createdAt: "2026-12-22", publishedAt: "2026-12-22", rejectReason: "", deletedAt: ""
     },
@@ -368,11 +369,13 @@ function defaultRequests() {
       criteria: "Опыт работы на спортивных мероприятиях от 1 года.",
       budget: "бартер", budgetMax: null, budgetUnit: "экипировка и питание",
       deadline: "2026-11-01", executionDeadline: "2026-12-10",
-      workFormat: "Офлайн", geo: "Сочи", mode: "Офлайн · Сочи",
-      respondentType: "Любой пользователь",
+      workFormatCode: "offline", geoScopeCode: "city", workFormat: "На месте", geo: "Сочи", mode: "На месте · Сочи",
+      respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь",
       intakeStatus: "CLOSED", outcome: "CLOSED_NO_WINNER", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 0,
-      segments: ["Мероприятия и соревнования"], specs: ["Организация мероприятий (Event)"], audience: ["Частные лица / болельщики (B2C)"],
+      categoryCodes: ["events"], segments: ["Организация и обслуживание мероприятий"],
+      specializationCodes: [], specs: [],
+      sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"],
       media: { files: [], photos: [] },
       status: "COMPLETED", createdAt: "2026-10-10", publishedAt: "2026-10-10", rejectReason: "", deletedAt: ""
     }
@@ -450,8 +453,8 @@ function defaultState() {
       teamNotes: "Подтвердил опыт на Арена Про. Кандидат в спикеры осенней сессии РСО.",
       activityCounts: { reviewsWritten: 2, auctionBids: 1 },
       companies: [
-        { id: 101, name: "Арена Про", orgType: "Стадион / арена / объект", role: "Директор по развитию", orgRole: "OWNER", city: "Москва", status: "APPROVED", showPublicly: true, isPrimary: true },
-        { id: 102, name: "СпортТех Сенсор", orgType: "IT-компания / платформа", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
+        { id: 101, name: "Арена Про", orgTypeCode: "venue", orgType: "Оператор спортивного объекта", role: "Директор по развитию", orgRole: "OWNER", city: "Москва", status: "APPROVED", showPublicly: true, isPrimary: true },
+        { id: 102, name: "СпортТех Сенсор", orgTypeCode: "it_platform", orgType: "Технологическая компания", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
       ],
       reviews: [
         { id: "rv-u1", author: "Дарья Крылова", org: "Лига Регион", date: "14.11.2026", score: 5, text: "Помог пересобрать спонсорские пакеты за 3 недели — закрыли два новых контракта." },

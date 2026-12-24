@@ -195,7 +195,7 @@
         <span class="small">Сегменты (Category)</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
         <span class="small">Специализации</span><span>${(o.specs||[]).length ? o.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>
         <span class="small">Целевая аудитория</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>
-        ${(o.kind==="sponsor_inventory"||o.kind==="expert_offer") ? `<span class="small">Ограничения брендов</span><span>${(o.restrictions||[]).length ? esc(o.restrictions.join(", ")) : "Без ограничений"}</span>` : ""}
+        ${(o.kind==="sponsor_inventory"||o.kind==="expert_offer") ? `<span class="small">Ограничения брендов</span><span>${(()=>{const bp=o.brandPolicy||"UNSPECIFIED";if(bp==="UNSPECIFIED")return "Не указано";if(bp==="NONE")return "Без ограничений";return (o.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c).join(", ")||esc((o.restrictions||[]).join(", "))||"Не указано";})()}</span>` : ""}
         ${m.videoUrl ? `<span class="small">Видео</span><a href="${esc(m.videoUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(m.videoUrl)}</a>` : ""}
         ${m.docName ? `<span class="small">Документ</span><span class="badge b-info">${esc(m.docName)} · ${esc(m.docSize||"")}</span>` : ""}
         <span class="small">Дата создания</span><span>${esc(o.createdAt || "—")}${o.deletedAt ? ` · Удалено ${esc(o.deletedAt)}` : ""}</span>

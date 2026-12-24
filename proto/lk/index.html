@@ -486,7 +486,7 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -755,7 +755,7 @@ function calcOrgChecklist(o) {
   const checks = [
     { ok:!!o.logoData, pts:10, lbl:"Логотип компании", act:"openOrgLogoModal("+o.id+")" },
     { ok:!!(o.desc && o.desc.trim().length>=150), pts:10, lbl:"Описание (≥150 зн.)", act:"focusOrgField('main','og-desc')" },
-    { ok:!!(o.niche || (o.niches&&o.niches.length)), pts:10, lbl:"Отрасли", act:"openNichesPicker('activeOrg')" },
+    { ok:!!(o.desc && o.desc.trim().length>=30 && o.orgType), pts:10, lbl:"Тип и краткое описание", act:"focusOrgField('main','og-desc')" },
     { ok:!!o.city, pts:10, lbl:"Город и регион", act:"openCityPicker('activeOrg')" },
     { ok:!!(o.pubPhone || o.pubEmail), pts:10, lbl:"Публичный контакт", act:"focusOrgField('contacts','og-phone')" },
     { ok:!!o.site, pts:10, lbl:"Сайт компании", act:"focusOrgField('contacts','og-site')" },
@@ -1020,7 +1020,7 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div>
-          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Стадион / арена / объект":"объект","IT-компания / платформа":"IT","Медиа / СМИ":"медиа","Клуб / команда":"клуб","Всероссийская федерация":"федерация","Региональная федерация":"федерация","Фитнес-клуб / сеть":"фитнес","Школа / академия / секция":"школа","Агентство / организатор":"агентство","Поставщик / дистрибьютор":"поставщик","Производитель":"производитель","Корпорация / бренд":"бренд","Банк / инвестор":"финансы","Благотворительный фонд":"фонд","Фонд":"фонд"}[x]||x.toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
+          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Оператор спортивного объекта":"объект","Технологическая компания":"IT","Редакция или медиакомпания":"медиа","Спортивный клуб или команда":"клуб","Общероссийская федерация":"федерация","Региональная федерация":"федерация","Фитнес-клуб или сеть":"фитнес","Спортивная школа или секция":"школа","Рекламное агентство":"агентство","Событийное агентство":"ивент","Торговая компания":"торговля","Производитель":"производитель","Некоммерческий фонд":"фонд","Инвестиционный фонд":"инвестфонд","Управляющая компания инвестиционных фондов":"УК","Банк":"банк","Страховая организация":"страхование","Букмекер":"букмекер"}[x]||String(x||"").toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
         </div>
       </div>
 
@@ -1341,7 +1341,7 @@ function renderCompList(myOrgs) {
           <div class="logo">${esc(orgShort(o))}</div>
           <div>
             <div class="flex"><h2 style="font-size:17px">${esc(o.name)}</h2>${o.isPrimary?`<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Основная</span>`:""}<span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus])}</span>${o.fnsChecked?`<span class="badge b-info">ФНС ✓</span>`:""}</div>
-            <div class="small">${esc(o.orgType)} · ${esc(o.niche)} · ${esc(o.city)} · ИНН <b class="num">${esc(o.inn||"—")}</b>${o.modStatus==="APPROVED"?" (открыт публично)":""}</div>
+            <div class="small">${esc(o.orgType)}${(o.niches&&o.niches.length)?" · "+esc(o.niches.slice(0,2).join(", ")):""} · ${esc(o.city)} · ИНН <b class="num">${esc(o.inn||"—")}</b>${o.modStatus==="APPROVED"?" (открыт публично)":""}</div>
           </div>
         </div>
         <div class="chip-list">
@@ -1490,8 +1490,7 @@ function renderOrgMain(o, canEdit) {
       <div class="grid-2">
         <div class="field"><label for="og-name">Название бренда (до 200) *</label><input type="text" id="og-name" maxlength="200" value="${esc(o.name)}" ${dis}></div>
         <div class="field"><label for="og-legal">Официальное название (до 300) *</label><input type="text" id="og-legal" maxlength="300" value="${esc(o.legalName)}" ${dis}></div>
-        <div class="field"><label for="og-type">Тип организации (20 в 5 блоках)</label><select id="og-type" ${dis}>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-        <div class="field"><label>Статус партнёра (удалён)</label><div class="small" style="padding:8px 11px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc">Поле <code>partnerType</code> убрано в ТЗ v01 — роль компании теперь выбирается в <b>«Тип организации»</b>.</div></div>
+        <div class="field"><label for="og-type">Тип организации</label><select id="og-type" ${dis}>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="field"><label for="og-age">Возраст компании</label><select id="og-age" ${dis}>${DICTS.ages.map(t=>`<option ${o.age===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
         <div class="field"><label for="og-size">Размер компании</label><select id="og-size" ${dis}>${DICTS.sizes.map(t=>`<option ${o.size===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
       </div>
@@ -1507,10 +1506,10 @@ function renderOrgMain(o, canEdit) {
         <div class="field"><label for="og-year">Год основания</label><input type="number" id="og-year" min="1900" max="2026" value="${esc(o.foundedYear||"")}" placeholder="2018" ${dis}></div>
       </div>
       <div class="card-soft">
-        <h3 style="margin-bottom:4px">Профиль в отрасли (единые справочники ТЗ 01)</h3>
-        ${pickBlock("Отрасли","(Category, 1-й уровень, до 3)",o.niches,"openNichesPicker('activeOrg')")}
-        ${pickBlock("Специализации","(Specialization 34, опц.)",o.specs,"openSpecsPicker('activeOrg')")}
-        ${pickBlock("Виды спорта","(Sport 72+1, + «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
+        <h3 style="margin-bottom:4px">Деятельность компании</h3>
+        ${pickBlock("Отрасли","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
+        ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
+        ${pickBlock("Направления спорта","(необязательно, до 9)",o.directions||[],"openDirectionsPicker('activeOrg')")}
       </div>
       <div class="grid-2">
         <div class="field"><label for="og-pdf">Презентация PDF (до 20 МБ)</label><input type="text" id="og-pdf" value="${esc(o.pdf||"")}" placeholder="company-2026.pdf" ${dis}></div>
@@ -1746,8 +1745,8 @@ function renderAddCompanyWizard() {
       <div class="grid-2">
         <div class="field"><label>Название бренда*</label><input type="text" value="${esc(d.name)}" oninput="S.addOrgDraft.name=this.value"></div>
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
-        <div class="field"><label>Тип организации (20 в 5 блоках)</label><select onchange="S.addOrgDraft.orgType=this.value;render()">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-        <div class="field"><label>Основная ниша</label><select onchange="S.addOrgDraft.niche=this.value">${DICTS.nichesTree.map(n=>`<option ${d.niche===n.name?"selected":""}>${esc(n.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Тип организации</label><select onchange="S.addOrgDraft.orgType=this.value;render()">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="field"><label>Отрасли (необязательно, до 5)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
         <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openCityPicker('addOrg')">${esc(d.city)} (${esc(d.region)}) · Изменить</button></div>
@@ -1849,7 +1848,7 @@ function renderRegisterFlow() {
     ` : st===3 ? `
       <h2>Шаг 2 из 3. Отрасль, специализация и спорт</h2>
       <div class="muted">Справочники открываются в компактных поп-апах с поиском.</div>
-      <div class="card-soft row"><div><b>Отрасли / ниши (до 3)</b><div style="margin-top:4px">${chipSummary(d.niches,"Не выбраны",3)}</div></div><button type="button" class="btn btn-sm" onclick="openNichesPicker('reg')">Выбрать</button></div>
+      <div class="card-soft row"><div><b>Отраслевой опыт (необязательно, до 5)</b><div style="margin-top:4px">${chipSummary(d.niches,"Не выбраны",3)}</div></div><button type="button" class="btn btn-sm" onclick="openNichesPicker('reg')">Выбрать</button></div>
       <div class="card-soft row"><div><b>Специализации</b><div style="margin-top:4px">${chipSummary(d.specs,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSpecsPicker('reg')">Выбрать</button></div>
       <div class="card-soft row"><div><b>Виды спорта</b><div style="margin-top:4px">${chipSummary(d.sports,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('reg')">Выбрать</button></div>
       <div class="flex"><button type="button" class="btn" onclick="S.regStep=2;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="S.regStep=4;render()">Далее →</button><button type="button" class="btn btn-sm" onclick="finishRegistration(false)">Заполню позже</button></div>
@@ -2180,8 +2179,11 @@ function submitNewCompany() {
   const id = Math.max(...S.orgs.map(o=>o.id)) + 1;
   S.orgs.push({
     id, name:d.name.trim(), legalName:d.legal.trim(), form:d.form, country:d.country==="RU"?"Россия":d.country, orgType:d.orgType,
-    niche:d.niche, niches:[d.niche], specs:[], extraNiches:[], partnerType:"", sports:[...d.sports], city:d.city, region:d.region,
-    age:"Стартап (0–3 года)", size:"1–10 сотрудников", foundedYear:"", logoData:"", photosCount:0, videoUrl:"",
+    orgTypeCode:(window.RSO_D04?RSO_D04.codeOf("OrgType",d.orgType):""), orgTypeOther:(d.orgType==="Другая организация"?(d.orgTypeOther||""):""),
+    categoryCodes:(d.niches||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("Category",n):"").filter(Boolean), niches:[...(d.niches||[])],
+    directionCodes:(d.directions||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("SportDirection",n):"").filter(Boolean), directions:[...(d.directions||[])],
+    sportScope:(d.sports||[]).includes("Все виды спорта")?"ALL":((d.sports||[]).length?"SELECTED":"UNSPECIFIED"), sports:[...(d.sports||[])], city:d.city, region:d.region,
+    age:"", ageCode:"", size:"", sizeCode:"", foundedYear:"", logoData:"", photosCount:0, videoUrl:"",
     shortSummary:d.shortSummary.trim(), desc:d.desc.trim(), leadsEmail:d.leadsEmail.trim(), pubEmail:d.pubEmail.trim(), pubPhone:d.pubPhone.trim(),
     site:"", socials:{telegram:"",vk:"",max:"",youtube:"",rutube:"",dzen:""},
     inn:d.inn.replace(/\s+/g,""), kpp:d.form==="IP"?"":d.kpp.trim(), ogrn:d.ogrn.trim(), legalAddr:"", signer:"", signerRole:"",
@@ -2190,7 +2192,7 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
