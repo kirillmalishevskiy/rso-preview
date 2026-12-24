@@ -47,7 +47,15 @@ function renderOfferDetail(id) {
   const related = (S.user.offers || [])
     .filter(x => x.id !== o.id && RSO_RULES.canViewOffer(x, "GUEST", 0, {}))
     .sort((a, b) => Number(b.kind === o.kind) - Number(a.kind === o.kind) || Number(b.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId) - Number(a.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId))
-    .slice(0, 2);
+    .slice(0, 3);
+  const relatedReqs = (S.user.requests || [])
+    .filter(x => x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline))
+    .sort((a, b) => {
+      const aMatch = (a.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
+      const bMatch = (b.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
+      return bMatch - aMatch;
+    })
+    .slice(0, 3);
 
   return `<div class="stack">
     <div class="row">
@@ -118,6 +126,25 @@ function renderOfferDetail(id) {
           ${m.videoUrl ? `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(m.videoUrl)}<a href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(m.videoUrl)}</a></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener">Открыть ↗</a></div>` : ""}
         </section>` : ""}
 
+        ${relatedReqs.length ? `<section class="card stack-sm">
+          <div class="row"><h2>Открытые запросы по теме</h2><a class="btn btn-sm" href="#/requests">Все запросы →</a></div>
+          <div class="cat-cross-list">${relatedReqs.map(x => {
+            const xrc = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+            const cust = S.pvRole === "GUEST" && !x.showCustomerToGuests ? "Заказчик скрыт" : (x.ownerType === "ORG" ? x.ownerOrgName : "Личный запрос");
+            return `<a href="#/requests/${esc(x.id)}" class="cat-cross-row" style="border-left-color:${xrc.color}">
+              <div class="cat-cross-row-body">
+                <div class="flex" style="gap:5px"><span class="badge ${xrc.badge}" style="font-size:11px">${esc(xrc.lbl)}</span><span class="small">${esc(cust)}</span></div>
+                <div class="cat-cross-row-title">${esc(x.title)}</div>
+                <div class="cat-cross-row-desc">${esc(x.desc || "")}</div>
+              </div>
+              <div class="cat-cross-row-side">
+                <b class="offer-price num" style="font-size:14.5px">${esc(x.budget)}</b>
+                <span class="small">${esc(x.geo||"РФ")}${x.deadline?` · до ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span>
+              </div>
+            </a>`;
+          }).join("")}</div>
+        </section>` : ""}
+
       </div>
 
       <aside class="col-1 stack">
@@ -174,7 +201,7 @@ function renderOfferDetail(id) {
         </section>
 
         ${related.length ? `<section class="card stack-sm">
-          <div class="row"><h3>Другие по теме</h3><a class="small" href="#/offers" onclick="S.catOfferKind='${esc(o.kind)}'">Все →</a></div>
+          <div class="row"><h3>Другие предложения по теме</h3><a class="small" href="#/offers" onclick="S.catOfferKind='${esc(o.kind)}'">Все →</a></div>
           ${related.map(r => {
             const rm = r.media || {};
             const rkc = RSO_RULES.OFFER_KIND_COPY[r.kind] || {};

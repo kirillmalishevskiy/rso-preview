@@ -83,7 +83,7 @@ function pickRelatedOffers(reqType, selInd, selSport, limit) {
   }).sort((a, b) => b.score - a.score || b.d.localeCompare(a.d)).slice(0, limit || 3).map(x => x.o);
 }
 function renderInlineRequestsBlock(view, kind, selInd, selSport) {
-  const items = pickRelatedRequests(kind, selInd, selSport, 3);
+  const items = pickRelatedRequests(kind, selInd, selSport, view === "list" ? 4 : 3);
   if (!items.length) return "";
   const isGuest = S.pvRole === "GUEST";
   const allHref = `#/requests`;

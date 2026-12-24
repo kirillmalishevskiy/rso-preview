@@ -475,6 +475,42 @@ function defaultRequests() {
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"],
       media: { files: [], photos: [{ name: "Обложка", data: "img/req-grant.jpg" }] },
       status: "COMPLETED", createdAt: "2026-10-10", publishedAt: "2026-10-10", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r5", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
+      reqType: "job_vacancy",
+      title: "Консультант по упаковке спонсорских пакетов на сезон 2027/28",
+      desc: "Ищем профильного эксперта для аудита коммерческого инвентаря региональной хоккейной лиги и защиты стратегии перед брендами.",
+      criteria: "Подтверждённые сделки со спонсорами в спорте от 5 млн ₽, готовность к 2 очным сессиям.",
+      budget: "от 220 000 ₽", budgetMax: 350000, budgetUnit: "за проект",
+      deadline: "2027-02-15", executionDeadline: "2027-04-30",
+      workFormatCode: "hybrid", geoScopeCode: "city", workFormat: "Онлайн и на месте", geo: "Москва", mode: "Онлайн и на месте · Москва",
+      respondentTypeCode: "verified", respondentType: "Представитель компании или подтверждённый эксперт",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 1,
+      categoryCodes: ["marketing", "consult"], segments: ["Реклама, маркетинг и спонсорство", "Консалтинг и аудит"],
+      specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
+      sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
+      media: { files: [{ name: "Описание_задачи_спонсорство.pdf", size: "0.9 МБ", access: "PUBLIC" }], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-23", publishedAt: "2026-12-23", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r6", version: 1, ownerType: "ORG", ownerUserId: 4086, ownerOrgId: 104, ownerOrgName: "АренаСтрой Групп",
+      reqType: "procurement_rfq", subjectCode: "service_product_goods",
+      title: "Поставка и монтаж мультимедийного табло для ледового ФОКа",
+      desc: "Требуется поставка светодиодного табло 6×3 м с пультом судейства и интеграцией в систему хронометража в Казани.",
+      criteria: "Наличие сертификатов безопасности, срок поставки не более 45 дней, гарантия от 24 мес.",
+      budget: "до 3 800 000 ₽", budgetMax: 3800000, budgetUnit: "с НДС",
+      deadline: "2027-03-01", executionDeadline: "2027-06-01",
+      workFormatCode: "offline", geoScopeCode: "city", workFormat: "На месте", geo: "Казань", mode: "На месте · Казань",
+      respondentTypeCode: "org", respondentType: "Только представитель компании",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 0,
+      categoryCodes: ["venues", "equipment"], segments: ["Спортивные объекты", "Инвентарь, оборудование и награды"],
+      specializationCodes: [], specs: [],
+      sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "mass"],
+      media: { files: [{ name: "Спецификация_табло_ФОК.pdf", size: "2.1 МБ", access: "PUBLIC" }], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-24", publishedAt: "2026-12-24", rejectReason: "", deletedAt: ""
     }
   ];
 }
@@ -612,6 +648,11 @@ function hydrateState(saved) {
   if (!out.user.coverImg && base.user.coverImg) out.user.coverImg = base.user.coverImg;
   if (!Array.isArray(out.user.publicInterests) || !out.user.publicInterests.length) out.user.publicInterests = base.user.publicInterests;
   if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
+  else {
+    for (const br of base.user.requests) {
+      if (!out.user.requests.some(r => r.id === br.id)) out.user.requests.push(br);
+    }
+  }
   if (!Array.isArray(out.user.companies)) out.user.companies = base.user.companies;
   if (!Array.isArray(out.user.reviews)) out.user.reviews = base.user.reviews;
   if (!Array.isArray(out.user.audit)) out.user.audit = base.user.audit;
