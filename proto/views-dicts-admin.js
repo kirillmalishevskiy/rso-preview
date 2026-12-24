@@ -35,7 +35,7 @@ function getDictDefinitions() {
       const kName = R.nameOf("OfferKind", grp);
       if (kName) grp = kName;
     }
-    return { name: x.name, code: x.code || "", group: grp };
+    return { name: x.name, code: x.code || "", group: grp, desc: x.desc || "" };
   }));
   const total = (d) => R.byDict(d, true).length;
 
@@ -163,7 +163,7 @@ function renderAdminSettings() {
           const off = !isReadonly && disabledSet.has(keyVal);
           return `<tr style="${off?"opacity:.55":""}">
             <td class="small">${idx + 1}</td>
-            <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}</td>
+            <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${esc(r.desc)}</div>` : ""}</td>
             <td><span class="tag-soft">${esc(r.group)}</span></td>
             <td class="small"><code>${esc(r.code || "—")}</code></td>
             <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
@@ -180,7 +180,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">18 отдельных справочников платформы (289 значений в базовом реестре), сгруппированных по назначению. У каждого справочника — паспорт с назначением, отличиями и формой.</div>
+        <div class="small">18 отдельных справочников платформы (277 значений в базовом реестре), сгруппированных по назначению. У каждого справочника — паспорт с назначением, отличиями и формой.</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>

@@ -197,7 +197,7 @@ const DICTS = {
   categoryGroups: _d04Groups("Category"),
   orgTypeGroups: _d04Groups("OrgType"),
   orgTypes: _d04Names("OrgType"),
-  sportOrgTypes: new Set(["fed_national","fed_regional","league","club","school_academy","Общероссийская федерация","Региональная федерация","Лига","Спортивный клуб или команда","Спортивная школа или секция"]),
+  sportOrgTypes: new Set(["fed_national","fed_regional","league","club","school_academy","Общероссийская федерация","Региональная федерация","Лига","Лига, турнир или чемпионат","Спортивный клуб или команда","Спортивная школа или секция"]),
   ages: _d04Names("CompanyAge"),
   sizes: _d04Names("CompanySize"),
   countries: _d04Names("Country"),

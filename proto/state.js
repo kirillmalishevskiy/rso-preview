@@ -68,7 +68,7 @@ function defaultCompanies() {
     },
     {
       id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", form: "LEGAL",
-      orgTypeCode: "it_platform", orgType: "Технологическая компания", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
+      orgTypeCode: "agency", orgType: "Агентство", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
       okved: "62.01", okvedName: "Разработка компьютерного программного обеспечения",
       foundedYear: "2021", regDate: "2021-12-24", headcount: 28, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
       country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", geoScope: "Россия и СНГ",
@@ -117,7 +117,7 @@ function defaultCompanies() {
     },
     {
       id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", form: "LEGAL",
-      orgTypeCode: "ad_agency", orgType: "Рекламное агентство", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
+      orgTypeCode: "agency", orgType: "Агентство", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
       okved: "73.11", okvedName: "Деятельность рекламных агентств",
       foundedYear: "2019", regDate: "2019-03-10", headcount: 34, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
       country: "Россия", city: "Москва", region: "г. Москва", geoScope: "Вся Россия",
@@ -144,7 +144,7 @@ function defaultCompanies() {
     },
     {
       id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", form: "LEGAL",
-      orgTypeCode: "services", orgType: "Сервисная компания", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
+      orgTypeCode: "agency", orgType: "Агентство", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
       okved: "41.20", okvedName: "Строительство жилых и нежилых зданий",
       foundedYear: "2016", regDate: "2016-06-01", headcount: 85, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
       country: "Россия", city: "Казань", region: "Республика Татарстан", geoScope: "Вся Россия",
@@ -588,7 +588,7 @@ function defaultState() {
       activityCounts: { reviewsWritten: 2, auctionBids: 1 },
       companies: [
         { id: 101, name: "Арена Про", orgTypeCode: "venue", orgType: "Оператор спортивного объекта", role: "Директор по развитию", orgRole: "OWNER", city: "Москва", status: "APPROVED", showPublicly: true, isPrimary: true },
-        { id: 102, name: "СпортТех Сенсор", orgTypeCode: "it_platform", orgType: "Технологическая компания", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
+        { id: 102, name: "СпортТех Сенсор", orgTypeCode: "agency", orgType: "Агентство", role: "Советник по развитию", orgRole: "MANAGER", city: "Санкт-Петербург", status: "APPROVED", showPublicly: true, isPrimary: false }
       ],
       reviews: [
         { id: "rv-u1", author: "Дарья Крылова", org: "Лига Регион", date: "14.11.2026", score: 5, text: "Помог пересобрать спонсорские пакеты за 3 недели — закрыли два новых контракта." },

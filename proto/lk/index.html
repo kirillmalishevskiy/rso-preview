@@ -484,7 +484,7 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, pdConsent:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Агентство", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -554,7 +554,7 @@ function makeState() {
       },
       {
         id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
-        orgTypeCode:"it_platform", orgType:"Технологическая компания", niche:"",
+        orgTypeCode:"agency", orgType:"Агентство", niche:"",
         categoryCodes:["tech"], niches:["Спортивные технологии и ПО"],
         directionCodes:["professional","youth"], directions:["Профессиональный спорт","Детско-юношеский спорт"],
         sportScope:"SELECTED", sportCodes:["football","icehockey","basketball"], sports:["Футбол","Хоккей с шайбой","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"5 лет и более", size:"11–50",
@@ -1041,7 +1041,7 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div>
-          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Оператор спортивного объекта":"объект","Технологическая компания":"IT","Редакция или медиакомпания":"медиа","Спортивный клуб или команда":"клуб","Общероссийская федерация":"федерация","Региональная федерация":"федерация","Фитнес-клуб или сеть":"фитнес","Спортивная школа или секция":"школа","Рекламное агентство":"агентство","Событийное агентство":"ивент","Торговая компания":"торговля","Производитель":"производитель","Некоммерческий фонд":"фонд","Инвестиционный фонд":"инвестфонд","Управляющая компания инвестиционных фондов":"УК","Банк":"банк","Страховая организация":"страхование","Букмекер":"букмекер"}[x]||String(x||"").toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
+          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Оператор спортивного объекта":"объект","Спортивный клуб или команда":"клуб","Общероссийская федерация":"федерация","Региональная федерация":"федерация","Лига, турнир или чемпионат":"лига","Фитнес-клуб или сеть":"фитнес","Спортивная школа или секция":"школа","Орган государственной власти":"госорган","Государственное или муниципальное учреждение":"учреждение","Ассоциация или союз":"ассоциация","Учебное заведение (вуз, колледж)":"вуз","Агентство":"агентство","Торговая компания":"торговля","Производитель":"производитель","Некоммерческий фонд":"фонд","Другая организация":"другое"}[x]||String(x||"").toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
         </div>
       </div>
 
@@ -2232,7 +2232,7 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Агентство", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
