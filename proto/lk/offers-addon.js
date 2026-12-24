@@ -100,22 +100,11 @@
     return out.join("");
   }
 
-  window._lkOffMode = "offers";
   window._lkOfferFilter = "ALL";
   window._lkOfferOwner = "ALL";
 
   window.renderProfileOffers = function () {
-    const all = getOffers(), reqs = getRequests();
-    if (window._lkOffMode === "requests") {
-      return `<div class="card stack">
-        <div class="row">
-          <div><h2 style="margin:0">Запросы / что ищу</h2><div class="small">Зеркальный слой <code>Request</code> — в платформе уже есть <b>«Запросы и тендеры»</b> (<code>/admin/procurements</code>).</div></div>
-          <div class="flex"><button type="button" class="off-btn" onclick="window._lkOffMode='offers';render()">← К предложениям</button><button type="button" class="off-btn prim" onclick="toast('Создание Request — следующий этап')">+ Новый запрос</button></div>
-        </div>
-        <div class="off-list">${reqs.map(r => { const rm = C.REQ_TYPES[r.reqType] || { lbl: r.reqType, badge: "b-info" }; return `<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="off-tag">${r.ownerType==="ORG"?`Компания · ${esc(r.ownerOrgName)}`:"Личное"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span></div><span class="off-price">${esc(r.budget)}</span></div><div style="font-weight:700;font-size:14.2px">${esc(r.title)}</div><div class="small">${esc(r.note)} · ${esc(r.deadline)}</div></div></div>`; }).join("")}</div>
-      </div>`;
-    }
-
+    const all = getOffers();
     const of = window._lkOfferOwner, byOwner = of === "ALL" ? all : all.filter(o => (o.ownerType || "USER") === of);
     const cnt = fn => byOwner.filter(fn).length;
     const f = window._lkOfferFilter;
@@ -123,9 +112,9 @@
 
     return `<div class="card stack">
       <div class="row">
-        <div class="flex" style="gap:8px">
+        <div>
           <h2 style="margin:0">Мои предложения</h2>
-          <button type="button" class="chip" onclick="window._lkOffMode='requests';render()">Запросы / что ищу (${reqs.length})</button>
+          <div class="small" style="margin-top:2px">Личные и от ваших компаний — что вы предлагаете партнёрам.</div>
         </div>
         <button type="button" class="btn btn-primary" onclick="openLkOfferModal(null)">+ Создать предложение</button>
       </div>

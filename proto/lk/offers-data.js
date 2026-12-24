@@ -1,6 +1,6 @@
 // Shared Offer & Request constants, TZ v01 dicts, SVG media placeholders, and demo data
 window.RSO_OFFER_CFG = {
-  KEY: "rso_unified_proto_v4",
+  KEY: "rso_unified_proto_v5",
   USER_KINDS: ["expert_offer", "sponsor_inventory", "project_initiative"],
   ORG_KINDS: ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"],
   KIND_META: {
@@ -22,11 +22,11 @@ window.RSO_OFFER_CFG = {
   AUDIENCES: ["Клубы и лиги", "Федерации и ассоциации", "Госорганы и учреждения", "Объекты и фитнес", "Бизнес / бренды / спонсоры", "Детско-юношеский спорт и школы", "Частные лица / болельщики (B2C)"],
   RESTRICTIONS: ["Без ограничений", "Алкоголь", "Табак / вейпы", "Беттинг / букмекеры", "Крипта / 18+"],
   REQ_TYPES: {
-    procurement_rfq: { lbl: "Закупка / тендер", badge: "b-info" },
-    sponsorship_brief: { lbl: "Бриф бренда", badge: "b-err" },
-    grant_call: { lbl: "Грант / конкурс", badge: "b-ok" },
-    job_vacancy: { lbl: "Вакансия / поиск эксперта", badge: "b-warn" },
-    investor_mandate: { lbl: "Инвест-запрос", badge: "b-info" }
+    procurement_rfq: { lbl: "Закупка / тендер", badge: "b-info", color: "#12367c", tint: "#eef2ff", svg: "<path d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/><rect x='9' y='3' width='6' height='4' rx='1'/><path d='M9 12h6M9 16h4'/>" },
+    sponsorship_brief: { lbl: "Бриф бренда", badge: "b-err", color: "#e31e24", tint: "#fef2f2", svg: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/>" },
+    grant_call: { lbl: "Грант / конкурс", badge: "b-ok", color: "#059669", tint: "#ecfdf5", svg: "<path d='M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9l3-6Z'/>" },
+    job_vacancy: { lbl: "Вакансия / эксперт", badge: "b-warn", color: "#b45309", tint: "#fffbeb", svg: "<circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-6 8-6s6.5 2 8 6'/>" },
+    investor_mandate: { lbl: "Инвест-запрос", badge: "b-info", color: "#7c3aed", tint: "#f5f3ff", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" }
   },
   DEFAULT_OFFERS: [
     { id: "o1", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консалтинг / аудит", title: "Аудит коммерциализации спортивного объекта или лиги", desc: "Разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев.", price: "от 150 000 ₽", mode: "РФ и СНГ", kpiText: "+28% выручка", segments: ["Управление и эксплуатация объектов", "Консалтинг и аудит"], specs: ["Спонсорство и фандрайзинг", "Консалтинг и стратегия"], audience: ["Клубы и лиги", "Объекты и фитнес"], restrictions: ["Без ограничений"], media: { photo: "", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" }, status: "APPROVED", createdAt: "10.12.2026", rejectReason: "", deletedAt: "" },
@@ -37,7 +37,9 @@ window.RSO_OFFER_CFG = {
     { id: "o6", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг", title: "Закрытый воркшоп по продажам абонементов (архив)", desc: "Программа прошлого сезона — удалена пользователем.", price: "от 60 000 ₽", mode: "Онлайн", kpiText: "", segments: ["Образование и обучение"], specs: ["Продажи и работа с клиентами"], audience: ["Объекты и фитнес"], restrictions: ["Без ограничений"], media: { photo: "", videoUrl: "", docName: "", docSize: "" }, status: "DELETED", createdAt: "01.11.2026", rejectReason: "", deletedAt: "18.12.2026" }
   ],
   DEFAULT_REQUESTS: [
-    { id: "r1", ownerType: "ORG", ownerOrgName: "Арена Про", reqType: "procurement_rfq", title: "Подрядчик на модернизацию LED-бортов (240 пог. м)", budget: "до 6 500 000 ₽", deadline: "до 20.01.2027", status: "OPEN", note: "Существует на платформе в разделе «Запросы и тендеры» (/admin/procurements)" },
-    { id: "r2", ownerType: "USER", ownerOrgName: "", reqType: "job_vacancy", title: "Ищу PR-директора / спикера по спонсорству на проект", budget: "по договорённости", deadline: "до 15.01.2027", status: "OPEN", note: "Зеркальный тип Request к expert_offer" }
+    { id: "r1", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", reqType: "procurement_rfq", title: "Подрядчик на модернизацию LED-бортов (240 пог. м)", desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28.", budget: "до 6 500 000 ₽", deadline: "до 20.01.2027", mode: "Москва · офлайн", kpiText: "240 пог. м · IP65", segments: ["Управление и эксплуатация объектов", "Инвентарь, оборудование и награды"], specs: ["Закупки и тендеры", "Эксплуатация и тех. обеспечение"], audience: ["Объекты и фитнес", "Бизнес / бренды / спонсоры"], media: { photo: "", videoUrl: "", docName: "ТЗ_LED_борта_АренаПро.pdf", docSize: "3.2 МБ" }, status: "APPROVED", createdAt: "21.12.2026", rejectReason: "", deletedAt: "" },
+    { id: "r2", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", reqType: "job_vacancy", title: "Ищу PR-директора / спикера по спонсорству на проект", desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году.", budget: "по договорённости", deadline: "до 15.01.2027", mode: "Удалённо / Москва", kpiText: "Частичная занятость", segments: ["Маркетинг, реклама и спонсорство", "Мероприятия и соревнования"], specs: ["PR и работа со СМИ", "Спонсорство и фандрайзинг"], audience: ["Бизнес / бренды / спонсоры"], media: { photo: "", videoUrl: "", docName: "", docSize: "" }, status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: "" },
+    { id: "r3", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", reqType: "sponsorship_brief", title: "Ищем пилотные клубы для совместного спецпроекта с брендами", desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии.", budget: "софинансирование до 500 000 ₽", deadline: "до 01.02.2027", mode: "РФ и СНГ", kpiText: "3–5 клубов", segments: ["Спортивные технологии и IT"], specs: ["Спортивная аналитика"], audience: ["Клубы и лиги", "Детско-юношеский спорт и школы"], media: { photo: "", videoUrl: "", docName: "Бриф_пилот_СпортТех.pdf", docSize: "1.4 МБ" }, status: "DRAFT", createdAt: "22.12.2026", rejectReason: "", deletedAt: "" },
+    { id: "r4", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", reqType: "grant_call", title: "Старый запрос на волонтёров турнира (архив)", desc: "Набор закрыт, пользователь удалил запрос.", budget: "бартер", deadline: "до 01.11.2026", mode: "Москва", kpiText: "", segments: ["Мероприятия и соревнования"], specs: ["Организация мероприятий (Event)"], audience: ["Частные лица / болельщики (B2C)"], media: { photo: "", videoUrl: "", docName: "", docSize: "" }, status: "DELETED", createdAt: "10.10.2026", rejectReason: "", deletedAt: "05.11.2026" }
   ]
 };

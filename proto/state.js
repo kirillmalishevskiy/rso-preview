@@ -1,5 +1,5 @@
 // Single shared state for LK <-> /people/:handle <-> Admin <-> Moderation Queue
-const STORAGE_KEY = "rso_unified_proto_v4";
+const STORAGE_KEY = "rso_unified_proto_v5";
 
 function defaultState() {
   return {
