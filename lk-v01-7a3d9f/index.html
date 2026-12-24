@@ -1002,11 +1002,7 @@ function renderProfileSecurity(u) {
     <div class="card stack-sm">
       <h2>Уведомления и поддержка</h2>
       <div class="switch-row"><div><b>Сервисные уведомления</b><div class="small">Коды входа, безопасность, модерация</div></div><span class="badge b-ok">Всегда</span></div>
-      <div class="switch-row"><div><b>Частота писем</b><div class="small">Поле заложено в базе (INSTANT / DAILY / OFF)</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
-      <div class="switch-row"><span>Пересылка в Telegram</span>${ch.telegramBot?`<input type="checkbox" ${ch.msgTg?"checked":""} onchange="S.user.channels.msgTg=this.checked;toast('Пересылка в Telegram обновлена')">`:`<button type="button" class="btn btn-sm" onclick="goProfileTab('contacts')">Привязать бота</button>`}</div>
-      <div class="switch-row"><span>Личные сообщения</span><input type="checkbox" ${ch.notifyMsg?"checked":""} onchange="S.user.channels.notifyMsg=this.checked;toast('Настройка сохранена')"></div>
-      <div class="switch-row"><span>Приглашения и запросы в компании</span><input type="checkbox" ${ch.notifyTeam?"checked":""} onchange="S.user.channels.notifyTeam=this.checked;toast('Настройка сохранена')"></div>
-      <div class="switch-row"><span>Отзывы о профиле</span><input type="checkbox" ${ch.notifyReviews?"checked":""} onchange="S.user.channels.notifyReviews=this.checked;toast('Настройка сохранена')"></div>
+      <div class="switch-row"><div><b>Частота писем</b><div class="small">Как часто присылать письма о событиях</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
       <div class="switch-row"><span>Новости, события и рассылки</span><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
       <div class="switch-row"><span>Согласие с правилами и ПДн</span><span class="badge b-ok">Дано</span></div>
       <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
