@@ -210,7 +210,7 @@ function renderRequestsCatalog() {
     return `<div class="card stack-sm"><h2>Раздел «Тендеры и запросы» временно закрыт</h2><div class="small">Витрина включается флагом запуска в настройках админки после приёмки допуска и модерации.</div></div>`;
   }
   const reqs = getCatalogRequests();
-  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", sort = S.catReqSort || "new", view = S.catReqView || "grid", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
+  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", sort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const limit = S.catReqLimit || 12;
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
@@ -319,32 +319,24 @@ function renderRequestsCatalog() {
         ${shown.length ? (view === "grid" ? `<div class="cat-grid-2">${shown.map(r => {
           const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.procurement_rfq, isOrg = r.ownerType === "ORG", m = r.media || {};
           const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
-          const firstPh = (Array.isArray(m.photos) && m.photos[0] && m.photos[0].data) || m.photo || "";
-          return `<a href="#/requests/${esc(r.id)}" class="cat-card" style="color:var(--ink);${r.status==="COMPLETED"?"opacity:.88":""}">
-            <div class="cat-cover" style="background:${firstPh?"#0f172a":rm.grad}">
-              ${firstPh ? `<img src="${esc(firstPh)}" alt="">` : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${rm.svg}</svg>`}
-              <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(rm.lbl)}</span>
-              <span class="cat-cover-price">${esc(r.budget)}</span>
-            </div>
-            <div class="cat-body">
-              <div class="flex" style="gap:5px"><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
-              <div class="cat-title">${esc(r.title)}</div>
+          return `<a href="#/requests/${esc(r.id)}" class="cat-card" style="color:var(--ink);border-top:4px solid ${rm.color};${r.status==="COMPLETED"?"opacity:.88":""}">
+            <div class="cat-body" style="padding:16px">
+              <div class="row"><div class="flex" style="gap:5px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
+              <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
               <div class="cat-desc">${esc(r.desc||"")}</div>
-              <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+              <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
             </div>
-            <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+            <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
           </a>`;
         }).join("")}</div>` : `<div class="stack-sm">${shown.map(r => {
           const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.procurement_rfq, isOrg = r.ownerType === "ORG", m = r.media || {};
           const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
-          const firstPh = (Array.isArray(m.photos) && m.photos[0] && m.photos[0].data) || m.photo || "";
           return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};color:var(--ink);${r.status==="COMPLETED"?"opacity:.86":""}">
-            <div class="req-cover" style="background:${firstPh?"#0f172a":rm.grad}">${firstPh ? `<img src="${esc(firstPh)}" alt="">` : `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${rm.svg}</svg>`}</div>
-            <div style="min-width:0;flex:1;display:grid;gap:6px">
-              <div class="row"><div class="flex"><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
-              <div style="font-weight:700;font-size:15.5px">${esc(r.title)}</div>
-              <div class="small" style="color:#475569">${esc(r.desc||"")}</div>
-              <div class="row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${r.deadline?`<span class="small">${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+            <div style="min-width:0;flex:1;display:grid;gap:7px">
+              <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
+              <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
+              <div class="small" style="color:#475569;line-height:1.45">${esc(r.desc||"")}</div>
+              <div class="row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
             </div>
           </a>`;
         }).join("")}</div>`) : `<div class="notice">Запросов по выбранному фильтру нет.</div>`}

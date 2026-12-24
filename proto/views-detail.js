@@ -175,10 +175,21 @@ function renderOfferDetail(id) {
 
         ${related.length ? `<section class="card stack-sm">
           <div class="row"><h3>Другие по теме</h3><a class="small" href="#/offers" onclick="S.catOfferKind='${esc(o.kind)}'">Все →</a></div>
-          ${related.map(r => `<a href="#/offers/${esc(r.id)}" class="rel-item">
-            <b>${esc(r.title)}</b>
-            <div class="rel-meta"><span>${esc((RSO_RULES.OFFER_KIND_COPY[r.kind]||{}).short||r.kind)}</span><b style="color:var(--navy)">${esc(r.price)}</b></div>
-          </a>`).join("")}
+          ${related.map(r => {
+            const rm = r.media || {};
+            const rkc = RSO_RULES.OFFER_KIND_COPY[r.kind] || {};
+            return `<a href="#/offers/${esc(r.id)}" class="rel-item" style="padding:0;overflow:hidden">
+              <div style="width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:${rm.photo?"#0f172a":(rkc.grad||"#16337f")}">
+                ${rm.photo ? `<img src="${esc(rm.photo)}" alt="${esc(r.title)}" style="width:100%;height:100%;object-fit:cover;display:block">` : ""}
+                <span class="badge" style="position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(rkc.short||r.kind)}</span>
+                <span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.82);color:#fff;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800">${esc(r.price)}</span>
+              </div>
+              <div style="padding:8px 10px;display:grid;gap:3px">
+                <b>${esc(r.title)}</b>
+                <div class="rel-meta"><span>${esc(r.geo||"Не указана")}</span>${r.rsoBenefit&&r.rsoBenefit.enabled?`<span style="color:#b45309;font-weight:700">★ ${esc(r.rsoBenefit.badge||"Условия РСО")}</span>`:""}</div>
+              </div>
+            </a>`;
+          }).join("")}
         </section>` : ""}
       </aside>
     </div>

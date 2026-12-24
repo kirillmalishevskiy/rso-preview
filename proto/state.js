@@ -304,7 +304,7 @@ function defaultOffers() {
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "school"],
       audienceCodes: ["schools", "brands"], audience: ["Спортивные школы и академии", "Бизнес и бренды"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
-      media: { photo: "", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
+      media: { photo: "img/cover-arena.jpg", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
       status: "PENDING_REVIEW", suspended: false, createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
     },
     {
@@ -597,13 +597,50 @@ function hydrateState(saved) {
   if (!Array.isArray(out.user.interestOfferKindCodes)) out.user.interestOfferKindCodes = [];
   if (!Array.isArray(out.user.interestOfferFormatCodes)) out.user.interestOfferFormatCodes = [];
   if (!Array.isArray(out.user.offers)) out.user.offers = base.user.offers;
+  else {
+    const baseOffMap = new Map(base.user.offers.map(x => [x.id, x]));
+    out.user.offers = out.user.offers.map(o => {
+      const b = baseOffMap.get(o.id);
+      if (!b) return o;
+      const m = { ...(b.media || {}), ...(o.media || {}) };
+      if (!m.photo && b.media && b.media.photo) m.photo = b.media.photo;
+      const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : (b.rsoBenefit || o.rsoBenefit);
+      return { ...b, ...o, media: m, rsoBenefit: rb };
+    });
+  }
+  if (!out.user.avatarData && base.user.avatarData) out.user.avatarData = base.user.avatarData;
+  if (!out.user.coverImg && base.user.coverImg) out.user.coverImg = base.user.coverImg;
+  if (!Array.isArray(out.user.publicInterests) || !out.user.publicInterests.length) out.user.publicInterests = base.user.publicInterests;
   if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
   if (!Array.isArray(out.user.companies)) out.user.companies = base.user.companies;
   if (!Array.isArray(out.user.reviews)) out.user.reviews = base.user.reviews;
   if (!Array.isArray(out.user.audit)) out.user.audit = base.user.audit;
   if (!Array.isArray(out.companies)) out.companies = base.companies;
+  else {
+    const baseCoMap = new Map(base.companies.map(c => [c.id, c]));
+    out.companies = out.companies.map(c => {
+      const b = baseCoMap.get(c.id);
+      if (!b) return c;
+      const gal = (Array.isArray(c.gallery) && c.gallery.length && c.gallery.some(g => g.img)) ? c.gallery : b.gallery;
+      const nws = (Array.isArray(c.news) && c.news.length && c.news.some(n => n.img)) ? c.news : b.news;
+      return { ...b, ...c, coverImg: c.coverImg || b.coverImg, audience: (c.audience && c.audience.length) ? c.audience : b.audience, gallery: gal, news: nws, reviews: (c.reviews && c.reviews.length) ? c.reviews : b.reviews };
+    });
+    for (const bc of base.companies) {
+      if (!out.companies.some(c => c.id === bc.id)) out.companies.push(bc);
+    }
+  }
   if (!Array.isArray(out.deletedOrgIds)) out.deletedOrgIds = [];
   if (!Array.isArray(out.otherUsers)) out.otherUsers = base.otherUsers;
+  else {
+    const baseUMap = new Map(base.otherUsers.map(u => [u.id, u]));
+    out.otherUsers = out.otherUsers.map(u => {
+      const b = baseUMap.get(u.id);
+      return b ? { ...b, ...u, avatarData: u.avatarData || b.avatarData, coverImg: u.coverImg || b.coverImg } : u;
+    });
+    for (const bu of base.otherUsers) {
+      if (!out.otherUsers.some(u => u.id === bu.id)) out.otherUsers.push(bu);
+    }
+  }
   if (!Array.isArray(out.responses)) out.responses = base.responses;
   if (!Array.isArray(out.inquiries)) out.inquiries = base.inquiries;
   if (!Array.isArray(out.notifications)) out.notifications = base.notifications;
