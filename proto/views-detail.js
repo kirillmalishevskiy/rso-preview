@@ -62,7 +62,7 @@ function renderOfferDetail(id) {
       <div class="small"><a href="#/offers">← Каталог предложений</a> · <code>rusport.org/offers/${esc(o.id)}</code></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
-          ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
+          ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
             `<button type="button" style="color:${S.pvRole===k?"var(--navy)":"#334155"};${S.pvRole===k?"background:#fff":""}" class="${S.pvRole===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
           ).join("")}
         </div>
@@ -152,7 +152,7 @@ function renderOfferDetail(id) {
           ${(() => {
             const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
             const role = S.pvRole || "OWNER";
-            const canUnlock = rb && (rb.scope === "AUTH" ? role !== "GUEST" : (role === "MEMBER" || role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN"));
+            const canUnlock = !!(rb && role !== "GUEST");
             if (rb && canUnlock && rb.specialPrice) {
               return `<div class="flex" style="align-items:baseline;gap:8px"><span class="rso-benefit-price-new">${esc(rb.specialPrice)}</span><span class="rso-benefit-price-old">${esc(o.price)}</span></div>`;
             }
@@ -164,23 +164,16 @@ function renderOfferDetail(id) {
             const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
             if (!rb) return "";
             const role = S.pvRole || "OWNER";
-            const scopeLbl = rb.scope === "MEMBER" ? "Только членам РСО" : "Участникам РСО";
-            const canUnlock = rb.scope === "AUTH" ? role !== "GUEST" : (role === "MEMBER" || role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN");
-            if (role === "GUEST") {
-              return `<div class="rso-benefit-box">
-                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">${esc(rb.badge || "Спецусловие")}</span></h4>
-                <div class="small" style="color:#78350f">Для зарегистрированных участников (${esc(scopeLbl.toLowerCase())}) действует спеццена или бонус.</div>
-                <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='MEMBER';saveState();render()">Войти и открыть условие</button>
-              </div>`;
-            }
+            const canUnlock = role !== "GUEST";
             if (!canUnlock) {
               return `<div class="rso-benefit-box">
-                <h4><span>★ ${esc(rb.badge || "Условия для членов РСО")}</span></h4>
-                <div class="small" style="color:#78350f">Это спецусловие доступно официальным членам РСО. <a href="lk/index.html" style="text-decoration:underline;font-weight:600">Узнать о членстве →</a></div>
+                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">${esc(rb.badge || "Спецусловие")}</span></h4>
+                <div class="small" style="color:#78350f">Для зарегистрированных участников платформы действует спеццена или бонус.</div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти и открыть условие</button>
               </div>`;
             }
             return `<div class="rso-benefit-box">
-              <h4><span>★ Условия для РСО</span><span class="badge" style="background:#fff;color:#78350f">${esc(scopeLbl)}</span></h4>
+              <h4><span>★ Условия для РСО</span><span class="badge" style="background:#fff;color:#78350f">Участникам РСО</span></h4>
               <div style="font-size:12.5px;color:#451a03;line-height:1.45">${esc(rb.text || rb.badge)}</div>
             </div>`;
           })()}
@@ -252,7 +245,7 @@ function renderRequestDetail(id) {
       <div class="small"><a href="#/requests">← Тендеры и запросы</a> · <code>rusport.org/requests/${esc(r.id)}</code></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
-          ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Заказчик"],["ADMIN_MOD","Админ"]].map(([k,l]) =>
+          ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
             `<button type="button" style="color:${S.pvRole===k?"var(--navy)":"#334155"};${S.pvRole===k?"background:#fff":""}" class="${S.pvRole===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
           ).join("")}
         </div>

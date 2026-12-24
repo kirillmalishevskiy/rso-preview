@@ -127,7 +127,7 @@ function renderCompanyPage(idRaw) {
       <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/companies/${esc(o.slug || o.id)}</code></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
-          ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
+          ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
             `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
           ).join("")}
         </div>
