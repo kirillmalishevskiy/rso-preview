@@ -95,7 +95,6 @@
         const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN";
         const nm = normReqMedia(r.media);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":rm.color}">
-          ${thumbHtml(r, rm, `onclick="openLkReqModal('${esc(r.id)}')"`)}
           <div class="off-body">
             <div class="off-top">
               <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(C.fmtDateRu(r.deadline))}</span>`:""}</div>

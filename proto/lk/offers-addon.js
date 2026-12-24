@@ -10,8 +10,8 @@
       .off-row:last-child{border-bottom:0}
       .off-row:hover{background:#f8fbff}
       .off-row.is-muted{background:#f8fafc;opacity:.82}
-      .off-thumb{width:96px;height:54px;aspect-ratio:16/9;border-radius:9px;flex:0 0 96px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line)}
-      .off-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+      .off-thumb{width:112px;height:63px;aspect-ratio:16/9;padding:0;margin:0;border-radius:10px;flex:0 0 112px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:#0f172a;line-height:0}
+      .off-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
       .off-body{min-width:0;flex:1;display:grid;gap:5px}
       .off-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
       .off-title-btn{background:none;border:0;padding:0;margin:0;text-align:left;font-weight:700;font-size:14.5px;color:#0f172a;cursor:pointer;line-height:1.3}
@@ -43,7 +43,7 @@
       .dlg-body .field textarea{height:auto;min-height:80px;padding:9px 11px;line-height:1.45}
       .dlg-body .field input:focus,.dlg-body .field select:focus,.dlg-body .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
       .dlg-body select,.dlg-body input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
   }
@@ -95,7 +95,7 @@
     const inner = src
       ? `<img src="${esc(src)}" alt="">`
       : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${km.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${km.svg}</svg>`;
-    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${src?"#fff":km.tint};border-color:${src?"var(--line)":km.color+"30"}">${inner}</button>`;
+    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${src?"#0f172a":km.tint};border-color:${src?"var(--line)":km.color+"30"}">${inner}</button>`;
   }
   function actionButtons(o, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "";
