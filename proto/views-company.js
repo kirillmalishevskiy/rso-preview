@@ -81,10 +81,10 @@ function renderCompanyPage(idRaw) {
           <div class="row"><h2>Предложения компании (${orgOffers.length})</h2><a class="btn btn-sm" href="#/offers">Все предложения ↗</a></div>
           ${orgOffers.length ? `<div class="case-grid">${orgOffers.map(x => {
             const km = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) || { lbl: x.kind, grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
-            return `<article class="cat-card">
+            return `<article class="cat-card cat-card-link" onclick="go('#/offers/${esc(x.id)}')">
               <div class="cat-cover" style="height:108px;background:${km.grad}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8">${km.svg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.lbl)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
               <div class="cat-body"><div class="cat-title">${esc(x.title)}</div><div class="cat-desc">${esc(x.desc)}</div></div>
-              <div class="cat-foot"><span class="small">${esc(x.format)}</span><button class="btn btn-sm btn-primary" onclick="toast('Запрос КП отправлен')">Запросить КП</button></div>
+              <div class="cat-foot"><span class="small">${esc(x.format)}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openOfferInquiryModal('${esc(x.id)}')">Запросить КП</button></div>
             </article>`;
           }).join("")}</div>` : `<div class="small">Опубликованных предложений пока нет.</div>`}
         </section>
@@ -93,12 +93,12 @@ function renderCompanyPage(idRaw) {
           <div class="row"><h2>Запросы и тендеры (${orgReqs.length})</h2><a class="btn btn-sm" href="#/requests">Все запросы ↗</a></div>
           ${orgReqs.length ? orgReqs.map(r => {
             const rm = (typeof CAT_REQ_META !== "undefined" && CAT_REQ_META[r.reqType]) || { lbl: "Закупка", badge: "b-navy", color: "#12367c", grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
-            return `<article class="req-item" style="border-left-color:${rm.color};box-shadow:none">
+            return `<article class="req-item cat-card-link" style="border-left-color:${rm.color};box-shadow:none" onclick="go('#/requests/${esc(r.id)}')">
               <div class="req-cover" style="width:86px;height:66px;flex:0 0 86px;background:${rm.grad}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${rm.svg}</svg></div>
               <div style="flex:1;min-width:0;display:grid;gap:4px">
                 <div class="row"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><b class="offer-price num">${esc(r.budget)}</b></div>
                 <div style="font-weight:700">${esc(r.title)}</div>
-                <div class="row"><span class="small">Откликов: ${r.responsesCnt||0} · ${esc(r.deadline||"")}</span><button class="btn btn-sm btn-primary" onclick="toast('Отклик отправлен')">Откликнуться</button></div>
+                <div class="row"><span class="small">Откликов: ${r.responsesCnt||0} · ${esc(r.deadline||"")}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();go('#/requests/${esc(r.id)}')">Открыть →</button></div>
               </div>
             </article>`;
           }).join("") : `<div class="small">Активных запросов сейчас нет.</div>`}
@@ -114,10 +114,11 @@ function renderCompanyPage(idRaw) {
 
         <section class="card stack-sm">
           <h2>Медиа и документы</h2>
-          <div class="case-grid">
-            ${["Ледовая чаша и трибуны", "VIP-ложа и медиазона", "Конференц-зал форума"].map((lbl,i)=>`<div style="height:96px;border-radius:10px;background:linear-gradient(135deg,${["#12367c","#1e3a8a","#0f766e"][i]},${["#3b82f6","#6366f1","#34d399"][i]});color:#fff;display:flex;align-items:end;padding:9px 11px;font-size:12px;font-weight:700">${lbl}</div>`).join("")}
+          <div class="gallery-grid">
+            ${["Ледовая чаша и трибуны", "VIP-ложа и медиазона", "Конференц-зал форума"].map((lbl,i)=>`<div class="gallery-tile" style="background:linear-gradient(135deg,${["#12367c","#1e3a8a","#0f766e"][i]},${["#3b82f6","#6366f1","#34d399"][i]});color:#fff;display:flex;align-items:end;padding:9px 11px;font-size:12px;font-weight:700">${lbl}</div>`).join("")}
           </div>
-          <div class="chips" style="margin-top:4px">${o.presentations.map(p=>`<span class="badge b-info">PDF · ${esc(p.name)} (${esc(p.size)})</span>`).join("")}<span class="badge b-ok">Сертификат / лицензия</span>${o.videos.map(v=>`<span class="badge">Видео · ${esc(v.title)}</span>`).join("")}</div>
+          ${o.presentations.map(p=>`<div class="file-row"><div class="flex"><span class="badge b-info">PDF</span><b>${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div><button class="btn btn-sm" onclick="toast('Скачивание презентации (демо)')">Скачать</button></div>`).join("")}
+          ${o.videos.map(v=>`<div class="file-row"><div class="flex">${socBrandSvg(v.url)}<b>${esc(v.title)}</b></div><a class="btn btn-sm" href="${esc(v.url)}" target="_blank" rel="noopener">Смотреть ↗</a></div>`).join("")}
         </section>
 
         <section class="card stack-sm">
@@ -138,7 +139,7 @@ function renderCompanyPage(idRaw) {
           <div class="fact-row"><span class="muted">Email</span><b>${esc(o.pubEmail)}</b></div>
           <div class="fact-row"><span class="muted">Сайт</span><b>${esc(o.site)}</b></div>
           ${o.addresses.map(a=>`<div class="fact-row" style="flex-direction:column;gap:2px"><span class="muted">${esc(a.label)}</span><span>${esc(a.val)}</span></div>`).join("")}
-          <div class="chips" style="padding-top:4px">${o.socials.map(([l])=>`<span class="badge">${esc(l)}</span>`).join("")}</div>
+          <div class="chips" style="padding-top:4px">${o.socials.map(([l,u])=>`<span class="soc-pill">${socBrandSvg(l)}<span>${esc(l)}</span></span>`).join("")}</div>
         </section>
 
         <section class="card stack-sm">

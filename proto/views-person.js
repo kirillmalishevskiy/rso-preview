@@ -5,6 +5,17 @@ function allowComm(rule, role) {
   return role === "AUTH" || role === "MEMBER";
 }
 
+function socBrandSvg(label) {
+  const k = String(label || "").toLowerCase();
+  if (k.includes("rutube")) return `<span class="soc-ico" style="background:#00a8e8"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M5 4h9.5c3 0 5 1.8 5 4.7 0 2.1-1.1 3.7-3.1 4.4L20 20h-4.4l-3.1-6.2H9V20H5V4Zm4 3.4v3.4h4.8c1.1 0 1.8-.6 1.8-1.7s-.7-1.7-1.8-1.7H9Z"/></svg></span>`;
+  if (k.includes("vk видео") || k.includes("вк видео")) return `<span class="soc-ico" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><polygon points="8,5 19,12 8,19"/></svg></span>`;
+  if (k.includes("вконтакте") || k === "vk") return `<span class="soc-ico" style="background:#0077ff"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M3 7h3.2c.2 3.8 1.8 5.5 3.2 5.9V7h3v3.3c1.3-.1 2.7-1.7 3.2-3.3h3c-.4 2-1.9 3.6-3 4.3 1.1.5 2.7 1.8 3.4 4.7h-3.3c-.7-2.2-2.4-3.8-4.3-4v4h-.4C5.7 16 3.2 12.2 3 7Z"/></svg></span>`;
+  if (k.includes("telegram")) return `<span class="soc-ico" style="background:#26a5e4"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="m20.5 4.6-16 6.2c-1.1.4-1.1 1.1-.2 1.3l4.1 1.3 9.5-6c.5-.3.9-.1.5.2l-7.7 7-.3 4.2c.4 0 .6-.2.9-.4l2.1-2 4.3 3.2c.8.4 1.4.2 1.6-.8l2.8-13.2c.3-1.1-.4-1.6-1.6-1Z"/></svg></span>`;
+  if (k.includes("whatsapp")) return `<span class="soc-ico" style="background:#25d366"><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3Zm4.8 12.7c-.2.6-1.2 1.1-1.7 1.2-.5 0-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 2c.1.2.1.4 0 .5l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.6-.7c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.4 0 .2 0 .7-.2 1.3Z"/></svg></span>`;
+  if (k.includes("max")) return `<span class="soc-ico" style="background:#5b21b6;font-size:8px;font-weight:800">M</span>`;
+  return `<span class="soc-ico" style="background:#334155"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.3 4.6"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></span>`;
+}
+
 function renderPersonPage(embedded = false) {
   const u = S.user, role = S.pvRole, isOwner = role === "OWNER";
   const allOffers = u.offers.filter(o => o.status === "APPROVED" && (o.ownerType || "USER") === "USER");
@@ -76,7 +87,7 @@ function renderPersonPage(embedded = false) {
           ${shownOffers.length ? `<div class="case-grid">${shownOffers.map(o => {
             const km = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) || { lbl: o.kind, badge: "b-info", grad: "linear-gradient(135deg,#12367c,#3b82f6)", svg: "" };
             const m = o.media || {};
-            return `<article class="cat-card">
+            return `<article class="cat-card cat-card-link" onclick="go('#/offers/${esc(o.id)}')">
               <div class="cat-cover" style="height:108px;background:${m.photo?"#0f172a":km.grad}">
                 ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${km.svg}</svg>`}
                 <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.lbl)}</span>
@@ -86,14 +97,14 @@ function renderPersonPage(embedded = false) {
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
               </div>
-              <div class="cat-foot"><span class="small">${esc(o.format)}</span><button class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(o.id)}')">Запросить</button></div>
+              <div class="cat-foot"><span class="small">${esc(o.format)}</span><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openOfferInquiryModal('${esc(o.id)}')">Запросить</button></div>
             </article>`;
           }).join("")}</div>` : `<div class="notice">Опубликованных предложений пока нет.</div>`}
         </section>
 
         ${userReqs.length ? `<section class="card stack-sm">
           <div class="row"><h2>Запросы (${userReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
-          ${userReqs.map(r => `<div class="comp-mini"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(r.deadline||"")}</div></div><button class="btn btn-sm btn-primary" onclick="toast('Отклик отправлен')">Откликнуться</button></div>`).join("")}
+          ${userReqs.map(r => `<div class="comp-mini" style="cursor:pointer" onclick="go('#/requests/${esc(r.id)}')"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(r.deadline||"")}</div></div><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();go('#/requests/${esc(r.id)}')">Открыть</button></div>`).join("")}
         </section>` : ""}
 
         <section class="card stack-sm">
@@ -105,7 +116,7 @@ function renderPersonPage(embedded = false) {
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Контакты и соцсети</h3>
-          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted">${l}</span><b style="font-size:12.5px">${esc(u.contacts[k])}</b></div>`).join("") : `<div class="small">Контакты скрыты.</div>`}
+          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><b style="font-size:12.5px">${esc(u.contacts[k])}</b></div>`).join("") : `<div class="small">Контакты скрыты.</div>`}
         </section>
 
         <section class="card stack-sm">
