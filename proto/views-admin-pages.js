@@ -122,8 +122,8 @@ function renderAdminDirectory() {
           <button type="button" class="chip chip-btn ${S.adminDirTab==="companies"?"active":""}" onclick="S.adminDirTab='companies';render()">Компании (${companies.length} демо)</button>
         </div>
       </div>
-      ${S.adminDirTab === "users" ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Пользователь</th><th>Город</th><th>Предложений</th><th>Статус</th><th></th></tr></thead><tbody>
-        ${users.map(u => `<tr><td><b>${esc(u.name)}</b><div class="small">@${esc(u.handle)} · ID ${u.id}</div></td><td>${u.geo}</td><td class="num">${u.offers}</td><td>${u.member?`<span class="badge b-warn">Член РСО</span>`:`<span class="badge">Участник</span>`}</td><td><a class="btn btn-sm btn-primary" href="#/admin/users/${u.id}">Открыть →</a></td></tr>`).join("")}
+      ${S.adminDirTab === "users" ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Пользователь</th><th>Город</th><th>Предложений</th><th>Роль</th><th>Членство</th><th></th></tr></thead><tbody>
+        ${users.map(u => `<tr><td><b>${esc(u.name)}</b><div class="small">@${esc(u.handle)} · ID ${u.id}</div></td><td>${u.geo}</td><td class="num">${u.offers}</td><td><span class="badge">Участник</span></td><td>${u.member?`<span class="badge b-warn">Член РСО</span>`:`<span class="small">—</span>`}</td><td><a class="btn btn-sm btn-primary" href="#/admin/users/${u.id}">Открыть →</a></td></tr>`).join("")}
       </tbody></table></div>` : `<div class="table-wrap"><table class="tbl"><thead><tr><th>Компания</th><th>Тип</th><th>Город</th><th>ИНН</th><th>Статус</th><th></th></tr></thead><tbody>
         ${companies.map(c => `<tr><td><b>${esc(c.name)}</b><div class="small">${esc(c.legalName)}</div></td><td>${esc(c.orgType)}</td><td>${esc(c.city)}</td><td class="num">${esc(c.inn)}</td><td>${c.fnsChecked?`<span class="badge b-ok">ФНС ✓</span>`:`<span class="badge">Без проверки</span>`}</td><td><a class="btn btn-sm btn-primary" href="#/companies/${c.id}">Открыть →</a></td></tr>`).join("")}
       </tbody></table></div>`}
@@ -135,33 +135,7 @@ function renderAdminContent() {
   return `<div class="stack">${adminSubnav("content")}<div class="card stack-sm"><h2>04 · Контент</h2><div class="notice">Новости, мероприятия, аукцион и баннеры сохраняют логику базового макета <a href="admin/index.html">ТЗ 01 v04</a>.</div></div></div>`;
 }
 
-function renderAdminSettings() {
-  const cityCnt = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities.length : 0;
-  return `<div class="stack">
-    ${adminSubnav("settings")}
-    <div class="card stack-sm">
-      <h2>Флаг запуска разделов</h2>
-      <div class="switch-row">
-        <div><b>Публичная витрина «Запросы и тендеры» (/requests)</b><div class="small">Позволяет открывать каталог запросов после приёмки допуска и модерации.</div></div>
-        <label class="chip chip-btn"><input type="checkbox" ${S.featureFlags?.requestsPublic?"checked":""} onchange="S.featureFlags.requestsPublic=this.checked;logAudit('Флаг запуска','requestsPublic='+this.checked);render()"> ${S.featureFlags?.requestsPublic?"Включён":"Выключен"}</label>
-      </div>
-    </div>
-    <div class="card stack-sm">
-      <h2>Утверждённые справочники (D04 · 300 значений в 20 справочниках)</h2>
-      <div class="table-wrap"><table class="tbl"><thead><tr><th>Справочник</th><th>Состав</th><th>Статус в ТЗ</th></tr></thead><tbody>
-        <tr><td>Типы организаций</td><td>28 значений в 5 группах (банк отдельно; фонд ≠ УК; без partnerType)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Отрасли</td><td>28 плоских значений в 5 блоках (повсюду необязательны, 0–5 равноправных)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Специализации</td><td>42 роли (человек 0–5, expert_offer 0–3, job_vacancy 0–3; у компании запрещены)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Виды спорта</td><td>72 дисциплины + отдельный режим <code>sportScope</code> (ALL / SELECTED / UNSPECIFIED)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Направления спорта</td><td>9 значений (бывш. contextCodes → directionCodes)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>География</td><td>16 стран · ${cityCnt} городов в демо (целевой импорт ФИАС ~1 126 + 14 столиц) · SVG-флаги</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Параметры и площадки</td><td>Возраст (3), размер (5), формат работы (3), охват (5), тип площадки (8), оснащение (3)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Предложения и запросы</td><td>6 типов предложений (35 форматов, вкл. 7 плоских <code>service_product</code>), 5 типов запросов, ЦА (7), ограничения брендов (5), допуск (3)</td><td><span class="badge b-ok">D04</span></td></tr>
-        <tr><td>Внутренние теги (админ)</td><td>UserTag (9) и OrgTag (8) — не публикуются</td><td><span class="badge b-ok">D04</span></td></tr>
-      </tbody></table></div>
-    </div>
-  </div>`;
-}
+// (renderAdminSettings defined in views-dicts-admin.js)
 
 function renderAdminMore() {
   return `<div class="stack">${adminSubnav("more")}<div class="card stack-sm"><h2>Смежные разделы живой админки</h2><ul style="margin:0;padding-left:18px;font-size:13.2px;display:grid;gap:6px"><li><b>Общество</b> — членство и взносы РСО (не смешивать с рейтингом)</li><li><b>Запросы и тендеры</b> — контроль хода сделок, отдельно от очереди проверки публикации</li><li><b>Радар</b> — мониторинг и сигналы</li></ul></div></div>`;

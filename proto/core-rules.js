@@ -32,7 +32,7 @@
     OUTCOME_UNKNOWN: "Итог неизвестен"
   };
 
-  const ROLE_LABELS = { OWNER: "Владелец", ADMIN: "Администратор", MANAGER: "Менеджер" };
+  const ROLE_LABELS = { OWNER: "Владелец", ADMIN: "Администратор", MANAGER: "Сотрудник" };
 
   // D04 + RSO-09 tailored CTA and semantic emphasis for all 6 Offer kinds
   const OFFER_KIND_COPY = {

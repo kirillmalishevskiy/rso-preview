@@ -88,7 +88,7 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
   const isGuest = S.pvRole === "GUEST";
   const allHref = `#/requests`;
   const pair = OFFER_TO_REQ_PAIR[kind] || "ALL";
-  const goAll = `S.catReqKind='${pair}';${(selInd||[]).length?`S.catReqInd=${JSON.stringify(selInd)};`:""}`;
+  const goAll = `S.catReqKind='${pair}';${(selInd||[]).length?`S.catReqInd=${JSON.stringify(selInd)};`:`S.catReqInd=[];`}`;
   const head = `<div class="cat-cross-head">
     <div>
       <div class="cat-cross-kicker">Открытые запросы по теме</div>
@@ -141,8 +141,9 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
 function renderInlineOffersBlock(view, reqType, selInd, selSport) {
   const items = pickRelatedOffers(reqType, selInd, selSport, 3);
   if (!items.length) return "";
+  const isGuest = S.pvRole === "GUEST";
   const pair = REQ_TO_OFFER_PAIR[reqType] || "ALL";
-  const goAll = `S.catOfferKind='${pair}';${(selInd||[]).length?`S.catOfferInd=${JSON.stringify(selInd)};`:""}`;
+  const goAll = `S.catOfferKind='${pair}';${(selInd||[]).length?`S.catOfferInd=${JSON.stringify(selInd)};`:`S.catOfferInd=[];`}`;
   const totalPub = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {})).length;
   const head = `<div class="cat-cross-head">
     <div>
@@ -157,12 +158,13 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
         const km = CAT_OFFER_META[o.kind] || CAT_OFFER_META.service_product;
         const m = o.media || {};
         const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
-        return `<a href="#/offers/${esc(o.id)}" class="cat-cross-row" style="border-left-color:${rb?"#f59e0b":km.color}">
+        const showRb = rb && !isGuest;
+        return `<a href="#/offers/${esc(o.id)}" class="cat-cross-row" style="border-left-color:${showRb?"#f59e0b":km.color}">
           <div class="cat-cross-row-thumb" style="background:${m.photo?"#0f172a":km.grad}">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : ""}</div>
           <div class="cat-cross-row-body">
-            <div class="flex" style="gap:5px"><span class="badge ${km.badge}" style="font-size:11px">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:10.5px;padding:1px 7px">★ ${esc(rb.badge||"Условия РСО")}</span>`:""}</div>
+            <div class="flex" style="gap:5px"><span class="badge ${km.badge}" style="font-size:11px">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:10.5px;padding:1px 7px">★ ${showRb?esc(rb.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>
             <div class="cat-cross-row-title">${esc(o.title)}</div>
-            <div class="cat-cross-row-desc">${esc(o.ownerType==="ORG"?o.ownerOrgName:fullName(S.user))} · ${esc(o.geo||"Не указана")}${o.deadline?` · до ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</div>
+            <div class="cat-cross-row-desc">${esc(o.ownerType==="ORG"?o.ownerOrgName:fullName(offerOwnerUser(o)))} · ${esc(o.geo||"Не указана")}${o.deadline?` · до ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</div>
           </div>
           <div class="cat-cross-row-side">
             <b class="offer-price num" style="font-size:14.5px">${esc(o.price)}</b>
@@ -177,7 +179,8 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
       const km = CAT_OFFER_META[o.kind] || CAT_OFFER_META.service_product;
       const m = o.media || {};
       const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
-      return `<a href="#/offers/${esc(o.id)}" class="cat-cross-card" style="${rb?"border-color:#f59e0b":""}">
+      const showRb = rb && !isGuest;
+      return `<a href="#/offers/${esc(o.id)}" class="cat-cross-card" style="${showRb?"border-color:#f59e0b":""}">
         <div class="cat-cross-thumb" style="background:${m.photo?"#0f172a":km.grad}">
           ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : ""}
           <span class="badge" style="left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10px">${esc(km.lbl)}</span>
@@ -185,7 +188,7 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
         </div>
         <div class="cat-cross-card-body">
           <div style="font-weight:700;font-size:13px;line-height:1.3;color:var(--ink)">${esc(o.title)}</div>
-          <div class="small" style="font-size:11.5px;margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${esc(rb.badge)}</span> · `:""}${esc(o.geo||"РФ")}</div>
+          <div class="small" style="font-size:11.5px;margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${showRb?esc(rb.badge):"Условия РСО"}</span> · `:""}${esc(o.geo||"РФ")}</div>
         </div>
       </a>`;
     }).join("")}</div>
@@ -208,14 +211,14 @@ function renderOffersCatalog() {
   let list = base.filter(o =>
     (f === "ALL" || o.kind === f) && (ow === "ALL" || (o.ownerType || "USER") === ow) &&
     (!orgFilter || (o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(orgFilter))) &&
-    (wf === "ALL" || (o.workFormat || "Онлайн и офлайн") === wf) &&
+    (wf === "ALL" || (o.workFormat || "Онлайн и на месте") === wf) &&
     (geo === "ALL" || String(o.geo || o.mode || "").includes(geo)) &&
-    (!withMedia || (o.media && (o.media.docName || o.media.videoUrl || o.media.photo))) &&
+    (!withMedia || (o.media && (o.media.docName || o.media.videoUrl))) &&
     (!onlyRso || (o.rsoBenefit && o.rsoBenefit.enabled)) &&
     matchAny(o.segments || o.niches, selInd) && matchAny(o.specs, selSpec) && matchAny(o.audience, selAud) &&
     (!selDir.length || selDir.some(n => (o.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(o, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
-    (!selSubj || o.offerFormatCode === selSubj) &&
+    (!selSubj || (o.kind === "service_product" && o.offerFormatCode === selSubj)) &&
     (!q || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
   );
   if (sort === "cheap") list = [...list].sort((a,b) => (parseNumPrice(a.price) ?? Number.MAX_SAFE_INTEGER) - (parseNumPrice(b.price) ?? Number.MAX_SAFE_INTEGER));
@@ -235,6 +238,9 @@ function renderOffersCatalog() {
   selInd.forEach(x => ac.push([x, `toggleMselVal('catOfferInd','${esc(x)}')`]));
   selSpec.forEach(x => ac.push([x, `toggleMselVal('catOfferSpec','${esc(x)}')`]));
   selAud.forEach(x => ac.push([x, `toggleMselVal('catOfferAud','${esc(x)}')`]));
+  selDir.forEach(x => ac.push([x, `toggleMselVal('catOfferDir','${esc(x)}')`]));
+  selSport.forEach(x => ac.push([x, `toggleMselVal('catOfferSport','${esc(x)}')`]));
+  if (selSubj && window.RSO_D04) ac.push([RSO_D04.nameOf("OfferFormat", selSubj), "S.catOfferSubj='';render()"]);
 
   const role = S.pvRole || "OWNER";
   const isGuest = role === "GUEST";
@@ -300,7 +306,7 @@ function renderOffersCatalog() {
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withMedia?"checked":""} onchange="S.catOfferMedia=this.checked;render()"> С презентацией или видео</span></label>
           </div>
         </details>
-        <button type="button" class="btn btn-sm" onclick="S.catOfferKind='ALL';S.catOfferOwner='ALL';S.catOfferOrgId=null;S.catOfferWf='ALL';S.catOfferGeo='ALL';S.catOfferMedia=false;S.catOfferInd=[];S.catOfferSpec=[];S.catOfferAud=[];S.catOfferDir=[];S.catOfferSport=[];S.catOfferSubj='';S.catOfferQ='';S.catOfferSort='rso';S.catOfferLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        <button type="button" class="btn btn-sm" onclick="S.catOfferKind='ALL';S.catOfferOwner='ALL';S.catOfferOrgId=null;S.catOfferWf='ALL';S.catOfferGeo='ALL';S.catOfferMedia=false;S.catOfferRsoOnly=false;S.catOfferInd=[];S.catOfferSpec=[];S.catOfferAud=[];S.catOfferDir=[];S.catOfferSport=[];S.catOfferSubj='';S.catOfferQ='';S.catOfferSort='rso';S.catOfferLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
       </aside>
 
       <div class="stack-sm">
@@ -325,29 +331,32 @@ function renderOffersCatalog() {
           const insAt = Math.min(2, shown.length);
           const renderItem = (o) => {
             const km = CAT_OFFER_META[o.kind] || CAT_OFFER_META.expert_offer, isOrg = o.ownerType === "ORG", m = o.media || {}, rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
+            const showRb = canUnlockRso(rb);
+            const ownerLbl = isOrg ? esc(o.ownerOrgName) : "Личное · " + esc(fullName(offerOwnerUser(o)));
             if (view === "list") {
-              return `<a href="#/offers/${esc(o.id)}" class="req-item" style="border-left-color:${rb?"#f59e0b":km.color};${rb?"background:#fffdf7;border-color:#fde68a;":""}color:var(--ink)">
+              return `<a href="#/offers/${esc(o.id)}" class="req-item" style="border-left-color:${showRb?"#f59e0b":km.color};${showRb?"background:#fffdf7;border-color:#fde68a;":""}color:var(--ink)">
                 <div class="req-cover" style="background:${m.photo?"#0f172a":km.grad}">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${km.svg}</svg>`}</div>
                 <div style="min-width:0;flex:1;display:grid;gap:6px">
-                  <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(o.ownerOrgName):"Личное · "+esc(fullName(S.user))}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${esc(rb.badge||"Условия для РСО")}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc(o.price)}</b></div>
+                  <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc(o.price)}</b></div>
                   <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
                   <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
+                  ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
                   <div class="row"><div class="chips">${(o.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
             }
-            return `<a href="#/offers/${esc(o.id)}" class="cat-card ${rb?"has-rso-benefit":""}" style="color:var(--ink)">
+            return `<a href="#/offers/${esc(o.id)}" class="cat-card ${showRb?"has-rso-benefit":""}" style="color:var(--ink)">
               <div class="cat-cover" style="background:${m.photo?"#0f172a":km.grad}">
                 ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${km.svg}</svg>`}
                 <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.lbl)}</span>
-                ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px;box-shadow:0 4px 12px rgba(0,0,0,.18)">★ ${esc(rb.badge || "Условия РСО")}</span>` : ""}
+                ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px;box-shadow:0 4px 12px rgba(0,0,0,.18)">★ ${showRb?esc(rb.badge || "Условия РСО"):"Условия РСО"}</span>` : ""}
                 <span class="cat-cover-price">${esc(o.price)}</span>
               </div>
               <div class="cat-body">
-                <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(o.ownerOrgName):"Личное · "+esc(fullName(S.user))}</span>${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div>
+                <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span>${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div>
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
-                ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${canUnlockRso(rb) ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
+                ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
                 <div class="chips">${(o.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}</div>
               </div>
               <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
@@ -373,13 +382,14 @@ function renderRequestsCatalog() {
     return `<div class="card stack-sm"><h2>Раздел «Тендеры и запросы» временно закрыт</h2><div class="small">Витрина включается флагом запуска в настройках админки после приёмки допуска и модерации.</div></div>`;
   }
   const reqs = getCatalogRequests();
-  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", sort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
+  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
+  const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
     (f === "ALL" || r.reqType === f) && (ow === "ALL" || (r.ownerType || "USER") === ow) &&
     (st === "ALL" || r.status === st) &&
-    (wf === "ALL" || (r.workFormat || "Онлайн и офлайн") === wf) &&
+    (wf === "ALL" || (r.workFormat || "Онлайн и на месте") === wf) &&
     (geo === "ALL" || String(r.geo || r.mode || "").includes(geo)) &&
     matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
     (!selDir.length || selDir.some(n => (r.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
@@ -476,7 +486,7 @@ function renderRequestsCatalog() {
             </div>
             <select class="inp-uni" style="width:auto;height:38px;font-size:13px" onchange="S.catReqSort=this.value;render()">
               <option value="new" ${sort==="new"?"selected":""}>Сначала новые</option>
-              <option value="resp" ${sort==="resp"?"selected":""}>Больше откликов</option>
+              ${!isGuest ? `<option value="resp" ${sort==="resp"?"selected":""}>Больше откликов</option>` : ""}
               <option value="budget" ${sort==="budget"?"selected":""}>Крупный бюджет</option>
             </select>
           </div>

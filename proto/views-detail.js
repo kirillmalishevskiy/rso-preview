@@ -2,7 +2,7 @@
 function fmtRuDateDetail(d) { return RSO_RULES.fmtDeadline(d); }
 function daysLeftLabel(d) { return RSO_RULES.daysLeftLabel(d); }
 
-function authorBlockHtml(ownerType, ownerOrgId, ownerOrgName) {
+function authorBlockHtml(ownerType, ownerOrgId, ownerOrgName, ownerUserId) {
   if (ownerType === "ORG") {
     const cid = Number(ownerOrgId);
     const org = getCompanyById(cid);
@@ -15,7 +15,7 @@ function authorBlockHtml(ownerType, ownerOrgId, ownerOrgName) {
       </div>
     </a>`;
   }
-  const u = S.user;
+  const u = typeof offerOwnerUser === "function" ? offerOwnerUser({ ownerUserId }) : S.user;
   return `<a class="author-card" href="#/people/${esc(u.handle)}">
     ${avatarHtml(u, "avatar-sm")}
     <div style="min-width:0;flex:1">
@@ -167,7 +167,7 @@ function renderOfferDetail(id) {
             const canUnlock = role !== "GUEST";
             if (!canUnlock) {
               return `<div class="rso-benefit-box">
-                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">${esc(rb.badge || "Спецусловие")}</span></h4>
+                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">Спецусловие</span></h4>
                 <div class="small" style="color:#78350f">Для зарегистрированных участников платформы действует спеццена или бонус.</div>
                 <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти и открыть условие</button>
               </div>`;
@@ -181,10 +181,10 @@ function renderOfferDetail(id) {
           <div class="small" style="text-align:center">Создаёт личное обращение автору, без публикации в каталоге запросов.</div>
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">${isOrg ? "Компания-поставщик" : "Автор предложения"}</div>
-            ${authorBlockHtml(o.ownerType, o.ownerOrgId, o.ownerOrgName)}
+            ${authorBlockHtml(o.ownerType, o.ownerOrgId, o.ownerOrgName, o.ownerUserId)}
           </div>
           <div style="border-top:1px solid var(--line);padding-top:8px">
-            <div class="fact-row"><span class="muted">Формат работы</span><b>${esc(o.workFormat || "Онлайн и офлайн")}</b></div>
+            <div class="fact-row"><span class="muted">Формат работы</span><b>${esc(o.workFormat || "Онлайн и на месте")}</b></div>
             <div class="fact-row"><span class="muted">География</span><b>${esc(o.geo || "Не указана")}</b></div>
             <div class="fact-row"><span class="muted">Тип</span><span>${esc(kc.lbl)}</span></div>
             <div class="fact-row"><span class="muted">Формат</span><span>${esc(o.format)}</span></div>
@@ -206,7 +206,7 @@ function renderOfferDetail(id) {
               </div>
               <div style="padding:8px 10px;display:grid;gap:3px">
                 <b>${esc(r.title)}</b>
-                <div class="rel-meta"><span>${esc(r.geo||"Не указана")}</span>${r.rsoBenefit&&r.rsoBenefit.enabled?`<span style="color:#b45309;font-weight:700">★ ${esc(r.rsoBenefit.badge||"Условия РСО")}</span>`:""}</div>
+                <div class="rel-meta"><span>${esc(r.geo||"Не указана")}</span>${r.rsoBenefit&&r.rsoBenefit.enabled?`<span style="color:#b45309;font-weight:700">★ ${S.pvRole!=="GUEST"?esc(r.rsoBenefit.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>
               </div>
             </a>`;
           }).join("")}
@@ -256,17 +256,17 @@ function renderRequestDetail(id) {
 
     <div class="grid-thirds">
       <div class="col-2 stack">
-        ${photos[0] && photos[0].data ? `<div class="det-cover" style="background:#0f172a">
+        ${!isGuest && photos[0] && photos[0].data ? `<div class="det-cover" style="background:#0f172a">
           <img src="${esc(photos[0].data)}" alt="${esc(r.title)}">
           <div style="position:absolute;left:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(rc.lbl)}</span>
             ${isClosed ? `<span class="badge" style="background:rgba(15,23,42,.78);color:#fff">Приём завершён</span>` : ""}
           </div>
         </div>` : ""}
-        <section class="card stack-sm" ${photos[0]&&photos[0].data?"":`style="border-top:4px solid ${rc.color}"`}>
+        <section class="card stack-sm" ${!isGuest&&photos[0]&&photos[0].data?"":`style="border-top:4px solid ${rc.color}"`}>
           <div class="flex">
-            ${photos[0]&&photos[0].data?"":`<span class="badge ${rc.badge}">${esc(rc.lbl)}</span>`}
-            ${!photos[0] && isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" && !isClosed ? reqStatusBadge(r.status) : "")}
+            ${!isGuest&&photos[0]&&photos[0].data?"":`<span class="badge ${rc.badge}">${esc(rc.lbl)}</span>`}
+            ${(isGuest || !photos[0]) && isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" && !isClosed ? reqStatusBadge(r.status) : "")}
             ${r.deadline ? `<span class="badge ${isClosed?"":"b-warn"}">${esc(fmtRuDateDetail(r.deadline))}${!isClosed ? ` · ${esc(daysLeftLabel(r.deadline))}` : ""}</span>` : ""}
           </div>
           <h1>${esc(r.title)}</h1>
@@ -364,7 +364,7 @@ function renderRequestDetail(id) {
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">Заказчик</div>
             ${canSeeCustomer
-              ? authorBlockHtml(r.ownerType, r.ownerOrgId, r.ownerOrgName)
+              ? authorBlockHtml(r.ownerType, r.ownerOrgId, r.ownerOrgName, r.ownerUserId)
               : `<div class="card-soft" style="display:grid;gap:4px"><b>Заказчик скрыт для гостей</b><div class="small">Войдите в РСО, чтобы увидеть организацию-заказчика и подать отклик.</div></div>`}
           </div>
           <div style="border-top:1px solid var(--line);padding-top:8px">

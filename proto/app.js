@@ -103,11 +103,11 @@ function renderStatusStrip(route) {
     const mode = S.shellMode === "platform" ? "platform" : "lk";
     const cls = mode === "lk" ? "status-strip st-info" : "status-strip st-warn";
     const txt = mode === "lk"
-      ? `<b>🏢 Этап 1 (сейчас) · Вид внутри личного кабинета</b> — страница размещена в закрытом контуре <code>b2b.rusport.org</code> с левым меню.`
-      : `<b>🌐 Этап 2 (после открытия платформы) · Полноширинный вид</b> — сноска: это макет для открытой платформы <code>rusport.org</code>; пока платформа закрыта, используется вид в личном кабинете.`;
+      ? `<b>🏢 В личном кабинете · Режим <code>b2b.rusport.org</code></b> — рыночные страницы внутри закрытого кабинета с левым меню.`
+      : `<b>🌐 На открытой платформе (вид по умолчанию)</b> — полноширинный макет открытого сайта <code>rusport.org</code>; при необходимости можно переключить в вид личного кабинета.`;
     const switcher = `<div class="shell-tog" role="group" aria-label="Режим отображения страницы">
-      <button type="button" class="${mode==="lk"?"active":""}" onclick="setShellMode('lk')">🏢 В личном кабинете (сейчас)</button>
-      <button type="button" class="${mode==="platform"?"active":""}" onclick="setShellMode('platform')">🌐 На открытой платформе (позже)</button>
+      <button type="button" class="${mode==="lk"?"active":""}" onclick="setShellMode('lk')">🏢 В личном кабинете</button>
+      <button type="button" class="${mode==="platform"?"active":""}" onclick="setShellMode('platform')">🌐 На открытой платформе</button>
     </div>`;
     el.className = cls;
     el.innerHTML = `<span>${txt}</span>${switcher}`;
@@ -121,7 +121,7 @@ function renderStatusStrip(route) {
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть профиль →</a>`;
   } else {
     cls += " st-draft";
-    txt = route.sub === "settings" ? "<b>Состав утверждён</b> · 05 · Настройки · Справочники (20 словарей / 300 значений)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    txt = route.sub === "settings" ? "<b>На утверждении</b> · 05 · Настройки · Справочники (20 словарей / 300 значений)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
     right = `<a href="../index.html">← Хаб прототипов</a>`;
   }
   el.className = cls;

@@ -36,8 +36,8 @@ function openCompanyCompareModal(baseId) {
     ["Год основания", c => c.foundedYear ? `${c.foundedYear} г.` : "—"],
     ["Размер команды", c => c.size || "—"],
     ["Проверка ФНС", c => c.fnsChecked ? `Подтверждена (${c.fnsCheckedAt || "дата уточняется"})` : "Не проверялась"],
-    ["Опубликовано предложений", c => String((S.user.offers || []).filter(o => o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(c.id) && o.status === "APPROVED").length)],
-    ["Открытых запросов", c => String((S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(c.id) && r.status === "APPROVED").length)],
+    ["Опубликовано предложений", c => String((S.user.offers || []).filter(o => o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(c.id) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended).length)],
+    ["Открытых запросов", c => String((S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(c.id) && r.status === "APPROVED" && !r.suspended).length)],
     ["Кейсов в портфолио", c => String((c.cases || []).length)],
     ["Отзывы", c => (c.reviews || []).length ? `${(c.reviews.reduce((s, r) => s + r.score, 0) / c.reviews.length).toFixed(1)} (${c.reviews.length})` : "Пока нет"]
   ];
@@ -85,6 +85,7 @@ function openWriteCompanyInquiry(orgId) {
 function openCompanyReviewModal(orgId) {
   const o = getCompanyById(orgId); if (!o) return;
   if (S.pvRole === "GUEST") return openM("Оставить отзыв", `<div class="notice notice-warn">Войдите в аккаунт, чтобы оставить отзыв о компании.</div>`);
+  if (S.pvRole === "OWNER" && getUserOrgRolesMap()[o.id]) return toast("Нельзя оставить отзыв о собственной компании.");
   openM(`Отзыв о компании «${o.name}»`, `<div class="stack-sm">
     <div class="field"><label>Оценка</label><select id="crv-score"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — есть замечания</option><option value="1">1 — не рекомендую</option></select></div>
     <div class="field"><label>Ваш опыт работы *</label><textarea id="crv-text" placeholder="Коротко расскажите о проекте, сроках и результате…"></textarea></div>
@@ -103,7 +104,7 @@ function renderCompanyPage(idRaw) {
   const roleMap = getUserOrgRolesMap();
   const canManage = (role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN") && !!roleMap[o.id];
   const orgOffers = (S.user.offers || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.id) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended);
-  const orgReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED"));
+  const orgReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED") && !r.suspended);
   const pubTeam = (o.team || []).filter(t => t.active !== false && t.showPublicly !== false);
   const reviews = Array.isArray(o.reviews) ? o.reviews : [];
   const avgScore = reviews.length ? (reviews.reduce((s, r) => s + r.score, 0) / reviews.length).toFixed(1) : null;
@@ -112,7 +113,7 @@ function renderCompanyPage(idRaw) {
 
   const anchors = [
     ["sec-co-about", "О компании", ""],
-    orgOffers.length ? ["sec-co-offers", `Предложения (${orgOffers.length})`, ""] : null,
+    (orgOffers.length || canManage) ? ["sec-co-offers", `Предложения (${orgOffers.length})`, ""] : null,
     orgReqs.length ? ["sec-co-reqs", `Запросы (${orgReqs.length})`, ""] : null,
     (o.cases || []).length ? ["sec-co-cases", `Кейсы (${o.cases.length})`, ""] : null,
     ((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? ["sec-co-media", "Документы и медиа", ""] : null,
@@ -304,7 +305,7 @@ function renderCompanyPage(idRaw) {
         ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
           <div class="row">
             <h3>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h3>
-            <button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>
+            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
           </div>
           ${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("")}
         </section>` : ""}
@@ -358,16 +359,17 @@ function renderCompanyPage(idRaw) {
           ${marketOffers.map(x => {
             const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
             const xm = x.media || {}, rb = (x.rsoBenefit && x.rsoBenefit.enabled) ? x.rsoBenefit : null;
-            return `<a href="#/offers/${esc(x.id)}" class="cat-cross-card" style="${rb?"border-color:#f59e0b":""}">
+            const showRb = rb && !isGuest;
+            return `<a href="#/offers/${esc(x.id)}" class="cat-cross-card" style="${showRb?"border-color:#f59e0b":""}">
               <div class="cat-cross-thumb" style="background:${xm.photo?"#0f172a":km.grad}">
                 ${xm.photo ? `<img src="${esc(xm.photo)}" alt="${esc(x.title)}">` : ""}
                 <span class="badge" style="left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(km.short)}</span>
                 <span class="cat-cover-price" style="right:8px;bottom:8px;font-size:11.5px;padding:2px 8px">${esc(x.price)}</span>
               </div>
               <div class="cat-cross-card-body">
-                <div class="small" style="font-weight:600;color:var(--navy)">${esc(x.ownerType==="ORG"?x.ownerOrgName:fullName(S.user))}</div>
+                <div class="small" style="font-weight:600;color:var(--navy)">${esc(x.ownerType==="ORG"?x.ownerOrgName:fullName(offerOwnerUser(x)))}</div>
                 <div style="font-weight:700;font-size:14px;line-height:1.3;color:var(--ink)">${esc(x.title)}</div>
-                <div class="small" style="margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${esc(rb.badge)}</span> · `:""}${esc(x.geo||"РФ")}</div>
+                <div class="small" style="margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${showRb?esc(rb.badge):"Условия РСО"}</span> · `:""}${esc(x.geo||"РФ")}</div>
               </div>
             </a>`;
           }).join("")}

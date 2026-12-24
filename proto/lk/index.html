@@ -193,7 +193,7 @@ body.embed-mode .shell{padding-top:12px}
   <div class="topbar-in" style="padding-top:0;padding-bottom:0">
     <div class="flex">
       <span class="brand-pill" style="background:var(--red)">ЕДИНЫЙ ПРОТОТИП · ЛК</span>
-      <span>Утверждённый ЛК Алексея Соколова + новая вкладка «Мои предложения (Offer)»</span>
+      <span>На утверждении · Личный кабинет Алексея Соколова (профиль, компании, предложения, запросы)</span>
     </div>
     <div class="flex">
       <a class="proto-switch-link" href="../../index.html">← Прототипы</a>
@@ -444,12 +444,12 @@ const _d04OfferFormats = () => {
   return out;
 };
 const _d04KindMeta = {
-  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Обсудить задачу"},
-  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Обсудить размещение"},
-  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Поддержать проект"},
-  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить КП"},
-  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Обсудить условия"},
-  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Получить финмодель"}
+  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Запросить консультацию"},
+  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
+  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 
 const DICTS = {
@@ -1070,7 +1070,7 @@ function renderProfileMain(u) {
         <h3 style="margin-bottom:4px">Опыт и специализация</h3>
         ${pickBlock("Профессиональные специализации","до 5",u.specs,"openSpecsPicker('user')")}
         ${pickBlock("Виды спорта","до 15 или «Все виды спорта»",u.sports,"openSportsPicker('user')")}
-        ${pickBlock("Направления спорта","необязательно",u.directions||[],"openDirectionsPicker('user')")}
+        ${pickBlock("Направления спорта","необязательно, до 9",u.directions||[],"openDirectionsPicker('user')")}
       </div>
 
       <div class="card-soft" id="lk-private-interests" style="border:1px dashed #cbd5e1;background:#f8fafc">
@@ -1854,7 +1854,7 @@ function renderFillOrgWizard() {
 
 function renderRegisterFlow() {
   const d = S.regDraft, st = S.regStep;
-  const labels = ["Регистрация", "Код из почты", "1. О вас", "2. Отрасль и спорт", "3. Связь и старт"];
+  const labels = ["Регистрация", "Код из почты", "1. О вас", "2. Специализация и спорт", "3. Связь и старт"];
   return `
   <div class="row">
     <div><h1>Регистрация <span>и первый вход</span></h1><div class="muted">Короткие формы вместо одной простыни. Телефон обязателен; рассылка снята по умолчанию.</div></div>
@@ -1889,17 +1889,15 @@ function renderRegisterFlow() {
       <div class="row card-soft"><span><b>Город и регион:</b> ${esc(d.city)} (${esc(d.region)})</span><button type="button" class="btn btn-sm" onclick="openCityPicker('reg')">Выбрать город</button></div>
       <div class="flex"><button type="button" class="btn" onclick="S.regStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.regDraft.occ.trim()||S.regDraft.about.trim().length<20)return toast('Укажите занятие и «О себе» от 20 знаков');S.regStep=3;render()">Далее →</button></div>
     ` : st===3 ? `
-      <h2>Шаг 2 из 3. Отрасль, специализация и спорт</h2>
+      <h2>Шаг 2 из 3. Специализация и спорт</h2>
       <div class="muted">Справочники открываются в компактных поп-апах с поиском.</div>
-      <div class="card-soft row"><div><b>Отраслевой опыт (необязательно, до 5)</b><div style="margin-top:4px">${chipSummary(d.niches,"Не выбраны",3)}</div></div><button type="button" class="btn btn-sm" onclick="openNichesPicker('reg')">Выбрать</button></div>
-      <div class="card-soft row"><div><b>Специализации</b><div style="margin-top:4px">${chipSummary(d.specs,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSpecsPicker('reg')">Выбрать</button></div>
+      <div class="card-soft row"><div><b>Специализации (необязательно, до 5)</b><div style="margin-top:4px">${chipSummary(d.specs,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSpecsPicker('reg')">Выбрать</button></div>
       <div class="card-soft row"><div><b>Виды спорта</b><div style="margin-top:4px">${chipSummary(d.sports,"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openSportsPicker('reg')">Выбрать</button></div>
       <div class="card-soft row"><div><b>Направления спорта (необязательно, до 9)</b><div style="margin-top:4px">${chipSummary(d.directions||[],"Не выбраны",5)}</div></div><button type="button" class="btn btn-sm" onclick="openDirectionsPicker('reg')">Выбрать</button></div>
       <div class="flex"><button type="button" class="btn" onclick="S.regStep=2;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="S.regStep=4;render()">Далее →</button><button type="button" class="btn btn-sm" onclick="finishRegistration(false)">Заполню позже</button></div>
     ` : `
       <h2>Шаг 3 из 3. Видимость и старт</h2>
-      <div class="notice notice-info">После завершения регистрации контакты по умолчанию скрыты — настроить их можно во вкладке «Контакты и видимость».</div>
-      <div class="notice-info notice">Новые публичные контакты по умолчанию скрыты (<b>Никому</b>). Открыть их и настроить права на сообщения можно в «Личные данные → Контакты и видимость».</div>
+      <div class="notice notice-info">Публичные контакты по умолчанию скрыты (<b>Никому</b>). Открыть их и настроить права на сообщения можно в «Личные данные → Контакты и видимость».</div>
       <div class="flex">
         <button type="button" class="btn" onclick="S.regStep=3;render()">← Назад</button>
         <button type="button" class="btn btn-primary" onclick="finishRegistration(false)">Завершить и открыть «Личные данные»</button>
@@ -2259,9 +2257,9 @@ function finishRegistration(toAddOrg) {
   S.user.firstName=d.fn||S.user.firstName; S.user.lastName=d.ln||S.user.lastName;
   S.user.occupation=d.occ||S.user.occupation; S.user.about=d.about||S.user.about;
   S.user.city=d.city; S.user.region=d.region;
-  if (d.niches.length) S.user.niches=[...d.niches];
   if (d.specs.length) S.user.specs=[...d.specs];
   if (d.sports.length) S.user.sports=[...d.sports];
+  if (Array.isArray(d.directions) && d.directions.length) S.user.directions=[...d.directions];
   S.user.privacy.profile=d.vis; S.user.channels.digest=d.digest; S.user.emailVerified=true;
   if (toAddOrg) startAddCompany(); else goProfileTab("main");
   toast("Аккаунт настроен!");

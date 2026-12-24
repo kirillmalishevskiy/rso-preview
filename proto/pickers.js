@@ -2,6 +2,11 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const fullName = u => `${u.firstName || ""} ${u.lastName || ""}`.trim();
+const offerOwnerUser = o => {
+  const uid = Number((o && o.ownerUserId) || (S.user && S.user.id) || 0);
+  if (S.user && Number(S.user.id) === uid) return S.user;
+  return (S.otherUsers || []).find(p => Number(p.id) === uid) || S.user;
+};
 const initials = u => (((u.firstName||"")[0]||"") + ((u.lastName||"")[0]||"")).toUpperCase() || "У";
 const avatarHtml = (u, cls="avatar-sm") => `<div class="${cls}">${u.avatarData ? `<img src="${esc(u.avatarData)}" alt="">` : esc(initials(u))}</div>`;
 

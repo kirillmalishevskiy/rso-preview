@@ -10,7 +10,7 @@
       .off-row:last-child{border-bottom:0}
       .off-row:hover{background:#f8fbff}
       .off-row.is-muted{background:#f8fafc;opacity:.82}
-      .off-thumb{width:112px;height:63px;aspect-ratio:16/9;padding:0;margin:0;border-radius:10px;flex:0 0 112px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:#0f172a;line-height:0}
+      .off-thumb{width:112px;height:63px;aspect-ratio:16/9;padding:0;margin:0;border-radius:10px;flex:0 0 112px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:0;background:#0f172a;line-height:0}
       .off-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
       .off-body{min-width:0;flex:1;display:grid;gap:5px}
       .off-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -57,7 +57,7 @@
   }
   function saveShared(data) {
     try {
-      data.schemaVersion = 10; data.version = (data.version || 0) + 1;
+      data.schemaVersion = 11; data.version = (data.version || 0) + 1;
       localStorage.setItem(C.KEY, JSON.stringify(data));
       return true;
     } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере (превышен лимит хранилища)."); return false; }
@@ -95,7 +95,7 @@
     const inner = src
       ? `<img src="${esc(src)}" alt="">`
       : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${km.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${km.svg}</svg>`;
-    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${src?"#0f172a":km.tint};border-color:${src?"var(--line)":km.color+"30"}">${inner}</button>`;
+    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${src?"#0f172a":km.tint}">${inner}</button>`;
   }
   function actionButtons(o, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "";

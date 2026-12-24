@@ -49,7 +49,7 @@ function openPersonReviewModal(handle) {
     <div class="field"><label>Оценка</label><select id="prv-score"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — есть замечания</option><option value="1">1 — не рекомендую</option></select></div>
     <div class="field"><label>Текст отзыва *</label><textarea id="prv-text" placeholder="Опишите ваш опыт сотрудничества…"></textarea></div>
     <div class="small">Отзыв публикуется как личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
-    <div class="flex"><button type="button" class="btn btn-primary" onclick="const t=$('prv-text').value.trim();if(t.length<10)return toast('Напишите минимум 10 символов');const tgt=getPersonByHandle('${esc(u.handle)}');if(tgt){if(!Array.isArray(tgt.data.reviews))tgt.data.reviews=[];tgt.data.reviews.unshift({id:'rv-'+Date.now(),author:'Демо-участник',org:'',date:'24.12.2026',score:Number($('prv-score').value),text:t});saveState();}closeM();render();toast('Отзыв опубликован')">Опубликовать отзыв</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const t=$('prv-text').value.trim();if(t.length<10)return toast('Напишите минимум 10 символов');const tgt=getPersonByHandle('${esc(u.handle)}');if(tgt){if(!Array.isArray(tgt.data.reviews))tgt.data.reviews=[];tgt.data.reviews.unshift({id:'rv-'+Date.now(),author:fullName(S.user)||'Участник',org:'',date:'24.12.2026',score:Number($('prv-score').value),text:t});saveState();}closeM();render();toast('Отзыв опубликован')">Опубликовать отзыв</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
 
@@ -155,7 +155,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           <div class="row">
             <h2>Личные предложения (${shownOffers.length})</h2>
             <div class="flex">
-              <div class="chips">${[["ALL","Все"],["expert_offer","Экспертиза"],["sponsor_inventory","Спонсорство"],["project_initiative","Инициативы"]].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${l}</button>`).join("")}</div>
+              <div class="chips">${[["ALL","Все"], ...[...new Set(allOffers.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>
               ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
             </div>
           </div>
@@ -180,7 +180,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
           const linkedOffers = (S.user.offers || [])
-            .filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline))
+            .filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended)
             .slice(0, 4);
           if (!linkedOffers.length) return "";
           return `<section class="card stack-sm">
@@ -188,12 +188,13 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             <div class="case-grid">${linkedOffers.map(o => {
               const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const m = o.media || {}, rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
-              return `<article class="cat-card ${rb?"has-rso-benefit":""}">
+              const showRb = rb && role !== "GUEST";
+              return `<article class="cat-card ${showRb?"has-rso-benefit":""}">
                 <a href="#/offers/${esc(o.id)}" style="color:inherit;display:contents">
                   <div class="cat-cover" style="background:${m.photo?"#0f172a":km.grad}">
                     ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(o.title)}">` : ""}
                     <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(o.ownerOrgName)}</span>
-                    ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px">★ ${esc(rb.badge||"Условия РСО")}</span>` : ""}
+                    ${showRb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px">★ ${esc(rb.badge||"Условия РСО")}</span>` : (rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px">★ Условия РСО</span>` : "")}
                     <span class="cat-cover-price">${esc(o.price)}</span>
                   </div>
                   <div class="cat-body"><div class="cat-title">${esc(o.title)}</div><div class="cat-desc">${esc(o.desc)}</div></div>
@@ -242,7 +243,12 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
     ${(() => {
       const mode = S.personRelMode || "spec";
-      const pool = [S.user, ...(S.otherUsers || [])].filter(p => p && p.handle !== rawU.handle && !p.blocked);
+      const pool = [S.user, ...(S.otherUsers || [])].filter(p => {
+        if (!p || p.handle === rawU.handle || p.blocked) return false;
+        const pv = (p.privacy && p.privacy.profile) || "PUBLIC";
+        if (pv === "HIDDEN" || (pv === "AUTH" && role === "GUEST")) return false;
+        return true;
+      });
       const mySpecs = rawU.specs || [], mySports = rawU.sports || [];
       const scored = pool.map(p => {
         const commonSpecs = (p.specs || []).filter(x => mySpecs.includes(x));

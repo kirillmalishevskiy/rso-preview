@@ -109,9 +109,10 @@ function adminTabProfile(u) {
     <div class="field"><label>Чем занимается</label><input type="text" value="${esc(u.occupation)}" onchange="S.user.occupation=this.value;logAudit('PROFILE','Должность');saveState()"></div>
     <div class="field"><label>О себе</label><textarea rows="3" onchange="S.user.about=this.value;logAudit('PROFILE','О себе');saveState()">${esc(u.about)}</textarea></div>
     <div class="fact-row"><span class="muted">Город</span><span>${geoInlineHtml(u.country, u.city, u.region, {sm:true})} <button class="btn btn-sm" style="margin-left:8px" onclick="openCityPicker()">Изменить</button></span></div>
-    <div class="fact-row"><span class="muted">Отрасли (${u.niches.length})</span><span>${u.niches.map(x=>`<span class="badge">${esc(x)}</span>`).join(" ")||"—"}</span></div>
     <div class="fact-row"><span class="muted">Специализации (${u.specs.length})</span><span>${u.specs.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join(" ")||"—"}</span></div>
     <div class="fact-row"><span class="muted">Виды спорта (${u.sports.length})</span><span>${u.sports.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join(" ")||"—"}</span></div>
+    <div class="fact-row"><span class="muted">Направления спорта (${(u.directionCodes||[]).length})</span><span>${(u.directionCodes||[]).map(c=>`<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join(" ")||"—"}</span></div>
+    <div class="fact-row"><span class="muted">Отрасли компаний (из связей)</span><span>${(()=>{const coInds=[...new Set((S.companies||[]).filter(c=>!c.deleted&&(c.team||[]).some(t=>Number(t.userId)===Number(u.id)&&t.active!==false&&t.showPublicly!==false)).flatMap(c=>c.niches||[]))];return coInds.map(x=>`<span class="badge">${esc(x)}</span>`).join(" ")||"—";})()}</span></div>
   </div>`;
 }
 

@@ -13,7 +13,7 @@
   }
   function saveShared(data) {
     try {
-      data.schemaVersion = 10; data.version = (data.version || 0) + 1;
+      data.schemaVersion = 11; data.version = (data.version || 0) + 1;
       localStorage.setItem(C.KEY, JSON.stringify(data));
       return true;
     } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере."); return false; }
@@ -154,7 +154,7 @@
       venueAmenities: ex ? [...(ex.venueAmenities || [])] : [],
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
       budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
-      workFormat: ex ? (ex.workFormat || "Онлайн и офлайн") : "Онлайн и офлайн",
+      workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
       geo: ex ? (ex.geo || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       showCustomerToGuests: ex ? !!ex.showCustomerToGuests : false,

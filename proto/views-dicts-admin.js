@@ -101,7 +101,7 @@ function renderAdminSettings() {
           ${groups.length > 1 ? `<select class="inp-uni" style="width:auto;max-width:260px" onchange="getAdminDictsStore().grp=this.value;render()"><option value="ALL">Все группы (${groups.length})</option>${groups.map(g => `<option value="${esc(g)}" ${gf===g?"selected":""}>${esc(g)}</option>`).join("")}</select>` : ""}
           ${(q || gf !== "ALL") ? `<button type="button" class="btn btn-sm" onclick="const s=getAdminDictsStore();s.q='';s.grp='ALL';render()">Сбросить</button>` : ""}
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick='openAddDictItemModal("${esc(cur.key)}", ${JSON.stringify(groups.length ? groups : ["Общее"])})'>+ Добавить строку</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openAddDictItemModal('${esc(cur.key)}', ${esc(JSON.stringify(groups.length ? groups : ["Общее"]))})">+ Добавить строку</button>
       </div>
       <div class="table-wrap" style="max-height:58vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Название</th><th>Группа</th><th style="width:150px">Код</th><th style="width:110px">Статус</th><th style="width:120px;text-align:right">Действие</th></tr></thead><tbody>
         ${rows.length ? rows.map((r, idx) => {
@@ -126,7 +126,7 @@ function renderAdminSettings() {
       <div>
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">Единый реестр всех утверждённых справочников платформы (20 словарей, 300 значений). Используемые значения не удаляются — их можно безопасно отключить.</div>
+        <div class="small">Единый реестр справочников платформы D04 (20 словарей, 300 значений — на утверждении). Используемые значения не удаляются — их можно безопасно отключить.</div>
       </div>
       <a class="btn btn-sm" href="admin/index.html">← Единая панель управления</a>
     </div>

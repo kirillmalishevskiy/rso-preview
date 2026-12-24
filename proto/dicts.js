@@ -166,16 +166,7 @@ function hmSave() {
   toast(`Ссылка обновлена: rusport.org/people/${newH}`);
 }
 
-function openHandleModal() {
-  rsoOpenHandleModal({
-    isAdmin: false,
-    getUser: () => S.user,
-    openFn: (title, body) => openM(title, body),
-    closeName: "closeModal",
-    closeCall: () => closeModal(),
-    onSaved: () => {}
-  });
-}
+// (openHandleModal defined in pickers.js)
 
 
 // All D04 dictionary collections are sourced strictly from window.RSO_D04 (proto/reference-data.js).
@@ -189,12 +180,12 @@ const _d04OfferFormats = () => {
   return out;
 };
 const _d04KindMeta = {
-  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Обсудить задачу"},
-  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Обсудить размещение"},
-  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Поддержать проект"},
-  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить КП"},
-  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Обсудить условия"},
-  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Получить финмодель"}
+  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Запросить консультацию"},
+  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
+  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 
 const DICTS = {
