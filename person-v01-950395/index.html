@@ -413,7 +413,7 @@ const DICTS = {
   targetAudiences:["Клубы и лиги","Федерации и ассоциации","Госорганы и учреждения","Объекты и фитнес","Бизнес / бренды / спонсоры","Детско-юношеский спорт и школы","Частные лица / болельщики (B2C)"],
   brandRestrictions:["Без ограничений","Алкоголь","Табак / вейпы","Беттинг / букмекеры","Крипта / 18+"],
   visContact:{NONE:"Никому", PUBLIC:"Всем"},
-  visComm:{AUTH:"После входа", RSO:"Только членам РСО", NONE:"Никому"}
+  visComm:{AUTH:"Зарегистрированным", NONE:"Никому"}
 };
 
 /* ===== ДЕМО-СОСТОЯНИЕ (0 ПДн — 100% вымышленный профиль) ===== */
@@ -471,7 +471,7 @@ const S = {
     pubContacts:{phone:"+7 495 000-22-33", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+7 999 000-11-22", vk:"https://vk.com/asokolov", max:"@asokolov", site:"https://sokolov-demo.ru"},
     privacy:{
       contacts:{phone:"NONE", email:"PUBLIC", telegram:"PUBLIC", whatsapp:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC"},
-      messages:"AUTH", invites:"AUTH", reviews:"RSO"
+      messages:"AUTH", invites:"AUTH", reviews:"AUTH"
     },
     channels:{telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, maxBot:false, emailFreq:"INSTANT", notifyMsg:true, notifyTeam:true, notifyReviews:true},
     sessions:[{dev:"Windows · Chrome",loc:"Сочи",at:"Сейчас",cur:true},{dev:"iPhone · Safari",loc:"Сочи",at:"Вчера, 21:10",cur:false}]
@@ -963,7 +963,6 @@ function adminTabPrivacy(u){
         <div class="switch-row"><span>${l}</span><select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px" onchange="curU().privacy.${k}=this.value;logAudit('PRIVACY','${l}: '+this.value);toast('Сохранено')">${Object.entries(DICTS.visComm).map(([vk,vl])=>`<option value="${vk}" ${u.privacy[k]===vk?"selected":""}>${vl}</option>`).join("")}</select></div>`).join("")}
       <div class="small">Гостям до входа все действия общения недоступны.</div>
       <div class="switch-row"><span>Показывать в каталоге <code>/people</code></span><input type="checkbox" ${u.inCatalog?"checked":""} onchange="uToggle('inCatalog')"></div>
-      <div class="switch-row"><span>Скрыть от поисковиков (<code>noindex</code>)</span><input type="checkbox" ${u.noIndex?"checked":""} onchange="uToggle('noIndex')"></div>
     </div>
     <div class="card stack-sm" style="grid-column:1/-1">
       <h3>Публичные контакты и соцсети (видимость: Никому / Всем)</h3>

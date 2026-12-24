@@ -169,6 +169,22 @@ body.embed-mode .shell{padding-top:12px}
 .proto-switch-link{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff}
 .proto-switch-link:hover{background:rgba(255,255,255,.26)}
 
+
+.tbl-aligned{table-layout:fixed;width:100%}
+.tbl-aligned th:nth-child(1),.tbl-aligned td:nth-child(1){width:250px}
+.tbl-aligned th:nth-child(2),.tbl-aligned td:nth-child(2){width:auto}
+.tbl-aligned th:nth-child(3),.tbl-aligned td:nth-child(3){width:205px}
+.tbl-aligned input,.tbl-aligned select{width:100%;box-sizing:border-box;min-width:0!important}
+.org-pill{display:inline-flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer;line-height:1.25}
+.org-pill:hover{border-color:#2563eb;background:#eff6ff}
+.org-pill.primary{border-color:#bfdbfe;background:#eff6ff;color:#1e3a8a}
+.org-pill .org-t{font-size:10.5px;font-weight:500;color:#64748b}
+.org-pill.primary .org-t{color:#3b82f6}
+@media(max-width:720px){
+  .tbl-aligned{table-layout:auto}
+  .tbl-aligned th:nth-child(1),.tbl-aligned td:nth-child(1),.tbl-aligned th:nth-child(3),.tbl-aligned td:nth-child(3){width:auto}
+}
+
 </style>
 </head>
 <body>
@@ -460,9 +476,9 @@ const DICTS = {
   ],
   cities: [{"city": "Минск", "region": "Столица РБ", "country": "Беларусь"}, {"city": "Астана", "region": "Столица РК", "country": "Казахстан"}, {"city": "Баку", "region": "Столица АР", "country": "Азербайджан"}, {"city": "Ереван", "region": "Столица РА", "country": "Армения"}, {"city": "Тбилиси", "region": "Столица Грузии", "country": "Грузия"}, {"city": "Пекин", "region": "Столица КНР", "country": "Китай"}, {"city": "Бишкек", "region": "Столица КР", "country": "Кыргызстан"}, {"city": "Абу-Даби", "region": "Столица ОАЭ", "country": "ОАЭ"}, {"city": "Исламабад", "region": "Столица Пакистана", "country": "Пакистан"}, {"city": "Эр-Рияд", "region": "Столица КСА", "country": "Саудовская Аравия"}, {"city": "Белград", "region": "Столица Сербии", "country": "Сербия"}, {"city": "Ашхабад", "region": "Столица Туркменистана", "country": "Туркменистан"}, {"city": "Анкара", "region": "Столица Турции", "country": "Турция"}, {"city": "Ташкент", "region": "Столица РУз", "country": "Узбекистан"}, {"city": "Москва", "region": "г. Москва", "country": "Россия"}, {"city": "Санкт-Петербург", "region": "г. Санкт-Петербург", "country": "Россия"}, {"city": "Севастополь", "region": "г. Севастополь", "country": "Россия"}, {"city": "Майкоп", "region": "Республика Адыгея", "country": "Россия"}, {"city": "Горно-Алтайск", "region": "Республика Алтай", "country": "Россия"}, {"city": "Уфа", "region": "Республика Башкортостан", "country": "Россия"}, {"city": "Улан-Удэ", "region": "Республика Бурятия", "country": "Россия"}, {"city": "Махачкала", "region": "Республика Дагестан", "country": "Россия"}, {"city": "Донецк", "region": "ДНР", "country": "Россия"}, {"city": "Магас", "region": "Республика Ингушетия", "country": "Россия"}, {"city": "Нальчик", "region": "Кабардино-Балкарская Республика", "country": "Россия"}, {"city": "Элиста", "region": "Республика Калмыкия", "country": "Россия"}, {"city": "Черкесск", "region": "Карачаево-Черкесская Республика", "country": "Россия"}, {"city": "Петрозаводск", "region": "Республика Карелия", "country": "Россия"}, {"city": "Сыктывкар", "region": "Республика Коми", "country": "Россия"}, {"city": "Симферополь", "region": "Республика Крым", "country": "Россия"}, {"city": "Луганск", "region": "ЛНР", "country": "Россия"}, {"city": "Йошкар-Ола", "region": "Республика Марий Эл", "country": "Россия"}, {"city": "Саранск", "region": "Республика Мордовия", "country": "Россия"}, {"city": "Якутск", "region": "Республика Саха (Якутия)", "country": "Россия"}, {"city": "Владикавказ", "region": "Республика Северная Осетия", "country": "Россия"}, {"city": "Казань", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Кызыл", "region": "Республика Тыва", "country": "Россия"}, {"city": "Ижевск", "region": "Удмуртская Республика", "country": "Россия"}, {"city": "Абакан", "region": "Республика Хакасия", "country": "Россия"}, {"city": "Грозный", "region": "Чеченская Республика", "country": "Россия"}, {"city": "Чебоксары", "region": "Чувашская Республика", "country": "Россия"}, {"city": "Барнаул", "region": "Алтайский край", "country": "Россия"}, {"city": "Чита", "region": "Забайкальский край", "country": "Россия"}, {"city": "Петропавловск-Камчатский", "region": "Камчатский край", "country": "Россия"}, {"city": "Краснодар", "region": "Краснодарский край", "country": "Россия"}, {"city": "Красноярск", "region": "Красноярский край", "country": "Россия"}, {"city": "Пермь", "region": "Пермский край", "country": "Россия"}, {"city": "Владивосток", "region": "Приморский край", "country": "Россия"}, {"city": "Ставрополь", "region": "Ставропольский край", "country": "Россия"}, {"city": "Хабаровск", "region": "Хабаровский край", "country": "Россия"}, {"city": "Благовещенск", "region": "Амурская область", "country": "Россия"}, {"city": "Архангельск", "region": "Архангельская область", "country": "Россия"}, {"city": "Астрахань", "region": "Астраханская область", "country": "Россия"}, {"city": "Белгород", "region": "Белгородская область", "country": "Россия"}, {"city": "Брянск", "region": "Брянская область", "country": "Россия"}, {"city": "Владимир", "region": "Владимирская область", "country": "Россия"}, {"city": "Волгоград", "region": "Волгоградская область", "country": "Россия"}, {"city": "Вологда", "region": "Вологодская область", "country": "Россия"}, {"city": "Воронеж", "region": "Воронежская область", "country": "Россия"}, {"city": "Мелитополь", "region": "Запорожская область", "country": "Россия"}, {"city": "Иваново", "region": "Ивановская область", "country": "Россия"}, {"city": "Иркутск", "region": "Иркутская область", "country": "Россия"}, {"city": "Калининград", "region": "Калининградская область", "country": "Россия"}, {"city": "Калуга", "region": "Калужская область", "country": "Россия"}, {"city": "Кемерово", "region": "Кемеровская область", "country": "Россия"}, {"city": "Киров", "region": "Кировская область", "country": "Россия"}, {"city": "Кострома", "region": "Костромская область", "country": "Россия"}, {"city": "Курган", "region": "Курганская область", "country": "Россия"}, {"city": "Курск", "region": "Курская область", "country": "Россия"}, {"city": "Гатчина", "region": "Ленинградская область", "country": "Россия"}, {"city": "Липецк", "region": "Липецкая область", "country": "Россия"}, {"city": "Магадан", "region": "Магаданская область", "country": "Россия"}, {"city": "Красногорск", "region": "Московская область", "country": "Россия"}, {"city": "Мурманск", "region": "Мурманская область", "country": "Россия"}, {"city": "Нижний Новгород", "region": "Нижегородская область", "country": "Россия"}, {"city": "Великий Новгород", "region": "Новгородская область", "country": "Россия"}, {"city": "Новосибирск", "region": "Новосибирская область", "country": "Россия"}, {"city": "Омск", "region": "Омская область", "country": "Россия"}, {"city": "Оренбург", "region": "Оренбургская область", "country": "Россия"}, {"city": "Орёл", "region": "Орловская область", "country": "Россия"}, {"city": "Пенза", "region": "Пензенская область", "country": "Россия"}, {"city": "Псков", "region": "Псковская область", "country": "Россия"}, {"city": "Ростов-на-Дону", "region": "Ростовская область", "country": "Россия"}, {"city": "Рязань", "region": "Рязанская область", "country": "Россия"}, {"city": "Самара", "region": "Самарская область", "country": "Россия"}, {"city": "Саратов", "region": "Саратовская область", "country": "Россия"}, {"city": "Южно-Сахалинск", "region": "Сахалинская область", "country": "Россия"}, {"city": "Екатеринбург", "region": "Свердловская область", "country": "Россия"}, {"city": "Смоленск", "region": "Смоленская область", "country": "Россия"}, {"city": "Тамбов", "region": "Тамбовская область", "country": "Россия"}, {"city": "Тверь", "region": "Тверская область", "country": "Россия"}, {"city": "Томск", "region": "Томская область", "country": "Россия"}, {"city": "Тула", "region": "Тульская область", "country": "Россия"}, {"city": "Тюмень", "region": "Тюменская область", "country": "Россия"}, {"city": "Ульяновск", "region": "Ульяновская область", "country": "Россия"}, {"city": "Геническ", "region": "Херсонская область", "country": "Россия"}, {"city": "Челябинск", "region": "Челябинская область", "country": "Россия"}, {"city": "Ярославль", "region": "Ярославская область", "country": "Россия"}, {"city": "Биробиджан", "region": "Еврейская АО", "country": "Россия"}, {"city": "Нарьян-Мар", "region": "Ненецкий АО", "country": "Россия"}, {"city": "Ханты-Мансийск", "region": "ХМАО — Югра", "country": "Россия"}, {"city": "Анадырь", "region": "Чукотский АО", "country": "Россия"}, {"city": "Салехард", "region": "ЯНАО", "country": "Россия"}, {"city": "Сочи", "region": "Краснодарский край", "country": "Россия"}, {"city": "Анапа", "region": "Краснодарский край", "country": "Россия"}, {"city": "Новороссийск", "region": "Краснодарский край", "country": "Россия"}, {"city": "Тольятти", "region": "Самарская область", "country": "Россия"}, {"city": "Химки", "region": "Московская область", "country": "Россия"}, {"city": "Одинцово", "region": "Московская область", "country": "Россия"}, {"city": "Подольск", "region": "Московская область", "country": "Россия"}, {"city": "Мытищи", "region": "Московская область", "country": "Россия"}, {"city": "Балашиха", "region": "Московская область", "country": "Россия"}, {"city": "Набережные Челны", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Нижнекамск", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Магнитогорск", "region": "Челябинская область", "country": "Россия"}, {"city": "Новокузнецк", "region": "Кемеровская область", "country": "Россия"}, {"city": "Череповец", "region": "Вологодская область", "country": "Россия"}],
   visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
-  visInteract: [["AUTH","После входа (как сейчас)"],["RSO","Только членам РСО"],["NONE","Никому"]],
+  visInteract: [["AUTH","Зарегистрированным"],["NONE","Никому"]],
   emailFreq: [["INSTANT","Сразу"],["DAILY","Раз в день"],["OFF","Выкл"]],
-  visLabels: {PUBLIC:"Всем",AUTH:"После входа",HIDDEN:"Скрыт (404)",NONE:"Никому",RSO:"Только членам РСО"},
+  visLabels: {PUBLIC:"Всем",AUTH:"Зарегистрированным",HIDDEN:"Скрыт (404)",NONE:"Никому"},
   orgRoles: {OWNER:"Владелец",ADMIN:"Администратор",MANAGER:"Сотрудник"},
   modLabels: {DRAFT:"Черновик",PENDING_REVIEW:"На модерации",APPROVED:"Одобрена",REJECTED:"Отклонена"}
 };
@@ -868,7 +884,7 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div>
-          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">${esc(prim.name)} · ${esc(prim.orgType)} ↗</button></div>`:""}
+          ${(()=>{const mine=S.orgs.filter(o=>o.role).sort((a,b)=>(b.isPrimary?1:0)-(a.isPrimary?1:0));const shortT=x=>({"Стадион / арена / объект":"объект","IT-компания / платформа":"IT","Медиа / СМИ":"медиа","Клуб / команда":"клуб","Всероссийская федерация":"федерация","Региональная федерация":"федерация","Фитнес-клуб / сеть":"фитнес","Школа / академия / секция":"школа","Агентство / организатор":"агентство","Поставщик / дистрибьютор":"поставщик","Производитель":"производитель","Корпорация / бренд":"бренд","Банк / инвестор":"финансы","Благотворительный фонд":"фонд","Фонд":"фонд"}[x]||x.toLowerCase().split(" ")[0]);return mine.length?`<div class="chip-list" style="gap:6px">${mine.map(o=>`<button type="button" class="org-pill${o.isPrimary?" primary":""}" title="${esc(o.orgType)} · ${esc(o.jobTitle||"")} — открыть карточку" onclick="openOrgCard(${o.id})"><span>${o.isPrimary?"★ ":""}${esc(o.name)}</span><span class="org-t">${esc(shortT(o.orgType))}</span></button>`).join("")}</div>`:"";})()}
         </div>
       </div>
 
@@ -912,7 +928,7 @@ function renderProfileMain(u) {
 }
 
 function renderProfileContacts(u) {
-  const sel = (opts, val, oc) => `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const sel = (opts, val, oc) => `<select style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
   const generalContacts = [["phone","Телефон","tel","+7 900 000-00-00"],["email","Email","email","name@company.ru"],["site","Сайт / портфолио","url","https://..."]];
   const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["whatsapp","WhatsApp (номер или ссылка)","tel","+7 900 000-00-00","wa"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
   return `
@@ -947,27 +963,26 @@ function renderProfileContacts(u) {
 
     <div class="card stack-sm">
       <h2>Общие контакты</h2>
-      <div class="table-wrap"><table><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
         ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input id="pc-${k}" type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
       <h2>Соцсети и мессенджеры</h2>
-      <div class="table-wrap"><table><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
         ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}</b></div></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Соцсеть сохранена')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
       <div class="row"><h2>Функционал платформы и права общения</h2><span class="small">Гостям до входа недоступно</span></div>
-      <div class="table-wrap"><table><thead><tr><th>Возможность</th><th>Как сейчас на платформе</th><th>Кто может</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Возможность</th><th>Как сейчас на платформе</th><th>Кто может</th></tr></thead><tbody>
         <tr><td><b>Личные сообщения</b></td><td class="small">Только после входа (чаты B2B)</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
         <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
         <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
       <div class="switch-row"><div><b>Показывать профиль в каталоге <code>/people</code></b><div class="small">Если выключить — карточка видна только по прямой ссылке</div></div><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;toast('Видимость в каталоге обновлена')"></div>
-      <div class="switch-row"><div><b>Запретить индексацию в поисковиках (<code>noindex</code>)</b><div class="small">Страница не попадёт в Яндекс и Google</div></div><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;toast('Индексация обновлена')"></div>
     </div>
   </div>`;
 }
@@ -1031,7 +1046,7 @@ function renderFullProfilePage() {
     { author:"Дмитрий Н.", org:"СпортМедиа", rate:5, date:"12.12.2026", text:"Чётко провели коммерческую упаковку площадки и согласовали спонсорские пакеты в срок." },
     { author:"Мария С.", org:"Атлетика-Тур", rate:5, date:"28.11.2026", text:"Быстрая коммуникация и понятные условия сотрудничества по проведению этапа." }
   ];
-  const msgNote = u.privacy.messages==="NONE" ? "Сообщения закрыты" : u.privacy.messages==="RSO" ? "Только членам РСО" : "Написать";
+  const msgNote = u.privacy.messages==="NONE" ? "Сообщения закрыты" : "Написать";
   const urlStr = `rusport.org/people/${u.handle}`;
 
   return `
