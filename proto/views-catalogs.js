@@ -1,9 +1,9 @@
 // Audit-grade catalogs #/offers and #/requests (real numeric price sorting, orgId filter, <a href> cards, 38px controls, pagination)
 const CAT_OFFER_META = {
   service_product: { lbl: "Товары и услуги", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
-  sponsor_inventory: { lbl: "Рекламные возможности", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
-  expert_offer: { lbl: "Экспертиза", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
-  project_initiative: { lbl: "Проекты и инициативы", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
+  sponsor_inventory: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
+  expert_offer: { lbl: "Консультации и выступления", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
+  project_initiative: { lbl: "Участие в проекте", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
   investment_deal: { lbl: "Инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
   franchise: { lbl: "Франшиза", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/><path d='M10 6.5h4M17.5 10v4'/>" }
 };
@@ -265,7 +265,7 @@ function renderOffersCatalog() {
     <section class="cat-hero">
       <div>
         <h1>Каталог предложений <span style="opacity:.7;font-size:18px">(${base.length})</span></h1>
-        <p>Услуги, спонсорский инвентарь, экспертиза, инициативы, инвестиции и франшизы от проверенных участников и компаний РСО.</p>
+        <p>Товары и услуги, реклама, совместные проекты, консультации, инвестиции и франшизы от проверенных участников и компаний РСО.</p>
       </div>
       <div class="flex">${isGuest
         ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
@@ -303,7 +303,7 @@ function renderOffersCatalog() {
         <details class="flt-more" ${(selSpec.length||selAud.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withMedia)?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSpec.length,selAud.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,geo!=="ALL"?1:0,withMedia?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
-            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("os", "Специализации (экспертиза)", "catOfferSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("os", "Специализации эксперта", "catOfferSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
             ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
             ${window.RSO_D04 && (f==="ALL" || f==="service_product") ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">Любой товар или услуга</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}

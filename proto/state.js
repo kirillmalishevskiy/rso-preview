@@ -251,7 +251,7 @@ function defaultOtherUsers() {
 function defaultOffers() {
   return [
     {
-      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консалтинг / аудит",
+      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консультация или аудит",
       title: "Аудит коммерциализации спортивного объекта или лиги",
       desc: "Комплексный разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев. Включает интервью с командой, аудит прайсов, матрицу партнёрских активаций и защиту стратегии перед руководством.",
       whatIncluded: ["Интервью с руководством и коммерческим блоком", "Разбор билетной воронки и спонсорских пакетов", "План роста выручки и презентация для совета директоров"],
@@ -290,7 +290,7 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "Социальное партнёрство или спонсорство",
+      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "Партнёрство в социальной программе",
       title: "Школьная программа «Открытый лёд» — поиск партнёров",
       desc: "Социальная инициатива для 6 региональных спортшкол: ищем бренды и фонды на экипировку и мастер-классы с тренерами.",
       whatIncluded: ["Отчётность по расходованию средств", "Фото- и видеоотчёт из всех 6 школ", "Упоминание партнёра в релизах"],
@@ -386,7 +386,7 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг",
+      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс или тренинг",
       title: "Закрытый воркшоп по продажам абонементов (архивный)",
       desc: "Программа прошлого сезона — снята автором.",
       whatIncluded: [], whatExcluded: [], buyerReq: "",

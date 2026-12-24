@@ -76,7 +76,7 @@ function renderMpList() {
   const p = window._mp, q = p.q.trim().toLowerCase();
   $("mp-cnt").textContent = `${p.sel.length} / ${p.maxCount}`;
   $("mp-list").innerHTML = p.groups.map(({ group: g, items }) => {
-    const vis = items.filter(x => !q || x.toLowerCase().includes(q));
+    const vis = items.filter(x => !q || x.toLowerCase().includes(q) || RSO_D04.byDict("Specialization").some(i=>i.name===x && RSO_D04.matchesSearch(i,q)));
     if (!vis.length) return "";
     return `<div><div class="small" style="font-weight:700;margin-bottom:5px">${esc(g)}</div><div class="chips">${vis.map(it => {
       const on = p.sel.includes(it);

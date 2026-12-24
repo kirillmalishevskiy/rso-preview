@@ -255,8 +255,8 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js"></script>
-<script src="../state.js" data-cabinet></script>
+<script src="../reference-data.js?v=rso5"></script>
+<script src="../state.js?v=rso5" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -450,9 +450,9 @@ const _d04OfferFormats = () => {
   return out;
 };
 const _d04KindMeta = {
-  expert_offer:{lbl:"Экспертиза", cls:"kind-expert", badge:"b-info", cta:"Запросить консультацию"},
-  sponsor_inventory:{lbl:"Рекламные возможности", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Проект или инициатива", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  expert_offer:{lbl:"Консультации и выступления", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
+  sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
+  project_initiative:{lbl:"Участие в проекте", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
   service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
   investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
   franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
@@ -853,7 +853,7 @@ function updateMultiPickerList() {
   const blocksHtml = p.groups.map((g) => {
     const entries = g.entries || g.items.map(x => ({ val:x, lbl:x }));
     const groupHit = g.group.toLowerCase().includes(q);
-    const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q) || ["OrgType","SportDirection"].some(k=>RSO_D04.byDict(k).some(x=>x.name===e.lbl&&RSO_D04.matchesSearch(x,q))));
+    const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q) || ["OrgType","SportDirection","Specialization"].some(k=>RSO_D04.byDict(k).some(x=>x.name===e.lbl&&RSO_D04.matchesSearch(x,q))));
     if (!items.length) return "";
     return `<div class="card-soft stack-sm" style="padding:10px 12px">
       <div class="small" style="font-weight:700;color:var(--ink)">${esc(g.group)} <span class="muted">(${items.length})</span></div>
@@ -2294,10 +2294,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js"></script>
-<script src="offers-data.js"></script>
-<script src="offers-addon.js"></script>
-<script src="requests-addon.js"></script>
-<script src="org-addon.js"></script>
+<script src="../core-rules.js?v=rso5"></script>
+<script src="offers-data.js?v=rso5"></script>
+<script src="offers-addon.js?v=rso5"></script>
+<script src="requests-addon.js?v=rso5"></script>
+<script src="org-addon.js?v=rso5"></script>
 </body>
 </html>

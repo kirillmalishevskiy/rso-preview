@@ -221,7 +221,7 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
-<script src="../reference-data.js"></script>
+<script src="../reference-data.js?v=rso5"></script>
 <script>
 const mkAv=(bg,skin,hair,shirt)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${bg}'/><circle cx='32' cy='25' r='11' fill='${skin}'/><path d='M21 24c0-9 22-12 22 0-3-4-7-6-11-6s-8 2-11 6z' fill='${hair}'/><path d='M12 62c2-15 11-22 20-22s18 7 20 22z' fill='${shirt}'/></svg>`);
 const mkLg=(bg,fg,inner)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='${bg}'/><g fill='none' stroke='${fg}' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'>${inner}</g></svg>`);
@@ -1596,7 +1596,7 @@ function doDeleteTagDict(g,idx){
   $("modal").close();toast(`Тег «${old.name}» удалён`);render();
 }
 const DICT_META={
-  cats:{lbl:"Отрасли (Category)",grpLbl:"Раздел",note:"28 сегментов рынка в 6 разделах (не путать с типами организаций и специализациями человека). Необязательны, 0–5 равноправных значений."},
+  cats:{lbl:"Отрасли (Category)",grpLbl:"Раздел",note:"28 сегментов рынка в 8 разделах (не путать с типами организаций и специализациями человека). Необязательны, 0–5 равноправных значений."},
   countries:{lbl:"Страны (Country)",grpLbl:"Группа",note:"16 стран из D04. Для РФ включена проверка российских реквизитов."},
   cities:{lbl:"Столицы и города",grpLbl:"Страна",note:"Базовые столицы из D04; полный реестр ФИАС/DaData подключается на сервере."},
   sports:{lbl:"Виды спорта (Sport)",grpLbl:"Группа",note:"72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)."},
@@ -1604,10 +1604,10 @@ const DICT_META={
   orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"Какую роль выполняет организация? Выберите одну основную роль. Например, муниципальная спортшкола выбирает «Спортивная школа или секция»."},
   comp_size:{lbl:"Размер компании (CompanySize)",grpLbl:"Диапазон",note:"5 непересекающихся интервалов численности сотрудников. Текущий масштаб команды."},
   comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
-  specs:{lbl:"Специализации (Specialization)",grpLbl:"Раздел",note:"42 человеческие роли в 6 цельных разделах (0–5 в профиле, 0–3 в экспертизе и вакансиях). У компании запрещены; не путать с отраслями."},
+  specs:{lbl:"Специализации (Specialization)",grpLbl:"Раздел",note:"41 специализация в 11 разделах (0–5 в профиле, 0–3 в предложениях экспертов и вакансиях). У компании запрещены; не путать с отраслями."},
   offer_kind:{lbl:"Типы предложений (OfferKind · системный)",grpLbl:"Тип",note:"6 верхнеуровневых видов предложений. Задаёт поля формы и кнопку действия — меняется с разработкой."},
   offer_fmt:{lbl:"Форматы предложений (OfferFormat)",grpLbl:"Тип предложения",note:"35 вариантов, распределённых по 6 типам предложений. Что именно предлагается внутри выбранного раздела."},
-  brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и экспертизы."},
+  brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и предложений экспертов."},
   req_type:{lbl:"Типы запросов (RequestType · системный)",grpLbl:"Тип",note:"5 сценариев спроса — определяет поля формы запроса. Меняется с разработкой."},
   resp_type:{lbl:"Правила доступа (AccessRule · системный)",grpLbl:"Условия участия",note:"Кто может выполнить действие? Правило учитывает вход в аккаунт, полномочия в компании и подтверждение эксперта. Сейчас его выбирают при создании запроса."},
   work_fmt:{lbl:"Формат работы (WorkFormat · системный)",grpLbl:"Формат",note:"3 варианта взаимодействия: Онлайн, На месте, Онлайн и на месте."},

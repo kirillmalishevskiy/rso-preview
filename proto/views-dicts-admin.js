@@ -1,9 +1,14 @@
 // Unified Dictionaries Manager (#/admin/settings) — 16 unique dictionaries in 3 groups
+let initialDict = new URLSearchParams(location.search).get("dict");
 function getAdminDictsStore() {
   if (!S.adminDicts) {
     S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {} };
   }
   if (!S.adminDicts.grp) S.adminDicts.grp = "ALL";
+  if (initialDict && DICT_ORDER.includes(initialDict)) {
+    Object.assign(S.adminDicts, {tab:initialDict,grp:"ALL",q:""});
+    initialDict=null;
+  }
   return S.adminDicts;
 }
 
@@ -35,7 +40,7 @@ function getDictDefinitions() {
       const kName = R.nameOf("OfferKind", grp);
       if (kName) grp = kName;
     }
-    return { name: x.name, code: x.code || "", group: grp, desc: x.desc || "" };
+    return { name: x.name, code: x.code || "", group: grp, synonyms:x.synonyms, desc: x.desc || "" };
   }));
   const total = (d) => R.byDict(d, true).length;
 
@@ -130,7 +135,7 @@ function renderAdminSettings() {
     const gf = groups.includes(st.grp) ? st.grp : "ALL";
     const rows = allRows.filter(r => {
       if (gf !== "ALL" && r.group !== gf) return false;
-      if (q && !`${r.name} ${r.desc || ""} ${r.code} ${r.group}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.name} ${(r.synonyms||[]).join(" ")} ${r.desc || ""} ${r.code} ${r.group}`.toLowerCase().includes(q)) return false;
       return true;
     });
     const useSectionHeaders = groups.length > 1;
@@ -189,7 +194,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">16 уникальных справочников платформы (262 значения в базовом реестре), разложенных по назначению.</div>
+        <div class="small">Редакция 5 · 16 справочников · 261 значение</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>

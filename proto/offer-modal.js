@@ -27,17 +27,17 @@ function openOfferModal(editId, fromAdmin) {
   openM(existing ? "Редактировать предложение" : "Новое предложение", `
     ${!fromAdmin ? `<div class="notice notice-warn"><b>Публикация через модерацию:</b> после отправки статус станет <b>«На проверке»</b>, а после одобрения предложение появится в каталоге и профиле.</div>` : `<div class="notice">Правка от имени администратора записывается в журнал.</div>`}
     <div class="grid-2">
-      <div class="field"><label>Тип предложения</label>
+      <div class="field"><label>Что вы предлагаете?</label>
         <select id="mo-kind" onchange="updateOfferModalD04()">
           ${kinds.map(code => `<option value="${code}" ${k===code?"selected":""}>${esc(R ? R.nameOf("OfferKind", code) : code)}</option>`).join("")}
         </select>
       </div>
-      <div class="field"><label>${k==="service_product"?"Что предлагаете (7 вариантов)":"Формат предложения"}</label>
-        <select id="mo-fmt">${fmtOptionsHtml(k, fmtCode)}</select>
+      <div class="field"><label><span id="mo-field">${esc(R.getItem("OfferKind",k).field)}</span></label>
+        <select id="mo-fmt">${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
       </div>
     </div>
-    <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="Например: Аудит спонсорских пакетов клуба"></div>
-    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="Что получит заказчик или партнёр…">${esc(existing ? existing.desc : "")}</textarea></div>
+    <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("OfferKind",k).example)}"></div>
+    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="${esc(R.getItem("OfferKind",k).prompt)}">${esc(existing ? existing.desc : "")}</textarea></div>
     <div class="grid-2">
       <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
@@ -46,7 +46,7 @@ function openOfferModal(editId, fromAdmin) {
     <div class="field"><label>Отрасли (необязательно, до 5)</label>
       <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
-    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (только для экспертизы, до 3)</label>
+    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации эксперта (до 3)</label>
       <div class="chips">${(R?R.byDict("Specialization"):[]).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
     </div>
     <div class="field"><label>Направления спорта (необязательно, до 7)</label>
@@ -86,6 +86,10 @@ function updateOfferModalD04() {
           : `<option value="${esc(e.item.code)}">${esc(e.item.name)}</option>`).join("")
       : R.formatsFor(k).map(it => `<option value="${esc(it.code)}">${esc(it.name)}</option>`).join("");
   }
+  $("mo-title").placeholder=R.getItem("OfferKind",k).example;
+  $("mo-desc").placeholder=R.getItem("OfferKind",k).prompt;
+  $("mo-field").textContent=R.getItem("OfferKind",k).field;
+  $("mo-help").textContent=R.getItem("OfferKind",k).desc;
   $("mo-specs-wrap").style.display = k === "expert_offer" ? "grid" : "none";
   $("mo-restr-wrap").style.display = (k === "sponsor_inventory" || k === "expert_offer") ? "grid" : "none";
 }
