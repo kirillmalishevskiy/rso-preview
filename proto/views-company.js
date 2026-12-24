@@ -113,9 +113,16 @@ function renderCompanyPage(idRaw) {
         </section>
 
         <section class="card stack-sm">
+          <h2>Медиа и документы</h2>
+          <div class="case-grid">
+            ${["Ледовая чаша и трибуны", "VIP-ложа и медиазона", "Конференц-зал форума"].map((lbl,i)=>`<div style="height:96px;border-radius:10px;background:linear-gradient(135deg,${["#12367c","#1e3a8a","#0f766e"][i]},${["#3b82f6","#6366f1","#34d399"][i]});color:#fff;display:flex;align-items:end;padding:9px 11px;font-size:12px;font-weight:700">${lbl}</div>`).join("")}
+          </div>
+          <div class="chips" style="margin-top:4px">${o.presentations.map(p=>`<span class="badge b-info">PDF · ${esc(p.name)} (${esc(p.size)})</span>`).join("")}<span class="badge b-ok">Сертификат / лицензия</span>${o.videos.map(v=>`<span class="badge">Видео · ${esc(v.title)}</span>`).join("")}</div>
+        </section>
+
+        <section class="card stack-sm">
           <h2>Портфолио</h2>
           <div class="case-grid">${o.cases.map(c=>`<div class="case-card"><div class="row"><b style="font-size:14px">${esc(c.title)}</b><span class="small">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155">${esc(c.desc)}</div><span class="case-res">${esc(c.result)}</span></div>`).join("")}</div>
-          <div class="chips" style="margin-top:4px">${o.presentations.map(p=>`<span class="badge b-info">PDF · ${esc(p.name)} (${esc(p.size)})</span>`).join("")}${o.videos.map(v=>`<span class="badge">Видео · ${esc(v.title)}</span>`).join("")}</div>
         </section>
 
         <section class="card stack-sm">

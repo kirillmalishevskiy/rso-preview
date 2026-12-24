@@ -8,7 +8,8 @@
   function ensureOrgExtras(o) {
     if (!Array.isArray(o.phones)) o.phones = o.pubPhone ? [{ label: "Офис", val: o.pubPhone }] : [{ label: "Офис", val: "+7 495 000-00-00" }];
     if (!Array.isArray(o.addresses)) o.addresses = [{ label: "Главный офис", val: o.city ? `${o.city}, ул. Спортивная, д. 1` : "" }];
-    if (!Array.isArray(o.presentations)) o.presentations = o.pdf ? [{ name: o.pdf, size: "4.2 МБ" }] : [{ name: "Презентация_компании_2027.pdf", size: "4.2 МБ" }];
+    if (!Array.isArray(o.gallery)) o.gallery = [];
+    if (!Array.isArray(o.presentations)) o.presentations = o.pdf ? [{ name: o.pdf, size: "4.2 МБ", kind: "Презентация" }] : [{ name: "Презентация_компании_2027.pdf", size: "4.2 МБ", kind: "Презентация" }, { name: "Лицензия_и_сертификаты.pdf", size: "1.8 МБ", kind: "Сертификат / лицензия" }];
     if (!Array.isArray(o.videos)) o.videos = o.videoUrl ? [{ title: "Видео о компании", url: o.videoUrl }] : [{ title: "Обзор площадки / продукта", url: "https://rutube.ru/video/demo-company" }];
     if (!Array.isArray(o.orgEvents)) o.orgEvents = [{ id: 1, title: "Отраслевой форум «СпортБизнес 2027»", date: "18.03.2027", city: o.city || "Москва", role: "Партнёр / спонсор", status: "Опубликовано", desc: "Деловая программа по коммерциализации арен и спонсорским активациям.", url: "https://rusport.org/events/sportbusiness-2027" }];
     return o;
@@ -24,12 +25,13 @@
   window.renderOrgCardPage = function () {
     const o = ensureOrgExtras(S.orgs.find(x => x.id === S.activeOrgId) || S.orgs[0]);
     const canEdit = !!o.role;
-    const valid = ["main", "dicts", "contacts", "offers", "portfolio", "team", "events", "req"];
+    const valid = ["main", "dicts", "media", "contacts", "offers", "portfolio", "team", "events", "req"];
     if (!valid.includes(S.orgTab)) S.orgTab = "main";
     const orgOffers = getOrgOffers(o);
     const tabs = [
       ["main", "Профиль"],
       ["dicts", "Деятельность"],
+      ["media", "Медиа"],
       ["contacts", "Контакты"],
       ["offers", `Предложения (${orgOffers.length})`],
       ["portfolio", `Портфолио (${(o.cases||[]).length})`],
@@ -39,6 +41,7 @@
     ];
     let body = "";
     if (S.orgTab === "dicts") body = orgTabDicts(o, canEdit);
+    else if (S.orgTab === "media") body = orgTabMedia(o, canEdit);
     else if (S.orgTab === "contacts") body = orgTabContacts(o, canEdit);
     else if (S.orgTab === "offers") body = orgTabOffers(o, orgOffers, canEdit);
     else if (S.orgTab === "portfolio") body = orgTabPortfolio(o, canEdit);
@@ -88,7 +91,7 @@
         <div class="status-item"><span class="small">Модерация</span><span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus]||o.modStatus)}</span></div>
         <div class="status-item"><span class="small">ФНС</span><span class="badge ${o.fnsChecked?"b-info":""}">${o.fnsChecked?"Проверена":"Не проверена"}</span></div>
         <div class="status-item"><span class="small">Ваша роль</span><span class="badge">${o.role?esc(DICTS.orgRoles[o.role]):"Гость"}</span></div>
-        <div class="small" style="margin-top:4px">Отрасли и виды спорта вынесены во вкладку <b>«Деятельность»</b>, презентации и видео — в <b>«Портфолио»</b>.</div>
+        <div class="small" style="margin-top:4px">Отрасли и виды спорта вынесены во вкладку <b>«Деятельность»</b>, логотипы, галерея, презентации и видео — в <b>«Медиа»</b>.</div>
       </div>
     </div>`;
   }
@@ -159,23 +162,56 @@
     }
   };
 
-  function orgTabPortfolio(o, canEdit) {
-    const cases = o.cases || [];
+  function orgTabMedia(o, canEdit) {
     return `<div class="stack">
-      <div class="card stack-sm">
-        <div class="row"><h3>Кейсы и реализованные проекты (${cases.length})</h3>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgCaseModal(${o.id}, -1)">+ Новый кейс</button>`:""}</div>
-        ${cases.length ? `<div class="off-list">${cases.map((c,i)=>`<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgCaseModal(${o.id}, ${i})">${esc(c.title)}</button><div class="flex" style="gap:6px"><span class="badge ${c.status==="Опубликован"?"b-ok":"b-info"}">${esc(c.status||"Черновик")}</span></div></div><div class="small">${esc(c.client||"Клиент не указан")} · ${esc(c.year||"—")}${c.scale?` · ${esc(c.scale)}`:""}${(c.files||[]).length?` · Файлов: ${c.files.length}`:""}${(c.photos||[]).length?` · Фото: ${c.photos.length}`:""}</div><div class="off-foot"><div class="off-desc" style="flex:1">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgCaseModal(${o.id}, ${i})">Править</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).cases.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Кейсов пока нет.</div>`}
-      </div>
       <div class="grid-2" style="align-items:start">
         <div class="card stack-sm">
-          <div class="row"><h3>Презентации (${o.presentations.length})</h3>${canEdit?`<label class="off-upload-lbl">+ PDF / PPTX<input type="file" multiple accept=".pdf,.ppt,.pptx" onchange="addOrgPres(${o.id},this)"></label>`:""}</div>
-          ${o.presentations.map((p,i)=>`<div class="pick-box"><div class="flex" style="gap:6px"><span class="badge b-info">PDF</span><b style="font-size:12.5px">${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div>${canEdit?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).presentations.splice(${i},1);render()">×</button>`:""}</div>`).join("")}
+          <h3>Логотип компании</h3>
+          <div class="small">До 5 МБ (JPG, PNG, WebP → квадрат 256×256). Светлая/монохромная версия — опционально (из in_Sport).</div>
+          <div class="off-drop">
+            <div class="flex" style="gap:10px;align-items:center"><div class="logo" style="width:52px;height:52px;border-radius:12px">${o.logoData?`<img src="${esc(o.logoData)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:esc(orgShort(o))}</div><div><b>Основной логотип</b><div class="small">${o.logoData?"Загружен":"Пока инициалы"}</div></div></div>
+            ${canEdit?`<button type="button" class="off-btn" onclick="openOrgLogoModal(${o.id})">Изменить</button>`:""}
+          </div>
+          <div class="off-drop">
+            <div><b style="font-size:13px">Монохромная версия</b><div class="small">${o.logoDarkData?"Загружена (для тёмного фона)":"Опционально"}</div></div>
+            ${canEdit?`<label class="off-upload-lbl">${o.logoDarkData?"Заменить":"Загрузить"}<input type="file" accept="image/*" onchange="pickOrgImg(${o.id},'logoDarkData',this)"></label>`:""}
+          </div>
         </div>
         <div class="card stack-sm">
-          <div class="row"><h3>Видео (${o.videos.length})</h3>${canEdit?`<button type="button" class="off-btn" onclick="addOrgVideo(${o.id})">+ Видео</button>`:""}</div>
+          <h3>Обложка шапки (16:9)</h3>
+          <div class="small">Фон верхней карточки на странице компании. JPG, PNG или WebP до 8 МБ (1600×900).</div>
+          <div style="height:108px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:${o.coverData?"#0f172a":"linear-gradient(125deg,#0f2c66,#12367c 65%,#244ba8)"};display:grid;place-items:center;color:rgba(255,255,255,.8);font-size:12.5px">
+            ${o.coverData?`<img src="${esc(o.coverData)}" alt="" style="width:100%;height:100%;object-fit:cover">`:`Стандартный фон РСО`}
+          </div>
+          ${canEdit?`<div class="flex" style="gap:6px"><label class="off-upload-lbl">${o.coverData?"Заменить обложку":"Загрузить обложку"}<input type="file" accept="image/*" onchange="pickOrgImg(${o.id},'coverData',this)"></label>${o.coverData?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).coverData='';render()">Убрать</button>`:""}</div>`:""}
+        </div>
+      </div>
+
+      <div class="card stack-sm">
+        <div class="row"><div><h3>Фотогалерея компании <span class="badge">${o.gallery.length} / 10</span></h3><div class="small">Офис, арена, производство, команда и мероприятия. До 10 фото, JPG/PNG/WebP до 8 МБ (16:9).</div></div>${canEdit&&o.gallery.length<10?`<label class="off-upload-lbl">+ Добавить фото<input type="file" multiple accept="image/*" onchange="addOrgGallery(${o.id},this)"></label>`:""}</div>
+        ${o.gallery.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px">${o.gallery.map((g,i)=>`<div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);height:88px"><img src="${esc(g.data)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">${canEdit?`<button type="button" style="position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:99px;border:0;background:rgba(15,23,42,.82);color:#fff;cursor:pointer;font-size:12px;line-height:1" onclick="S.orgs.find(x=>x.id===${o.id}).gallery.splice(${i},1);render()">×</button>`:""}</div>`).join("")}</div>`:`<div class="small" style="padding:14px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center">Фотогалерея пока пуста — добавьте до 10 фотографий компании.</div>`}
+      </div>
+
+      <div class="grid-2" style="align-items:start">
+        <div class="card stack-sm">
+          <div class="row"><div><h3>Презентации и документы (${o.presentations.length})</h3><div class="small">Презентация, медиакит, каталог, сертификаты и лицензии (до 20 МБ).</div></div>${canEdit?`<label class="off-upload-lbl">+ Файл<input type="file" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx" onchange="addOrgPres(${o.id},this)"></label>`:""}</div>
+          ${o.presentations.map((p,i)=>`<div class="pick-box"><div style="min-width:0"><div class="flex" style="gap:6px"><span class="badge b-info">${esc(p.kind||"Документ")}</span><b style="font-size:12.5px">${esc(p.name)}</b></div><div class="small">${esc(p.size)}</div></div>${canEdit?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).presentations.splice(${i},1);render()">×</button>`:""}</div>`).join("")}
+        </div>
+        <div class="card stack-sm">
+          <div class="row"><div><h3>Видео о компании (${o.videos.length})</h3><div class="small">Ссылки на RuTube, VK Видео или YouTube.</div></div>${canEdit?`<button type="button" class="off-btn" onclick="addOrgVideo(${o.id})">+ Видео</button>`:""}</div>
           ${o.videos.map((v,i)=>`<div class="pick-box"><div style="min-width:0"><div style="font-weight:600;font-size:12.5px">${esc(v.title||"Видео")}</div><div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.url)}</div></div>${canEdit?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).videos.splice(${i},1);render()">×</button>`:""}</div>`).join("")}
         </div>
       </div>
+    </div>`;
+  }
+  window.pickOrgImg = (id, key, inp) => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { S.orgs.find(x=>x.id===id)[key] = r.result; render(); toast("Изображение обновлено"); }; r.readAsDataURL(f); };
+  window.addOrgGallery = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); const fl = [...(inp.files||[])].slice(0, Math.max(0, 10 - o.gallery.length)); if (!fl.length) return toast("Достигнут лимит 10 фото"); let left = fl.length; fl.forEach(f => { const r = new FileReader(); r.onload = () => { o.gallery.push({ name:f.name, data:r.result }); if (--left===0) render(); }; r.readAsDataURL(f); }); };
+
+  function orgTabPortfolio(o, canEdit) {
+    const cases = o.cases || [];
+    return `<div class="card stack-sm">
+      <div class="row"><div><h3 style="margin:0">Кейсы и реализованные проекты (${cases.length})</h3><div class="small">Общие презентации, фотогалерея и видео компании перенесены во вкладку <b>«Медиа»</b>.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgCaseModal(${o.id}, -1)">+ Новый кейс</button>`:""}</div>
+      ${cases.length ? `<div class="off-list">${cases.map((c,i)=>`<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgCaseModal(${o.id}, ${i})">${esc(c.title)}</button><div class="flex" style="gap:6px"><span class="badge ${c.status==="Опубликован"?"b-ok":"b-info"}">${esc(c.status||"Черновик")}</span></div></div><div class="small">${esc(c.client||"Клиент не указан")} · ${esc(c.year||"—")}${c.scale?` · ${esc(c.scale)}`:""}${(c.files||[]).length?` · Файлов: ${c.files.length}`:""}${(c.photos||[]).length?` · Фото: ${c.photos.length}`:""}</div><div class="off-foot"><div class="off-desc" style="flex:1">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgCaseModal(${o.id}, ${i})">Править</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).cases.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Кейсов пока нет.</div>`}
     </div>`;
   }
   window.openOrgCaseModal = function (orgId, idx) {
@@ -248,7 +284,7 @@
     if (d.idx >= 0) o.cases[d.idx] = { ...o.cases[d.idx], ...obj }; else o.cases.unshift(obj);
     closeModal(); render(); toast("Кейс сохранён");
   };
-  window.addOrgPres = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); [...(inp.files||[])].forEach(f=>o.presentations.push({name:f.name,size:(f.size/1048576).toFixed(1)+" МБ"})); render(); };
+  window.addOrgPres = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); [...(inp.files||[])].forEach(f=>o.presentations.push({name:f.name,size:(f.size/1048576).toFixed(1)+" МБ",kind:"Документ"})); render(); };
   window.addOrgVideo = id => { openM("Добавить видео", `<div class="stack"><div class="field"><label>Название</label><input type="text" id="ov-t" placeholder="Видеообзор продукта"></div><div class="field"><label>Ссылка (RuTube / VK Видео / YouTube)</label><input type="url" id="ov-u" placeholder="https://rutube.ru/video/..."></div><div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="const u=$('ov-u').value.trim();if(!u)return toast('Укажите ссылку');ensureOrgExtras(S.orgs.find(x=>x.id===${id})).videos.push({title:$('ov-t').value.trim()||'Видео',url:u});closeModal();render()">Добавить</button></div></div>`); };
 
   function orgTabTeam(o) {
