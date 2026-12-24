@@ -214,24 +214,24 @@ body.embed-mode .shell{padding-top:12px}
 
 const DICTS = {
   nichesTree: [
-    { name:"Строительство спортивных объектов", sub:["Архитектура и проектирование","Конструкции и модули","Оснащение","Сервисное обслуживание","Строительство и девелопмент"] },
-    { name:"Управление и обслуживание объектов", sub:["Бассейны","Ледовые арены","Стадионы","Манежи","Многофункциональные комплексы","Теннисные и сквош-центры","Спортивные базы","Сервисы аренды"] },
-    { name:"Экипировка", sub:["Одежда","Обувь","Аксессуары","Атрибутика и мерч"] },
-    { name:"Инвентарь и оборудование", sub:["Спортивное оборудование","Покрытия и газоны","Мультимедийное оборудование","СКУД","Системы хронометража","Тренажёры","Наградная продукция"] },
-    { name:"Спортивные технологии", sub:["Автоматизация объектов","Аналитика и трекинг","Киберспорт","Приложения и сервисы","Разработка сайтов и CRM","Стриминг и трансляции","IT-инфраструктура"] },
-    { name:"Маркетинг и спонсорство", sub:["CRM и лояльность","SMM","Лидогенерация и реклама","Спонсорские интеграции","Стратегия и консалтинг","Мерч и сувениры"] },
-    { name:"Медиа и контент", sub:["СМИ и инфлюенсеры","Контент, дизайн, креатив","Трансляции и продакшн"] },
-    { name:"Мероприятия и соревнования", sub:["Event-агентства","Детские турниры и фестивали","Конференции/MICE","Лиги и чемпионаты","Массовые старты","Спортивные сборы"] },
-    { name:"Логистика, туризм и питание", sub:["Логистика","Туризм","Кейтеринг","Гостиницы и спортбазы"] },
-    { name:"Медицина и здоровье", sub:["Клиники и центры","Спортивное питание","Биохакинг","Фармацевтика и БАДы","Страхование","Медоборудование"] },
+    { name:"Строительство спортивных объектов", sub:[] },
+    { name:"Управление и обслуживание объектов", sub:[] },
+    { name:"Экипировка", sub:[] },
+    { name:"Инвентарь и оборудование", sub:[] },
+    { name:"Спортивные технологии", sub:[] },
+    { name:"Маркетинг и спонсорство", sub:[] },
+    { name:"Медиа и контент", sub:[] },
+    { name:"Мероприятия и соревнования", sub:[] },
+    { name:"Логистика, туризм и питание", sub:[] },
+    { name:"Медицина и здоровье", sub:[] },
     { name:"Спортивная психология", sub:[] },
-    { name:"Инвестиции и финансы", sub:["Банки","Букмекеры","Инвесткомпании и фонды","Операторы ГЧП","Спонсоринг и фандрайзинг","Франчайзинг"] },
-    { name:"Образование, консалтинг и персонал", sub:["MBA и менеджмент","Вузы","Курсы переподготовки","НИИ","HR-агентства","Юриспруденция","Охрана и безопасность"] },
+    { name:"Инвестиции и финансы", sub:[] },
+    { name:"Образование, консалтинг и персонал", sub:[] },
     { name:"Другое", sub:[] },
-    { name:"Государство, ассоциации, фонды", sub:["Ассоциации","Бюджетные учреждения","Министерства спорта","Общественные организации","Фонды","Другое"] },
+    { name:"Государство, ассоциации, фонды", sub:[] },
     { name:"Корпоративный спорт", sub:[] },
-    { name:"Фитнес-индустрия", sub:["Оборудование","Операторы","Товары","Услуги","Другое"] },
-    { name:"Школы, секции и франшизы", sub:["Секции для детей и взрослых","Спортивные школы и центры","Франшизы","Другое"] }
+    { name:"Фитнес-индустрия", sub:[] },
+    { name:"Школы, секции и франшизы", sub:[] }
   ],
   specGroups: [
     { group:"Управление и бизнес", items:["Менеджмент и управление проектами","Операционное управление объектом","Стратегия и консалтинг","Закупки и тендеры","Инвестиции и фандрайзинг","Развитие бизнеса и партнёрств","Продажи и работа с клиентами","Финансы и бухгалтерия","Юриспруденция и право","Кадры и HR","Безопасность и охрана"] },
@@ -346,7 +346,7 @@ function makeState() {
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Управление и обслуживание объектов: Стадионы","Маркетинг и спонсорство: Спонсорские интеграции"],
+      niches:["Управление и обслуживание объектов","Маркетинг и спонсорство"],
       specs:[],
       sports:["Футбол","Хоккей","Падел"],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
@@ -365,7 +365,7 @@ function makeState() {
       {
         id:101, name:"Арена Про (Компания А)", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
         orgType:"Стадион или спортивный объект", niche:"Управление и обслуживание объектов",
-        niches:["Управление и обслуживание объектов: Стадионы","Маркетинг и спонсорство: Спонсорские интеграции"],
+        niches:["Управление и обслуживание объектов","Маркетинг и спонсорство"],
         specs:["Менеджмент и управление проектами","Спонсорские интеграции"],
         extraNiches:["Маркетинг и спонсорство"], partnerType:"Агентство",
         sports:["Футбол","Хоккей"], city:"Москва", region:"г. Москва", age:"Давно в бизнесе (5+ лет)", size:"201–1000 сотрудников",
@@ -394,7 +394,7 @@ function makeState() {
       {
         id:102, name:"СпортТех Сенсор (Компания Б)", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
         orgType:"Коммерческая компания", niche:"Спортивные технологии",
-        niches:["Спортивные технологии: Аналитика и трекинг"], specs:["IT, разработка и интеграции"],
+        niches:["Спортивные технологии"], specs:["IT, разработка и интеграции"],
         extraNiches:[], partnerType:"Технологичная компания",
         sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
         foundedYear:"2022", logoData:"", photosCount:2, videoUrl:"",
@@ -416,7 +416,7 @@ function makeState() {
       {
         id:103, name:"МедиаСтарт (Компания В)", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
         orgType:"Коммерческая компания", niche:"Медиа и контент",
-        niches:["Медиа и контент: Трансляции и продакшн"], specs:["Фото, видео и продакшн"],
+        niches:["Медиа и контент"], specs:["Фото, видео и продакшн"],
         extraNiches:[], partnerType:"Поставщик",
         sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
@@ -520,7 +520,7 @@ function calcUserProfile(u) {
     {ok:!!u.birthDate, pts:5, lbl:"Дата рождения", act:"focusProfileField('pf-birth')"},
     {ok:!!u.country, pts:5, lbl:"Страна", act:"focusProfileField('pf-country')"},
     {ok:!!u.city, pts:10, lbl:"Город", act:"openCityPicker('user')"},
-    {ok:u.niches.length>0, pts:15, lbl:"Отрасли и подсегменты", act:"openNichesPicker('user')"},
+    {ok:u.niches.length>0, pts:15, lbl:"Отрасли", act:"openNichesPicker('user')"},
     {ok:u.specs.length>0, pts:10, lbl:"Специализации", act:"openSpecsPicker('user')"},
     {ok:u.sports.length>0, pts:10, lbl:"Виды спорта", act:"openSportsPicker('user')"},
     {ok:!!(u.pubContacts.telegram||u.pubContacts.phone||u.pubContacts.email||u.pubContacts.site), pts:5, lbl:"Публичный контакт", act:"focusContactField('pc-phone')"}
@@ -541,7 +541,7 @@ function calcOrgChecklist(o) {
   const checks = [
     { ok:!!o.logoData, pts:10, lbl:"Логотип компании", act:"openOrgLogoModal("+o.id+")" },
     { ok:!!(o.desc && o.desc.trim().length>=150), pts:10, lbl:"Описание (≥150 зн.)", act:"focusOrgField('main','og-desc')" },
-    { ok:!!(o.niche || (o.niches&&o.niches.length)), pts:10, lbl:"Отрасли и подсегменты", act:"openNichesPicker('activeOrg')" },
+    { ok:!!(o.niche || (o.niches&&o.niches.length)), pts:10, lbl:"Отрасли", act:"openNichesPicker('activeOrg')" },
     { ok:!!o.city, pts:10, lbl:"Город и регион", act:"openCityPicker('activeOrg')" },
     { ok:!!(o.pubPhone || o.pubEmail), pts:10, lbl:"Публичный контакт", act:"focusOrgField('contacts','og-phone')" },
     { ok:!!o.site, pts:10, lbl:"Сайт компании", act:"focusOrgField('contacts','og-site')" },
@@ -617,7 +617,7 @@ function renderMultiPicker() {
     const groupHit = g.group.toLowerCase().includes(q);
     const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q));
     if (!items.length && !(g.parentVal && groupHit)) return "";
-    const parentBtn = g.parentVal ? `<button type="button" class="chip ${p.sel.includes(g.parentVal)?"sel":""}" onclick="toggleMpItem('${esc(g.parentVal)}')">${p.sel.includes(g.parentVal)?"✓ ":""}${entries.length?"Вся отрасль":"Выбрать"}</button>` : "";
+    const parentBtn = "";
     return `<div class="card-soft stack-sm" style="padding:10px 12px">
       <div class="row" style="gap:8px"><div class="small" style="font-weight:700;color:var(--ink)">${g.num?`${g.num}. `:""}${esc(g.group)}${entries.length?` <span class="muted">(${entries.length})</span>`:""}</div>${parentBtn}</div>
       ${items.length?`<div class="chip-list">${items.map(e=>`<button type="button" class="chip ${p.sel.includes(e.val)?"sel":""}" onclick="toggleMpItem('${esc(e.val)}')">${p.sel.includes(e.val)?"✓ ":""}${esc(e.lbl)}</button>`).join("")}</div>`:""}
@@ -639,14 +639,12 @@ function toggleMpItem(it) {
 }
 function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
 function openNichesPicker(target) {
-  const groups = DICTS.nichesTree.map((x, idx) => ({
-    num: idx + 1,
-    group: x.name,
-    parentVal: x.name,
-    entries: x.sub.map(s => ({ val: `${x.name}: ${s}`, lbl: s }))
-  }));
-  openMultiPicker(target, "niches", "Отрасли и подсегменты", groups, 3,
-    "Источник: единый справочник <b>Category</b> (админка <code>05 · Настройки → Справочники</code>, ТЗ 01 v3.0): 18 категорий 1-го уровня и подсегменты 2-го уровня. Свои варианты не добавляются.");
+  const groups = [{
+    group: "Категории 1-го уровня",
+    items: DICTS.nichesTree.map(x => x.name)
+  }];
+  openMultiPicker(target, "niches", "Отрасли", groups, 3,
+    "Источник: единый справочник <b>Category</b> (админка <code>05 · Настройки → Справочники</code>): плоский список категорий 1-го уровня (подсегменты 2-го уровня убраны решением 24.12.2026; итоговый состав на пересмотре). Свои варианты не добавляются.");
 }
 function openSpecsPicker(target) {
   openMultiPicker(target, "specs", "Специализации", DICTS.specGroups, 6,
@@ -741,7 +739,7 @@ function renderProfileMain(u) {
 
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Профиль в отрасли</h3>
-        ${pickBlock("Отрасли и подсегменты","(до 3)",u.niches,"openNichesPicker('user')")}
+        ${pickBlock("Отрасли","(до 3)",u.niches,"openNichesPicker('user')")}
         ${pickBlock("Специализации","(до 6)",u.specs,"openSpecsPicker('user')")}
         ${pickBlock("Виды спорта","(до 15)",u.sports,"openSportsPicker('user')")}
       </div>
@@ -912,7 +910,7 @@ function renderFullProfilePage() {
       <div class="card stack-sm" id="fp-about">
         <h2>О себе и компетенции</h2>
         <div>${esc(u.about||"Описание не заполнено.")}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Отрасли и подсегменты</div>${chipSummary(u.niches, "Не указаны", 12)}</div>
+        <div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(u.niches, "Не указаны", 12)}</div>
         <div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(u.specs, "Не указаны", 12)}</div>
         <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(u.sports, "Не указаны", 15)}</div>
       </div>
@@ -1191,7 +1189,7 @@ function renderOrgMain(o, canEdit) {
       </div>
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Профиль в отрасли (единые справочники ТЗ 01)</h3>
-        ${pickBlock("Отрасли и подсегменты","(Category 18×84, до 3)",o.niches,"openNichesPicker('activeOrg')")}
+        ${pickBlock("Отрасли","(Category, 1-й уровень, до 3)",o.niches,"openNichesPicker('activeOrg')")}
         ${pickBlock("Специализации","(Specialization 34, опц.)",o.specs,"openSpecsPicker('activeOrg')")}
         ${pickBlock("Виды спорта","(Sport 72+1, + «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
       </div>
@@ -1380,7 +1378,7 @@ function renderOrgPublicPage() {
         <h2>О компании</h2>
         <div><b>${esc(o.shortSummary||"")}</b></div>
         <div>${esc(o.desc||"—")}</div>
-        <div class="sub-sec"><div class="sub-sec-title">Отрасли и подсегменты</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>
+        <div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>
         <div class="sub-sec"><div class="sub-sec-title">Специализации</div>${chipSummary(o.specs||[],"Не указаны",6)}</div>
         <div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>

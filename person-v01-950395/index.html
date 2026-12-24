@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>РСО · Прототип: страница человека (Платформа + Админка) · v01</title>
+<style>
+:root{
+  --navy:#0c1e3c; --navy2:#142d56; --blue:#1d4ed8; --blue-soft:#eff6ff;
+  --red:#c81e1e; --red-soft:#fef2f2; --ok:#0f766e; --ok-soft:#f0fdfa;
+  --warn:#b45309; --warn-soft:#fffbeb; --bg:#f3f6fb; --card:#fff;
+  --soft:#f8fafc; --line:#e2e8f0; --ink:#0f172a; --muted:#475569; --dim:#64748b;
+  --r:14px; --r-sm:10px; --shadow:0 1px 2px rgba(12,30,60,.04),0 6px 20px rgba(12,30,60,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+.wrap{max-width:1220px;margin:0 auto;padding:0 18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack-sm{display:flex;flex-direction:column;gap:9px}
+.muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:12.5px;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+code{background:#eef2f7;border:1px solid #dde5f0;border-radius:6px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Consolas,monospace;color:#1e293b}
+
+/* Top prototype switcher bar */
+.protobar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);padding:9px 0}
+.protobar .brand{font-weight:700;font-size:13.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.protobar .brand span{background:rgba(255,255,255,.14);font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;color:#dbeafe}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:#cbd5e1;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s}
+.seg button.active{background:#fff;color:var(--navy)}
+.seg-light{background:#e2e8f0;border-color:#cbd5e1}
+.seg-light button{color:#334155}
+.seg-light button.active{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+
+/* Cards & layout */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card-soft{background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px}
+.grid-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sticky{position:sticky;top:66px}
+.main{padding:18px 0 42px}
+
+/* Hero (public person page) */
+.hero{background:linear-gradient(125deg,var(--navy) 0%,#163566 65%,#1e40af 100%);color:#fff;border-radius:18px;padding:24px;box-shadow:0 14px 34px rgba(12,30,60,.18);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;position:relative;z-index:1}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#0c1e3c);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(12,30,60,.15)}
+.avatar.lg{width:64px;height:64px;font-size:21px}
+.avatar.xl{width:92px;height:92px;font-size:30px;border:3px solid rgba(255,255,255,.45);background:linear-gradient(135deg,#3b82f6,#0f2447)}
+.hero h1{font-size:26px;letter-spacing:-.02em;color:#fff;line-height:1.15}
+.hero .tagline{font-size:15px;color:#e2e8f0;max-width:640px}
+.hero .meta{font-size:13px;color:#cbd5e1;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero .meta b{color:#fff;font-weight:600}
+.hero-stats{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative;z-index:1}
+.hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 11px}
+.hstat b{display:block;font-size:18px;color:#fff;line-height:1.1}
+.hstat span{font-size:11.5px;color:#cbd5e1}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:#f8fafc;border-color:#cbd5e1;text-decoration:none}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#1e40af;border-color:#1e40af}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff}
+.btn-red:hover{background:#991b1b;border-color:#991b1b}
+.btn-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn-ghost-light{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.btn-ghost-light:hover{background:rgba(255,255,255,.22)}
+.btn-outline-danger{border-color:#fecaca;color:var(--red);background:#fff}
+.btn-outline-danger:hover{background:var(--red-soft)}
+
+/* Badges & chips */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok);border-color:#99f6e4}
+.b-info{background:var(--blue-soft);color:var(--blue);border-color:#bfdbfe}
+.b-warn{background:var(--warn-soft);color:var(--warn);border-color:#fde68a}
+.b-err{background:var(--red-soft);color:var(--red);border-color:#fecaca}
+.b-navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.b-hero{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:500;background:#f8fafc;border:1px solid #dbe3ee;color:#1e293b;cursor:pointer;transition:.12s}
+.chip:hover{border-color:#93c5fd;background:#eff6ff}
+.chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.sport{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.chip.spec{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.chip.cat{background:#f8fafc;border-color:#cbd5e1;color:#334155}
+.chip.tag-int{background:#fef3c7;border-color:#fcd34d;color:#92400e;font-weight:600}
+.chip.tag-int.sel{background:#b45309;border-color:#b45309;color:#fff}
+
+/* Anchor bar & Tabs */
+.anchors{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.anchors a{font-size:12.5px;font-weight:600;color:#334155;padding:5px 10px;border-radius:8px}
+.anchors a:hover{background:#f1f5f9;text-decoration:none;color:var(--navy)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:1px}
+.tab{border:0;background:transparent;padding:9px 14px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* Offer cards */
+.offer-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:10px;position:relative;transition:.15s}
+.offer-card:hover{border-color:#93c5fd;box-shadow:0 6px 18px rgba(29,78,216,.06)}
+.offer-card.kind-expert{border-left:4px solid #1d4ed8}
+.offer-card.kind-sponsor{border-left:4px solid #c81e1e}
+.offer-card.kind-project{border-left:4px solid #0f766e}
+.offer-price{font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.offer-kpis{display:flex;gap:10px;flex-wrap:wrap;padding:8px 10px;background:var(--soft);border-radius:9px;border:1px solid var(--line)}
+.offer-kpi b{display:block;font-size:13.5px;color:var(--navy)}
+.offer-kpi span{font-size:11px;color:var(--dim)}
+
+/* Fields & tables */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:600;color:#334155}
+.field input,.field select,.field textarea{border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;background:#fff;font-size:13.5px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.field input:disabled,.field select:disabled{background:#f1f5f9;color:#475569}
+.field textarea{min-height:84px;resize:vertical}
+.notice{border-radius:10px;padding:10px 12px;font-size:12.5px;border:1px solid #bfdbfe;background:var(--blue-soft);color:#1e3a8a}
+.notice-warn{border-color:#fde68a;background:var(--warn-soft);color:#92400e}
+.notice-err{border-color:#fecaca;background:var(--red-soft);color:#991b1b}
+.notice-ok{border-color:#99f6e4;background:var(--ok-soft);color:#115e59}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9}
+.switch-row:last-child{border-bottom:0}
+.sub-sec{padding-top:10px;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:7px}
+.sub-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.logo-sq{width:42px;height:42px;border-radius:10px;background:#eef2ff;color:var(--navy);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #c7d2fe;flex-shrink:0}
+.ach-item{display:flex;gap:10px;align-items:flex-start}
+.ach-dot{width:28px;height:28px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ch-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;font-size:11px}
+.progress{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#0f766e);border-radius:99px}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700;color:#334155;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+
+/* Modal & Toast */
+.modal-bg{position:fixed;inset:0;background:rgba(12,30,60,.52);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(12,30,60,.3);display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(12,30,60,.3);z-index:120;display:none}
+.toast.show{display:block}
+.city-ac{position:relative}
+.city-list{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 30px rgba(12,30,60,.14);max-height:230px;overflow:auto;margin-top:4px}
+.city-opt{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #f1f5f9}
+.city-opt:hover{background:var(--blue-soft)}
+.city-opt small{color:var(--dim);font-size:11.5px}
+
+@media(max-width:980px){
+  .grid-main{grid-template-columns:1fr}
+  .sticky{position:static}
+  .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .wrap{padding:0 12px}
+  .hero{padding:18px;border-radius:14px}
+  .hero h1{font-size:21px}
+  .avatar.xl{width:68px;height:68px;font-size:23px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="protobar">
+  <div class="wrap row">
+    <div class="brand">РСО · Прототип человека <span>v01 · 24.12.2026</span></div>
+    <div class="flex">
+      <div class="seg" id="screen-seg">
+        <button data-sc="public" onclick="setScreen('public')">Платформа · /people/:handle</button>
+        <button data-sc="admin" onclick="setScreen('admin')">Админка · /admin/users/:id</button>
+      </div>
+      <div class="seg" id="mode-seg" title="Переключатель демо-наполнения">
+        <button data-md="full" onclick="setMode('full')">Полный профиль</button>
+        <button data-md="minimal" onclick="setMode('minimal')">Минимальный</button>
+      </div>
+    </div>
+  </div>
+</div>
+<main class="main"><div class="wrap" id="app"></div></main>
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeM()"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+/* ===== СПРАВОЧНИКИ (СТРОГО ПО ТЗ 2026-12-24) ===== */
+const DICTS = {
+  categories: [
+    "Строительство и проектирование объектов","Управление объектами","Экипировка и атрибутика",
+    "Инвентарь, оборудование и награды","Спортивные технологии и IT","Маркетинг и спонсорство",
+    "Медиа, контент и трансляции","Мероприятия и соревнования","Логистика и транспорт",
+    "Гостиницы, туризм, сборы и кейтеринг","Медицина, реабилитация и спортивное питание",
+    "Спортивная психология","Инвестиции, финансы и страхование","Букмекерство и беттинг",
+    "Образование и обучение","Консалтинг, право, HR и безопасность","Корпоративный спорт","Другое"
+  ],
+  specs: [
+    "Руководитель / директор / владелец","Спортивный директор / функционер","Управление проектами (PM)",
+    "Управляющий объектом / фитнес-клубом","Продажи и работа с партнёрами","Спонсорство и фандрайзинг",
+    "Закупки и тендеры","Маркетинг, PR и SMM","Медиа, контент и журналистика","Организация мероприятий (Event)",
+    "Тренер / методист / преподаватель","Судейство и проведение соревнований","Агент и скаутинг",
+    "Спортивная аналитика","Медицина, реабилитация и питание","Спортивная психология",
+    "Строительство, инженерия и эксплуатация","IT, продукт и данные","Юриспруденция, финансы и HR"
+  ],
+  sports: [
+    {g:"Спец-опция", items:["Все виды спорта"]},
+    {g:"Летние олимпийские", items:["Футбол","Баскетбол","Волейбол","Гандбол","Теннис","Настольный теннис","Бадминтон","Бокс","Борьба","Дзюдо","Карате","Лёгкая атлетика","Плавание","Регби","Триатлон","Спортивная гимнастика","Художественная гимнастика","Велосипедный спорт","Гольф","Фехтование","Парусный спорт","Тхэквондо"]},
+    {g:"Зимние олимпийские", items:["Хоккей","Фигурное катание","Биатлон","Лыжные гонки","Горнолыжный спорт","Сноуборд","Кёрлинг"]},
+    {g:"Неолимпийские", items:["Падел","Футзал (мини-футбол)","Самбо","Единоборства (MMA / рукопашный бой)","Фитнес","Автоспорт","Шахматы"]},
+    {g:"Киберспорт", items:["Киберспорт (общее)","CS2 / шутеры","Dota 2 / MOBA и FC"]},
+    {g:"Адаптивный спорт", items:["Паралимпийские дисциплины","Сурдлимпийские дисциплины"]}
+  ],
+  countries: ["Россия","Беларусь","Казахстан","Армения","Азербайджан","Грузия","Китай","Кыргызстан","ОАЭ","Сербия","Турция","Узбекистан","Другая страна"],
+  cities: [
+    {city:"Москва",region:"г. Москва",c:"Россия"},{city:"Санкт-Петербург",region:"г. Санкт-Петербург",c:"Россия"},
+    {city:"Севастополь",region:"г. Севастополь",c:"Россия"},{city:"Сочи",region:"Краснодарский край",c:"Россия"},
+    {city:"Краснодар",region:"Краснодарский край",c:"Россия"},{city:"Анапа",region:"Краснодарский край",c:"Россия"},
+    {city:"Казань",region:"Республика Татарстан",c:"Россия"},{city:"Набережные Челны",region:"Республика Татарстан",c:"Россия"},
+    {city:"Екатеринбург",region:"Свердловская область",c:"Россия"},{city:"Новосибирск",region:"Новосибирская область",c:"Россия"},
+    {city:"Химки",region:"Московская область",c:"Россия"},{city:"Одинцово",region:"Московская область",c:"Россия"},
+    {city:"Подольск",region:"Московская область",c:"Россия"},{city:"Мытищи",region:"Московская область",c:"Россия"},
+    {city:"Тольятти",region:"Самарская область",c:"Россия"},{city:"Самара",region:"Самарская область",c:"Россия"},
+    {city:"Нижний Новгород",region:"Нижегородская область",c:"Россия"},{city:"Ростов-на-Дону",region:"Ростовская область",c:"Россия"},
+    {city:"Уфа",region:"Республика Башкортостан",c:"Россия"},{city:"Красноярск",region:"Красноярский край",c:"Россия"},
+    {city:"Челябинск",region:"Челябинская область",c:"Россия"},{city:"Пермь",region:"Пермский край",c:"Россия"},
+    {city:"Воронеж",region:"Воронежская область",c:"Россия"},{city:"Волгоград",region:"Волгоградская область",c:"Россия"},
+    {city:"Тюмень",region:"Тюменская область",c:"Россия"},{city:"Ярославль",region:"Ярославская область",c:"Россия"},
+    {city:"Магнитогорск",region:"Челябинская область",c:"Россия"},{city:"Новокузнецк",region:"Кемеровская область",c:"Россия"},
+    {city:"Владивосток",region:"Приморский край",c:"Россия"},{city:"Минск",region:"Минск",c:"Беларусь"},
+    {city:"Астана",region:"Астана",c:"Казахстан"},{city:"Анкара",region:"Анкара",c:"Турция"}
+  ],
+  userTags: ["VIP","Спикер","Эксперт / ментор","Инвестор / ЛПР","Лидер региона","Ждём оплату РСО","СМИ / блогер","Участник форума","Требуется связь"],
+  offerFormats: {
+    expert_offer:["Выступление / спикер","Консалтинг / аудит","Мастер-класс / тренинг","Менторство / наставничество","Комментарий для СМИ","Проектная работа"],
+    sponsor_inventory:["Амбассадор / участие звезды","Цифровой / соцсети / медиа","Спецпроект / активация","Интеграция на мероприятии"],
+    project_initiative:["Грант / финансирование","КСО / спонсорство","Товарная / бартерная помощь","Инфоподдержка","Волонтёрство / участие людей"]
+  },
+  offerKindMeta: {
+    expert_offer:{lbl:"Экспертиза и услуги", cls:"kind-expert", badge:"b-info", cta:"Запросить"},
+    sponsor_inventory:{lbl:"Рекламный инвентарь", cls:"kind-sponsor", badge:"b-err", cta:"Обсудить интеграцию"},
+    project_initiative:{lbl:"Проект / инициатива", cls:"kind-project", badge:"b-ok", cta:"Поддержать проект"}
+  },
+  targetAudiences:["Клубы и лиги","Федерации и ассоциации","Госорганы и учреждения","Объекты и фитнес","Бизнес / бренды / спонсоры","Детско-юношеский спорт и школы","Частные лица / болельщики (B2C)"],
+  brandRestrictions:["Без ограничений","Алкоголь","Табак / вейпы","Беттинг / букмекеры","Крипта / 18+"],
+  visContact:{NONE:"Никому", PUBLIC:"Всем"},
+  visComm:{AUTH:"После входа", RSO:"Только членам РСО", NONE:"Никому"}
+};
+
+/* ===== ДЕМО-СОСТОЯНИЕ (0 ПДн — 100% вымышленный профиль) ===== */
+const S = {
+  screen: "public",
+  mode: "full",
+  adminTab: "profile",
+  pvRole: "GUEST", // GUEST | AUTH | RSO | OWNER
+  previewRole: "SUPERADMIN", // SUPERADMIN | ADMIN
+  cityQ: "",
+  dirty: false,
+  audit: [
+    {at:"24.12.2026 12:15", actor:"Кирилл М. (SUPERADMIN)", action:"UPDATE_OFFER", detail:"Опубликовано предложение «Аудит коммерциализации арены»", ip:"185.x.x.12"},
+    {at:"23.12.2026 19:40", actor:"Алексей Соколов (USER)", action:"UPDATE_PROFILE", detail:"Обновлены специализации и город (Сочи → Краснодарский край)", ip:"91.x.x.44"},
+    {at:"20.12.2026 11:08", actor:"Модератор (ADMIN)", action:"VERIFY_CATALOG", detail:"Одобрен в каталоге /people", ip:"185.x.x.12"}
+  ],
+  userFull: {
+    id: 4082, firstName:"Алексей", lastName:"Соколов", handle:"a_sokolov",
+    occupation:"Директор по развитию и спонсорству · Эксперт по коммерциализации арен и спортивных событий",
+    about:"12 лет вывожу спортивные объекты, лиги и федерации на самоокупаемость: упаковка спонсорских пакетов, билетные программы, партнёрства с брендами и запуск крупных форумов.",
+    country:"Россия", city:"Сочи", region:"Краснодарский край", birthDate:"1987-04-19",
+    loginEmail:"alexey.login@example.ru", regPhone:"+79990001122",
+    emailVerified:true, inCatalog:true, blocked:false, platformRole:"Участник", twoFA:true,
+    categories:["Управление объектами","Маркетинг и спонсорство","Мероприятия и соревнования"],
+    specs:["Руководитель / директор / владелец","Спонсорство и фандрайзинг","Продажи и работа с партнёрами","Организация мероприятий (Event)"],
+    sports:["Футбол","Хоккей","Падел"],
+    intTags:["VIP","Спикер","Эксперт / ментор"],
+    achievements:[
+      {num:"420 млн ₽", text:"Привлёк спонсорских контрактов для 3 спортивных арен и 2 федеральных лиг за 2023–2026 гг."},
+      {num:"18+", text:"Выступлений в роли спикера и модератора (SportB2B, СБК, Российский спортивный форум)."},
+      {num:"82%", text:"Довёл загрузку многофункциональной арены в межсезонье с 49% до 82% за 9 месяцев."}
+    ],
+    companies:[
+      {id:101, name:"Арена Про", short:"АП", orgType:"Стадион / арена / объект", city:"Сочи", jobTitle:"Директор по развитию", orgRole:"OWNER", isPrimary:true, showPublicly:true},
+      {id:102, name:"Лига Юг", short:"ЛЮ", orgType:"Лига", city:"Краснодар", jobTitle:"Советник по спонсорству", orgRole:"MANAGER", isPrimary:false, showPublicly:true},
+      {id:103, name:"Фонд Детского Спорта", short:"ФД", orgType:"Фонд", city:"Москва", jobTitle:"Попечитель", orgRole:"ADMIN", isPrimary:false, showPublicly:false}
+    ],
+    offers:[
+      {id:"o1", kind:"expert_offer", format:"Консалтинг / аудит", title:"Аудит коммерциализации спортивного объекта или лиги", desc:"Разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев.", price:"от 150 000 ₽", mode:"Офлайн / онлайн · РФ и СНГ", audience:["Клубы и лиги","Объекты и фитнес","Федерации и ассоциации"], restrictions:["Без ограничений"], status:"APPROVED"},
+      {id:"o2", kind:"expert_offer", format:"Выступление / спикер", title:"Лекции и модерация форумов по спонсорству и управлению аренами", desc:"Практические кейсы без воды для форумов, корпоративных сессий и бизнес-школ.", price:"по договорённости / бартер", mode:"Выезд по РФ / онлайн", audience:["Бизнес / бренды / спонсоры","Госорганы и учреждения","Федерации и ассоциации"], restrictions:["Без ограничений"], status:"APPROVED"},
+      {id:"o3", kind:"sponsor_inventory", format:"Цифровой / соцсети / медиа", title:"Интеграция в Telegram-канал и экспертные обзоры (аудитория спорт-бизнеса)", desc:"Нативные обзоры решений для директоров клубов, арен и федераций. Без жёсткой рекламы.", price:"от 60 000 ₽", kpis:[["14 500","подписчиков"],["68%","ЛПР и руководители"],["ER 22%","вовлечённость"]], audience:["Бизнес / бренды / спонсоры"], restrictions:["Табак / вейпы","Крипта / 18+"], status:"APPROVED"}
+    ],
+    projects:[
+      {title:"Коммерческая перезагрузка ледовой арены «Юг»", role:"Руководитель проекта", org:"Арена Про", year:"2025", status:"Завершён"},
+      {title:"Спонсорская программа Кубка Чёрного моря", role:"Советник", org:"Лига Юг", year:"2026", status:"В работе"}
+    ],
+    materials:[
+      {title:"Как заполнить арену на 82% в межсезонье", type:"Статья · Автор", date:"18.12.2026"},
+      {title:"Форум спортивных арен 2027 — панельная дискуссия", type:"Спикер · Событие", date:"14.02.2027"}
+    ],
+    reviews:[
+      {author:"Марина Д.", org:"Клуб «Юнион»", rate:5, date:"04.12.2026", text:"За 2 сессии пересобрали наши спонсорские пакеты — закрыли первого генерального партнёра через месяц."},
+      {author:"Сергей К.", org:"Спорткомплекс «Волна»", rate:5, date:"19.11.2026", text:"Чёткий аудит без общих слов. План по аренде залов сразу дал +28% к выручке квартала."}
+    ],
+    pubContacts:{phone:"+7 495 000-22-33", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", vk:"https://vk.com/asokolov", max:"@asokolov", site:"https://sokolov-demo.ru"},
+    privacy:{
+      contacts:{phone:"NONE", email:"PUBLIC", telegram:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC"},
+      messages:"AUTH", invites:"AUTH", reviews:"RSO"
+    },
+    channels:{telegramBot:true, tgName:"@rso_notify_bot", emailFreq:"INSTANT"},
+    sessions:[{dev:"Windows · Chrome",loc:"Сочи",at:"Сейчас",cur:true},{dev:"iPhone · Safari",loc:"Сочи",at:"Вчера, 21:10",cur:false}]
+  },
+  userMin: {
+    id: 5119, firstName:"Дарья", lastName:"Крылова", handle:"d_krylova",
+    occupation:"Менеджер по работе с клиентами",
+    about:"Работаю в продажах спортивной экипировки и клубной атрибутики в Поволжье.",
+    country:"Россия", city:"Тольятти", region:"Самарская область", birthDate:"",
+    loginEmail:"daria.login@example.ru", regPhone:"+79990004455",
+    emailVerified:true, inCatalog:true, blocked:false, platformRole:"Участник", twoFA:true,
+    categories:["Экипировка и атрибутика"],
+    specs:["Продажи и работа с партнёрами"],
+    sports:["Все виды спорта"],
+    intTags:[],
+    achievements:[], companies:[], offers:[], projects:[], materials:[], reviews:[],
+    pubContacts:{phone:"", email:"", telegram:"@d_krylova", vk:"", max:"", site:""},
+    privacy:{
+      contacts:{phone:"NONE", email:"NONE", telegram:"PUBLIC", vk:"NONE", max:"NONE", site:"NONE"},
+      messages:"AUTH", invites:"AUTH", reviews:"AUTH"
+    },
+    channels:{telegramBot:false, tgName:"", emailFreq:"DAILY"},
+    sessions:[{dev:"Android · Chrome",loc:"Тольятти",at:"Сейчас",cur:true}]
+  }
+};
+
+function curU(){ return S.mode === "full" ? S.userFull : S.userMin; }
+function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fullName(u){ return `${u.firstName} ${u.lastName}`.trim(); }
+function initials(u){ return ((u.firstName||"")[0]||"") + ((u.lastName||"")[0]||""); }
+function $(id){ return document.getElementById(id); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("show"),2400); }
+function openM(html){ $("modal").innerHTML=html; $("modal-bg").classList.add("open"); }
+function closeM(){ $("modal-bg").classList.remove("open"); }
+function setScreen(sc){ S.screen=sc; render(); window.scrollTo({top:0}); }
+function setMode(md){ S.mode=md; render(); }
+function logAudit(action, detail){
+  const now=new Date(), dd=String(now.getDate()).padStart(2,"0"), mm=String(now.getMonth()+1).padStart(2,"0");
+  const hh=String(now.getHours()).padStart(2,"0"), mi=String(now.getMinutes()).padStart(2,"0");
+  S.audit.unshift({at:`${dd}.${mm}.${now.getFullYear()} ${hh}:${mi}`, actor:`Кирилл М. (${S.previewRole})`, action, detail, ip:"185.x.x.12"});
+}
+function allowComm(rule, role){
+  if(role==="OWNER") return true;
+  if(rule==="NONE") return false;
+  if(rule==="RSO") return role==="RSO";
+  return role==="AUTH" || role==="RSO";
+}
+function calcPct(u){
+  let p=0;
+  if(u.firstName && u.lastName) p+=10;
+  if(u.occupation && u.about.length>=20) p+=10;
+  if(u.city) p+=10;
+  if(u.country) p+=5;
+  if(u.birthDate) p+=5;
+  if(u.categories.length) p+=15;
+  if(u.specs.length) p+=15;
+  if(u.sports.length) p+=10;
+  if(Object.values(u.pubContacts).some(Boolean)) p+=5;
+  if(u.offers.length) p+=10;
+  if(u.achievements.length) p+=5;
+  return Math.min(100,p);
+}
+function chBadge(k){
+  const m={phone:["Т","background:#0f766e"],email:["@","background:#334155"],telegram:["TG","background:#0ea5e9"],vk:["VK","background:#2563eb"],max:["M","background:#6d28d9"],site:["↗","background:#475569"]}[k]||["•","background:#64748b"];
+  return `<span class="ch-ico" style="${m[1]}">${m[0]}</span>`;
+}
+function formatOfferPrice(p){ return String(p||"по договорённости"); }
+
+/* ===== ЭКРАН 1: ПУБЛИЧНАЯ СТРАНИЦА ЧЕЛОВЕКА (/people/:handle) ===== */
+function renderPublicPerson(u, role, embedded=false){
+  const url = `rusport.org/people/${u.handle}`;
+  const pubComps = u.companies.filter(c => role==="OWNER" || c.showPublicly);
+  const prim = pubComps.find(c => c.isPrimary);
+  const liveOffers = u.offers.filter(o => o.status==="APPROVED" || role==="OWNER");
+  const msgOk = allowComm(u.privacy.messages, role);
+  const invOk = allowComm(u.privacy.invites, role);
+  const revOk = allowComm(u.privacy.reviews, role);
+
+  const cMeta = [
+    ["phone","Телефон", v=>`tel:${v}`],
+    ["email","Email", v=>`mailto:${v}`],
+    ["telegram","Telegram", v=>`https://t.me/${v.replace(/^@/,"")}`],
+    ["vk","ВКонтакте", v=>v],
+    ["max","MAX", null],
+    ["site","Сайт / портфолио", v=>v]
+  ];
+  const openContacts = cMeta.filter(([k])=> u.pubContacts[k] && (role==="OWNER" || u.privacy.contacts[k]==="PUBLIC"));
+  const hiddenContacts = role==="OWNER" ? cMeta.filter(([k])=> !u.pubContacts[k] || u.privacy.contacts[k]!=="PUBLIC") : [];
+
+  const avgRate = u.reviews.length ? (u.reviews.reduce((a,b)=>a+b.rate,0)/u.reviews.length).toFixed(1) : "—";
+  const anchors = [
+    ["#sec-about","О себе"],
+    liveOffers.length ? ["#sec-offers",`Предложения (${liveOffers.length})`] : null,
+    u.achievements.length ? ["#sec-ach",`Достижения (${u.achievements.length})`] : null,
+    pubComps.length ? ["#sec-comps",`Компании (${pubComps.length})`] : null,
+    (u.projects.length || u.materials.length) ? ["#sec-work","Проекты и материалы"] : null,
+    u.reviews.length ? ["#sec-reviews",`Отзывы (${u.reviews.length})`] : null
+  ].filter(Boolean);
+
+  return `
+  <div class="stack">
+    ${embedded ? "" : `
+    <div class="row">
+      <div class="small"><code>${esc(url)}</code> · публичная страница человека на платформе РСО</div>
+      <div class="flex">
+        <span class="small">Смотрю как:</span>
+        <div class="seg seg-light">
+          ${[["GUEST","Гость"],["AUTH","Участник"],["RSO","Член РСО"],["OWNER","Владелец"]].map(([k,l])=>`<button class="${role===k?"active":""}" onclick="S.pvRole='${k}';render()">${l}</button>`).join("")}
+        </div>
+        <button class="btn btn-sm" onclick="setScreen('admin')">Открыть в админке →</button>
+      </div>
+    </div>`}
+
+    <section class="hero">
+      <div class="hero-top">
+        <div class="flex" style="gap:18px;align-items:flex-start;flex:1;min-width:260px">
+          <div class="avatar xl">${esc(initials(u))}</div>
+          <div class="stack-sm" style="gap:7px">
+            <div class="flex" style="gap:7px">
+              <h1>${esc(fullName(u))}</h1>
+              ${u.inCatalog?`<span class="badge b-hero">✓ В каталоге</span>`:""}
+              ${liveOffers.length?`<span class="badge b-hero" style="background:rgba(16,185,129,.22);border-color:rgba(167,243,208,.45)">Открыт к предложениям</span>`:""}
+            </div>
+            <div class="tagline">${esc(u.occupation || "Специалист спортивной индустрии")}</div>
+            <div class="meta">
+              <span>${u.country!=="Россия"?`${esc(u.country)} · `:""}<b>${esc(u.city || "Город не указан")}</b>${u.region && u.region!==u.city?` · ${esc(u.region)}`:""}</span>
+              ${prim?`<span>· ${esc(prim.jobTitle)}, <a style="color:#bfdbfe;font-weight:700" onclick="toast('Переход в карточку компании: ${esc(prim.name)}')">${esc(prim.name)} ↗</a></span>`:""}
+            </div>
+          </div>
+        </div>
+        <div class="flex" style="gap:8px">
+          <button class="btn btn-red" ${!msgOk?"disabled":""} onclick="openContactModal()">
+            ${msgOk?"Написать":`Закрыто (${esc(DICTS.visComm[u.privacy.messages])})`}
+          </button>
+          ${invOk?`<button class="btn btn-ghost-light" onclick="toast('Отправлено приглашение в проект / команду')">Пригласить</button>`:""}
+          <button class="btn btn-ghost-light" onclick="toast('Добавлено в избранное')">В избранное</button>
+          <button class="btn btn-ghost-light" onclick="toast('Ссылка скопирована: ${esc(url)}')">↗</button>
+        </div>
+      </div>
+
+      ${(pubComps.length || liveOffers.length || u.projects.length || u.materials.length || u.reviews.length) ? `
+      <div class="hero-stats">
+        <div class="hstat"><b class="num">${liveOffers.length}</b><span>Предложений (Offer)</span></div>
+        <div class="hstat"><b class="num">${pubComps.length}</b><span>Компаний</span></div>
+        <div class="hstat"><b class="num">${u.projects.length}</b><span>Проектов</span></div>
+        <div class="hstat"><b class="num">${u.materials.length}</b><span>Материалов / событий</span></div>
+        <div class="hstat"><b class="num">${u.reviews.length?`★ ${avgRate}`:"—"}</b><span>Отзывов: ${u.reviews.length}</span></div>
+      </div>`:""}
+    </section>
+
+    <nav class="anchors">
+      ${anchors.map(([h,l])=>`<a href="${h}">${l}</a>`).join("")}
+    </nav>
+
+    <div class="grid-main">
+      <div class="stack">
+        ${liveOffers.length ? `
+        <section class="card stack" id="sec-offers">
+          <div class="row">
+            <div>
+              <h2>Что предлагаю / Чем могу помочь</h2>
+              <div class="small">Единая витрина предложений <code>Offer</code> — вместо разрозненного блока «Талант»</div>
+            </div>
+            ${role==="OWNER"?`<button class="btn btn-sm btn-primary" onclick="setScreen('admin');S.adminTab='offers';render()">+ Добавить / править</button>`:""}
+          </div>
+          <div class="stack-sm" style="gap:12px">
+            ${liveOffers.map(o=>{
+              const km = DICTS.offerKindMeta[o.kind];
+              return `<article class="offer-card ${km.cls}">
+                <div class="row" style="align-items:flex-start">
+                  <div class="flex" style="gap:6px">
+                    <span class="badge ${km.badge}">${esc(km.lbl)}</span>
+                    <span class="badge">${esc(o.format)}</span>
+                    ${o.status!=="APPROVED"?`<span class="badge b-warn">На модерации</span>`:""}
+                  </div>
+                  <div class="offer-price num">${esc(formatOfferPrice(o.price))}</div>
+                </div>
+                <div>
+                  <h3 style="font-size:15.5px;margin-bottom:4px">${esc(o.title)}</h3>
+                  <div class="muted" style="font-size:13.5px">${esc(o.desc)}</div>
+                </div>
+                ${o.kpis?`<div class="offer-kpis">${o.kpis.map(([v,l])=>`<div class="offer-kpi"><b class="num">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`:""}
+                <div class="row" style="padding-top:4px">
+                  <div class="chips">
+                    ${o.mode?`<span class="badge">📍 ${esc(o.mode)}</span>`:""}
+                    ${(o.audience||[]).slice(0,2).map(a=>`<span class="badge">Для: ${esc(a)}</span>`).join("")}
+                    ${o.restrictions && !o.restrictions.includes("Без ограничений")?`<span class="badge b-warn">Не беру: ${esc(o.restrictions.join(", "))}</span>`:""}
+                  </div>
+                  <button class="btn btn-sm btn-primary" onclick="openOfferRequestModal('${o.id}')">${esc(km.cta)}</button>
+                </div>
+              </article>`;
+            }).join("")}
+          </div>
+        </section>`:""}
+
+        <section class="card stack-sm" id="sec-about">
+          <div class="row"><h2>О себе и компетенции</h2>${role==="OWNER"?`<button class="btn btn-sm" onclick="setScreen('admin');S.adminTab='profile';render()">Редактировать</button>`:""}</div>
+          <p style="font-size:14.2px;color:#1e293b">${esc(u.about || "Описание пока не добавлено.")}</p>
+
+          <div class="sub-sec">
+            <div class="sub-title">Специализации <span class="dim" style="font-weight:500;text-transform:none">(клик → фильтр /people)</span></div>
+            <div class="chips">${u.specs.length?u.specs.map(s=>`<span class="chip spec" onclick="toast('Фильтр /people?spec=${esc(s)}')">${esc(s)}</span>`).join(""):`<span class="small">Не указаны</span>`}</div>
+          </div>
+          <div class="sub-sec">
+            <div class="sub-title">Отрасли <span class="dim" style="font-weight:500;text-transform:none">(плоский 1-й уровень)</span></div>
+            <div class="chips">${u.categories.length?u.categories.map(c=>`<span class="chip cat" onclick="toast('Фильтр /people?category=${esc(c)}')">${esc(c)}</span>`).join(""):`<span class="small">Не указаны</span>`}</div>
+          </div>
+          <div class="sub-sec">
+            <div class="sub-title">Виды спорта</div>
+            <div class="chips">${u.sports.length?u.sports.map(sp=>`<span class="chip sport" onclick="toast('Фильтр /people?sport=${esc(sp)}')">${esc(sp)}</span>`).join(""):`<span class="small">Не указаны</span>`}</div>
+          </div>
+        </section>
+
+        ${u.achievements.length ? `
+        <section class="card stack-sm" id="sec-ach">
+          <h2>Ключевые достижения и опыт</h2>
+          <div class="grid-3">
+            ${u.achievements.map(a=>`<div class="card-soft stack-sm" style="gap:4px">
+              <div style="font-size:21px;font-weight:800;color:var(--navy);line-height:1.1" class="num">${esc(a.num)}</div>
+              <div class="small" style="color:#334155">${esc(a.text)}</div>
+            </div>`).join("")}
+          </div>
+        </section>`:""}
+
+        ${pubComps.length ? `
+        <section class="card stack-sm" id="sec-comps">
+          <h2>Связанные компании (${pubComps.length})</h2>
+          <div class="small">Админские роли (<code>OWNER / ADMIN / MANAGER</code>) на публичной странице не показываются — только должность.</div>
+          ${pubComps.map(c=>`<div class="card-soft row">
+            <div class="flex" style="gap:11px">
+              <div class="logo-sq">${esc(c.short)}</div>
+              <div>
+                <div class="flex" style="gap:6px"><b>${esc(c.name)}</b>${c.isPrimary?`<span class="badge b-info">Основная</span>`:""}${!c.showPublicly?`<span class="badge b-warn">Скрыта (видите только вы)</span>`:""}</div>
+                <div class="small">${esc(c.jobTitle)} · ${esc(c.orgType)} · ${esc(c.city)}</div>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="toast('Открытие карточки компании: ${esc(c.name)}')">Открыть</button>
+          </div>`).join("")}
+        </section>`:""}
+
+        ${(u.projects.length || u.materials.length) ? `
+        <section class="card stack-sm" id="sec-work">
+          <h2>Проекты, материалы и выступления</h2>
+          ${u.projects.map(p=>`<div class="card-soft row">
+            <div><b>${esc(p.title)}</b><div class="small">Роль: ${esc(p.role)} · ${esc(p.org)} · ${esc(p.year)}</div></div>
+            <span class="badge ${p.status==="Завершён"?"b-ok":"b-info"}">${esc(p.status)}</span>
+          </div>`).join("")}
+          ${u.materials.map(m=>`<div class="card-soft row">
+            <div><b>${esc(m.title)}</b><div class="small">${esc(m.type)}</div></div>
+            <span class="small num">${esc(m.date)}</span>
+          </div>`).join("")}
+        </section>`:""}
+
+        ${u.reviews.length ? `
+        <section class="card stack-sm" id="sec-reviews">
+          <div class="row"><h2>Отзывы (${u.reviews.length})</h2><div class="flex"><span class="badge b-ok num">★ ${avgRate} / 5</span>${revOk?`<button class="btn btn-sm" onclick="toast('Открыта форма отзыва')">Оставить отзыв</button>`:""}</div></div>
+          ${u.reviews.map(r=>`<div class="card-soft stack-sm" style="gap:4px">
+            <div class="row"><span class="small"><b>${esc(r.author)}</b> · ${esc(r.org)}</span><span class="small num">★ ${r.rate} · ${esc(r.date)}</span></div>
+            <div style="font-size:13.5px;color:#1e293b">${esc(r.text)}</div>
+          </div>`).join("")}
+        </section>`:""}
+
+        ${(!liveOffers.length && !u.achievements.length && !pubComps.length && !u.projects.length && !u.reviews.length) ? `
+        <div class="notice"><b>Режим минимального профиля:</b> пустые блоки («Предложения», «Достижения», «Компании», «Проекты», «Отзывы») автоматически скрыты — страница остаётся чистой и аккуратной.</div>`:""}
+      </div>
+
+      <aside class="stack sticky">
+        <div class="card stack-sm">
+          <div class="row"><h3>Контакты и соцсети</h3>${role==="OWNER"?`<a class="small" onclick="setScreen('admin');S.adminTab='privacy';render()">Настроить</a>`:""}</div>
+          ${openContacts.length ? openContacts.map(([k,lbl,hf])=>`<div class="switch-row">
+            <div class="flex" style="gap:8px;min-width:0">${chBadge(k)}<div style="min-width:0"><div class="dim" style="font-size:11px">${lbl}</div><b style="font-size:13px;word-break:break-all">${esc(u.pubContacts[k])}</b></div></div>
+            ${hf?`<a class="btn btn-sm" href="${esc(hf(u.pubContacts[k]))}" target="_blank" rel="noopener">↗</a>`:`<button class="btn btn-sm" onclick="toast('Скопировано: ${esc(u.pubContacts[k])}')">Коп.</button>`}
+          </div>`).join("") : `<div class="small">Открытых контактов нет${role==="GUEST"?" — войдите, чтобы написать в чат":""}.</div>`}
+
+          ${hiddenContacts.length?`<div class="sub-sec">
+            <div class="sub-title">Скрыты или пусты (видит только владелец)</div>
+            ${hiddenContacts.map(([k,lbl])=>`<div class="row" style="opacity:.7">
+              <div class="flex" style="gap:7px">${chBadge(k)}<span class="small"><b>${lbl}</b></span></div>
+              <span class="badge">${u.pubContacts[k]?"Никому":"Не указан"}</span>
+            </div>`).join("")}
+          </div>`:""}
+
+          <div class="small" style="padding-top:6px;border-top:1px solid #f1f5f9">
+            Email логина, телефон регистрации и дата рождения <b>никогда не публикуются</b>.
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3>Специалисты по теме</h3>
+          <div class="card-soft small" style="cursor:pointer" onclick="toast('Переход к профилю')"><b>Ирина К.</b> · Управляющий ареной · Москва<br><span class="dim">Управление объектами · Футбол</span></div>
+          <div class="card-soft small" style="cursor:pointer" onclick="toast('Переход к профилю')"><b>Олег П.</b> · Спонсорство лиги · Казань<br><span class="dim">Спонсорство и фандрайзинг · Хоккей</span></div>
+          <div class="card-soft small" style="cursor:pointer" onclick="toast('Переход к профилю')"><b>Анна Л.</b> · Маркетолог · Санкт-Петербург<br><span class="dim">Маркетинг, PR и SMM</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>`;
+}
+
+/* ===== ЭКРАН 2: АДМИНКА — КАРТОЧКА ЧЕЛОВЕКА (/admin/users/:id) ===== */
+function renderAdminUser(u){
+  const pct = calcPct(u);
+  const pubComps = u.companies.filter(c=>c.showPublicly).length;
+  const tabs = [
+    ["profile","Основное и справочники"],
+    ["offers",`Предложения Offer (${u.offers.length})`],
+    ["privacy","Контакты и видимость"],
+    ["companies",`Компании и связи (${u.companies.length})`],
+    ["preview","Предпросмотр (4 роли)"],
+    ["security","История и безопасность"]
+  ];
+  let body = "";
+  if(S.adminTab==="profile") body = adminTabProfile(u);
+  else if(S.adminTab==="offers") body = adminTabOffers(u);
+  else if(S.adminTab==="privacy") body = adminTabPrivacy(u);
+  else if(S.adminTab==="companies") body = adminTabCompanies(u);
+  else if(S.adminTab==="preview") body = `
+    <div class="card stack-sm">
+      <div class="row">
+        <div><h3>Предпросмотр публичной страницы</h3><div class="small">Точная копия <code>rusport.org/people/${esc(u.handle)}</code> глазами выбранной роли</div></div>
+        <div class="seg seg-light">
+          ${[["GUEST","Гость"],["AUTH","Участник"],["RSO","Член РСО"],["OWNER","Владелец"]].map(([k,l])=>`<button class="${S.pvRole===k?"active":""}" onclick="S.pvRole='${k}';render()">${l}</button>`).join("")}
+        </div>
+      </div>
+      ${renderPublicPerson(u, S.pvRole, true)}
+    </div>`;
+  else body = adminTabSecurity(u);
+
+  return `
+  <div class="stack">
+    <div class="row">
+      <div class="flex">
+        <button class="btn btn-sm" onclick="toast('Возврат к списку пользователей')">← К списку</button>
+        <code>b2b.rusport.org/admin/users/${u.id}</code>
+        <span class="small">Роль админа:</span>
+        <div class="seg seg-light">
+          <button class="${S.previewRole==="SUPERADMIN"?"active":""}" onclick="S.previewRole='SUPERADMIN';render()">SUPERADMIN</button>
+          <button class="${S.previewRole==="ADMIN"?"active":""}" onclick="S.previewRole='ADMIN';render()">ADMIN</button>
+        </div>
+      </div>
+      <div class="flex">
+        <button class="btn btn-sm" onclick="setScreen('public')">Смотреть на платформе ↗</button>
+        <button class="btn btn-sm" onclick="openContactModal()">Написать (3 канала)</button>
+        ${S.previewRole==="SUPERADMIN"?`<button class="btn btn-sm btn-red" onclick="toast('SupportSession: создан журнал входа (только SUPERADMIN)')">Войти как… (Support)</button>`:""}
+      </div>
+    </div>
+
+    <div class="card row">
+      <div class="flex" style="gap:14px">
+        <div class="avatar lg">${esc(initials(u))}</div>
+        <div class="stack-sm" style="gap:4px">
+          <div class="flex">
+            <h1 style="font-size:21px">${esc(fullName(u))}</h1>
+            <span class="badge b-info">${esc(u.platformRole)}</span>
+            <span class="badge">ID #${u.id}</span>
+            ${u.blocked?`<span class="badge b-err">Заблокирован</span>`:""}
+          </div>
+          <div class="small">${esc(u.occupation||"—")} · ${esc(u.city||"—")}${u.region&&u.region!==u.city?` (${esc(u.region)})`:""} · Заполнение: <b>${pct}%</b></div>
+          <div class="chips" style="margin-top:2px">
+            <span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"Email подтв. ✓":"Email не подтв."}</span>
+            <span class="badge">Телефон: заполнен (без OTP)</span>
+            ${u.channels.telegramBot?`<span class="badge b-info">TG-бот</span>`:`<span class="badge">Без TG-бота</span>`}
+            <span class="badge b-ok">Публ. компаний: ${pubComps}</span>
+            <span class="badge">Offer: ${u.offers.length}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex">
+        <button class="btn btn-sm ${u.inCatalog?"btn-ok":""}" onclick="uToggle('inCatalog')">${u.inCatalog?"В каталоге ✓":"Скрыт из каталога"}</button>
+        <button class="btn btn-sm ${u.blocked?"btn-red":"btn-outline-danger"}" onclick="uToggle('blocked')">${u.blocked?"Разблокировать":"Заблокировать"}</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${tabs.map(([k,l])=>`<button class="tab ${S.adminTab===k?"active":""}" onclick="S.adminTab='${k}';render()">${l}</button>`).join("")}
+    </div>
+    ${body}
+  </div>`;
+}
+
+function adminTabProfile(u){
+  const q = (S.cityQ||"").trim().toLowerCase();
+  const cityMatches = q ? DICTS.cities.filter(c=>c.c===u.country && (`${c.city} ${c.region}`).toLowerCase().includes(q)).slice(0,10) : [];
+  return `
+  <div class="grid-main">
+    <div class="card stack">
+      <div class="row"><h2>Основные данные и справочники ТЗ v01</h2><span class="badge b-ok">Полное CRUD-соответствие БД</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Имя (1–40)*</label><input id="af-fn" value="${esc(u.firstName)}"></div>
+        <div class="field"><label>Фамилия (1–40)*</label><input id="af-ln" value="${esc(u.lastName)}"></div>
+        <div class="field"><label>Handle (публичный URL)</label><input id="af-handle" value="${esc(u.handle)}"><span class="small">Смена 1 раз в 3 дня · <code>/people/${esc(u.handle)}</code></span></div>
+        <div class="field"><label>Дата рождения <span class="badge">приватное</span></label><input id="af-bd" type="date" value="${esc(u.birthDate)}"><span class="small">Не публикуется никогда (только ЛК / аналитика)</span></div>
+      </div>
+      <div class="field"><label>Чем занимаетесь (до 120 зн.)</label><input id="af-occ" value="${esc(u.occupation)}"></div>
+      <div class="grid-3">
+        <div class="field"><label>Страна (Country, 16)</label><select onchange="curU().country=this.value;if(this.value!=='Россия'){curU().region='';}render()">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field city-ac">
+          <label>Город (City · все ~1 126 городов РФ)</label>
+          <input id="af-city" value="${esc(S.cityQ || u.city)}" placeholder="Начните вводить город…" oninput="S.cityQ=this.value;renderCityAC()" onblur="setTimeout(()=>{const el=$('city-dd');if(el)el.style.display='none';},180)">
+          <div class="city-list" id="city-dd" style="display:${cityMatches.length?"block":"none"}">
+            ${cityMatches.map(c=>`<div class="city-opt" onmousedown="pickCity('${esc(c.city)}','${esc(c.region)}')"><span><b>${esc(c.city)}</b></span><small>${esc(c.region)}</small></div>`).join("")}
+          </div>
+        </div>
+        <div class="field"><label>Регион (подставляется авто из города)</label><input value="${esc(u.region || "—")}" disabled></div>
+      </div>
+      <div class="field"><label>О себе (20–500 зн.)</label><textarea id="af-about">${esc(u.about)}</textarea><span class="small num">${u.about.length} / 500</span></div>
+
+      <div class="sub-sec">
+        <div class="sub-title">Специализации (Specialization · 19 ролей · до 5)</div>
+        <div class="chips">${DICTS.specs.map(s=>`<button type="button" class="chip ${u.specs.includes(s)?"sel":""}" onclick="toggleArr('specs','${esc(s)}',5)">${u.specs.includes(s)?"✓ ":""}${esc(s)}</button>`).join("")}</div>
+      </div>
+      <div class="sub-sec">
+        <div class="sub-title">Отрасли (Category · 18 плоских, без 2-го уровня · до 3)</div>
+        <div class="chips">${DICTS.categories.map(c=>`<button type="button" class="chip ${u.categories.includes(c)?"sel":""}" onclick="toggleArr('categories','${esc(c)}',3)">${u.categories.includes(c)?"✓ ":""}${esc(c)}</button>`).join("")}</div>
+      </div>
+      <div class="sub-sec">
+        <div class="sub-title">Виды спорта (Sport · 72 + Все виды спорта · до 15)</div>
+        ${DICTS.sports.map(g=>`<div class="stack-sm" style="gap:4px"><span class="small"><b>${esc(g.g)}</b></span><div class="chips">${g.items.map(sp=>`<button type="button" class="chip ${u.sports.includes(sp)?"sel":""}" onclick="toggleArr('sports','${esc(sp)}',15)">${u.sports.includes(sp)?"✓ ":""}${esc(sp)}</button>`).join("")}</div></div>`).join("")}
+      </div>
+      <div class="flex"><button class="btn btn-primary" onclick="saveAdminProfile()">Сохранить профиль (AuditLog)</button></div>
+    </div>
+
+    <div class="stack">
+      <div class="card stack-sm">
+        <div class="row"><h3>Внутренние теги <code>USER</code></h3><span class="badge b-warn">Только админ</span></div>
+        <div class="small">Никогда не показываются пользователю и не отдаются публичному API.</div>
+        <div class="chips">${DICTS.userTags.map(t=>`<button type="button" class="chip tag-int ${u.intTags.includes(t)?"sel":""}" onclick="toggleArr('intTags','${esc(t)}',9)">${u.intTags.includes(t)?"✓ ":""}${esc(t)}</button>`).join("")}</div>
+      </div>
+      <div class="card stack-sm">
+        <h3>Заполненность профиля</h3>
+        <div class="row"><b class="num" style="font-size:20px;color:var(--navy)">${calcPct(u)}%</b><span class="small">${calcPct(u)===100?"Полностью заполнен":"Есть пустые поля"}</span></div>
+        <div class="progress"><i style="width:${calcPct(u)}%"></i></div>
+        <div class="small">Вместо устаревшего блока «Талант» справа — полноценная вкладка <b>«Предложения Offer»</b> (экспертиза, спикерство, рекламный инвентарь, проекты).</div>
+      </div>
+      <div class="card stack-sm">
+        <h3>Отложено до задачи по статусам</h3>
+        <div class="notice notice-warn">Признак «Членство в РСО» и уровни (Базовый / Подтверждённый / Эксперт) временно скрыты — см. карточку Notion <code>43f38cf8...</code>.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function adminTabOffers(u){
+  return `
+  <div class="card stack">
+    <div class="row">
+      <div><h2>Предложения человека (<code>Offer</code>)</h2><div class="small">Заменяет старую вкладку «Талант». Один пользователь может иметь сразу несколько типов: <code>expert_offer</code>, <code>sponsor_inventory</code>, <code>project_initiative</code>.</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openAddOfferModal()">+ Добавить предложение</button>
+    </div>
+    ${u.offers.length ? u.offers.map((o,idx)=>{
+      const km = DICTS.offerKindMeta[o.kind];
+      return `<div class="offer-card ${km.cls}">
+        <div class="row">
+          <div class="flex"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="badge">${esc(o.format)}</span><span class="badge ${o.status==="APPROVED"?"b-ok":"b-warn"}">${o.status==="APPROVED"?"Опубликовано":"На модерации"}</span></div>
+          <div class="flex"><b class="num">${esc(formatOfferPrice(o.price))}</b><button class="btn btn-sm" onclick="toggleOfferStatus(${idx})">${o.status==="APPROVED"?"Снять":"Одобрить"}</button><button class="btn btn-sm btn-outline-danger" onclick="delOffer(${idx})">Удалить</button></div>
+        </div>
+        <div><b>${esc(o.title)}</b><div class="small">${esc(o.desc)}</div></div>
+        <div class="chips">${(o.audience||[]).map(a=>`<span class="badge">ЦА: ${esc(a)}</span>`).join("")}${o.restrictions?`<span class="badge b-warn">Ограничения: ${esc(o.restrictions.join(", "))}</span>`:""}</div>
+      </div>`;
+    }).join("") : `<div class="notice">У пользователя пока нет предложений. Нажмите «+ Добавить предложение», чтобы создать <code>expert_offer</code> или <code>sponsor_inventory</code>.</div>`}
+  </div>`;
+}
+
+function adminTabPrivacy(u){
+  const cMeta=[["phone","Публичный телефон"],["email","Публичная почта"],["telegram","Telegram (@...)"],["vk","ВКонтакте"],["max","MAX"],["site","Сайт / портфолио"]];
+  return `
+  <div class="grid-2">
+    <div class="card stack-sm">
+      <h3>Закрытые данные входа (не публикуются никогда)</h3>
+      <div class="field"><label>Email логина (только чтение; смена P1)</label><input value="${esc(u.loginEmail)}" disabled></div>
+      <div class="field"><label>Телефон регистрации (обяз., без SMS OTP)</label><input value="${esc(u.regPhone)}" disabled></div>
+      <div class="notice">Код из почты при входе (2FA) <b>всегда включён</b> без переключателя.</div>
+    </div>
+    <div class="card stack-sm">
+      <h3>Права общения (для других пользователей)</h3>
+      ${[["messages","Личные сообщения"],["invites","Приглашения в команду"],["reviews","Оставлять отзывы"]].map(([k,l])=>`
+        <div class="switch-row"><span>${l}</span><select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px" onchange="curU().privacy.${k}=this.value;logAudit('PRIVACY','${l}: '+this.value);toast('Сохранено')">${Object.entries(DICTS.visComm).map(([vk,vl])=>`<option value="${vk}" ${u.privacy[k]===vk?"selected":""}>${vl}</option>`).join("")}</select></div>`).join("")}
+      <div class="small">Гостям до входа все действия общения недоступны.</div>
+    </div>
+    <div class="card stack-sm" style="grid-column:1/-1">
+      <h3>Публичные контакты и соцсети (видимость: Никому / Всем)</h3>
+      <div class="small">Механика «после обмена визитками» убрана решением 23–24.12.2026.</div>
+      ${cMeta.map(([k,l])=>`<div class="switch-row">
+        <div class="flex" style="gap:9px;flex:1">${chBadge(k)}<span style="min-width:140px"><b>${l}</b></span><input style="flex:1;max-width:340px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px" value="${esc(u.pubContacts[k])}" onchange="curU().pubContacts['${k}']=this.value"></div>
+        <select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px" onchange="curU().privacy.contacts['${k}']=this.value;toast('Видимость обновлена')">${Object.entries(DICTS.visContact).map(([vk,vl])=>`<option value="${vk}" ${u.privacy.contacts[k]===vk?"selected":""}>${vl}</option>`).join("")}</select>
+      </div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function adminTabCompanies(u){
+  return `
+  <div class="card stack-sm">
+    <h2>Связанные компании (${u.companies.length})</h2>
+    <div class="small">На публичной странице выводятся только строки с флагом «Показывать на /people», <b>без</b> админской роли (<code>OWNER/ADMIN/MANAGER</code>).</div>
+    ${u.companies.length?`<div class="tbl-wrap"><table><thead><tr><th>Компания</th><th>Тип (OrgType)</th><th>Должность</th><th>Роль в компании</th><th>Основная</th><th>На /people</th></tr></thead><tbody>
+      ${u.companies.map((c,i)=>`<tr>
+        <td><b>${esc(c.name)}</b><div class="small">${esc(c.city)}</div></td>
+        <td><span class="badge">${esc(c.orgType)}</span></td>
+        <td>${esc(c.jobTitle)}</td>
+        <td><span class="badge b-navy">${esc(c.orgRole)}</span></td>
+        <td><input type="radio" name="prim" ${c.isPrimary?"checked":""} onchange="curU().companies.forEach((x,j)=>x.isPrimary=j===${i});render()"></td>
+        <td><input type="checkbox" ${c.showPublicly?"checked":""} onchange="curU().companies[${i}].showPublicly=this.checked;render()"></td>
+      </tr>`).join("")}
+    </tbody></table></div>`:`<div class="small">У пользователя пока нет привязанных компаний.</div>`}
+  </div>`;
+}
+
+function adminTabSecurity(u){
+  return `
+  <div class="grid-2">
+    <div class="card stack-sm">
+      <h3>Активные сессии и уведомления</h3>
+      ${u.sessions.map(s=>`<div class="switch-row"><span><b>${esc(s.dev)}</b><div class="small">${esc(s.loc)} · ${esc(s.at)}</div></span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button class="btn btn-sm" onclick="toast('Сессия завершена')">Сбросить</button>`}</div>`).join("")}
+      <div class="switch-row"><span>Частота email-уведомлений</span><b>${esc(u.channels.emailFreq)}</b></div>
+      <div class="switch-row"><span>Удаление профиля (152-ФЗ)</span>${u.companies.some(c=>c.orgRole==="OWNER")?`<span class="badge b-warn">Заблокировано (OWNER компании)</span>`:`<button class="btn btn-sm btn-outline-danger" onclick="toast('Запрошено обезличивание 152-ФЗ')">Обезличить</button>`}</div>
+    </div>
+    <div class="card stack-sm">
+      <h3>История изменений (AuditLog)</h3>
+      <div class="tbl-wrap"><table><thead><tr><th>Время МСК</th><th>Актор</th><th>Действие</th></tr></thead><tbody>
+        ${S.audit.map(a=>`<tr><td class="num small">${esc(a.at)}</td><td class="small">${esc(a.actor)}<div class="dim">${esc(a.ip)}</div></td><td class="small"><b>${esc(a.action)}</b><div>${esc(a.detail)}</div></td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+  </div>`;
+}
+
+/* ===== ДЕЙСТВИЯ И МОДАЛКИ ===== */
+function renderCityAC(){
+  const u=curU(), q=(S.cityQ||"").trim().toLowerCase(), dd=$("city-dd");
+  if(!dd) return;
+  const ms = q ? DICTS.cities.filter(c=>c.c===u.country && (`${c.city} ${c.region}`).toLowerCase().includes(q)).slice(0,10) : [];
+  dd.innerHTML = ms.map(c=>`<div class="city-opt" onmousedown="pickCity('${esc(c.city)}','${esc(c.region)}')"><span><b>${esc(c.city)}</b></span><small>${esc(c.region)}</small></div>`).join("");
+  dd.style.display = ms.length ? "block" : "none";
+}
+function pickCity(city, region){ const u=curU(); u.city=city; u.region=region; S.cityQ=""; render(); toast(`Выбран город: ${city} (${region})`); }
+function toggleArr(field, val, max){
+  const a = curU()[field], i = a.indexOf(val);
+  if(i>=0) a.splice(i,1);
+  else if(a.length<max) a.push(val);
+  else return toast(`Максимум ${max}`);
+  render();
+}
+function uToggle(k){ const u=curU(); u[k]=!u[k]; logAudit("FLAG_"+k.toUpperCase(), `${fullName(u)} → ${u[k]}`); render(); toast("Сохранено в AuditLog"); }
+function saveAdminProfile(){
+  const u=curU(); u.firstName=$("af-fn").value.trim()||u.firstName; u.lastName=$("af-ln").value.trim()||u.lastName;
+  u.handle=$("af-handle").value.trim()||u.handle; u.birthDate=$("af-bd").value; u.occupation=$("af-occ").value.trim(); u.about=$("af-about").value;
+  logAudit("UPDATE_PROFILE", `Обновлён профиль ${fullName(u)} (${u.city})`); render(); toast("Профиль сохранён и записан в AuditLog");
+}
+function toggleOfferStatus(i){ const o=curU().offers[i]; o.status=o.status==="APPROVED"?"PENDING":"APPROVED"; logAudit("OFFER_STATUS", `${o.title} → ${o.status}`); render(); }
+function delOffer(i){ const o=curU().offers[i]; curU().offers.splice(i,1); logAudit("OFFER_DELETE", o.title); render(); toast("Предложение удалено"); }
+function openAddOfferModal(){
+  openM(`<h3>Новое предложение (<code>Offer</code>)</h3>
+    <div class="field"><label>Тип предложения (offerKind)</label><select id="mo-kind" onchange="updateOfferFmts()">
+      <option value="expert_offer">Экспертиза и услуги</option>
+      <option value="sponsor_inventory">Рекламный / спонсорский инвентарь</option>
+      <option value="project_initiative">Проект / инициатива (НКО)</option>
+    </select></div>
+    <div class="field"><label>Формат (OfferFormat)</label><select id="mo-fmt">${DICTS.offerFormats.expert_offer.map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
+    <div class="field"><label>Название*</label><input id="mo-title" placeholder="Например: Выступление на форуме по спонсорству"></div>
+    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="Что получит заказчик / партнёр…"></textarea></div>
+    <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input id="mo-price" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Формат / гео</label><input id="mo-mode" placeholder="Офлайн РФ / онлайн"></div></div>
+    <div class="flex"><button class="btn btn-primary" onclick="saveNewOffer()">Сохранить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
+}
+function updateOfferFmts(){ const k=$("mo-kind").value; $("mo-fmt").innerHTML=DICTS.offerFormats[k].map(x=>`<option>${esc(x)}</option>`).join(""); }
+function saveNewOffer(){
+  const title=$("mo-title").value.trim(), desc=$("mo-desc").value.trim();
+  if(!title||!desc) return toast("Заполните название и описание");
+  curU().offers.unshift({id:"o"+Date.now(), kind:$("mo-kind").value, format:$("mo-fmt").value, title, desc, price:$("mo-price").value.trim()||"по договорённости", mode:$("mo-mode").value.trim(), audience:["Бизнес / бренды / спонсоры"], restrictions:["Без ограничений"], status:"APPROVED"});
+  logAudit("OFFER_CREATE", title); closeM(); render(); toast("Предложение добавлено");
+}
+function openOfferRequestModal(id){
+  const o=curU().offers.find(x=>x.id===id); if(!o) return;
+  openM(`<h3>Запрос по предложению</h3><div class="card-soft"><b>${esc(o.title)}</b><div class="small">${esc(o.format)} · ${esc(formatOfferPrice(o.price))}</div></div>
+    <div class="field"><label>Ваше сообщение</label><textarea placeholder="Коротко опишите задачу, сроки и бюджет…"></textarea></div>
+    <div class="flex"><button class="btn btn-primary" onclick="closeM();toast('Заявка отправлена автору профиля')">Отправить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
+}
+function openContactModal(){
+  const u=curU();
+  openM(`<h3>Написать: ${esc(fullName(u))}</h3><div class="small">Канал: личные сообщения платформы · email / Telegram-бот по настройкам</div>
+    <div class="field"><label>Сообщение</label><textarea placeholder="Здравствуйте! Видел ваш профиль на РСО…"></textarea></div>
+    <div class="flex"><button class="btn btn-primary" onclick="closeM();toast('Сообщение отправлено')">Отправить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
+}
+function render(){
+  document.querySelectorAll("#screen-seg button").forEach(b=>b.classList.toggle("active", b.dataset.sc===S.screen));
+  document.querySelectorAll("#mode-seg button").forEach(b=>b.classList.toggle("active", b.dataset.md===S.mode));
+  const u=curU();
+  $("app").innerHTML = S.screen==="public" ? renderPublicPerson(u, S.pvRole, false) : renderAdminUser(u);
+}
+render();
+</script>
+</body>
+</html>
