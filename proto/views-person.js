@@ -144,9 +144,9 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         <section class="card stack-sm">
           <div class="row"><h2>О себе</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Править</a>` : ""}</div>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(rawU.about)}</p>
-          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => `<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
+          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => {const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 
         <section class="card stack-sm">
@@ -208,6 +208,36 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           <div class="fact-row"><span class="muted">Отзывов</span><b class="num">${reviews.length}</b></div>
           <div class="fact-row"><span class="muted">На платформе с</span><span>${esc(rawU.joinedAt)}</span></div>
         </section>
+
+        ${(() => {
+          const mode = S.personRelMode || "spec";
+          const pool = [S.user, ...(S.otherUsers || [])].filter(p => p && p.handle !== rawU.handle && !p.blocked);
+          const mySpecs = rawU.specs || [], mySports = rawU.sports || [];
+          const scored = pool.map(p => {
+            const commonSpecs = (p.specs || []).filter(x => mySpecs.includes(x));
+            const commonSports = (p.sports || []).filter(x => mySports.includes(x));
+            const score = mode === "sport"
+              ? (commonSports.length * 10 + commonSpecs.length)
+              : (commonSpecs.length * 10 + commonSports.length);
+            const reason = mode === "sport"
+              ? (commonSports[0] ? `Общий спорт: ${commonSports[0]}` : commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : p.city || "Участник РСО")
+              : (commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : commonSports[0] ? `Общий спорт: ${commonSports[0]}` : p.city || "Участник РСО");
+            return { p, score, reason };
+          }).sort((a, b) => b.score - a.score).slice(0, 3);
+          if (!scored.length) return "";
+          return `<section class="card stack-sm">
+            <div class="row"><h3>Специалисты по теме</h3></div>
+            <div class="chips">
+              <button type="button" class="chip chip-btn ${mode==="spec"?"active":""}" onclick="S.personRelMode='spec';render()">По специализации</button>
+              <button type="button" class="chip chip-btn ${mode==="sport"?"active":""}" onclick="S.personRelMode='sport';render()">По виду спорта</button>
+            </div>
+            ${scored.map(({ p, reason }) => `<a href="#/people/${esc(p.handle)}" class="rel-item">
+              <b>${esc(fullName(p))}</b>
+              <div class="rel-meta"><span>${esc(p.occupation)}</span></div>
+              <div class="rel-reason">${esc(reason)} · ${esc(p.city || "")}</div>
+            </a>`).join("")}
+          </section>`;
+        })()}
       </aside>
     </div>
   </div>`;

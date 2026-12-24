@@ -107,6 +107,51 @@ function defaultCompanies() {
         { userId: 4084, name: "Игорь Петров", handle: "i_petrov", jobTitle: "Генеральный директор", role: "OWNER", showPublicly: true, isPrimary: true, active: true },
         { userId: 4082, name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Советник по развитию", role: "MANAGER", showPublicly: true, isPrimary: false, active: true }
       ]
+    },
+    {
+      id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", form: "LEGAL",
+      orgTypeCode: "ad_agency", orgType: "Рекламное агентство", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
+      okved: "73.11", okvedName: "Деятельность рекламных агентств",
+      foundedYear: "2019", regDate: "2019-03-10", headcount: 34, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
+      country: "Россия", city: "Москва", region: "г. Москва", geoScope: "Вся Россия",
+      fnsChecked: true, fnsCheckedAt: "15.12.2026", rsoMember: true, modStatus: "APPROVED", suspended: false, deleted: false,
+      activeDealsCount: 0, hasDisputes: false,
+      shortSummary: "Спонсорские активации, брендинг арен и медиаподдержка спортивных лиг",
+      coverImg: "img/cover-person.jpg",
+      audience: ["Клубы и лиги", "Бизнес и бренды", "Федерации и ассоциации"],
+      desc: "Разрабатываем и реализуем спонсорские интеграции для банков, букмекеров и FMCG-брендов в профессиональном и массовом спорте.",
+      categoryCodes: ["marketing", "events"], niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
+      directionCodes: ["professional", "mass"],
+      sportScope: "SELECTED", sportCodes: ["football", "icehockey", "basketball"], sports: ["Футбол", "Хоккей с шайбой", "Баскетбол"],
+      leadsEmail: "newbiz@sportmedia.demo", pubEmail: "hello@sportmedia.demo", site: "https://sportmedia.demo",
+      phones: [{ label: "Офис", val: "+7 495 222-33-44" }],
+      addresses: [{ label: "Офис", val: "Москва, ул. Тверская, д. 12" }],
+      legalAddr: "125009, г. Москва, ул. Тверская, д. 12", signer: "Крылова Дарья", signerRole: "Управляющий партнёр",
+      socials: [{ platform: "Telegram", label: "Telegram", url: "https://t.me/sportmedia_demo" }],
+      gallery: [], presentations: [], videos: [], cases: [], events: [], news: [], reviews: [],
+      team: [{ userId: 4083, name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Управляющий партнёр", role: "OWNER", showPublicly: true, isPrimary: false, active: true }]
+    },
+    {
+      id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", form: "LEGAL",
+      orgTypeCode: "services", orgType: "Сервисная компания", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
+      okved: "41.20", okvedName: "Строительство жилых и нежилых зданий",
+      foundedYear: "2016", regDate: "2016-06-01", headcount: 85, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
+      country: "Россия", city: "Казань", region: "Республика Татарстан", geoScope: "Вся Россия",
+      fnsChecked: true, fnsCheckedAt: "12.12.2026", rsoMember: false, modStatus: "APPROVED", suspended: false, deleted: false,
+      activeDealsCount: 0, hasDisputes: false,
+      shortSummary: "Проектирование, оснащение LED-бортами и реконструкция ледовых арен и ФОКов",
+      coverImg: "img/cover-arena.jpg",
+      audience: ["Объекты и фитнес-клубы", "Органы власти и учреждения", "Клубы и лиги"],
+      desc: "Выполняем модернизацию спортивных объектов под ключ: ледовые поля, мультимедиа-борта, трибуны и инженерные системы.",
+      categoryCodes: ["venues", "build"], niches: ["Спортивные объекты", "Строительство и реконструкция"],
+      directionCodes: ["professional", "youth"],
+      sportScope: "SELECTED", sportCodes: ["icehockey", "football"], sports: ["Хоккей с шайбой", "Футбол"],
+      leadsEmail: "tenders@arenastroy.demo", pubEmail: "info@arenastroy.demo", site: "https://arenastroy.demo",
+      phones: [{ label: "Отдел тендеров", val: "+7 843 555-66-77" }],
+      addresses: [{ label: "Офис", val: "Казань, ул. Баумана, д. 20" }],
+      legalAddr: "420111, г. Казань, ул. Баумана, д. 20", signer: "Орлов Дмитрий", signerRole: "Директор проектов",
+      socials: [], gallery: [], presentations: [], videos: [], cases: [], events: [], news: [], reviews: [],
+      team: [{ userId: 4086, name: "Дмитрий Орлов", handle: "d_orlov", jobTitle: "Директор проектов", role: "OWNER", showPublicly: true, isPrimary: true, active: true }]
     }
   ];
 }
@@ -168,6 +213,25 @@ function defaultOtherUsers() {
       visContacts: { telegram: "PUBLIC", email: "NONE", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
       isMember: false, isVerifiedExpert: false, openToOffers: true, blocked: false, joinedAt: "15.08.2026",
+      reviews: []
+    },
+    {
+      id: 4086, firstName: "Дмитрий", lastName: "Орлов", handle: "d_orlov",
+      occupation: "Директор проектов по развитию спортивных объектов",
+      about: "Сопровождаю реконструкцию ледовых арен и коммерческое планирование спортивных комплексов в регионах РФ.",
+      country: "Россия", city: "Казань", region: "Республика Татарстан", avatarData: "",
+      categoryCodes: ["venues", "build"],
+      niches: ["Спортивные объекты", "Строительство и реконструкция"],
+      specializationCodes: ["strategy", "pm", "fund"],
+      specs: ["Стратегическое консультирование", "Управление проектами", "Привлечение спонсоров и средств"],
+      sportScope: "SELECTED",
+      sportCodes: ["icehockey", "football"],
+      sports: ["Хоккей с шайбой", "Футбол"],
+      directionCodes: ["professional", "youth"],
+      contacts: { telegram: "@d_orlov", email: "orlov@arenastroy.demo", phone: "", whatsapp: "", vk: "", max: "", site: "" },
+      visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
+      privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
+      isMember: true, isVerifiedExpert: true, openToOffers: true, blocked: false, joinedAt: "04.09.2026",
       reviews: []
     }
   ];

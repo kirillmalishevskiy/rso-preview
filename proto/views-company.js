@@ -153,10 +153,10 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Кому полезны</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>`:"";})()}
+          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Кому полезны</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>`:"";})()}
         </section>
 
         ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="card stack-sm">
@@ -243,7 +243,7 @@ function renderCompanyPage(idRaw) {
       </div>
 
       <aside class="col-1 stack">
-        <section class="card stack-sm" style="position:sticky;top:64px">
+        <section class="card stack-sm">
           <h3>Связаться с компанией</h3>
           ${recipient ? `<div class="card-soft"><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div>` : ""}
           <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
@@ -268,6 +268,26 @@ function renderCompanyPage(idRaw) {
           <div class="fact-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
           <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
         </section>
+
+        ${(() => {
+          const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
+          const myInd = o.niches || [], mySports = o.sports || [];
+          const scored = others.map(c => {
+            const commonInd = (c.niches || []).filter(x => myInd.includes(x));
+            const commonSp = (c.sports || []).filter(x => mySports.includes(x));
+            const reason = commonInd[0] ? commonInd[0] : commonSp[0] ? `Общий спорт: ${commonSp[0]}` : c.orgType;
+            return { c, score: commonInd.length * 10 + commonSp.length, reason };
+          }).sort((a, b) => b.score - a.score).slice(0, 3);
+          if (!scored.length) return "";
+          return `<section class="card stack-sm">
+            <h3>Другие компании по теме</h3>
+            ${scored.map(({ c, reason }) => `<a href="#/companies/${c.id}" class="rel-item">
+              <b>${esc(c.name)}</b>
+              <div class="rel-meta"><span>${esc(c.orgType)} · ${esc(c.city)}</span></div>
+              <div class="rel-reason">${esc(reason)}</div>
+            </a>`).join("")}
+          </section>`;
+        })()}
       </aside>
     </div>
   </div>`;

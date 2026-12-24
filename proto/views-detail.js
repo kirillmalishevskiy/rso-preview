@@ -94,10 +94,10 @@ function renderOfferDetail(id) {
 
         <section class="card stack-sm">
           <h2>Классификация и аудитория</h2>
-          ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${o.kind === "expert_offer" && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>`<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
-          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${o.kind === "expert_offer" && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
+          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${showRestr ? `<div class="fact-row"><span class="muted">Ограничения по брендам</span><div class="chips" style="justify-content:flex-end">${(()=>{
             const bp = o.brandPolicy || "UNSPECIFIED";
             if (bp === "UNSPECIFIED") return `<span class="badge">Не указано</span>`;
@@ -113,14 +113,10 @@ function renderOfferDetail(id) {
           ${m.videoUrl ? `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(m.videoUrl)}<a href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(m.videoUrl)}</a></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener">Открыть ↗</a></div>` : ""}
         </section>` : ""}
 
-        ${related.length ? `<section class="card stack-sm">
-          <div class="row"><h2>Похожие предложения</h2><a class="btn btn-sm" href="#/offers">Весь каталог →</a></div>
-          <div class="case-grid">${related.map(r => `<a href="#/offers/${esc(r.id)}" class="case-card" style="color:var(--ink)"><div class="row"><span class="badge">${esc((RSO_RULES.OFFER_KIND_COPY[r.kind]||{}).short||r.kind)}</span><b class="offer-price num">${esc(r.price)}</b></div><b style="font-size:14px">${esc(r.title)}</b><span class="small">${esc(r.geo||"Не указана")} · ${esc(r.format)}</span></a>`).join("")}</div>
-        </section>` : ""}
       </div>
 
       <aside class="col-1 stack">
-        <section class="card stack-sm" style="position:sticky;top:64px">
+        <section class="card stack-sm">
           <div class="det-price">${esc(o.price || "По договорённости")}</div>
           ${o.priceUnit ? `<div class="small" style="margin-top:-6px">условие расчёта: ${esc(o.priceUnit)}</div>` : ""}
           <div class="small">${o.deadline ? `${esc(fmtRuDateDetail(o.deadline))} · <b>${esc(daysLeftLabel(o.deadline))}</b>` : "Актуально бессрочно"}</div>
@@ -139,6 +135,14 @@ function renderOfferDetail(id) {
           </div>
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Предложение «${esc(o.title)}»','rusport.org/offers/${esc(o.id)}')">Сообщить об ошибке</button>
         </section>
+
+        ${related.length ? `<section class="card stack-sm">
+          <div class="row"><h3>Другие по теме</h3><a class="small" href="#/offers" onclick="S.catOfferKind='${esc(o.kind)}'">Все →</a></div>
+          ${related.map(r => `<a href="#/offers/${esc(r.id)}" class="rel-item">
+            <b>${esc(r.title)}</b>
+            <div class="rel-meta"><span>${esc((RSO_RULES.OFFER_KIND_COPY[r.kind]||{}).short||r.kind)}</span><b style="color:var(--navy)">${esc(r.price)}</b></div>
+          </a>`).join("")}
+        </section>` : ""}
       </aside>
     </div>
   </div>`;
@@ -212,9 +216,9 @@ function renderRequestDetail(id) {
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
           ${r.reqType === "procurement_rfq" && r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет закупки</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
           ${r.reqType === "procurement_rfq" && r.subjectCode === "service_product_venue" && (r.venueTypeCode || r.venueCapacityMin != null) ? `<div class="fact-row"><span class="muted">Требования к площадке</span><span>${esc(r.venueTypeCode&&window.RSO_D04?RSO_D04.nameOf("VenueType",r.venueTypeCode):"Любой тип")}${r.venueCapacityMin!=null?` · от ${r.venueCapacityMin} мест`:""}</span></div>` : ""}
-          ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-          ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>`<span class="tag-soft">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join("")}</div></div>` : ""}
+          ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 
         ${(files.length || photos.length || m.refUrl) ? `<section class="card stack-sm">
@@ -282,6 +286,20 @@ function renderRequestDetail(id) {
           </div>
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Запрос «${esc(r.title)}»','rusport.org/requests/${esc(r.id)}')">Сообщить об ошибке</button>
         </section>
+        ${(() => {
+          const otherReqs = (S.user.requests || [])
+            .filter(x => x.id !== r.id && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline))
+            .sort((a, b) => Number(b.reqType === r.reqType) - Number(a.reqType === r.reqType))
+            .slice(0, 3);
+          if (!otherReqs.length) return "";
+          return `<section class="card stack-sm">
+            <div class="row"><h3>Другие открытые запросы</h3><a class="small" href="#/requests">Все →</a></div>
+            ${otherReqs.map(x => `<a href="#/requests/${esc(x.id)}" class="rel-item">
+              <b>${esc(x.title)}</b>
+              <div class="rel-meta"><span>${esc((RSO_RULES.REQ_TYPE_COPY[x.reqType]||{}).lbl||x.reqType)}</span><b style="color:var(--navy)">${esc(x.budget)}</b></div>
+            </a>`).join("")}
+          </section>`;
+        })()}
       </aside>
     </div>
   </div>`;

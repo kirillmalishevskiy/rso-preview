@@ -129,6 +129,17 @@ function renderOffersCatalog() {
           </div>
         </details>
         <button type="button" class="btn btn-sm" onclick="S.catOfferKind='ALL';S.catOfferOwner='ALL';S.catOfferOrgId=null;S.catOfferWf='ALL';S.catOfferGeo='ALL';S.catOfferMedia=false;S.catOfferInd=[];S.catOfferSpec=[];S.catOfferAud=[];S.catOfferDir=[];S.catOfferSport=[];S.catOfferSubj='';S.catOfferQ='';S.catOfferSort='new';S.catOfferLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        ${(() => {
+          const openReqs = getCatalogRequests().filter(r => r.status === "APPROVED").slice(0, 3);
+          if (!openReqs.length) return "";
+          return `<div class="flt-sec">
+            <div class="row"><div class="flt-lbl">Открытые запросы</div><a class="small" href="#/requests">Все →</a></div>
+            <div class="stack-sm" style="gap:6px">${openReqs.map(r => `<a href="#/requests/${esc(r.id)}" class="rel-item">
+              <b>${esc(r.title)}</b>
+              <div class="rel-meta"><span>${esc((CAT_REQ_META[r.reqType]||{}).lbl||r.reqType)}</span><b style="color:var(--navy)">${esc(r.budget)}</b></div>
+            </a>`).join("")}</div>
+          </div>`;
+        })()}
       </aside>
 
       <div class="stack-sm">
@@ -264,6 +275,17 @@ function renderRequestsCatalog() {
           </div>
         </details>
         <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqDir=[];S.catReqSport=[];S.catReqSubj='';S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        ${(() => {
+          const topOffers = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {})).slice(0, 3);
+          if (!topOffers.length) return "";
+          return `<div class="flt-sec">
+            <div class="row"><div class="flt-lbl">Предложения рынка</div><a class="small" href="#/offers">Все →</a></div>
+            <div class="stack-sm" style="gap:6px">${topOffers.map(o => `<a href="#/offers/${esc(o.id)}" class="rel-item">
+              <b>${esc(o.title)}</b>
+              <div class="rel-meta"><span>${esc((CAT_OFFER_META[o.kind]||{}).lbl||o.kind)}</span><b style="color:var(--navy)">${esc(o.price)}</b></div>
+            </a>`).join("")}</div>
+          </div>`;
+        })()}
       </aside>
 
       <div class="stack-sm">
