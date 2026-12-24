@@ -1779,7 +1779,9 @@ function saveOrgMain(id) {
   o.name=nm; o.legalName=lg; o.orgType=$("og-type").value;
   o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
-  o.foundedYear=($("og-year").value||"").trim(); o.pdf=($("og-pdf").value||"").trim(); o.videoUrl=($("og-video").value||"").trim();
+  o.foundedYear=($("og-year")?($("og-year").value||"").trim():o.foundedYear);
+  if ($("og-pdf")) o.pdf=($("og-pdf").value||"").trim();
+  if ($("og-video")) o.videoUrl=($("og-video").value||"").trim();
   if (o.niches && o.niches.length) o.niche = o.niches[0].split(":")[0];
   if (renamed) o.modStatus = "PENDING_REVIEW";
   render(); toast(renamed?"Сохранено. Компания отправлена на повторную модерацию":"Карточка компании сохранена");
@@ -1788,7 +1790,9 @@ function saveOrgContacts(id) {
   const o = S.orgs.find(x => x.id === id); if (!o) return;
   const le = ($("og-leads").value||"").trim();
   if (!le.includes("@")) return toast("Укажите корректный email заявок");
-  o.leadsEmail=le; o.pubPhone=($("og-phone").value||"").trim();
+  o.leadsEmail=le;
+  if ($("og-phone")) o.pubPhone=($("og-phone").value||"").trim();
+  else if (Array.isArray(o.phones) && o.phones[0]) o.pubPhone=o.phones[0].val||"";
   o.pubEmail=($("og-email").value||"").trim(); o.site=($("og-site").value||"").trim();
   o.socials = o.socials || {};
   ["telegram","vk","max","youtube","rutube","dzen"].forEach(k => { const el=$("og-soc-"+k); if(el) o.socials[k]=el.value.trim(); });
@@ -2126,6 +2130,7 @@ render();
 <script src="offers-data.js"></script>
 <script src="offers-addon.js"></script>
 <script src="requests-addon.js"></script>
+<script src="org-addon.js"></script>
 </body>
 </html>
 

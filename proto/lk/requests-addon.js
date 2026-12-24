@@ -39,10 +39,16 @@
     if (st === "DELETED") return `<span class="badge">Удалено</span>`;
     return `<span class="badge b-info">Черновик</span>`;
   }
+  function normReqMedia(m) {
+    m = m || {};
+    const files = Array.isArray(m.files) ? [...m.files] : (m.docName ? [{ name: m.docName, size: m.docSize || "PDF" }] : []);
+    const photos = Array.isArray(m.photos) ? [...m.photos] : (m.photo ? [{ name: "Обложка", data: m.photo }] : []);
+    return { files, photos, refUrl: m.refUrl || "" };
+  }
   function thumbHtml(r, rm, clickAttr) {
-    const m = r.media || {};
-    const inner = m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${rm.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg>`;
-    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${m.photo?"#fff":rm.tint};border-color:${m.photo?"var(--line)":rm.color+"30"}">${inner}</button>`;
+    const nm = normReqMedia(r.media), firstPhoto = nm.photos[0] && nm.photos[0].data;
+    const inner = firstPhoto ? `<img src="${esc(firstPhoto)}" alt="">` : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${rm.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg>`;
+    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${firstPhoto?"#fff":rm.tint};border-color:${firstPhoto?"var(--line)":rm.color+"30"}">${inner}</button>`;
   }
   function actionButtons(r, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "", id = esc(r.id);
@@ -78,7 +84,7 @@
       ${list.length ? `<div class="off-list">${list.map(r => {
         const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq;
         const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN";
-        const m = r.media || {};
+        const nm = normReqMedia(r.media);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":rm.color}">
           ${thumbHtml(r, rm, `onclick="openLkReqViewModal('${esc(r.id)}')"`)}
           <div class="off-body">
@@ -93,7 +99,8 @@
               <div class="off-meta">
                 <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
                 ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
-                ${m.docName ? `<span class="off-tag">ТЗ · ${esc(m.docSize || "PDF")}</span>` : ""}
+                ${nm.files.length ? `<span class="off-tag">Файлы: ${nm.files.length}</span>` : ""}
+                ${nm.photos.length ? `<span class="off-tag">Фото: ${nm.photos.length}</span>` : ""}
                 ${r.mode ? `<span class="small">${esc(r.mode)}</span>` : ""}
               </div>
               <div class="off-acts">${actionButtons(r, false)}</div>
@@ -106,20 +113,21 @@
 
   window.openLkReqViewModal = function (id) {
     const r = getReqs().find(x => x.id === id); if (!r) return;
-    const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq, isOrg = r.ownerType === "ORG", m = r.media || {};
+    const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq, isOrg = r.ownerType === "ORG", nm = normReqMedia(r.media);
     openM(r.title, `<div class="stack">
       <div class="flex" style="gap:8px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? `Компания · ${esc(r.ownerOrgName)}` : "Личный запрос"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${stBadge(r.status)}</div>
       <div style="font-size:14px;line-height:1.5;color:#1e293b">${esc(r.desc || "")}</div>
+      ${nm.photos.length ? `<div class="flex" style="gap:8px">${nm.photos.map(p=>`<img src="${esc(p.data)}" alt="" style="width:110px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join("")}</div>` : ""}
       ${r.rejectReason ? `<div class="notice notice-err"><b>Нужны правки:</b> ${esc(r.rejectReason)}</div>` : ""}
       <div class="off-info-kv">
         <span class="small">Бюджет</span><b>${esc(r.budget || "по договорённости")}</b>
         <span class="small">Срок откликов</span><span>${esc(r.deadline || "Не указан")}</span>
         <span class="small">Формат / география</span><span>${esc(r.mode || "Не указано")}</span>
-        <span class="small">Кто может откликнуться</span><span>${esc(r.respondentType || "Все зарегистрированные")}</span>
-        <span class="small">Откликов (Предл.)</span><b>${r.responsesCnt || 0}</b>
-        <span class="small">Направление (Category)</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
-        ${m.docName ? `<span class="small">ТЗ / документ</span><span class="badge b-info">${esc(m.docName)} · ${esc(m.docSize||"")}</span>` : ""}
-        ${m.refUrl ? `<span class="small">Ссылка / референс</span><a href="${esc(m.refUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(m.refUrl)}</a>` : ""}
+        <span class="small">Кто может откликнуться</span><span>${esc(r.respondentType || "Любой пользователь")}</span>
+        <span class="small">Откликов</span><b>${r.responsesCnt || 0}</b>
+        <span class="small">Сегмент отрасли</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
+        ${nm.files.length ? `<span class="small">Файлы и ТЗ</span><div class="flex" style="gap:5px">${nm.files.map(f=>`<span class="badge b-info">${esc(f.name)} · ${esc(f.size)}</span>`).join("")}</div>` : ""}
+        ${nm.refUrl ? `<span class="small">Ссылка / материалы</span><a href="${esc(nm.refUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(nm.refUrl)}</a>` : ""}
         <span class="small">Дата создания</span><span>${esc(r.createdAt || "—")}${r.deletedAt ? ` · Удалено ${esc(r.deletedAt)}` : ""}</span>
       </div>
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)"><div class="off-acts">${actionButtons(r, true)}</div><button type="button" class="off-btn" onclick="closeModal()">Закрыть</button></div>
@@ -137,7 +145,7 @@
       budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", mode: ex ? (ex.mode || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       segments: ex ? [...(ex.segments || [])] : [],
-      media: ex && ex.media ? { photo: ex.media.photo || "", docName: ex.media.docName || "", docSize: ex.media.docSize || "", refUrl: ex.media.refUrl || "" } : { photo: "", docName: "", docSize: "", refUrl: "" }
+      media: normReqMedia(ex && ex.media)
     };
     renderLkReqModal();
   };
@@ -151,8 +159,23 @@
   };
   window.setLkReqTab = function (t) { syncLkReqDraft(); window._lkReqDraft.tab = t; renderLkReqModal(); };
   window.setLkReqOwner = function (ot) { syncLkReqDraft(); window._lkReqDraft.ownerType = ot; renderLkReqModal(); };
-  window.pickLkReqPhoto = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkReqDraft(); const r = new FileReader(); r.onload = () => { window._lkReqDraft.media.photo = r.result; renderLkReqModal(); }; r.readAsDataURL(f); };
-  window.pickLkReqDoc = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkReqDraft(); window._lkReqDraft.media.docName = f.name; window._lkReqDraft.media.docSize = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ"; renderLkReqModal(); };
+  window.pickLkReqPhotos = function (inp) {
+    const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
+    let left = fl.length;
+    fl.forEach(f => {
+      const r = new FileReader();
+      r.onload = () => { window._lkReqDraft.media.photos.push({ name: f.name, data: r.result }); if (--left === 0) renderLkReqModal(); };
+      r.readAsDataURL(f);
+    });
+  };
+  window.pickLkReqDocs = function (inp) {
+    const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
+    fl.forEach(f => {
+      const sz = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ";
+      window._lkReqDraft.media.files.push({ name: f.name, size: sz });
+    });
+    renderLkReqModal();
+  };
 
   // Streamlined 2-tab buyer popup (matching real /reception & /admin/procurements workflow)
   window.renderLkReqModal = function () {
@@ -171,31 +194,36 @@
         <div class="field"><label>Срок откликов</label><input type="text" id="lkr-deadline" value="${esc(d.deadline)}" placeholder="до 20.01.2027"></div>
         <div class="field"><label>Гео / формат</label><input type="text" id="lkr-mode" value="${esc(d.mode)}" placeholder="Москва / удалённо"></div>
       </div>
-    </div>` : `<div class="stack">
-      <div class="field"><label>Кто может откликаться</label>
-        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Входит всегда пользователь — он откликается от себя либо от имени своей компании. Логику допуска доработаем на этапе компаний.</div>
-        <select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
-      </div>
-      <div class="field"><label>Сегмент отрасли</label>
-        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">К какой области относится запрос. Необязательно, можно выбрать до 2.</div>
-        <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Сегмент отрасли',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
-      </div>
-      <div class="field"><label>Обложка или схема</label>
-        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Помогает выделить запрос в списке.</div>
-        <div class="off-drop">
-          <div class="flex" style="gap:10px;align-items:center">${thumbHtml(d, C.REQ_TYPES[d.reqType] || C.REQ_TYPES.procurement_rfq, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Изображение загружено" : "Без изображения"}</div><div class="small">JPG, PNG, WebP · до 5 МБ</div></div></div>
-          <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.photo ? "Заменить фото" : "Загрузить фото"}<input type="file" accept="image/*" onchange="pickLkReqPhoto(this)"></label>${d.media.photo ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.photo='';renderLkReqModal()">Убрать</button>` : ""}</div>
+    </div>` : `<div class="grid-2" style="gap:14px;align-items:start">
+      <div class="stack-sm">
+        <div class="field"><label>Кто может откликаться</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Входит пользователь — от себя или от компании.</div>
+          <select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+        </div>
+        <div class="field"><label>Сегмент отрасли</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">К какой области относится запрос (до 2).</div>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Сегмент отрасли',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+        </div>
+        <div class="field"><label>Ссылка на материалы</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Диск или папка с документами.</div>
+          <input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/...">
         </div>
       </div>
-      <div class="field"><label>Техзадание или бриф</label>
-        <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Приложите файл с требованиями к задаче.</div>
-        <div class="off-drop">
-          <div><div style="font-weight:600;font-size:13px">${d.media.docName ? esc(d.media.docName) : "Файл не прикреплён"}</div><div class="small">${d.media.docName ? esc(d.media.docSize) : "PDF, DOCX, XLSX или PPTX · до 20 МБ"}</div></div>
-          <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.docName ? "Заменить файл" : "Загрузить ТЗ"}<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onchange="pickLkReqDoc(this)"></label>${d.media.docName ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.docName='';window._lkReqDraft.media.docSize='';renderLkReqModal()">Убрать</button>` : ""}</div>
+      <div class="stack-sm">
+        <div class="field"><label>Спецификации, ТЗ и файлы</label>
+          <div class="off-drop" style="padding:10px 12px;gap:8px">
+            <div class="flex" style="gap:5px;min-width:0;flex:1">${d.media.files.length ? d.media.files.map((f,i)=>`<span class="off-chip-x">${esc(f.name)} (${esc(f.size)})<button type="button" onclick="syncLkReqDraft();window._lkReqDraft.media.files.splice(${i},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">PDF, DOCX, XLSX, DWG, ZIP</span>`}</div>
+            <label class="off-upload-lbl">+ Файлы<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.dwg,.zip" onchange="pickLkReqDocs(this)"></label>
+          </div>
         </div>
+        <div class="field"><label>Рисунки, фото и схемы</label>
+          <div class="off-drop" style="padding:10px 12px;gap:8px">
+            <div class="flex" style="gap:6px;min-width:0;flex:1">${d.media.photos.length ? d.media.photos.map((p,i)=>`<span style="position:relative;display:inline-block"><img src="${esc(p.data)}" alt="" style="width:46px;height:36px;object-fit:cover;border-radius:7px;border:1px solid var(--line);display:block"><button type="button" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:99px;border:0;background:#0f172a;color:#fff;font-size:10px;cursor:pointer;line-height:1" onclick="syncLkReqDraft();window._lkReqDraft.media.photos.splice(${i},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">JPG, PNG, WebP · можно несколько</span>`}</div>
+            <label class="off-upload-lbl">+ Фото<input type="file" multiple accept="image/*" onchange="pickLkReqPhotos(this)"></label>
+          </div>
+        </div>
+        <div class="small" style="color:#64748b">Воронка: Опубликовано → С ответом → Выбран исполнитель → Итог подтверждён.</div>
       </div>
-      <div class="field"><label>Ссылка на материалы</label><div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.35">Необязательно. Папка на диске или презентация с деталями.</div><input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/..."></div>
-      <div class="notice notice-info" style="font-size:12px">Воронка на платформе (как в <code>/admin/procurements</code>): <b>Опубликовано → С ответом → Выбран исполнитель → Итог подтверждён</b>.</div>
     </div>`;
 
     openM(d.id ? "Редактировать запрос" : "Новый запрос", `<div class="stack">
