@@ -156,7 +156,7 @@
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
             <div class="off-foot">
-              <div class="off-meta">${seg1}${extra?`<span class="small">+${extra}</span>`:""}${mediaTags(o)}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
+              <div class="off-meta">${seg1}${extra?`<span class="small">+${extra}</span>`:""}${mediaTags(o)}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
               <div class="off-acts">${actionButtons(o, false)}</div>
             </div>
           </div>
@@ -197,6 +197,35 @@
     </div>`);
   };
 
+  window.openDraftGeoPicker = function (targetObjName, rerenderFnName) {
+    const syncFn = targetObjName === "_lkReqDraft" ? "syncLkReqDraft" : "syncLkDraft";
+    if (window[syncFn]) window[syncFn]();
+    window._dgp = { targetObjName, rerenderFnName, q: "" };
+    renderDraftGeoPicker();
+  };
+  window.renderDraftGeoPicker = function () {
+    const p = window._dgp; if (!p) return;
+    const q = p.q.trim().toLowerCase();
+    const cur = (window[p.targetObjName] && window[p.targetObjName].geo) || "";
+    const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [{ city:"Москва", region:"г. Москва", country:"Россия" }];
+    const scopes = C.GEO_SCOPES.filter(s => !q || s.toLowerCase().includes(q));
+    const cities = allCities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)).slice(0, 36);
+    openM("Выбор города или региона", `<div class="stack">
+      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск города (Москва, Сочи, Казань…)" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
+      <div class="pick-list-box">
+        ${scopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Широкая география</div><div class="flex" style="gap:6px">${scopes.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
+        <div><div class="small" style="font-weight:700;margin-bottom:5px">Города</div><div class="flex" style="gap:6px">${cities.map(c=>`<button type="button" class="off-btn ${cur===c.city?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(c.city)}')">${esc(c.city)}</button>`).join("")}</div></div>
+      </div>
+      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад</button>${cur?`<button type="button" class="off-btn dang" onclick="pickDraftGeo('')">Очистить</button>`:""}</div>
+    </div>`);
+    setTimeout(() => { const el = document.getElementById("dgp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
+  };
+  window.pickDraftGeo = function (val) {
+    const p = window._dgp; window[p.targetObjName].geo = val;
+    if (typeof modalPopSilently === "function") modalPopSilently();
+    window[p.rerenderFnName]();
+  };
+
   window.openLkOfferModal = function (id) {
     const ex = id ? getOffers().find(x => x.id === id) : null, orgs = getUserOrgs();
     window._lkDraft = {
@@ -204,7 +233,11 @@
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       kind: ex ? ex.kind : "expert_offer", format: ex ? ex.format : C.FORMATS.expert_offer[0],
-      title: ex ? ex.title : "", desc: ex ? ex.desc : "", price: ex ? ex.price : "", mode: ex ? ex.mode : "", kpiText: ex ? (ex.kpiText || "") : "",
+      title: ex ? ex.title : "", desc: ex ? ex.desc : "", price: ex ? ex.price : "",
+      workFormat: ex ? (ex.workFormat || "Онлайн и офлайн") : "Онлайн и офлайн",
+      geo: ex ? (ex.geo || "") : "",
+      deadline: ex ? (ex.deadline || "") : "",
+      kpiText: ex ? (ex.kpiText || "") : "",
       segments: ex ? [...(ex.segments || [])] : [], specs: ex ? [...(ex.specs || [])] : [],
       audience: ex ? [...(ex.audience || [])] : ["Бизнес / бренды / спонсоры"],
       restrictions: ex ? [...(ex.restrictions || [])] : ["Без ограничений"],
@@ -215,7 +248,8 @@
   window.syncLkDraft = function () {
     const d = window._lkDraft; if (!d) return; const g = id => document.getElementById(id);
     if (g("lko-title")) d.title = g("lko-title").value; if (g("lko-desc")) d.desc = g("lko-desc").value;
-    if (g("lko-price")) d.price = g("lko-price").value; if (g("lko-mode")) d.mode = g("lko-mode").value;
+    if (g("lko-price")) d.price = g("lko-price").value; if (g("lko-wf")) d.workFormat = g("lko-wf").value;
+    if (g("lko-dl")) d.deadline = g("lko-dl").value;
     if (g("lko-kpi")) d.kpiText = g("lko-kpi").value; if (g("lko-video")) d.media.videoUrl = g("lko-video").value;
     if (g("lko-org")) d.ownerOrgId = Number(g("lko-org").value); if (g("lko-fmt")) d.format = g("lko-fmt").value;
   };
@@ -292,7 +326,11 @@
         <div class="grid-2"><div class="field"><label>Тип предложения (${al.length})</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${al.map(k => `<option value="${k}" ${d.kind===k?"selected":""}>${esc(C.KIND_META[k].lbl)}</option>`).join("")}</select></div><div class="field"><label>Формат (OfferFormat)</label><select id="lko-fmt" onchange="syncLkDraft()">${C.FORMATS[d.kind].map(x => `<option ${d.format===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div></div>
         <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="Короткое понятное название"></div>
         <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="Что получит заказчик или партнёр…">${esc(d.desc)}</textarea></div>
-        <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Формат / география</label><input type="text" id="lko-mode" value="${esc(d.mode)}" placeholder="Офлайн РФ / онлайн"></div></div>
+        <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
+        <div class="grid-2">
+          <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+          <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="justify-content:space-between;height:36px;border-radius:10px;border-color:#cbd5e1;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+        </div>
       </div>`;
     } else if (d.tab === "seg") {
       body = `<div class="stack">
@@ -337,7 +375,8 @@
     syncLkDraft(); const d = window._lkDraft;
     if (!d.title.trim() || !d.desc.trim()) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId) || orgs[0]) : null;
-    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", mode: d.mode.trim() || "", kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: [...d.restrictions], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
+    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: [...d.restrictions], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload }; } else arr.unshift({ id: "o" + Date.now(), createdAt: "24.12.2026", ...payload }); }, d.id ? "OFFER_EDIT" : "OFFER_CREATE", `${payload.title} (${payload.ownerType}) → ${st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };

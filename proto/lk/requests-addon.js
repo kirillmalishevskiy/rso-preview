@@ -89,7 +89,7 @@
           ${thumbHtml(r, rm, `onclick="openLkReqModal('${esc(r.id)}')"`)}
           <div class="off-body">
             <div class="off-top">
-              <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(r.deadline)}</span>`:""}</div>
+              <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(C.fmtDateRu(r.deadline))}</span>`:""}</div>
               <div class="flex" style="gap:8px"><span class="off-price">${esc(r.budget)}</span>${stBadge(r.status)}</div>
             </div>
             <button type="button" class="off-title-btn" title="Редактировать запрос" onclick="openLkReqModal('${esc(r.id)}')">${esc(r.title)}</button>
@@ -142,7 +142,9 @@
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       reqType: ex ? ex.reqType : "procurement_rfq",
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
-      budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", mode: ex ? (ex.mode || "") : "",
+      budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "",
+      workFormat: ex ? (ex.workFormat || "Онлайн и офлайн") : "Онлайн и офлайн",
+      geo: ex ? (ex.geo || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       segments: ex ? [...(ex.segments || [])] : [],
       media: normReqMedia(ex && ex.media)
@@ -153,7 +155,7 @@
     const d = window._lkReqDraft; if (!d) return; const g = id => document.getElementById(id);
     if (g("lkr-title")) d.title = g("lkr-title").value; if (g("lkr-desc")) d.desc = g("lkr-desc").value;
     if (g("lkr-budget")) d.budget = g("lkr-budget").value; if (g("lkr-deadline")) d.deadline = g("lkr-deadline").value;
-    if (g("lkr-mode")) d.mode = g("lkr-mode").value; if (g("lkr-resp")) d.respondentType = g("lkr-resp").value;
+    if (g("lkr-wf")) d.workFormat = g("lkr-wf").value; if (g("lkr-resp")) d.respondentType = g("lkr-resp").value;
     if (g("lkr-ref")) d.media.refUrl = g("lkr-ref").value;
     if (g("lkr-org")) d.ownerOrgId = Number(g("lkr-org").value); if (g("lkr-type")) d.reqType = g("lkr-type").value;
   };
@@ -189,10 +191,13 @@
       <div class="field"><label>Тип задачи</label><select id="lkr-type" onchange="syncLkReqDraft()">${REQ_KIND_LIST.map(k => `<option value="${k}" ${d.reqType===k?"selected":""}>${esc(C.REQ_TYPES[k].lbl)}</option>`).join("")}</select></div>
       <div class="field"><label>Что нужно *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="Коротко: например, подрядчик на LED-борта 240 пог. м"></div>
       <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="3" placeholder="Опишите объём, ключевые требования и ожидаемый результат…">${esc(d.desc)}</textarea></div>
-      <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div class="grid-2" style="gap:10px">
         <div class="field"><label>Бюджет</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="до 500 000 ₽"></div>
-        <div class="field"><label>Срок откликов</label><input type="text" id="lkr-deadline" value="${esc(d.deadline)}" placeholder="до 20.01.2027"></div>
-        <div class="field"><label>Гео / формат</label><input type="text" id="lkr-mode" value="${esc(d.mode)}" placeholder="Москва / удалённо"></div>
+        <div class="field"><label>Срок откликов</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
+      </div>
+      <div class="grid-2" style="gap:10px">
+        <div class="field"><label>Формат работы</label><select id="lkr-wf" onchange="syncLkReqDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+        <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="justify-content:space-between;height:36px;border-radius:10px;border-color:#cbd5e1;font-weight:500" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
       </div>
     </div>` : `<div class="grid-2" style="gap:14px;align-items:start">
       <div class="stack-sm">
@@ -240,7 +245,8 @@
     syncLkReqDraft(); const d = window._lkReqDraft;
     if (!d.title.trim() || !d.desc.trim()) { d.tab = "main"; renderLkReqModal(); return toast("Заполните «Что нужно» и «Требования»"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId) || orgs[0]) : null;
-    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", deadline: d.deadline.trim(), mode: d.mode.trim(), respondentType: d.respondentType, segments: [...d.segments], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
+    const payload = { ownerType: d.ownerType, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", deadline: d.deadline, workFormat: d.workFormat, geo: d.geo, mode: modeCombined, respondentType: d.respondentType, segments: [...d.segments], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
     updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload }; } else arr.unshift({ id: "r" + Date.now(), createdAt: "24.12.2026", responsesCnt: 0, ...payload }); }, d.id ? "REQ_EDIT" : "REQ_CREATE", `${payload.title} (${payload.ownerType}) → ${st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
   };
