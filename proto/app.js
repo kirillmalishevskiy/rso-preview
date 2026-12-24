@@ -5,9 +5,9 @@ const MARKET_AREAS = new Set(["offers", "offer_detail", "requests", "req_detail"
   try {
     const q = new URLSearchParams(location.search).get("shell");
     if (q === "lk" || q === "platform") S.shellMode = q;
-    else if (!S.shellMode) S.shellMode = "lk";
+    else if (!S.shellMode) S.shellMode = "platform";
   } catch (e) {
-    if (!S.shellMode) S.shellMode = "lk";
+    if (!S.shellMode) S.shellMode = "platform";
   }
 })();
 

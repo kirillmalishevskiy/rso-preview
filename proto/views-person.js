@@ -151,11 +151,11 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           ${(rawU.publicInterests||[]).length ? `<div class="fact-row"><span class="muted">Сфера интересов</span><div class="chips" style="justify-content:flex-end">${rawU.publicInterests.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
         </section>
 
-        <section class="card stack-sm">
+        ${allOffers.length ? `<section class="card stack-sm">
           <div class="row">
             <h2>Личные предложения (${shownOffers.length})</h2>
             <div class="flex">
-              ${allOffers.length ? `<div class="chips">${[["ALL","Все"],["expert_offer","Экспертиза"],["sponsor_inventory","Спонсорство"],["project_initiative","Инициативы"]].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${l}</button>`).join("")}</div>` : ""}
+              <div class="chips">${[["ALL","Все"],["expert_offer","Экспертиза"],["sponsor_inventory","Спонсорство"],["project_initiative","Инициативы"]].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${l}</button>`).join("")}</div>
               ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
             </div>
           </div>
@@ -174,8 +174,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               </a>
               <div class="cat-foot"><span class="small">${esc(o.format)}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(km.cta)}</button></div>
             </article>`;
-          }).join("")}</div>` : `<div class="notice">Опубликованных личных предложений пока нет. Корпоративные предложения представлены на страницах компаний.</div>`}
-        </section>
+          }).join("")}</div>` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
+        </section>` : ""}
 
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
@@ -209,13 +209,13 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           ${userReqs.map(r => `<a href="#/requests/${esc(r.id)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(RSO_RULES.fmtDeadline(r.deadline))}</div></div><span class="btn btn-sm btn-primary">Открыть</span></a>`).join("")}
         </section>` : ""}
 
-        <section class="card stack-sm">
+        ${reviews.length ? `<section class="card stack-sm">
           <div class="row">
             <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
             ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
           </div>
-          ${reviews.length ? `<div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>` : `<div class="notice">Отзывов пока нет.</div>`}
-        </section>
+          <div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>
+        </section>` : ""}
       </div>
 
       <aside class="col-1 stack">

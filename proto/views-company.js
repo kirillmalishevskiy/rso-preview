@@ -116,7 +116,7 @@ function renderCompanyPage(idRaw) {
     orgReqs.length ? ["sec-co-reqs", `Запросы (${orgReqs.length})`, ""] : null,
     (o.cases || []).length ? ["sec-co-cases", `Кейсы (${o.cases.length})`, ""] : null,
     ((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? ["sec-co-media", "Документы и медиа", ""] : null,
-    ["sec-co-reviews", reviews.length ? `Отзывы (${reviews.length})` : "Отзывы", ""],
+    reviews.length ? ["sec-co-reviews", `Отзывы (${reviews.length})`, ""] : null,
     (o.events || []).length ? ["sec-co-events", `Мероприятия (${o.events.length})`, ""] : null,
     (o.news || []).length ? ["sec-co-news", `Новости (${o.news.length})`, ""] : null,
     ["sec-co-legal", "Об организации", ""]
@@ -301,15 +301,45 @@ function renderCompanyPage(idRaw) {
           <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
         </section>
 
-        <section id="sec-co-reviews" class="card stack-sm">
+        ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
           <div class="row">
             <h3>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h3>
             <button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>
           </div>
-          ${reviews.length ? reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("") : `<div class="small">Отзывов пока нет.</div>`}
-        </section>
+          ${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("")}
+        </section>` : ""}
       </aside>
     </div>
+
+    ${(() => {
+      const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
+      const myInd = o.niches || [], mySports = o.sports || [];
+      const scored = others.map(c => {
+        const commonInd = (c.niches || []).filter(x => myInd.includes(x));
+        const commonSp = (c.sports || []).filter(x => mySports.includes(x));
+        const reason = commonInd[0] ? commonInd[0] : commonSp[0] ? `Общий спорт: ${commonSp[0]}` : c.orgType;
+        return { c, score: commonInd.length * 10 + commonSp.length, reason };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+      if (!scored.length) return "";
+      return `<section class="card stack-sm">
+        <div class="row"><h2>Другие компании рынка</h2><a class="btn btn-sm" href="#/offers">Все предложения рынка →</a></div>
+        <div class="rec-grid-3">
+          ${scored.map(({ c, reason }) => {
+            const lm = companyLogoMeta(c.id);
+            return `<a href="#/companies/${c.id}" class="rec-company-card">
+              <div class="rec-company-cover"><img src="${esc(c.coverImg || "img/cover-arena.jpg")}" alt="${esc(c.name)}"></div>
+              <div class="rec-company-body">
+                <div class="rec-company-logo" style="background:${lm.bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${lm.svg}</svg></div>
+                <div style="font-weight:700;font-size:15px;line-height:1.25">${esc(c.name)}</div>
+                <div class="small">${esc(c.orgType)} · ${esc(c.city)}</div>
+                <div class="small" style="color:#475569;line-height:1.35">${esc(c.shortSummary || "")}</div>
+                <div class="row" style="margin-top:auto;padding-top:4px"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Открыть →</span></div>
+              </div>
+            </a>`;
+          }).join("")}
+        </div>
+      </section>`;
+    })()}
 
     ${(() => {
       const myInd = o.niches || [];
@@ -323,7 +353,7 @@ function renderCompanyPage(idRaw) {
         .slice(0, 3);
       if (!marketOffers.length) return "";
       return `<section class="card stack-sm">
-        <div class="row"><h2>Похожие предложения на рынке</h2><a class="btn btn-sm" href="#/offers">Все предложения →</a></div>
+        <div class="row"><h2>Вам может быть интересно</h2><a class="btn btn-sm" href="#/offers">Все предложения →</a></div>
         <div class="rec-grid-3">
           ${marketOffers.map(x => {
             const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
@@ -338,36 +368,6 @@ function renderCompanyPage(idRaw) {
                 <div class="small" style="font-weight:600;color:var(--navy)">${esc(x.ownerType==="ORG"?x.ownerOrgName:fullName(S.user))}</div>
                 <div style="font-weight:700;font-size:14px;line-height:1.3;color:var(--ink)">${esc(x.title)}</div>
                 <div class="small" style="margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${esc(rb.badge)}</span> · `:""}${esc(x.geo||"РФ")}</div>
-              </div>
-            </a>`;
-          }).join("")}
-        </div>
-      </section>`;
-    })()}
-
-    ${(() => {
-      const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
-      const myInd = o.niches || [], mySports = o.sports || [];
-      const scored = others.map(c => {
-        const commonInd = (c.niches || []).filter(x => myInd.includes(x));
-        const commonSp = (c.sports || []).filter(x => mySports.includes(x));
-        const reason = commonInd[0] ? commonInd[0] : commonSp[0] ? `Общий спорт: ${commonSp[0]}` : c.orgType;
-        return { c, score: commonInd.length * 10 + commonSp.length, reason };
-      }).sort((a, b) => b.score - a.score).slice(0, 3);
-      if (!scored.length) return "";
-      return `<section class="card stack-sm">
-        <div class="row"><h2>Другие компании по теме</h2><a class="btn btn-sm" href="#/offers">Все предложения рынка →</a></div>
-        <div class="rec-grid-3">
-          ${scored.map(({ c, reason }) => {
-            const lm = companyLogoMeta(c.id);
-            return `<a href="#/companies/${c.id}" class="rec-company-card">
-              <div class="rec-company-cover"><img src="${esc(c.coverImg || "img/cover-arena.jpg")}" alt="${esc(c.name)}"></div>
-              <div class="rec-company-body">
-                <div class="rec-company-logo" style="background:${lm.bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${lm.svg}</svg></div>
-                <div style="font-weight:700;font-size:15px;line-height:1.25">${esc(c.name)}</div>
-                <div class="small">${esc(c.orgType)} · ${esc(c.city)}</div>
-                <div class="small" style="color:#475569;line-height:1.35">${esc(c.shortSummary || "")}</div>
-                <div class="row" style="margin-top:auto;padding-top:4px"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Открыть →</span></div>
               </div>
             </a>`;
           }).join("")}
