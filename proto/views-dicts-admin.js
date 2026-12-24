@@ -40,7 +40,7 @@ function getDictDefinitions() {
   const total = (d) => R.byDict(d, true).length;
 
   return DICT_ORDER.map(key => {
-    const p = P[key] || { group: "profiles", title: key, mode: "managed", purpose: "", usage: "", diff: "", shape: "" };
+    const p = P[key] || { group: "profiles", title: key, mode: "managed", summary: "" };
     if (key === "geo") {
       return {
         key, ...p, isGeo: true,
@@ -84,27 +84,13 @@ function saveNewDictItem(dictKey) {
 
 function renderDictPassport(cur) {
   const mm = DICT_MODE_META[cur.mode] || DICT_MODE_META.managed;
-  const cells = [
-    ["Зачем нужен", cur.purpose],
-    ["Где используется (сейчас и в будущем)", cur.usage],
-    ["Чем отличается от похожих справочников", cur.diff],
-    ["Почему нужен именно в таком виде", cur.shape]
-  ];
-  return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
-    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <b style="font-size:16px;color:#0f172a">${esc(cur.title)}</b>
-        <span class="badge ${mm.cls}">${esc(mm.label)}</span>
-        <span class="small" style="color:#64748b">Код: <code>${cur.isGeo ? "Country + City" : esc(cur.key)}</code> · значений: <b>${cur.count}</b></span>
-      </div>
+  return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <b style="font-size:15px;color:#0f172a">${esc(cur.title)}</b>
+      <span class="badge ${mm.cls}">${esc(mm.label)}</span>
+      <span class="small" style="color:#64748b">Код: <code>${cur.isGeo ? "Country + City" : esc(cur.key)}</code> · значений: <b>${cur.count}</b> · ${esc(mm.note)}</span>
     </div>
-    <div class="small" style="color:#475569;margin-top:-4px">${esc(mm.note)}</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px">
-      ${cells.map(([t, txt]) => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px">
-        <div style="font-size:12px;font-weight:700;color:#0d2158;margin-bottom:4px">${esc(t)}</div>
-        <div style="font-size:12.5px;line-height:1.5;color:#334155">${esc(txt || "—")}</div>
-      </div>`).join("")}
-    </div>
+    <div style="font-size:12.5px;line-height:1.45;color:#334155">${esc(cur.summary || "—")}</div>
   </div>`;
 }
 
@@ -203,7 +189,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">18 отдельных справочников платформы (277 значений в базовом реестре), сгруппированных по назначению. У каждого справочника — паспорт с назначением, отличиями и формой.</div>
+        <div class="small">18 отдельных справочников платформы (277 значений в базовом реестре), сгруппированных по назначению. У каждого — короткое описание и разделы внутри таблицы.</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>
