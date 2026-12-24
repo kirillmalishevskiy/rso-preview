@@ -106,27 +106,34 @@ function renderPersonPage(embedded = false, handleOverride = "") {
       </div>
     </div>` : ""}
 
-    <section class="p-hero">
-      <div class="p-hero-top">
-        <div class="flex" style="align-items:center;gap:16px;min-width:0">
-          ${avatarHtml(rawU, "p-avatar")}
-          <div style="display:grid;gap:5px;min-width:0">
-            <div class="flex">
+    <section class="profile-hero-card">
+      <div class="profile-cover">
+        <img src="${esc(rawU.coverImg || "img/cover-person.jpg")}" alt="">
+      </div>
+      <div class="profile-hero-body">
+        <div class="profile-hero-left">
+          <div class="profile-avatar-wrap">
+            ${rawU.avatarData
+              ? `<img class="profile-avatar-photo" src="${esc(rawU.avatarData)}" alt="${esc(fullName(rawU))}">`
+              : `<div class="profile-avatar-photo" style="display:grid;place-items:center;background:#16337f;color:#fff;font-size:32px;font-weight:800">${esc(((rawU.firstName||"")[0]||"")+((rawU.lastName||"")[0]||""))}</div>`}
+          </div>
+          <div class="profile-hero-info">
+            <div class="flex" style="gap:6px">
               <h1>${esc(fullName(rawU))}</h1>
-              ${rawU.isMember ? `<span class="hero-pill gold">Член РСО</span>` : ""}
-              ${rawU.isVerifiedExpert ? `<span class="hero-pill">Подтверждённый эксперт</span>` : ""}
-              ${rawU.openToOffers ? `<span class="hero-pill">Открыт к предложениям</span>` : ""}
+              ${rawU.isMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
+              ${rawU.isVerifiedExpert ? `<span class="pill-soft blue">Подтверждённый эксперт</span>` : ""}
+              ${rawU.openToOffers ? `<span class="pill-soft ok">Открыт к предложениям</span>` : ""}
             </div>
-            <div class="p-sub">${esc(rawU.occupation)}</div>
-            <div class="p-sub" style="font-size:12.5px">
+            <div class="profile-hero-sub">${esc(rawU.occupation)}</div>
+            <div class="profile-hero-meta">
               ${geoInlineHtml(rawU.country, rawU.city, rawU.region, {sm:true})}
-              ${pubCompanies[0] ? ` · ${esc(pubCompanies[0].role)}, <a href="#/companies/${pubCompanies[0].id}" style="color:#fff;text-decoration:underline">${esc(pubCompanies[0].name)}</a>` : ""}
+              ${pubCompanies[0] ? `<span>·</span><span>${esc(pubCompanies[0].role)}, <a href="#/companies/${pubCompanies[0].id}">${esc(pubCompanies[0].name)}</a></span>` : ""}
             </div>
           </div>
         </div>
-        <div class="flex">
+        <div class="profile-hero-actions">
           ${isOwner
-            ? `<a class="btn btn-red" href="lk/index.html">Редактировать в ЛК</a>`
+            ? `<a class="btn btn-primary" href="lk/index.html">Редактировать в ЛК</a>`
             : `<button type="button" class="btn btn-red" onclick="openWritePersonModal('${esc(rawU.handle)}')" ${!canMsg && (role !== "GUEST" || priv.messages === "NONE") ? "disabled" : ""}>${canMsg ? "Написать" : role === "GUEST" && priv.messages !== "NONE" ? "Войдите, чтобы написать" : "Личные сообщения отключены"}</button>`}
         </div>
       </div>

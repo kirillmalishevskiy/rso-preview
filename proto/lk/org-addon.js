@@ -108,6 +108,14 @@
     return `<div class="card stack">
       <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
       ${row("Отрасли", "Необязательно: до 5 равноправных отраслей (без основной и дополнительных).", o.niches, "openNichesPicker('activeOrg')")}
+      <div class="field"><label>Кому мы полезны (клиенты и аудитория)</label><div class="small" style="color:#64748b;margin:-1px 0 6px">Отметьте, с кем работает компания (из единого справочника аудитории, необязательно).</div>
+        <div class="flex" style="gap:6px;flex-wrap:wrap">
+          ${(window.RSO_D04 ? RSO_D04.byDict("TargetAudience").map(x=>x.name) : ["Клубы и лиги","Федерации и ассоциации","Органы власти и учреждения","Объекты и фитнес-клубы","Бизнес и бренды","Спортивные школы и академии","Частные лица"]).map(aud => {
+            const on = (o.audience || []).includes(aud);
+            return `<button type="button" class="chip chip-btn ${on?"active":""}" ${canEdit?`onclick="const o=S.orgs.find(x=>x.id===S.activeOrgId);if(!o)return;o.audience=Array.isArray(o.audience)?o.audience:[];const i=o.audience.indexOf('${esc(aud)}');if(i>=0)o.audience.splice(i,1);else o.audience.push('${esc(aud)}');render()"`: "disabled"} style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(aud)}</button>`;
+          }).join("")}
+        </div>
+      </div>
       ${row("Виды спорта", "До 30 видов спорта или взаимоисключающая опция «Все виды спорта».", o.sports, "openSportsPicker('activeOrg')")}
       ${row("Направления спорта", "Необязательно: до 9 направлений работы компании.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
       <div class="card-soft stack-sm" style="padding:12px 14px">

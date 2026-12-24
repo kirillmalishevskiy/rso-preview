@@ -156,6 +156,8 @@ function renderRequestDetail(id) {
   const photos = Array.isArray(m.photos) ? m.photos : [];
   const expired = RSO_RULES.isDateExpired(r.deadline);
   const isClosed = r.status !== "APPROVED" || r.intakeStatus === "CLOSED" || expired;
+  const isGuest = S.pvRole === "GUEST";
+  const canSeeCustomer = !isGuest || !!r.showCustomerToGuests;
   const isAdmin = S.pvRole === "ADMIN_MOD" || S.pvRole === "SUPERADMIN";
   const isCustomerOwner = (r.ownerType === "ORG" && ["OWNER", "ADMIN"].includes(roleMap[r.ownerOrgId])) || (r.ownerType === "USER" && Number(r.ownerUserId || 4082) === Number(S.user.id) && S.pvRole === "OWNER");
   const isCustomerViewer = isCustomerOwner || (r.ownerType === "ORG" && roleMap[r.ownerOrgId] === "MANAGER");
@@ -197,7 +199,7 @@ function renderRequestDetail(id) {
           <h3>Ход сделки</h3>
           <div class="funnel-steps">
             <div class="f-step ${r.status==="APPROVED"||r.status==="COMPLETED"?"done":"cur"}">1. Опубликовано</div>
-            <div class="f-step ${reqResponses.length?"done":(isClosed?"":"cur")}">2. Отклики (${reqResponses.length})</div>
+            <div class="f-step ${!isGuest && reqResponses.length?"done":(isClosed?"":"cur")}">2. ${isGuest ? "Приём откликов" : `Отклики (${reqResponses.length})`}</div>
             <div class="f-step ${r.selectedResponseId?"done":""}">3. ${outcome==="CLOSED_NO_WINNER"?"Без победителя":"Выбран исполнитель"}</div>
             <div class="f-step ${r.resultConfirmedAt?"done":""}">4. Итог подтверждён</div>
           </div>
@@ -255,7 +257,7 @@ function renderRequestDetail(id) {
           <div class="small" style="font-weight:700;text-transform:uppercase">Бюджет задачи</div>
           <div class="det-price">${esc(r.budget || "По договорённости")}</div>
           ${r.budgetUnit ? `<div class="small" style="margin-top:-6px">${esc(r.budgetUnit)}</div>` : ""}
-          <div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>
+          ${!isGuest ? `<div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>` : `<div class="small">Отклики и условия участников скрыты</div>`}
           ${isClosed
             ? `<div class="notice">Приём откликов по этому запросу завершён${expired && r.status==="APPROVED"?" (срок истёк)":""}.</div>`
             : S.pvRole === "GUEST"
@@ -267,7 +269,9 @@ function renderRequestDetail(id) {
             : `<button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openReqRespondModal('${esc(r.id)}')">Откликнуться</button>`}
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">Заказчик</div>
-            ${authorBlockHtml(r.ownerType, r.ownerOrgId, r.ownerOrgName)}
+            ${canSeeCustomer
+              ? authorBlockHtml(r.ownerType, r.ownerOrgId, r.ownerOrgName)
+              : `<div class="card-soft" style="display:grid;gap:4px"><b>Заказчик скрыт для гостей</b><div class="small">Войдите в РСО, чтобы увидеть организацию-заказчика и подать отклик.</div></div>`}
           </div>
           <div style="border-top:1px solid var(--line);padding-top:8px">
             <div class="fact-row"><span class="muted">Приём до</span><b>${esc(fmtRuDateDetail(r.deadline))}</b></div>

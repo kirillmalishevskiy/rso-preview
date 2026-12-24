@@ -114,22 +114,31 @@ function renderCompanyPage(idRaw) {
       </div>
     </div>
 
-    <section class="p-hero">
-      <div class="p-hero-top">
-        <div class="flex" style="align-items:center;gap:16px;min-width:0">
-          <div class="p-avatar" style="background:rgba(255,255,255,.16)">${esc(o.name.slice(0,2).toUpperCase())}</div>
-          <div style="display:grid;gap:5px;min-width:0">
-            <div class="flex">
-              <h1>${esc(o.name)}</h1>
-              <span class="hero-pill">${esc(o.orgType)}</span>
-              ${o.fnsChecked ? `<span class="hero-pill" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквизиты проверены ✓</span>` : ""}
-              ${o.rsoMember ? `<span class="hero-pill gold">Член РСО</span>` : ""}
+    <section class="profile-hero-card">
+      <div class="profile-cover">
+        <img src="${esc(o.coverImg || (o.id === 102 ? "img/cover-sporttech.jpg" : "img/cover-arena.jpg"))}" alt="${esc(o.name)}">
+      </div>
+      <div class="profile-hero-body">
+        <div class="profile-hero-left">
+          <div class="profile-avatar-wrap">
+            <div class="profile-logo-box" style="background:${o.id===102?"linear-gradient(135deg,#0f172a,#0284c7)":"linear-gradient(135deg,#0f2c66,#2563eb)"};color:#fff">
+              ${o.id === 102
+                ? `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>`
+                : `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5C3 7.5 7 5 12 5s9 2.5 9 5.5v5c0 2-4 3.5-9 3.5s-9-1.5-9-3.5v-5Z"/><ellipse cx="12" cy="10.5" rx="9" ry="3.5"/></svg>`}
             </div>
-            <div class="p-sub">${esc(o.shortSummary)}</div>
-            <div class="p-sub" style="font-size:12.5px">${geoInlineHtml(o.country, o.city, o.region, {sm:true})} · География работы: <b>${esc(o.geoScope || "Не указана")}</b></div>
+          </div>
+          <div class="profile-hero-info">
+            <div class="flex" style="gap:6px">
+              <h1>${esc(o.name)}</h1>
+              <span class="pill-soft">${esc(o.orgType)}</span>
+              ${o.fnsChecked ? `<span class="pill-soft ok" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквизиты проверены ✓</span>` : ""}
+              ${o.rsoMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
+            </div>
+            <div class="profile-hero-sub">${esc(o.shortSummary)}</div>
+            <div class="profile-hero-meta">${geoInlineHtml(o.country, o.city, o.region, {sm:true})}<span>·</span><span>География работы: <b>${esc(o.geoScope || "Не указана")}</b></span></div>
           </div>
         </div>
-        <div class="flex">
+        <div class="profile-hero-actions">
           <button type="button" class="btn btn-red" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
         </div>
       </div>
@@ -145,6 +154,7 @@ function renderCompanyPage(idRaw) {
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
           ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Кому полезны</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
           ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
           ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>`:"";})()}
         </section>

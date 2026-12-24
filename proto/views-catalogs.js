@@ -247,18 +247,18 @@ function renderRequestsCatalog() {
           </div>
         </div>
         <div class="flt-sec">
-          <div class="flt-lbl">Отрасли и спорт</div>
+          <div class="flt-lbl">Отрасль и география</div>
           ${renderMultiSelect("ri", "Отрасли", "catReqInd", DICTS.categoryGroups)}
-          ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
+          <select onchange="S.catReqGeo=this.value;render()"><option value="ALL">Любая география</option>${GEO_FILTER_OPTS.map(x=>`<option ${geo===x?"selected":""}>${x}</option>`).join("")}</select>
         </div>
-        <details class="flt-more" ${(selSpec.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withDoc||ow!=="ALL")?"open":""}>
-          <summary><span>Ещё фильтры</span><span class="small">${[selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,geo!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
+        <details class="flt-more" ${(selSport.length||selSpec.length||selDir.length||selSubj||wf!=="ALL"||withDoc||ow!=="ALL")?"open":""}>
+          <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
+            ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
             ${renderMultiSelect("rs", "Специализации (вакансии)", "catReqSpec", DICTS.specGroups)}
             ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
             ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет закупки</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catReqWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
-            <select onchange="S.catReqGeo=this.value;render()"><option value="ALL">Любая география</option>${GEO_FILTER_OPTS.map(x=>`<option ${geo===x?"selected":""}>${x}</option>`).join("")}</select>
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withDoc?"checked":""} onchange="S.catReqDoc=this.checked;render()"> Только с файлами ТЗ</span></label>
             <div class="chips">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>
           </div>
@@ -293,10 +293,10 @@ function renderRequestsCatalog() {
               <span class="cat-cover-price">${esc(r.budget)}</span>
             </div>
             <div class="cat-body">
-              <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(r.ownerOrgName):"Личное"}</span>${reqStatusBadge(r.status)}</div>
+              <div class="flex" style="gap:5px"><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
               <div class="cat-title">${esc(r.title)}</div>
               <div class="cat-desc">${esc(r.desc||"")}</div>
-              <div class="chips"><span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,1).map(x=>`<span class="badge">${esc(x)}</span>`).join("")}</div>
+              <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
             </div>
             <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
           </a>`;
@@ -307,10 +307,10 @@ function renderRequestsCatalog() {
           return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};color:var(--ink);${r.status==="COMPLETED"?"opacity:.86":""}">
             <div class="req-cover" style="background:${firstPh?"#0f172a":rm.grad}">${firstPh ? `<img src="${esc(firstPh)}" alt="">` : `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${rm.svg}</svg>`}</div>
             <div style="min-width:0;flex:1;display:grid;gap:6px">
-              <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(r.ownerOrgName):"Личное"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
+              <div class="row"><div class="flex"><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>
               <div style="font-weight:700;font-size:15.5px">${esc(r.title)}</div>
               <div class="small" style="color:#475569">${esc(r.desc||"")}</div>
-              <div class="row"><div class="chips"><span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${r.deadline?`<span class="small">${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+              <div class="row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${r.deadline?`<span class="small">${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
             </div>
           </a>`;
         }).join("")}</div>`) : `<div class="notice">Запросов по выбранному фильтру нет.</div>`}

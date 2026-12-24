@@ -167,6 +167,27 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:6px;font-size:12px;font-fa
 .flt-more summary::-webkit-details-marker{display:none}
 .flt-more[open] summary{margin-bottom:8px}
 .flt-more-body{display:grid;gap:8px}
+/* Modern Photo Hero for Person & Company */
+.profile-hero-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.profile-cover{position:relative;height:184px;background:linear-gradient(125deg,#0f2c66,#1e40af);overflow:hidden}
+.profile-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.08) 0%,rgba(15,23,42,.38) 100%)}
+.profile-hero-body{padding:0 24px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.profile-hero-left{display:flex;align-items:flex-end;gap:18px;min-width:0;flex:1}
+.profile-avatar-wrap{margin-top:-52px;position:relative;z-index:2;flex:0 0 auto}
+.profile-avatar-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 22px rgba(15,23,42,.18);display:block;background:#e2e8f0}
+.profile-logo-box{width:96px;height:96px;border-radius:20px;border:4px solid #fff;box-shadow:0 8px 22px rgba(15,23,42,.16);background:#fff;display:grid;place-items:center;overflow:hidden}
+.profile-hero-info{padding-top:14px;display:grid;gap:5px;min-width:0}
+.profile-hero-info h1{margin:0;font-size:24px;line-height:1.2;color:var(--ink)}
+.profile-hero-sub{font-size:14px;color:#334155;line-height:1.4}
+.profile-hero-meta{font-size:12.5px;color:#64748b;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profile-hero-meta a{color:var(--navy);font-weight:600;text-decoration:underline}
+.profile-hero-actions{padding-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill-soft{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+.pill-soft.gold{background:#fef9c3;color:#854d0e;border-color:#fde68a}
+.pill-soft.blue{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+.pill-soft.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+@media(max-width:680px){.profile-cover{height:132px}.profile-hero-body{padding:0 16px 16px}.profile-hero-left{flex-direction:column;align-items:flex-start;gap:8px}.profile-avatar-wrap{margin-top:-44px}.profile-avatar-photo,.profile-logo-box{width:84px;height:84px}}
 .cat-foot{margin-top:auto;padding:10px 14px;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .req-item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow)}
 .req-cover{width:176px;height:99px;aspect-ratio:16/9;border-radius:10px;flex:0 0 176px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line)}

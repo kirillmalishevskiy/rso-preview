@@ -300,6 +300,7 @@
     // D04 §1.1: NEVER expose private professional interests or admin internal tags in public projections
     delete out.interestCategoryCodes;
     delete out.interestOrgTypeCodes;
+    delete out.interestOfferKindCodes;
     delete out.interestOfferFormatCodes;
     delete out.adminTags;
     delete out.internalNotes;

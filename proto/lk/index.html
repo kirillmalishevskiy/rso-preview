@@ -511,6 +511,7 @@ function makeState() {
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK)
       interestCategoryCodes:[],
       interestOrgTypeCodes:[],
+      interestOfferKindCodes:[],
       interestOfferFormatCodes:[],
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
@@ -944,6 +945,14 @@ function openInterestOfferFormatsPicker() {
   window._mp = { target:"user", field:"interestOfferFormatCodes", title:"Услуги и форматы предложений", groups, max:5, sourceNote:"Выбор из существующего справочника форматов предложений и услуг (0–5). Видно только вам.", q:"", sel:[...(S.user.interestOfferFormatCodes||[])] };
   renderMultiPicker();
 }
+function toggleInterestOfferKind(code) {
+  const arr = Array.isArray(S.user.interestOfferKindCodes) ? S.user.interestOfferKindCodes : (S.user.interestOfferKindCodes = []);
+  const i = arr.indexOf(code);
+  if (i >= 0) arr.splice(i, 1);
+  else arr.push(code);
+  syncLkInterestsToUnified();
+  render();
+}
 function syncLkInterestsToUnified() {
   try {
     const raw = localStorage.getItem("rso_unified_proto_d04_v11");
@@ -952,6 +961,7 @@ function syncLkInterestsToUnified() {
     if (data && data.user) {
       data.user.interestCategoryCodes = [...(S.user.interestCategoryCodes || [])];
       data.user.interestOrgTypeCodes = [...(S.user.interestOrgTypeCodes || [])];
+      data.user.interestOfferKindCodes = [...(S.user.interestOfferKindCodes || [])];
       data.user.interestOfferFormatCodes = [...(S.user.interestOfferFormatCodes || [])];
       data.user.categoryCodes = [...(S.user.categoryCodes || [])];
       data.user.specializationCodes = [...(S.user.specializationCodes || [])];
@@ -1064,16 +1074,24 @@ function renderProfileMain(u) {
       </div>
 
       <div class="card-soft" id="lk-private-interests" style="border:1px dashed #cbd5e1;background:#f8fafc">
-        <div class="row" style="margin-bottom:6px">
+        <div class="row" style="margin-bottom:8px">
           <div>
             <h3 style="margin:0">Профессиональные интересы</h3>
-            <div class="small" style="color:var(--muted)">Что вам интересно на платформе? Необязательно, до 5 в каждом пункте — <b>видно только вам</b>.</div>
+            <div class="small" style="color:var(--muted)">Чтобы платформа показывала релевантные компании и предложения. Необязательно — <b>видно только вам</b>.</div>
           </div>
           <span class="badge" style="background:#e2e8f0;color:#334155">Только для вас</span>
         </div>
-        ${pickBlock("Отрасли","", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
-        ${pickBlock("Типы организаций","", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
-        ${pickBlock("Услуги и форматы предложений","", (u.interestOfferFormatCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OfferFormat",c):c),"openInterestOfferFormatsPicker()")}
+        <div style="margin-bottom:10px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">Что вам интересно отслеживать?</div>
+          <div class="chips" style="gap:6px">
+            ${(window.RSO_D04 ? RSO_D04.byDict("OfferKind") : []).map(it => {
+              const on = (u.interestOfferKindCodes || []).includes(it.code);
+              return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
+            }).join("")}
+          </div>
+        </div>
+        ${pickBlock("Какие отрасли и услуги вам интересны?","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
+        ${pickBlock("С какими организациями хотите сотрудничать?","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
       </div>
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>

@@ -15,6 +15,8 @@ function defaultCompanies() {
       fnsChecked: true, fnsCheckedAt: "20.12.2026", rsoMember: true, modStatus: "APPROVED", suspended: false, deleted: false,
       activeDealsCount: 1, hasDisputes: false,
       shortSummary: "Многофункциональная ледовая арена для матчей, форумов и коммерческих активаций брендов",
+      coverImg: "img/cover-arena.jpg",
+      audience: ["Клубы и лиги", "Бизнес и бренды", "Органы власти и учреждения"],
       desc: "Управляем ледовой ареной вместимостью 7 500 зрителей: принимаем матчи профессиональных и любительских лиг, отраслевые форумы, концерты и деловые мероприятия. Помогаем брендам запускать спонсорские интеграции под ключ с подтверждённой отчётностью.",
       categoryCodes: ["venues", "marketing"], niches: ["Спортивные объекты", "Реклама, маркетинг и спонсорство"],
       directionCodes: ["professional", "mass"],
@@ -73,6 +75,8 @@ function defaultCompanies() {
       fnsChecked: true, fnsCheckedAt: "18.12.2026", rsoMember: false, modStatus: "APPROVED", suspended: false, deleted: false,
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий",
+      coverImg: "img/cover-sporttech.jpg",
+      audience: ["Клубы и лиги", "Спортивные школы и академии", "Федерации и ассоциации"],
       desc: "Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды с интеграцией в CRM и видеоанализ.",
       categoryCodes: ["tech"], niches: ["Спортивные технологии и ПО"],
       directionCodes: ["professional", "youth"],
@@ -113,7 +117,7 @@ function defaultOtherUsers() {
       id: 4083, firstName: "Дарья", lastName: "Крылова", handle: "d_krylova",
       occupation: "Руководитель спонсорства и партнёрских программ",
       about: "Отвечаю за коммерческие пакеты ледовой арены «Арена Про», сопровождение банковских и розничных брендов на матчах и деловых форумах.",
-      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "",
+      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-sokolov.jpg", coverImg: "img/cover-person.jpg",
       categoryCodes: ["marketing", "events"],
       niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
       specializationCodes: ["fund", "bizdev"],
@@ -442,7 +446,7 @@ function defaultState() {
       birthDate: "1987-04-19",
       occupation: "Директор по развитию спортивной арены · Эксперт по коммерциализации и спонсорству",
       about: "12 лет вывожу спортивные объекты, лиги и федерации на самоокупаемость: упаковка спонсорских пакетов, билетные программы, партнёрства с брендами и запуск крупных форумов.",
-      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "",
+      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-sokolov.jpg", coverImg: "img/cover-person.jpg",
       // Strictly matched to RSO-D04 (Category 28 optional 0-5, Specialization 42, Sport 72 + sportScope, SportDirection 9)
       categoryCodes: ["venues", "marketing"],
       niches: ["Спортивные объекты", "Реклама, маркетинг и спонсорство"],
@@ -455,6 +459,7 @@ function defaultState() {
       // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK, NEVER public or admin!)
       interestCategoryCodes: [],
       interestOrgTypeCodes: [],
+      interestOfferKindCodes: [],
       interestOfferFormatCodes: [],
       loginEmail: "alexey@arena-demo.ru", emailVerified: true,
       regPhone: "+7 999 000-11-22", phoneFilled: true,
@@ -511,6 +516,7 @@ function hydrateState(saved) {
   if (!out.user.sportScope) out.user.sportScope = out.user.sportCodes.length ? "SELECTED" : "UNSPECIFIED";
   if (!Array.isArray(out.user.interestCategoryCodes)) out.user.interestCategoryCodes = [];
   if (!Array.isArray(out.user.interestOrgTypeCodes)) out.user.interestOrgTypeCodes = [];
+  if (!Array.isArray(out.user.interestOfferKindCodes)) out.user.interestOfferKindCodes = [];
   if (!Array.isArray(out.user.interestOfferFormatCodes)) out.user.interestOfferFormatCodes = [];
   if (!Array.isArray(out.user.offers)) out.user.offers = base.user.offers;
   if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
