@@ -123,8 +123,9 @@ function handleAvatarFile(inp) {
 
 function offerStatusBadge(st) {
   if (st === "APPROVED") return `<span class="badge b-ok">Опубликовано</span>`;
-  if (st === "PENDING_REVIEW") return `<span class="badge b-warn">На модерации</span>`;
+  if (st === "PENDING_REVIEW") return `<span class="badge b-warn">На проверке</span>`;
   if (st === "REJECTED") return `<span class="badge b-err">Отклонено</span>`;
+  if (st === "HIDDEN") return `<span class="badge">Скрыто</span>`;
   if (st === "DELETED") return `<span class="badge">Удалено</span>`;
   return `<span class="badge b-info">Черновик</span>`;
 }

@@ -1,5 +1,5 @@
 // Single shared state for LK <-> /people/:handle <-> Admin <-> Moderation Queue
-const STORAGE_KEY = "rso_unified_proto_v2";
+const STORAGE_KEY = "rso_unified_proto_v3";
 
 function defaultState() {
   return {
@@ -91,7 +91,7 @@ function defaultState() {
           status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: ""
         },
         {
-          id: "o4", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "Брендирование бортов / арены",
+          id: "o4", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "sponsor_inventory", format: "LED / баннеры / поверхности",
           title: "Годовой спонсорский пакет ледовой арены «Арена Про»",
           desc: "Размещение на бортах, LED-кубе, билетной системе и совместные B2C-активации на 48 матчах сезона.",
           price: "от 1 200 000 ₽ / сезон", mode: "Москва · офлайн + ТВ",
@@ -101,14 +101,14 @@ function defaultState() {
           status: "APPROVED", createdAt: "14.12.2026", rejectReason: "", deletedAt: ""
         },
         {
-          id: "o5", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "service_product", format: "SaaS / IT-решение",
+          id: "o5", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "service_product", format: "ПО / SaaS",
           title: "Пилот системы трекинга и телеметрии для клубов и академий",
           desc: "Подключение датчиков нагрузки, аналитика травматизма и дашборды для тренерского штаба под ключ.",
           price: "от 90 000 ₽ / мес", mode: "РФ и СНГ · внедрение 14 дней",
           kpiText: "Внедрение за 14 дней",
           kpis: [["14 дней", "внедрение"]],
           audience: ["Клубы и лиги", "Федерации и ассоциации", "Детско-юношеский спорт и школы"], restrictions: ["Без ограничений"],
-          status: "DRAFT", createdAt: "20.12.2026", rejectReason: "", deletedAt: ""
+          status: "HIDDEN", createdAt: "20.12.2026", rejectReason: "", deletedAt: ""
         },
         {
           id: "o6", ownerType: "USER", ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс / тренинг",
