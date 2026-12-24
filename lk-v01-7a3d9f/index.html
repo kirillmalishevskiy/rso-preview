@@ -231,7 +231,7 @@ body.embed-mode .shell{padding-top:12px}
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
 const RSO_COUNTRY_ISO = {"Россия": "RU", "Беларусь": "BY", "Казахстан": "KZ", "Азербайджан": "AZ", "Армения": "AM", "Грузия": "GE", "Китай": "CN", "Кыргызстан": "KG", "ОАЭ": "AE", "Пакистан": "PK", "Саудовская Аравия": "SA", "Сербия": "RS", "Туркменистан": "TM", "Турция": "TR", "Узбекистан": "UZ", "Другая страна": "OTHER"};
 const RSO_COUNTRY_FLAGS = {"RU": "<rect width='20' height='4.67' fill='#fff'/><rect y='4.67' width='20' height='4.67' fill='#0039a6'/><rect y='9.33' width='20' height='4.67' fill='#d52b1e'/>", "BY": "<rect width='20' height='9.3' fill='#c8313e'/><rect y='9.3' width='20' height='4.7' fill='#4aa657'/><rect width='3.2' height='14' fill='#fff'/><rect x='0.7' y='1.5' width='1.8' height='11' fill='#c8313e' opacity='.65'/>", "KZ": "<rect width='20' height='14' fill='#00afca'/><circle cx='10' cy='7' r='2.6' fill='#fec50c'/><rect x='1.2' y='1.2' width='1.3' height='11.6' fill='#fec50c' opacity='.85'/>", "AZ": "<rect width='20' height='4.67' fill='#0092bc'/><rect y='4.67' width='20' height='4.67' fill='#e4002b'/><rect y='9.33' width='20' height='4.67' fill='#00af66'/><circle cx='9.6' cy='7' r='1.7' fill='#fff'/><circle cx='10.2' cy='7' r='1.4' fill='#e4002b'/><circle cx='12.2' cy='7' r='0.6' fill='#fff'/>", "AM": "<rect width='20' height='4.67' fill='#d90012'/><rect y='4.67' width='20' height='4.67' fill='#0033a0'/><rect y='9.33' width='20' height='4.67' fill='#f2a800'/>", "GE": "<rect width='20' height='14' fill='#fff'/><rect x='8.4' width='3.2' height='14' fill='#e8112d'/><rect y='5.4' width='20' height='3.2' fill='#e8112d'/><path d='M3.4 2.7h2M4.4 1.7v2M14.6 2.7h2M15.6 1.7v2M3.4 11.3h2M4.4 10.3v2M14.6 11.3h2M15.6 10.3v2' stroke='#e8112d' stroke-width='0.9'/>", "CN": "<rect width='20' height='14' fill='#de2910'/><polygon points='4,2.2 4.7,4.2 6.8,4.2 5.1,5.4 5.7,7.4 4,6.2 2.3,7.4 2.9,5.4 1.2,4.2 3.3,4.2' fill='#ffde00'/><circle cx='8.2' cy='2.2' r='0.6' fill='#ffde00'/><circle cx='9.3' cy='3.6' r='0.6' fill='#ffde00'/><circle cx='9.3' cy='5.6' r='0.6' fill='#ffde00'/><circle cx='8.2' cy='7' r='0.6' fill='#ffde00'/>", "KG": "<rect width='20' height='14' fill='#e8112d'/><circle cx='10' cy='7' r='3.1' fill='#ffef00'/><circle cx='10' cy='7' r='1.7' fill='#e8112d'/><path d='M8.5 6.3h3M8.5 7.7h3' stroke='#ffef00' stroke-width='0.5'/>", "AE": "<rect x='5' width='15' height='4.67' fill='#00732f'/><rect x='5' y='4.67' width='15' height='4.67' fill='#fff'/><rect x='5' y='9.33' width='15' height='4.67' fill='#000'/><rect width='5' height='14' fill='#f00'/>", "PK": "<rect width='5' height='14' fill='#fff'/><rect x='5' width='15' height='14' fill='#01411c'/><circle cx='12.8' cy='7' r='2.9' fill='#fff'/><circle cx='13.6' cy='6.3' r='2.4' fill='#01411c'/><circle cx='14.6' cy='5.3' r='0.7' fill='#fff'/>", "SA": "<rect width='20' height='14' fill='#006c35'/><rect x='4' y='5.2' width='12' height='1.6' rx='0.6' fill='#fff' opacity='.9'/><rect x='5.5' y='8.6' width='9' height='1' fill='#fff'/>", "RS": "<rect width='20' height='4.67' fill='#c6363c'/><rect y='4.67' width='20' height='4.67' fill='#0c4076'/><rect y='9.33' width='20' height='4.67' fill='#fff'/><rect x='5.2' y='4.2' width='3' height='4.2' rx='1' fill='#c6363c' stroke='#edb92e' stroke-width='0.6'/>", "TM": "<rect width='20' height='14' fill='#28ae60'/><rect x='2.5' width='3.2' height='14' fill='#a62639'/><circle cx='9.5' cy='4.6' r='2' fill='#fff'/><circle cx='10.3' cy='4.6' r='1.7' fill='#28ae60'/>", "TR": "<rect width='20' height='14' fill='#e30a17'/><circle cx='8.2' cy='7' r='3.3' fill='#fff'/><circle cx='9.1' cy='7' r='2.6' fill='#e30a17'/><polygon points='12.6,7 13.6,7.3 13.2,6.2 14,5.5 13,5.5' fill='#fff'/>", "UZ": "<rect width='20' height='4.4' fill='#1eb53a'/><rect y='4.4' width='20' height='0.5' fill='#ce1126'/><rect y='4.9' width='20' height='4.2' fill='#fff'/><rect y='9.1' width='20' height='0.5' fill='#ce1126'/><rect y='9.6' width='20' height='4.4' fill='#0099b5'/>", "OTHER": "<rect width='20' height='14' fill='#e2e8f0'/><circle cx='10' cy='7' r='4.2' fill='none' stroke='#475569' stroke-width='1.1'/><ellipse cx='10' cy='7' rx='2' ry='4.2' fill='none' stroke='#475569' stroke-width='0.9'/><path d='M5.8 7h8.4' stroke='#475569' stroke-width='0.9'/>"};
-const RSO_REGION_FLAGS = {"г. Москва": "<rect width='20' height='14' fill='#cc142b'/><circle cx='10' cy='7' r='3.3' fill='#fff' opacity='.9'/><circle cx='10' cy='7' r='1.8' fill='#cc142b'/>", "г. Санкт-Петербург": "<rect width='20' height='14' fill='#ce1126'/><path d='M4 4l12 6M16 4L4 10' stroke='#fff' stroke-width='1.6'/><rect x='9.2' y='2.5' width='1.6' height='9' fill='#f5c518'/>", "г. Севастополь": "<rect width='20' height='14' fill='#ce1126'/><circle cx='10' cy='7' r='3.5' fill='#f5c518' opacity='.9'/><circle cx='10' cy='7' r='2.1' fill='#fff'/>", "Московская область": "<rect width='20' height='14' fill='#cc142b'/><circle cx='5' cy='4.8' r='2.4' fill='#fff' opacity='.9'/>", "Ленинградская область": "<rect width='20' height='9.5' fill='#fff'/><rect y='9.5' width='20' height='4.5' fill='#005eb8'/><path d='M0 9.5Q5 7.5 10 9.5T20 9.5V11H0Z' fill='#ce1126'/>", "Краснодарский край": "<rect width='20' height='3.5' fill='#0057b7'/><rect y='3.5' width='20' height='7' fill='#d52b1e'/><rect y='10.5' width='20' height='3.5' fill='#009639'/>", "Республика Татарстан": "<rect width='20' height='6.3' fill='#008000'/><rect y='6.3' width='20' height='1.4' fill='#fff'/><rect y='7.7' width='20' height='6.3' fill='#cc0000'/>", "Республика Башкортостан": "<rect width='20' height='4.67' fill='#0071bc'/><rect y='4.67' width='20' height='4.67' fill='#fff'/><rect y='9.33' width='20' height='4.67' fill='#009944'/><circle cx='10' cy='7' r='1.7' fill='#f5c518'/>", "Свердловская область": "<rect width='20' height='3.5' fill='#fff'/><rect y='3.5' width='20' height='4.2' fill='#0066b3'/><rect y='7.7' width='20' height='3.5' fill='#fff'/><rect y='11.2' width='20' height='2.8' fill='#009639'/>", "Новосибирская область": "<rect width='6.5' height='14' fill='#ce1126'/><rect x='6.5' width='7' height='14' fill='#fff'/><rect x='13.5' width='6.5' height='14' fill='#009639'/><rect x='8' width='4' height='14' fill='#0057b7' opacity='.25'/>", "Самарская область": "<rect width='20' height='4.67' fill='#ce1126'/><rect y='4.67' width='20' height='4.67' fill='#fff'/><rect y='9.33' width='20' height='4.67' fill='#0057b7'/>", "Нижегородская область": "<rect width='20' height='14' fill='#fff'/><circle cx='10' cy='7' r='3.6' fill='#ce1126'/>", "Ростовская область": "<rect width='4' height='14' fill='#ce1126'/><rect x='4' width='16' height='4.67' fill='#0039a6'/><rect x='4' y='4.67' width='16' height='4.67' fill='#f5c518'/><rect x='4' y='9.33' width='16' height='4.67' fill='#ce1126'/>", "Челябинская область": "<rect width='20' height='10' fill='#ce1126'/><rect y='10' width='20' height='4' fill='#f5c518'/>", "Красноярский край": "<rect width='20' height='14' fill='#ce1126'/><circle cx='10' cy='7' r='3.2' fill='#f5c518'/>", "Пермский край": "<rect width='20' height='14' fill='#ce1126'/><rect x='8' width='4' height='14' fill='#fff'/><rect y='5' width='20' height='4' fill='#fff'/><rect x='12' y='9' width='8' height='5' fill='#0057b7'/>", "Воронежская область": "<rect width='20' height='14' fill='#ce1126'/><polygon points='12,14 20,14 20,6' fill='#f5c518'/>", "Волгоградская область": "<rect width='20' height='14' fill='#ce1126'/><rect x='3.2' width='2' height='14' fill='#0057b7'/><rect x='6.4' width='2' height='14' fill='#0057b7'/><rect x='4.9' width='1.6' height='14' fill='#fff'/>", "Тюменская область": "<rect width='20' height='4.67' fill='#fff'/><rect y='4.67' width='20' height='4.67' fill='#0057b7'/><rect y='9.33' width='20' height='4.67' fill='#009639'/><polygon points='0,0 7,7 0,14' fill='#ce1126'/>", "Ярославская область": "<rect width='20' height='14' fill='#f5c518'/><circle cx='10' cy='7' r='2.6' fill='#1e293b'/>", "Приморский край": "<rect width='20' height='14' fill='#0057b7'/><polygon points='0,0 20,0 0,14' fill='#ce1126'/><path d='M0 14L20 0' stroke='#fff' stroke-width='2.5'/>", "Кемеровская область": "<rect width='4.5' height='14' fill='#0057b7'/><rect x='4.5' width='15.5' height='14' fill='#ce1126'/>", "Республика Крым": "<rect width='20' height='3' fill='#0057b7'/><rect y='3' width='20' height='8' fill='#fff'/><rect y='11' width='20' height='3' fill='#ce1126'/>", "Калининградская область": "<rect width='20' height='6.5' fill='#ce1126'/><rect y='6.5' width='20' height='1.6' fill='#f5c518'/><rect y='8.1' width='20' height='5.9' fill='#0057b7'/>", "Ставропольский край": "<rect width='20' height='14' fill='#f5c518'/><rect x='7' width='3' height='14' fill='#fff'/><rect y='5.5' width='20' height='3' fill='#fff'/>", "ХМАО — Югра": "<rect width='20' height='7' fill='#0057b7'/><rect y='7' width='20' height='7' fill='#009639'/><rect x='17' width='3' height='14' fill='#fff'/>", "ЯНАО": "<rect width='20' height='10' fill='#0057b7'/><rect y='10' width='20' height='1.3' fill='#fff'/><rect y='11.3' width='20' height='1.4' fill='#ce1126'/><rect y='12.7' width='20' height='1.3' fill='#0057b7'/>", "Тульская область": "<rect width='20' height='14' fill='#ce1126'/><path d='M5 4l10 6M15 4L5 10' stroke='#fff' stroke-width='1.2'/>", "Омская область": "<rect width='6.5' height='14' fill='#ce1126'/><rect x='6.5' width='7' height='14' fill='#fff'/><rect x='13.5' width='6.5' height='14' fill='#ce1126'/><rect x='9.1' width='1.8' height='14' fill='#0057b7'/>", "Иркутская область": "<rect width='5' height='14' fill='#0057b7'/><rect x='5' width='10' height='14' fill='#fff'/><rect x='15' width='5' height='14' fill='#0057b7'/>", "Вологодская область": "<rect width='20' height='14' fill='#fff'/><rect x='17' width='3' height='14' fill='#ce1126'/><circle cx='4.5' cy='4' r='2' fill='#ce1126'/>", "Республика Дагестан": "<rect width='20' height='4.67' fill='#009639'/><rect y='4.67' width='20' height='4.67' fill='#0057b7'/><rect y='9.33' width='20' height='4.67' fill='#ce1126'/>", "Чеченская Республика": "<rect width='20' height='7' fill='#009639'/><rect y='7' width='20' height='1.6' fill='#fff'/><rect y='8.6' width='20' height='5.4' fill='#ce1126'/>", "Удмуртская Республика": "<rect width='6.6' height='14' fill='#111'/><rect x='6.6' width='6.8' height='14' fill='#fff'/><rect x='13.4' width='6.6' height='14' fill='#ce1126'/>", "Чувашская Республика": "<rect width='20' height='11' fill='#f5c518'/><rect y='11' width='20' height='3' fill='#9e1b32'/>", "Хабаровский край": "<rect width='20' height='7' fill='#fff'/><rect y='7' width='20' height='7' fill='#0099cc'/><polygon points='0,0 9,7 0,14' fill='#009639'/>"};
+const RSO_REGION_FLAGS = {"г. Москва": "<rect width='20' height='14' fill='#9d1b22'/><path d='M13.8 8.3c-1.4-.2-2.7-.2-3.9.2l-.9 1.9-1.2.4.4.7 1.3-.3.8-1.4c.7-.1 1.4 0 2 .3l.9 1.8.8-.1-.5-1.7c.7-.2 1.2-.8 1.2-1.4 0-.4-.4-.4-.9-.4z' fill='#fff'/><path d='M8.5 7.2l-1.6-1.7-.9.4.2.9 1 .6c.4.8 1 1.3 1.8 1.4z' fill='#fff'/><path d='M5.5 11.4c1.2-.9 2.6-.9 3.9-.3.9.4 1.9.6 2.9.2l.7.5c-1.1.8-2.6.9-3.9.4-1-.4-2.2-.5-3.4.1z' fill='#d4af37'/><path d='M6.2 11.9c.7-.4 1.3-.3 1.9.1l-.5.5c-.6-.2-1-.2-1.4 0z' fill='#1f3d2b'/><path d='M11.1 3.7c1.4-.3 2.7.2 3.3 1.2-.9.2-1.8.2-2.6-.1l-.4 1.1-1-.3z' fill='#1d4ed8'/><circle cx='10.6' cy='3.6' r='1.05' fill='#f8fafc'/><circle cx='10.6' cy='3.6' r='1.45' fill='none' stroke='#facc15' stroke-width='.4'/><path d='M10.1 4.8h1.3l.3 2.5h-1.8z' fill='#e2e8f0'/><path d='M13 2.4L6.3 11.3' stroke='#facc15' stroke-width='.75' stroke-linecap='round'/><polygon points='5.6,12.1 6.7,11.6 6,10.8' fill='#facc15'/>", "г. Санкт-Петербург": "<rect width='20' height='14' fill='#ce1126'/><path d='M4 4l12 6M16 4L4 10' stroke='#fff' stroke-width='1.6'/><rect x='9.2' y='2.5' width='1.6' height='9' fill='#f5c518'/>", "г. Севастополь": "<rect width='20' height='14' fill='#ce1126'/><circle cx='10' cy='7' r='3.5' fill='#f5c518' opacity='.9'/><circle cx='10' cy='7' r='2.1' fill='#fff'/>", "Московская область": "<rect width='20' height='14' fill='#cc142b'/><circle cx='5' cy='4.8' r='2.4' fill='#fff' opacity='.9'/>", "Ленинградская область": "<rect width='20' height='9.5' fill='#fff'/><rect y='9.5' width='20' height='4.5' fill='#005eb8'/><path d='M0 9.5Q5 7.5 10 9.5T20 9.5V11H0Z' fill='#ce1126'/>", "Краснодарский край": "<rect width='20' height='3.5' fill='#0057b7'/><rect y='3.5' width='20' height='7' fill='#d52b1e'/><rect y='10.5' width='20' height='3.5' fill='#009639'/>", "Республика Татарстан": "<rect width='20' height='6.3' fill='#008000'/><rect y='6.3' width='20' height='1.4' fill='#fff'/><rect y='7.7' width='20' height='6.3' fill='#cc0000'/>", "Республика Башкортостан": "<rect width='20' height='4.67' fill='#0071bc'/><rect y='4.67' width='20' height='4.67' fill='#fff'/><rect y='9.33' width='20' height='4.67' fill='#009944'/><circle cx='10' cy='7' r='1.7' fill='#f5c518'/>", "Свердловская область": "<rect width='20' height='3.5' fill='#fff'/><rect y='3.5' width='20' height='4.2' fill='#0066b3'/><rect y='7.7' width='20' height='3.5' fill='#fff'/><rect y='11.2' width='20' height='2.8' fill='#009639'/>", "Новосибирская область": "<rect width='6.5' height='14' fill='#ce1126'/><rect x='6.5' width='7' height='14' fill='#fff'/><rect x='13.5' width='6.5' height='14' fill='#009639'/><rect x='8' width='4' height='14' fill='#0057b7' opacity='.25'/>", "Самарская область": "<rect width='20' height='4.67' fill='#ce1126'/><rect y='4.67' width='20' height='4.67' fill='#fff'/><rect y='9.33' width='20' height='4.67' fill='#0057b7'/>", "Нижегородская область": "<rect width='20' height='14' fill='#fff'/><circle cx='10' cy='7' r='3.6' fill='#ce1126'/>", "Ростовская область": "<rect width='4' height='14' fill='#ce1126'/><rect x='4' width='16' height='4.67' fill='#0039a6'/><rect x='4' y='4.67' width='16' height='4.67' fill='#f5c518'/><rect x='4' y='9.33' width='16' height='4.67' fill='#ce1126'/>", "Челябинская область": "<rect width='20' height='10' fill='#ce1126'/><rect y='10' width='20' height='4' fill='#f5c518'/>", "Красноярский край": "<rect width='20' height='14' fill='#ce1126'/><circle cx='10' cy='7' r='3.2' fill='#f5c518'/>", "Пермский край": "<rect width='20' height='14' fill='#ce1126'/><rect x='8' width='4' height='14' fill='#fff'/><rect y='5' width='20' height='4' fill='#fff'/><rect x='12' y='9' width='8' height='5' fill='#0057b7'/>", "Воронежская область": "<rect width='20' height='14' fill='#ce1126'/><polygon points='12,14 20,14 20,6' fill='#f5c518'/>", "Волгоградская область": "<rect width='20' height='14' fill='#ce1126'/><rect x='3.2' width='2' height='14' fill='#0057b7'/><rect x='6.4' width='2' height='14' fill='#0057b7'/><rect x='4.9' width='1.6' height='14' fill='#fff'/>", "Тюменская область": "<rect width='20' height='4.67' fill='#fff'/><rect y='4.67' width='20' height='4.67' fill='#0057b7'/><rect y='9.33' width='20' height='4.67' fill='#009639'/><polygon points='0,0 7,7 0,14' fill='#ce1126'/>", "Ярославская область": "<rect width='20' height='14' fill='#f5c518'/><circle cx='10' cy='7' r='2.6' fill='#1e293b'/>", "Приморский край": "<rect width='20' height='14' fill='#0057b7'/><polygon points='0,0 20,0 0,14' fill='#ce1126'/><path d='M0 14L20 0' stroke='#fff' stroke-width='2.5'/>", "Кемеровская область": "<rect width='4.5' height='14' fill='#0057b7'/><rect x='4.5' width='15.5' height='14' fill='#ce1126'/>", "Республика Крым": "<rect width='20' height='3' fill='#0057b7'/><rect y='3' width='20' height='8' fill='#fff'/><rect y='11' width='20' height='3' fill='#ce1126'/>", "Калининградская область": "<rect width='20' height='6.5' fill='#ce1126'/><rect y='6.5' width='20' height='1.6' fill='#f5c518'/><rect y='8.1' width='20' height='5.9' fill='#0057b7'/>", "Ставропольский край": "<rect width='20' height='14' fill='#f5c518'/><rect x='7' width='3' height='14' fill='#fff'/><rect y='5.5' width='20' height='3' fill='#fff'/>", "ХМАО — Югра": "<rect width='20' height='7' fill='#0057b7'/><rect y='7' width='20' height='7' fill='#009639'/><rect x='17' width='3' height='14' fill='#fff'/>", "ЯНАО": "<rect width='20' height='10' fill='#0057b7'/><rect y='10' width='20' height='1.3' fill='#fff'/><rect y='11.3' width='20' height='1.4' fill='#ce1126'/><rect y='12.7' width='20' height='1.3' fill='#0057b7'/>", "Тульская область": "<rect width='20' height='14' fill='#ce1126'/><path d='M5 4l10 6M15 4L5 10' stroke='#fff' stroke-width='1.2'/>", "Омская область": "<rect width='6.5' height='14' fill='#ce1126'/><rect x='6.5' width='7' height='14' fill='#fff'/><rect x='13.5' width='6.5' height='14' fill='#ce1126'/><rect x='9.1' width='1.8' height='14' fill='#0057b7'/>", "Иркутская область": "<rect width='5' height='14' fill='#0057b7'/><rect x='5' width='10' height='14' fill='#fff'/><rect x='15' width='5' height='14' fill='#0057b7'/>", "Вологодская область": "<rect width='20' height='14' fill='#fff'/><rect x='17' width='3' height='14' fill='#ce1126'/><circle cx='4.5' cy='4' r='2' fill='#ce1126'/>", "Республика Дагестан": "<rect width='20' height='4.67' fill='#009639'/><rect y='4.67' width='20' height='4.67' fill='#0057b7'/><rect y='9.33' width='20' height='4.67' fill='#ce1126'/>", "Чеченская Республика": "<rect width='20' height='7' fill='#009639'/><rect y='7' width='20' height='1.6' fill='#fff'/><rect y='8.6' width='20' height='5.4' fill='#ce1126'/>", "Удмуртская Республика": "<rect width='6.6' height='14' fill='#111'/><rect x='6.6' width='6.8' height='14' fill='#fff'/><rect x='13.4' width='6.6' height='14' fill='#ce1126'/>", "Чувашская Республика": "<rect width='20' height='11' fill='#f5c518'/><rect y='11' width='20' height='3' fill='#9e1b32'/>", "Хабаровский край": "<rect width='20' height='7' fill='#fff'/><rect y='7' width='20' height='7' fill='#0099cc'/><polygon points='0,0 9,7 0,14' fill='#009639'/>"};
 const RSO_RESERVED_HANDLES = new Set(["admin", "api", "people", "org", "orgs", "companies", "company", "settings", "profile", "me", "help", "support", "login", "logout", "auth", "register", "offers", "offer", "events", "event", "news", "media", "search", "catalog", "rso", "rusport", "id", "b2b", "system", "about", "terms", "privacy", "null", "undefined"]);
 const RSO_TAKEN_HANDLES = new Set(["a_sokolov", "d_krylova", "i_petrov", "alex_sokolov", "m_ivanova", "k_malishevskiy", "rso_official", "sokolov", "sport_arena", "test_user", "elena_orlova", "igor_volkov"]);
 const RSO_DEMO_TODAY = new Date("2026-12-24T12:00:00Z");
@@ -438,12 +438,10 @@ const DICTS = {
     { group:"Киберспорт", items:["Киберспорт (общее)","CS2 / шутеры","Dota 2 / MOBA и спортивные симуляторы (FC)"] },
     { group:"Адаптивный спорт", items:["Паралимпийские дисциплины","Сурдлимпийские дисциплины"] }
   ],
-  orgTypes: [
-    "Спортивный клуб","Федерация","Региональная федерация","Организация","Лига","Организатор соревнований",
-    "Фитнес-клуб или сеть","Стадион или спортивный объект","Корпорация","Инвестор","Благотворительный фонд",
-    "Коммерческая компания","Индивидуальный предприниматель","Другое"
-  ],
-  sportOrgTypes: new Set(["Федерация","Региональная федерация","Спортивный клуб","Лига"]),
+  categoryGroups: [{"group": "Инфраструктура и материальная база", "items": ["Строительство и проектирование объектов", "Управление объектами", "Экипировка и атрибутика", "Инвентарь, оборудование и награды"]}, {"group": "Технологии, маркетинг и события", "items": ["Спортивные технологии и IT", "Маркетинг и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования"]}, {"group": "Сервисы, медицина и туризм", "items": ["Логистика и транспорт", "Гостиницы, туризм, сборы и кейтеринг", "Медицина, реабилитация и спортивное питание", "Спортивная психология"]}, {"group": "Бизнес, финансы и образование", "items": ["Инвестиции, финансы и страхование", "Букмекерство и беттинг", "Образование и обучение", "Консалтинг, право, HR и безопасность", "Корпоративный спорт", "Другое"]}],
+  orgTypeGroups: [{"group": "Спортивные организации", "items": ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция"]}, {"group": "Площадки и фитнес", "items": ["Стадион / арена / объект", "Фитнес-клуб / сеть"]}, {"group": "Государство и НКО", "items": ["Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд"]}, {"group": "Бизнес, сервис и медиа", "items": ["Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация"]}, {"group": "Спонсоры и капитал", "items": ["Корпорация / бренд", "Банк / инвестор", "Букмекер"]}],
+  orgTypes: ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция", "Стадион / арена / объект", "Фитнес-клуб / сеть", "Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд", "Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация", "Корпорация / бренд", "Банк / инвестор", "Букмекер"],
+  sportOrgTypes: new Set(["Всероссийская федерация","Региональная федерация","Клуб / команда","Лига","Школа / академия / секция"]),
   ages: ["Стартап (0–3 года)","Молодая компания (3–5 лет)","Давно в бизнесе (5+ лет)"],
   sizes: ["1–10 сотрудников","11–50 сотрудников","51–200 сотрудников","201–1000 сотрудников","более 1000 сотрудников"],
   partnerTypes: ["Агентство","Поставщик","Официальный дилер","Экипировщик","Технологичная компания","Спонсор","Подрядчик","Инфопартнёр"],
@@ -468,7 +466,7 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Коммерческая компания", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -499,7 +497,7 @@ function makeState() {
     orgs: [
       {
         id:101, name:"Арена Про (Компания А)", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
-        orgType:"Стадион или спортивный объект", niche:"Управление объектами",
+        orgType:"Стадион / арена / объект", niche:"Управление объектами",
         niches:["Управление объектами","Маркетинг и спонсорство"],
         specs:["Управление проектами (PM)","Спонсорство и фандрайзинг"],
         extraNiches:["Маркетинг и спонсорство"], partnerType:"Агентство",
@@ -528,7 +526,7 @@ function makeState() {
       },
       {
         id:102, name:"СпортТех Сенсор (Компания Б)", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
-        orgType:"Коммерческая компания", niche:"Спортивные технологии и IT",
+        orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT",
         niches:["Спортивные технологии и IT"], specs:["IT, продукт и данные"],
         extraNiches:[], partnerType:"Технологичная компания",
         sports:["Футбол","Падел"], city:"Москва", region:"г. Москва", age:"Молодая компания (3–5 лет)", size:"11–50 сотрудников",
@@ -550,7 +548,7 @@ function makeState() {
       },
       {
         id:103, name:"МедиаСтарт (Компания В)", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
-        orgType:"Коммерческая компания", niche:"Медиа, контент и трансляции",
+        orgType:"Медиа / СМИ", niche:"Медиа, контент и трансляции",
         niches:["Медиа, контент и трансляции"], specs:["Медиа, контент и журналистика"],
         extraNiches:[], partnerType:"Поставщик",
         sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Стартап (0–3 года)", size:"1–10 сотрудников",
@@ -725,17 +723,23 @@ function openCityPicker(target) {
   window._pkTarget = target; window._pkQ = ""; renderCityPicker();
 }
 function renderCityPicker() {
+  const obj = getTargetObj(window._pkTarget);
+  const ctry = obj.country || "";
+  openM(`Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
+    <div class="notice notice-info" style="font-size:12px">Источник: справочник <b>City / Region</b>. В проде: <b>~1 126 городов РФ</b> (ФИАС/DaData) + 14 зарубежных столиц. В демо загружено <b>${DICTS.cities.length}</b>. Флаги — локальные SVG (в проде герб Москвы и 89 регионов — Wikimedia Commons).</div>
+    <input id="pk-city-q" type="text" placeholder="Поиск города или региона…" value="${esc(window._pkQ||"")}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._pkQ=this.value;updateCityPickerList()">
+    <div id="pk-city-list" style="max-height:50vh;overflow:auto;display:grid;gap:6px"></div>
+  </div>`);
+  updateCityPickerList();
+  setTimeout(()=>{ const el=$("pk-city-q"); if(el) el.focus(); }, 20);
+}
+function updateCityPickerList() {
+  const el = $("pk-city-list"); if (!el) return;
   const q = (window._pkQ||"").toLowerCase();
   const obj = getTargetObj(window._pkTarget);
   const ctry = obj.country || "";
   const list = DICTS.cities.filter(c => (!ctry || c.country === ctry || ctry === "Другая страна") && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
-  openM(`Выбор города${ctry?` (${ctry})`:""}`, `<div class="stack-sm">
-    <div class="notice notice-info" style="font-size:12px">Источник: справочник <b>City / Region</b>. В проде: <b>~1 126 городов РФ</b> (ФИАС/DaData) + 14 зарубежных столиц. В демо загружено <b>${DICTS.cities.length}</b> (89 центров РФ + 14 крупных не-столичных спорт-городов + 14 столиц). Флаги — локальные SVG (работают в Windows).</div>
-    <input type="text" placeholder="Поиск города или региона…" value="${esc(window._pkQ||"")}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._pkQ=this.value;renderCityPicker()">
-    <div style="max-height:50vh;overflow:auto;display:grid;gap:6px">
-      ${list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">По запросу ничего не найдено — уточните поиск или выберите «Другая страна».</div>`}
-    </div>
-  </div>`);
+  el.innerHTML = list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">По запросу ничего не найдено — уточните поиск или выберите «Другая страна».</div>`;
 }
 function applyCity(city, region, country) {
   const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=country;
@@ -746,40 +750,46 @@ function openMultiPicker(target, field, title, groups, maxCount, sourceNote="") 
   renderMultiPicker();
 }
 function renderMultiPicker() {
-  const p = window._mp, q = p.q.toLowerCase();
-  const blocksHtml = p.groups.map((g, gi) => {
+  const p = window._mp;
+  openM(`${p.title} (${p.sel.length}/${p.max})`, `<div class="stack-sm">
+    ${p.sourceNote?`<div class="notice notice-info" style="font-size:12px">${p.sourceNote}</div>`:""}
+    <input id="mp-q" type="text" placeholder="Поиск по справочнику…" value="${esc(p.q)}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._mp.q=this.value;updateMultiPickerList()">
+    <div id="mp-list" style="max-height:50vh;overflow:auto" class="stack-sm"></div>
+    <div class="row"><button type="button" class="btn btn-sm" onclick="window._mp.sel=[];updateMultiPickerList()">Очистить</button><div class="flex"><button type="button" class="btn btn-primary" id="mp-save" onclick="applyMp()">Сохранить (${p.sel.length})</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div></div>
+  </div>`);
+  updateMultiPickerList();
+  setTimeout(()=>{ const el=$("mp-q"); if(el) el.focus(); }, 20);
+}
+function updateMultiPickerList() {
+  const p = window._mp, box = $("mp-list"); if (!p || !box) return;
+  const scroll = box.scrollTop;
+  const q = p.q.toLowerCase();
+  const blocksHtml = p.groups.map((g) => {
     const entries = g.entries || g.items.map(x => ({ val:x, lbl:x }));
     const groupHit = g.group.toLowerCase().includes(q);
     const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q));
-    if (!items.length && !(g.parentVal && groupHit)) return "";
-    const parentBtn = "";
+    if (!items.length) return "";
     return `<div class="card-soft stack-sm" style="padding:10px 12px">
-      <div class="row" style="gap:8px"><div class="small" style="font-weight:700;color:var(--ink)">${g.num?`${g.num}. `:""}${esc(g.group)}${entries.length?` <span class="muted">(${entries.length})</span>`:""}</div>${parentBtn}</div>
-      ${items.length?`<div class="chip-list">${items.map(e=>`<button type="button" class="chip ${p.sel.includes(e.val)?"sel":""}" onclick="toggleMpItem('${esc(e.val)}')">${p.sel.includes(e.val)?"✓ ":""}${esc(e.lbl)}</button>`).join("")}</div>`:""}
+      <div class="small" style="font-weight:700;color:var(--ink)">${esc(g.group)} <span class="muted">(${items.length})</span></div>
+      <div class="chip-list">${items.map(e=>`<button type="button" class="chip ${p.sel.includes(e.val)?"sel":""}" onclick="toggleMpItem('${esc(e.val)}')">${p.sel.includes(e.val)?"✓ ":""}${esc(e.lbl)}</button>`).join("")}</div>
     </div>`;
   }).join("");
-  openM(`${p.title} (${p.sel.length}/${p.max})`, `<div class="stack-sm">
-    ${p.sourceNote?`<div class="notice notice-info" style="font-size:12px">${p.sourceNote}</div>`:""}
-    <input type="text" placeholder="Поиск по справочнику…" value="${esc(p.q)}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._mp.q=this.value;renderMultiPicker()">
-    <div style="max-height:50vh;overflow:auto" class="stack-sm">${blocksHtml || `<div class="small">Ничего не найдено по запросу.</div>`}</div>
-    <div class="row"><button type="button" class="btn btn-sm" onclick="window._mp.sel=[];renderMultiPicker()">Очистить</button><div class="flex"><button type="button" class="btn btn-primary" onclick="applyMp()">Сохранить (${p.sel.length})</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div></div>
-  </div>`);
+  box.innerHTML = blocksHtml || `<div class="small">Ничего не найдено по запросу.</div>`;
+  box.scrollTop = scroll;
+  const mt = $("modal-title"); if (mt) mt.textContent = `${p.title} (${p.sel.length}/${p.max})`;
+  const sb = $("mp-save"); if (sb) sb.textContent = `Сохранить (${p.sel.length})`;
 }
 function toggleMpItem(it) {
   const p = window._mp, i = p.sel.indexOf(it);
   if (i>=0) p.sel.splice(i,1);
   else if (p.sel.length < p.max) p.sel.push(it);
   else return toast(`Можно выбрать не более ${p.max}`);
-  renderMultiPicker();
+  updateMultiPickerList();
 }
 function applyMp() { const p=window._mp; getTargetObj(p.target)[p.field]=[...p.sel]; closeModal(); render(); toast("Справочник обновлён"); }
 function openNichesPicker(target) {
-  const groups = [{
-    group: "Категории 1-го уровня",
-    items: DICTS.nichesTree.map(x => x.name)
-  }];
-  openMultiPicker(target, "niches", "Отрасли", groups, 3,
-    "Источник: единый справочник <b>Category</b> (админка <code>05 · Настройки → Справочники</code>): <b>18</b> плоских категорий 1-го уровня по ТЗ справочников v01 (вкл. «Спортивная психология», без подсегментов 2-го уровня). Свои варианты не добавляются.");
+  openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 3,
+    "Источник: справочник <b>Category</b> (18 отраслей в 4 смысловых блоках для удобства выбора; без подсегментов). Включая «Спортивная психология». Свои варианты не добавляются.");
 }
 function openSpecsPicker(target) {
   openMultiPicker(target, "specs", "Специализации", DICTS.specGroups, target==="user"?5:6,
@@ -1306,8 +1316,8 @@ function renderOrgMain(o, canEdit) {
       <div class="grid-2">
         <div class="field"><label for="og-name">Название бренда (до 200) *</label><input type="text" id="og-name" maxlength="200" value="${esc(o.name)}" ${dis}></div>
         <div class="field"><label for="og-legal">Официальное название (до 300) *</label><input type="text" id="og-legal" maxlength="300" value="${esc(o.legalName)}" ${dis}></div>
-        <div class="field"><label for="og-type">Тип организации</label><select id="og-type" ${dis}>${DICTS.orgTypes.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
-        <div class="field"><label for="og-partner">Статус / тип партнёра <span class="badge b-warn">убрано в ТЗ v01</span></label><select id="og-partner" ${dis}><option value="">Не указан</option>${DICTS.partnerTypes.map(t=>`<option ${o.partnerType===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
+        <div class="field"><label for="og-type">Тип организации (20 в 5 блоках)</label><select id="og-type" ${dis}>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="field"><label>Статус партнёра (удалён)</label><div class="small" style="padding:8px 11px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc">Поле <code>partnerType</code> убрано в ТЗ v01 — роль компании теперь выбирается в <b>«Тип организации»</b>.</div></div>
         <div class="field"><label for="og-age">Возраст компании</label><select id="og-age" ${dis}>${DICTS.ages.map(t=>`<option ${o.age===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
         <div class="field"><label for="og-size">Размер компании</label><select id="og-size" ${dis}>${DICTS.sizes.map(t=>`<option ${o.size===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
       </div>
@@ -1562,7 +1572,7 @@ function renderAddCompanyWizard() {
       <div class="grid-2">
         <div class="field"><label>Название бренда*</label><input type="text" value="${esc(d.name)}" oninput="S.addOrgDraft.name=this.value"></div>
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
-        <div class="field"><label>Тип организации</label><select onchange="S.addOrgDraft.orgType=this.value;render()">${DICTS.orgTypes.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
+        <div class="field"><label>Тип организации (20 в 5 блоках)</label><select onchange="S.addOrgDraft.orgType=this.value;render()">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="field"><label>Основная ниша</label><select onchange="S.addOrgDraft.niche=this.value">${DICTS.nichesTree.map(n=>`<option ${d.niche===n.name?"selected":""}>${esc(n.name)}</option>`).join("")}</select></div>
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
@@ -1691,7 +1701,7 @@ function saveOrgMain(id) {
   const nm = ($("og-name").value||"").trim(), lg = ($("og-legal").value||"").trim();
   if (!nm || !lg) return toast("Бренд и официальное название обязательны");
   const renamed = (nm !== o.name || lg !== o.legalName) && o.modStatus === "APPROVED";
-  o.name=nm; o.legalName=lg; o.orgType=$("og-type").value; o.partnerType=$("og-partner").value;
+  o.name=nm; o.legalName=lg; o.orgType=$("og-type").value;
   o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
   o.foundedYear=($("og-year").value||"").trim(); o.pdf=($("og-pdf").value||"").trim(); o.videoUrl=($("og-video").value||"").trim();
@@ -1943,7 +1953,7 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Коммерческая компания", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"IT-компания / платформа", niche:"Спортивные технологии и IT", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
