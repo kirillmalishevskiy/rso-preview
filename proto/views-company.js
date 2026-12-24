@@ -170,9 +170,10 @@ function renderCompanyPage(idRaw) {
           ${orgOffers.length ? `<div class="case-grid">${orgOffers.map(x => {
             const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
             const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
+            const xm = x.media || {};
             return `<article class="cat-card">
               <a href="#/offers/${esc(x.id)}" style="color:inherit;display:contents">
-                <div class="cat-cover" style="background:${km.grad}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${csvg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.short)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
+                <div class="cat-cover" style="background:${xm.photo?"#0f172a":km.grad}">${xm.photo ? `<img src="${esc(xm.photo)}" alt="">` : `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${csvg}</svg>`}<span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.short)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
                 <div class="cat-body"><div class="cat-title">${esc(x.title)}</div><div class="cat-desc">${esc(x.desc)}</div>${x.kpiText?`<div><span class="badge b-ok">${esc(x.kpiText)}</span></div>`:""}</div>
               </a>
               <div class="cat-foot"><span class="small">${esc(x.geo||"Не указана")}${x.deadline?` · ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>
@@ -245,7 +246,11 @@ function renderCompanyPage(idRaw) {
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Связаться с компанией</h3>
-          ${recipient ? `<div class="card-soft"><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div>` : ""}
+          ${recipient ? (() => {
+            const ru = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === recipient.handle || Number(p.id) === Number(recipient.userId)));
+            const av = ru && ru.avatarData ? `<img class="avatar-xs" src="${esc(ru.avatarData)}" alt="${esc(recipient.name)}">` : `<div class="avatar-xs">${esc(recipient.name.slice(0,2).toUpperCase())}</div>`;
+            return `<div class="card-soft flex" style="gap:10px;align-items:center">${av}<div><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div></div>`;
+          })() : ""}
           <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">Написать компании</button>
           <div style="border-top:1px solid var(--line);padding-top:8px">
             ${(o.phones||[]).map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><a href="tel:${esc(p.val.replace(/[^+\d]/g,''))}"><b>${esc(p.val)}</b></a></div>`).join("")}
@@ -259,7 +264,12 @@ function renderCompanyPage(idRaw) {
 
         ${pubTeam.length ? `<section class="card stack-sm">
           <h3>Команда (${pubTeam.length})</h3>
-          ${pubTeam.map(t => t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div><span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini"><div><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`).join("")}
+          ${pubTeam.map(t => {
+            const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
+            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(tu.avatarData)}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
+            const inner = `<div class="flex" style="gap:10px;align-items:center;min-width:0">${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`;
+            return t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)">${inner}<span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini">${inner}</div>`;
+          }).join("")}
         </section>` : ""}
 
         <section class="card stack-sm">
@@ -268,28 +278,36 @@ function renderCompanyPage(idRaw) {
           <div class="fact-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
           <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
         </section>
-
-        ${(() => {
-          const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
-          const myInd = o.niches || [], mySports = o.sports || [];
-          const scored = others.map(c => {
-            const commonInd = (c.niches || []).filter(x => myInd.includes(x));
-            const commonSp = (c.sports || []).filter(x => mySports.includes(x));
-            const reason = commonInd[0] ? commonInd[0] : commonSp[0] ? `Общий спорт: ${commonSp[0]}` : c.orgType;
-            return { c, score: commonInd.length * 10 + commonSp.length, reason };
-          }).sort((a, b) => b.score - a.score).slice(0, 3);
-          if (!scored.length) return "";
-          return `<section class="card stack-sm">
-            <h3>Другие компании по теме</h3>
-            ${scored.map(({ c, reason }) => `<a href="#/companies/${c.id}" class="rel-item">
-              <b>${esc(c.name)}</b>
-              <div class="rel-meta"><span>${esc(c.orgType)} · ${esc(c.city)}</span></div>
-              <div class="rel-reason">${esc(reason)}</div>
-            </a>`).join("")}
-          </section>`;
-        })()}
       </aside>
     </div>
+
+    ${(() => {
+      const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
+      const myInd = o.niches || [], mySports = o.sports || [];
+      const scored = others.map(c => {
+        const commonInd = (c.niches || []).filter(x => myInd.includes(x));
+        const commonSp = (c.sports || []).filter(x => mySports.includes(x));
+        const reason = commonInd[0] ? commonInd[0] : commonSp[0] ? `Общий спорт: ${commonSp[0]}` : c.orgType;
+        return { c, score: commonInd.length * 10 + commonSp.length, reason };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+      if (!scored.length) return "";
+      const logoBg = id => id === 102 ? "linear-gradient(135deg,#0f172a,#0284c7)" : id === 103 ? "linear-gradient(135deg,#991b1b,#ef4444)" : id === 104 ? "linear-gradient(135deg,#065f46,#10b981)" : "linear-gradient(135deg,#0f2c66,#2563eb)";
+      return `<section class="card stack-sm">
+        <div class="row"><h2>Другие компании по теме</h2><a class="btn btn-sm" href="#/offers">Все предложения рынка →</a></div>
+        <div class="rec-grid-3">
+          ${scored.map(({ c, reason }) => `<a href="#/companies/${c.id}" class="rec-company-card">
+            <div class="rec-company-cover"><img src="${esc(c.coverImg || "img/cover-arena.jpg")}" alt="${esc(c.name)}"></div>
+            <div class="rec-company-body">
+              <div class="rec-company-logo" style="background:${logoBg(c.id)}">${esc(c.name.slice(0,2).toUpperCase())}</div>
+              <div style="font-weight:700;font-size:15px;line-height:1.25">${esc(c.name)}</div>
+              <div class="small">${esc(c.orgType)} · ${esc(c.city)}</div>
+              <div class="small" style="color:#475569;line-height:1.35">${esc(c.shortSummary || "")}</div>
+              <div class="row" style="margin-top:auto;padding-top:4px"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Открыть →</span></div>
+            </div>
+          </a>`).join("")}
+        </div>
+      </section>`;
+    })()}
   </div>`;
 }
 

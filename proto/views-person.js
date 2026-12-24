@@ -128,6 +128,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             <div class="profile-hero-meta">
               ${geoInlineHtml(rawU.country, rawU.city, rawU.region, {sm:true})}
               ${pubCompanies[0] ? `<span>·</span><span>${esc(pubCompanies[0].role)}, <a href="#/companies/${pubCompanies[0].id}">${esc(pubCompanies[0].name)}</a></span>` : ""}
+              ${rawU.joinedAt ? `<span>·</span><span>На платформе с ${esc(rawU.joinedAt)}</span>` : ""}
             </div>
           </div>
         </div>
@@ -147,6 +148,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => {const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
+          ${(rawU.publicInterests||[]).length ? `<div class="fact-row"><span class="muted">Сфера интересов</span><div class="chips" style="justify-content:flex-end">${rawU.publicInterests.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
         </section>
 
         <section class="card stack-sm">
@@ -200,45 +202,47 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           <h3>Компании (${pubCompanies.length})</h3>
           ${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div><span class="badge">${esc(c.orgType)}</span></a>`).join("")}
         </section>` : ""}
-
-        <section class="card stack-sm">
-          <h3>Сводка</h3>
-          <div class="fact-row"><span class="muted">Личных предложений</span><b class="num">${allOffers.length}</b></div>
-          <div class="fact-row"><span class="muted">Компаний</span><b class="num">${pubCompanies.length}</b></div>
-          <div class="fact-row"><span class="muted">Отзывов</span><b class="num">${reviews.length}</b></div>
-          <div class="fact-row"><span class="muted">На платформе с</span><span>${esc(rawU.joinedAt)}</span></div>
-        </section>
-
-        ${(() => {
-          const mode = S.personRelMode || "spec";
-          const pool = [S.user, ...(S.otherUsers || [])].filter(p => p && p.handle !== rawU.handle && !p.blocked);
-          const mySpecs = rawU.specs || [], mySports = rawU.sports || [];
-          const scored = pool.map(p => {
-            const commonSpecs = (p.specs || []).filter(x => mySpecs.includes(x));
-            const commonSports = (p.sports || []).filter(x => mySports.includes(x));
-            const score = mode === "sport"
-              ? (commonSports.length * 10 + commonSpecs.length)
-              : (commonSpecs.length * 10 + commonSports.length);
-            const reason = mode === "sport"
-              ? (commonSports[0] ? `Общий спорт: ${commonSports[0]}` : commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : p.city || "Участник РСО")
-              : (commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : commonSports[0] ? `Общий спорт: ${commonSports[0]}` : p.city || "Участник РСО");
-            return { p, score, reason };
-          }).sort((a, b) => b.score - a.score).slice(0, 3);
-          if (!scored.length) return "";
-          return `<section class="card stack-sm">
-            <div class="row"><h3>Специалисты по теме</h3></div>
-            <div class="chips">
-              <button type="button" class="chip chip-btn ${mode==="spec"?"active":""}" onclick="S.personRelMode='spec';render()">По специализации</button>
-              <button type="button" class="chip chip-btn ${mode==="sport"?"active":""}" onclick="S.personRelMode='sport';render()">По виду спорта</button>
-            </div>
-            ${scored.map(({ p, reason }) => `<a href="#/people/${esc(p.handle)}" class="rel-item">
-              <b>${esc(fullName(p))}</b>
-              <div class="rel-meta"><span>${esc(p.occupation)}</span></div>
-              <div class="rel-reason">${esc(reason)} · ${esc(p.city || "")}</div>
-            </a>`).join("")}
-          </section>`;
-        })()}
       </aside>
     </div>
+
+    ${(() => {
+      const mode = S.personRelMode || "spec";
+      const pool = [S.user, ...(S.otherUsers || [])].filter(p => p && p.handle !== rawU.handle && !p.blocked);
+      const mySpecs = rawU.specs || [], mySports = rawU.sports || [];
+      const scored = pool.map(p => {
+        const commonSpecs = (p.specs || []).filter(x => mySpecs.includes(x));
+        const commonSports = (p.sports || []).filter(x => mySports.includes(x));
+        const score = mode === "sport"
+          ? (commonSports.length * 10 + commonSpecs.length)
+          : (commonSpecs.length * 10 + commonSports.length);
+        const reason = mode === "sport"
+          ? (commonSports[0] ? `Общий спорт: ${commonSports[0]}` : commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : p.city || "Участник РСО")
+          : (commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : commonSports[0] ? `Общий спорт: ${commonSports[0]}` : p.city || "Участник РСО");
+        return { p, score, reason };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+      if (!scored.length) return "";
+      return `<section class="card stack-sm">
+        <div class="row">
+          <h2>Специалисты по теме</h2>
+          <div class="chips">
+            <button type="button" class="chip chip-btn ${mode==="spec"?"active":""}" onclick="S.personRelMode='spec';render()">По специализации</button>
+            <button type="button" class="chip chip-btn ${mode==="sport"?"active":""}" onclick="S.personRelMode='sport';render()">По виду спорта</button>
+          </div>
+        </div>
+        <div class="rec-grid-3">
+          ${scored.map(({ p, reason }) => `<a href="#/people/${esc(p.handle)}" class="rec-person-card">
+            <div class="rec-person-head">
+              ${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}
+              <div style="min-width:0">
+                <div style="font-weight:700;font-size:14.5px;line-height:1.25">${esc(fullName(p))}</div>
+                <div class="small" style="margin-top:2px">${esc(p.city || "")}</div>
+              </div>
+            </div>
+            <div class="small" style="color:#334155;line-height:1.4">${esc(p.occupation)}</div>
+            <div class="row" style="margin-top:auto"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Профиль →</span></div>
+          </a>`).join("")}
+        </div>
+      </section>`;
+    })()}
   </div>`;
 }

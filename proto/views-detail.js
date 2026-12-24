@@ -225,10 +225,17 @@ function renderRequestDetail(id) {
 
     <div class="grid-thirds">
       <div class="col-2 stack">
-        <section class="card stack-sm" style="border-top:4px solid ${rc.color}">
+        ${photos[0] && photos[0].data ? `<div class="det-cover" style="background:#0f172a">
+          <img src="${esc(photos[0].data)}" alt="${esc(r.title)}">
+          <div style="position:absolute;left:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(rc.lbl)}</span>
+            ${isClosed ? `<span class="badge" style="background:rgba(15,23,42,.78);color:#fff">Приём завершён</span>` : ""}
+          </div>
+        </div>` : ""}
+        <section class="card stack-sm" ${photos[0]&&photos[0].data?"":`style="border-top:4px solid ${rc.color}"`}>
           <div class="flex">
-            <span class="badge ${rc.badge}">${esc(rc.lbl)}</span>
-            ${isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" ? reqStatusBadge(r.status) : "")}
+            ${photos[0]&&photos[0].data?"":`<span class="badge ${rc.badge}">${esc(rc.lbl)}</span>`}
+            ${!photos[0] && isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" && !isClosed ? reqStatusBadge(r.status) : "")}
             ${r.deadline ? `<span class="badge ${isClosed?"":"b-warn"}">${esc(fmtRuDateDetail(r.deadline))}${!isClosed ? ` · ${esc(daysLeftLabel(r.deadline))}` : ""}</span>` : ""}
           </div>
           <h1>${esc(r.title)}</h1>
@@ -258,11 +265,11 @@ function renderRequestDetail(id) {
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 
-        ${(files.length || photos.length || m.refUrl) ? `<section class="card stack-sm">
+        ${(files.length || photos.length > 1 || m.refUrl) ? `<section class="card stack-sm">
           <h2>Материалы и ТЗ</h2>
           ${files.map(f=>`<div class="file-row"><div class="flex" style="min-width:0"><span class="badge b-info">${esc(RSO_RULES.fileExtBadge(f.name))}</span><b style="word-break:break-word">${esc(f.name)}</b><span class="small">${esc(f.size||"")}</span></div><button type="button" class="btn btn-sm" onclick="toast('Демо-режим: файл выдаётся по защищённой временной ссылке')">Скачать</button></div>`).join("")}
           ${m.refUrl ? `<div class="file-row"><a href="${esc(RSO_RULES.safeHref(m.refUrl))}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(m.refUrl)}</a><span class="small">Внешняя папка</span></div>` : ""}
-          ${photos.length ? `<div class="gallery-grid">${photos.map(p=>`<div class="gallery-tile"><img src="${esc(p.data)}" alt=""></div>`).join("")}</div>` : ""}
+          ${photos.length > 1 ? `<div class="gallery-grid">${photos.slice(1).map(p=>`<div class="gallery-tile"><img src="${esc(p.data)}" alt=""></div>`).join("")}</div>` : ""}
         </section>` : ""}
 
         ${(isCustomerViewer || isAdmin) ? `<section class="card stack-sm">

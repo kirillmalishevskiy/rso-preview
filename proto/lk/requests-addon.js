@@ -52,22 +52,24 @@
     return { files, photos, refUrl: m.refUrl || "" };
   }
   function thumbHtml(r, rm, clickAttr) {
-    const nm = normReqMedia(r.media), firstPhoto = nm.photos[0] && nm.photos[0].data;
+    const nm = normReqMedia(r.media), rawPh = nm.photos[0] && nm.photos[0].data;
+    const firstPhoto = rawPh ? (rawPh.startsWith("img/") ? "../" + rawPh : rawPh) : "";
     const inner = firstPhoto ? `<img src="${esc(firstPhoto)}" alt="">` : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${rm.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg>`;
     return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${firstPhoto?"#fff":rm.tint};border-color:${firstPhoto?"var(--line)":rm.color+"30"}">${inner}</button>`;
   }
   function actionButtons(r, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "", id = esc(r.id);
-    if (r.status === "DELETED") return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkReq('${id}')">Восстановить</button>`;
-    if (r.status === "COMPLETED") return `<span class="badge">Приём закрыт</span><button type="button" class="off-btn" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
+    if (r.status === "DELETED") return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkReq('${id}')">♻️ Восстановить</button>`;
+    const openLink = `<a class="off-btn" style="text-decoration:none" href="../index.html#/requests/${id}" target="_blank" rel="noopener">↗️ Открыть страницу</a>`;
+    if (r.status === "COMPLETED") return `${openLink}<span class="badge">✅ Приём закрыт</span><button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
     const statusAct = r.status === "APPROVED"
-      ? `<button type="button" class="off-btn" onclick="if(confirm('Закрыть приём откликов? Это не подтверждает сделку.')) {${cf}setLkReqStatus('${id}','COMPLETED')}">Завершить приём</button><button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','HIDDEN')">Скрыть</button>`
+      ? `<button type="button" class="off-btn" onclick="if(confirm('Закрыть приём откликов? Это не подтверждает сделку.')) {${cf}setLkReqStatus('${id}','COMPLETED')}">✅ Завершить приём</button><button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','HIDDEN')">👁️ Скрыть</button>`
       : r.status === "HIDDEN"
-      ? `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','APPROVED')">Показать</button>`
+      ? `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','APPROVED')">🚀 Показать</button>`
       : r.status === "PENDING_REVIEW"
-      ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','DRAFT')">Отозвать</button>`
-      : `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','PENDING_REVIEW')">На проверку</button>`;
-    return `${statusAct}<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
+      ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','DRAFT')">↩️ Отозвать</button>`
+      : `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
+    return `${openLink}<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">✏️ Править</button>${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
   }
 
   window._lkReqFilter = "APPROVED";
@@ -102,16 +104,14 @@
             <button type="button" class="off-title-btn" title="Редактировать запрос" onclick="openLkReqModal('${esc(r.id)}')">${esc(r.title)}</button>
             <div class="off-desc">${esc(r.desc || "")}</div>
             ${r.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(r.rejectReason)}</div>` : ""}
-            <div class="off-foot">
-              <div class="off-meta">
-                <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
-                ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
-                ${nm.files.length ? `<span class="off-tag">Файлы: ${nm.files.length}</span>` : ""}
-                ${nm.photos.length ? `<span class="off-tag">Фото: ${nm.photos.length}</span>` : ""}
-                ${r.mode ? `<span class="small">${esc(r.mode)}</span>` : ""}
-              </div>
-              <div class="off-acts">${actionButtons(r, false)}</div>
+            <div class="off-meta" style="margin-top:2px">
+              <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
+              ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
+              ${nm.files.length ? `<span class="off-tag">Файлы: ${nm.files.length}</span>` : ""}
+              ${nm.photos.length ? `<span class="off-tag">Фото: ${nm.photos.length}</span>` : ""}
+              ${r.mode ? `<span class="small">${esc(r.mode)}</span>` : ""}
             </div>
+            <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(r, false)}</div>
           </div>
         </div>`;
       }).join("")}</div>` : `<div class="notice notice-info">В этом разделе запросов пока нет.</div>`}

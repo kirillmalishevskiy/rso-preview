@@ -162,7 +162,7 @@ function defaultOtherUsers() {
       id: 4083, firstName: "Дарья", lastName: "Крылова", handle: "d_krylova",
       occupation: "Руководитель спонсорства и партнёрских программ",
       about: "Отвечаю за коммерческие пакеты ледовой арены «Арена Про», сопровождение банковских и розничных брендов на матчах и деловых форумах.",
-      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-sokolov.jpg", coverImg: "img/cover-person.jpg",
+      country: "Россия", city: "Москва", region: "г. Москва", avatarData: "img/avatar-darya.jpg", coverImg: "img/cover-arena.jpg",
       categoryCodes: ["marketing", "events"],
       niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
       specializationCodes: ["fund", "bizdev"],
@@ -181,7 +181,7 @@ function defaultOtherUsers() {
       id: 4084, firstName: "Игорь", lastName: "Петров", handle: "i_petrov",
       occupation: "Генеральный директор «СпортТех Сенсор»",
       about: "Строю решения телеметрии и спортивной аналитики для клубов и академий. Помогаю внедрять контроль нагрузки в тренерских штабах.",
-      country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", avatarData: "",
+      country: "Россия", city: "Санкт-Петербург", region: "г. Санкт-Петербург", avatarData: "img/avatar-igor.jpg", coverImg: "img/cover-sporttech.jpg",
       categoryCodes: ["tech"],
       niches: ["Спортивные технологии и ПО"],
       specializationCodes: ["dev", "analytics"],
@@ -200,7 +200,7 @@ function defaultOtherUsers() {
       id: 4085, firstName: "Мария", lastName: "Иванова", handle: "m_ivanova",
       occupation: "Продюсер спортивных мероприятий",
       about: "Организация корпоративных и городских спортивных событий под ключ в Сочи и Краснодарском крае.",
-      country: "Россия", city: "Сочи", region: "Краснодарский край", avatarData: "",
+      country: "Россия", city: "Сочи", region: "Краснодарский край", avatarData: "img/avatar-maria.jpg", coverImg: "img/cover-person.jpg",
       categoryCodes: ["events"],
       niches: ["Организация и обслуживание мероприятий"],
       specializationCodes: ["event"],
@@ -219,7 +219,7 @@ function defaultOtherUsers() {
       id: 4086, firstName: "Дмитрий", lastName: "Орлов", handle: "d_orlov",
       occupation: "Директор проектов по развитию спортивных объектов",
       about: "Сопровождаю реконструкцию ледовых арен и коммерческое планирование спортивных комплексов в регионах РФ.",
-      country: "Россия", city: "Казань", region: "Республика Татарстан", avatarData: "",
+      country: "Россия", city: "Казань", region: "Республика Татарстан", avatarData: "img/avatar-dmitry.jpg", coverImg: "img/cover-arena.jpg",
       categoryCodes: ["venues", "build"],
       niches: ["Спортивные объекты", "Строительство и реконструкция"],
       specializationCodes: ["strategy", "pm", "fund"],
@@ -256,7 +256,7 @@ function defaultOffers() {
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
       audienceCodes: ["clubs", "venues"], audience: ["Клубы и лиги", "Объекты и фитнес-клубы"],
       brandPolicy: "NONE", brandRestrictionCodes: [], restrictions: [],
-      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
+      media: { photo: "img/offer-audit.jpg", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-10", publishedAt: "2026-12-10", rejectReason: "", deletedAt: ""
     },
     {
@@ -275,7 +275,7 @@ function defaultOffers() {
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional", "corporate"],
       audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["alcohol", "tobacco"], restrictions: ["Алкоголь", "Табак и вейпы"],
-      media: { photo: "", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
+      media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
     },
     {
@@ -312,7 +312,7 @@ function defaultOffers() {
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
       audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["tobacco"], restrictions: ["Табак и вейпы"],
-      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
+      media: { photo: "img/offer-sponsor.jpg", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-14", publishedAt: "2026-12-14", rejectReason: "", deletedAt: ""
     },
     {
@@ -333,7 +333,7 @@ function defaultOffers() {
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["professional", "mass"],
       audienceCodes: ["fed", "clubs", "brands"], audience: ["Федерации и ассоциации", "Клубы и лиги", "Бизнес и бренды"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
-      media: { photo: "", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
+      media: { photo: "img/offer-venue.jpg", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-19", publishedAt: "2026-12-19", rejectReason: "", deletedAt: ""
     },
     {
@@ -353,7 +353,7 @@ function defaultOffers() {
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"],
       audienceCodes: ["clubs", "fed", "schools"], audience: ["Клубы и лиги", "Федерации и ассоциации", "Спортивные школы и академии"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
-      media: { photo: "", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
+      media: { photo: "img/offer-tech.jpg", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-20", publishedAt: "2026-12-20", rejectReason: "", deletedAt: ""
     },
     {
@@ -372,7 +372,7 @@ function defaultOffers() {
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: [],
       audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
-      media: { photo: "", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
+      media: { photo: "img/offer-franchise.jpg", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
@@ -407,7 +407,7 @@ function defaultRequests() {
       categoryCodes: ["venues", "equipment"], segments: ["Спортивные объекты", "Инвентарь, оборудование и награды"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
-      media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ", access: "PUBLIC" }], photos: [] },
+      media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ", access: "PUBLIC" }], photos: [{ name: "Обложка", data: "img/req-led.jpg" }] },
       status: "APPROVED", createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
@@ -444,7 +444,7 @@ function defaultRequests() {
       categoryCodes: ["tech"], segments: ["Спортивные технологии и ПО"],
       specializationCodes: [], specs: [],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"],
-      media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ", access: "PUBLIC" }], photos: [] },
+      media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ", access: "PUBLIC" }], photos: [{ name: "Обложка", data: "img/req-brief.jpg" }] },
       status: "APPROVED", createdAt: "2026-12-22", publishedAt: "2026-12-22", rejectReason: "", deletedAt: ""
     },
     {
@@ -462,7 +462,7 @@ function defaultRequests() {
       categoryCodes: ["events"], segments: ["Организация и обслуживание мероприятий"],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"],
-      media: { files: [], photos: [] },
+      media: { files: [], photos: [{ name: "Обложка", data: "img/req-grant.jpg" }] },
       status: "COMPLETED", createdAt: "2026-10-10", publishedAt: "2026-10-10", rejectReason: "", deletedAt: ""
     }
   ];
@@ -523,7 +523,7 @@ function defaultState() {
       sportCodes: ["football", "icehockey", "basketball"],
       sports: ["Футбол", "Хоккей с шайбой", "Баскетбол"],
       directionCodes: ["professional", "mass"],
-      // D04 §1.1 PRIVATE interests (visible ONLY to owner in LK, NEVER public or admin!)
+      publicInterests: ["Спортивные объекты", "Спортивные технологии и ПО", "Инвестиционные проекты и ГЧП"],
       interestCategoryCodes: [],
       interestOrgTypeCodes: [],
       interestOfferKindCodes: [],

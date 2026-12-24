@@ -91,25 +91,27 @@
   }
   function thumbHtml(o, km, clickAttr) {
     const m = o.media || {};
-    const inner = m.photo
-      ? `<img src="${esc(m.photo)}" alt="">`
+    const src = m.photo ? (m.photo.startsWith("img/") ? "../" + m.photo : m.photo) : "";
+    const inner = src
+      ? `<img src="${esc(src)}" alt="">`
       : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${km.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${km.svg}</svg>`;
-    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${m.photo?"#fff":km.tint};border-color:${m.photo?"var(--line)":km.color+"30"}">${inner}</button>`;
+    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${src?"#fff":km.tint};border-color:${src?"var(--line)":km.color+"30"}">${inner}</button>`;
   }
   function actionButtons(o, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "";
     const id = esc(o.id);
     if (o.status === "DELETED") {
-      return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkOffer('${id}')">Восстановить</button>`;
+      return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkOffer('${id}')">♻️ Восстановить</button>`;
     }
+    const openLink = `<a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${id}" target="_blank" rel="noopener">↗️ Открыть страницу</a>`;
     const statusAct = o.status === "APPROVED"
-      ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','HIDDEN')">Скрыть</button>`
+      ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','HIDDEN')">👁️ Скрыть</button>`
       : o.status === "HIDDEN"
-      ? `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','APPROVED')">Показать</button>`
+      ? `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','APPROVED')">🚀 Показать</button>`
       : o.status === "PENDING_REVIEW"
-      ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','DRAFT')">Отозвать</button>`
-      : `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','PENDING_REVIEW')">На проверку</button>`;
-    return `${statusAct}<button type="button" class="off-btn" onclick="openLkOfferModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkOffer('${id}')">Удалить</button>`;
+      ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','DRAFT')">↩️ Отозвать</button>`
+      : `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
+    return `${openLink}<button type="button" class="off-btn" onclick="openLkOfferModal('${id}')">✏️ Править</button>${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkOffer('${id}')">🗑️ Удалить</button>`;
   }
   function mediaTags(o) {
     const m = o.media || {}, out = [];
@@ -165,10 +167,8 @@
             <button type="button" class="off-title-btn" title="Редактировать предложение" onclick="openLkOfferModal('${esc(o.id)}')">${esc(o.title)}</button>
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
-            <div class="off-foot">
-              <div class="off-meta">${seg1}${extra?`<span class="small">+${extra}</span>`:""}${mediaTags(o)}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
-              <div class="off-acts">${actionButtons(o, false)}</div>
-            </div>
+            <div class="off-meta" style="margin-top:2px">${o.rsoBenefit && o.rsoBenefit.enabled ? `<span class="off-tag" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;font-weight:700">★ ${esc(o.rsoBenefit.badge||"Условия РСО")}</span>` : ""}${seg1}${extra?`<span class="small">+${extra}</span>`:""}${mediaTags(o)}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
+            <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(o, false)}</div>
           </div>
         </div>`;
       }).join("")}</div>` : `<div class="notice notice-info">В этом разделе предложений пока нет.</div>`}
