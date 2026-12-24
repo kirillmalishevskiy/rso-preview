@@ -484,9 +484,9 @@ function makeState() {
     profileTab: "main",
     compTab: "list",
     regStep: 0,
-    regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
+    regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, pdConsent:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"Технологическая компания", orgTypeOther:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -1188,8 +1188,8 @@ function renderProfileSecurity(u) {
       <h2>Уведомления и поддержка</h2>
       <div class="switch-row"><div><b>Сервисные уведомления</b><div class="small">Коды входа, безопасность, модерация</div></div><span class="badge b-ok">Всегда</span></div>
       <div class="switch-row"><div><b>Частота писем</b><div class="small">Как часто присылать письма о событиях</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
-      <div class="switch-row"><span>Новости, события и рассылки</span><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
-      <div class="switch-row"><span>Согласие с правилами и ПДн</span><span class="badge b-ok">Дано</span></div>
+      <div class="switch-row"><div><span>Новости, события и рассылки</span><div class="small"><a href="https://rusport.org/mailing-consent" target="_blank" rel="noopener" style="text-decoration:underline">Согласие на получение рассылок ↗</a></div></div><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
+      <div class="switch-row"><div><span>Правила и обработка ПДн</span><div class="small"><a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение ↗</a> · <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политика конфиденциальности ↗</a></div></div><span class="badge b-ok">Принято</span></div>
       <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
   </div>
@@ -1803,7 +1803,8 @@ function renderAddCompanyWizard() {
         <div class="field"><label>Входит в группу компаний (необязательно)</label><select onchange="S.addOrgDraft.groupId=this.value"><option value="">Самостоятельная компания</option>${S.groups.map(g=>`<option value="${g.id}" ${d.groupId===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
       </div>
       <div class="notice">После создания компания получит статус <b>На модерации</b> и будет скрыта от посторонних до одобрения.</div>
-      <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=2;render()">← Назад</button><button type="button" class="btn btn-ok" onclick="submitNewCompany()">Отправить на модерацию</button></div>
+      <label class="flex small" style="align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" ${d.confirmAuth?"checked":""} onchange="S.addOrgDraft.confirmAuth=this.checked"><span>Подтверждаю полномочия представителя и принимаю <a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение</a> и <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политику конфиденциальности</a> *</span></label>
+      <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=2;render()">← Назад</button><button type="button" class="btn btn-ok" onclick="if(!S.addOrgDraft.confirmAuth)return toast('Подтвердите полномочия и согласие с правилами');submitNewCompany()">Отправить на модерацию</button></div>
     `}
   </div>`;
 }
@@ -1870,8 +1871,11 @@ function renderRegisterFlow() {
         <div class="field"><label>Мобильный телефон* (+7 9XX…)</label><input type="tel" value="${esc(d.phone)}" placeholder="+79991234567" oninput="S.regDraft.phone=this.value"></div>
       </div>
       <div class="field"><label>Пароль* (от 10 знаков, буквы и цифры)</label><input type="password" value="${esc(d.pass)}" placeholder="••••••••••" oninput="S.regDraft.pass=this.value"></div>
-      <label class="flex small"><input type="checkbox" ${d.rules?"checked":""} onchange="S.regDraft.rules=this.checked"> Согласен с правилами платформы и обработкой ПДн *</label>
-      <label class="flex small"><input type="checkbox" ${d.digest?"checked":""} onchange="S.regDraft.digest=this.checked"> Получать дайджест индустрии (по умолчанию выключено)</label>
+      <div class="stack-sm" style="gap:8px">
+        <label class="flex small" style="align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" ${d.rules?"checked":""} onchange="S.regDraft.rules=this.checked"><span>Принимаю <a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение</a> (правила платформы) *</span></label>
+        <label class="flex small" style="align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" ${d.pdConsent?"checked":""} onchange="S.regDraft.pdConsent=this.checked"><span>Даю согласие на обработку персональных данных в соответствии с <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политикой конфиденциальности</a> *</span></label>
+        <label class="flex small" style="align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" ${d.digest?"checked":""} onchange="S.regDraft.digest=this.checked"><span>Согласен получать дайджест индустрии, новости и события (<a href="https://rusport.org/mailing-consent" target="_blank" rel="noopener" style="text-decoration:underline">согласие на рассылки</a>, по умолчанию выключено)</span></label>
+      </div>
       <div class="flex"><button type="button" class="btn btn-primary" onclick="submitRegStep0()">Продолжить →</button></div>
     ` : st===1 ? `
       <h2>Подтвердите почту</h2>
@@ -2246,7 +2250,8 @@ function submitRegStep0() {
   if (!d.fn.trim()||!d.ln.trim()||!d.email.includes("@")) return toast("Укажите имя, фамилию и email");
   const pe = checkPhone(d.phone); if (pe) return toast(pe);
   if (d.pass.length<10||!/\d/.test(d.pass)||!/[A-Za-zА-Яа-я]/.test(d.pass)) return toast("Пароль: ≥10 знаков, буквы и цифры");
-  if (!d.rules) return toast("Нужно согласие с правилами и ПДн");
+  if (!d.rules) return toast("Нужно принять Пользовательское соглашение");
+  if (!d.pdConsent) return toast("Нужно согласие на обработку персональных данных");
   S.regStep=1; render();
 }
 function finishRegistration(toAddOrg) {
