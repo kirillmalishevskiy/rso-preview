@@ -880,6 +880,7 @@ function renderProfilePage() {
   const { pct, missing } = calcUserProfile(u);
   const tabs = [
     ["main","Мои данные"],
+    ["companies",`Мои компании (${S.orgs.filter(o=>o.role).length})`],
     ["offers","Мои предложения"],
     ["requests","Мои запросы"],
     ["contacts","Контакты и видимость"],
@@ -916,7 +917,7 @@ function renderProfilePage() {
     ${isListTab ? "" : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`}
   </div>
   ${progressCard}
-  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.profileTab===k?"active":""}" onclick="goProfileTab('${k}')">${l}</button>`).join("")}</div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.profileTab===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("")}</div>
   ${body}`;
 }
 
