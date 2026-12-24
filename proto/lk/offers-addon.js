@@ -32,13 +32,17 @@
       .off-info-kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px;padding:10px 0;border-top:1px solid var(--line)}
       .pick-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;min-height:44px}
       .pick-list-box{max-height:300px;overflow:auto;display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
-      .off-chip-x{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef3fc;color:var(--navy);border:1px solid #c7d7fb}
+      .off-chip-x{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:#eef3fc;color:var(--navy);border:1px solid #c7d7fb;max-width:100%;line-height:1.25}
       .off-chip-x button{border:0;background:none;color:var(--navy);cursor:pointer;padding:0;font-size:13px;line-height:1;font-weight:800;opacity:.7}
       .off-chip-x button:hover{opacity:1;color:var(--red)}
       .off-drop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1.5px dashed #94a3b8;border-radius:12px;background:#f8fafc;flex-wrap:wrap}
       .off-upload-lbl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
       .off-upload-lbl:hover{background:#eef3fc}
       .off-upload-lbl input{display:none}
+      .dlg-body .field input,.dlg-body .field select,.dlg-body .field textarea{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;width:100%;box-sizing:border-box}
+      .dlg-body .field textarea{height:auto;min-height:80px;padding:9px 11px;line-height:1.45}
+      .dlg-body .field input:focus,.dlg-body .field select:focus,.dlg-body .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
+      .dlg-body select,.dlg-body input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px}
       @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
@@ -329,7 +333,7 @@
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
         <div class="grid-2">
           <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-          <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="justify-content:space-between;height:36px;border-radius:10px;border-color:#cbd5e1;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
       </div>`;
     } else if (d.tab === "seg") {

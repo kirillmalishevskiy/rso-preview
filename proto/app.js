@@ -45,33 +45,33 @@ function renderStatusStrip(route) {
     txt = "<b>В работе · Offer пользователя</b> — любой зарегистрированный создаёт 3 типа, публикация идёт <b>на модерацию</b>";
     right = `<a href="#/admin/moderation">Проверить очередь модерации →</a>`;
   } else if (route.area === "person") {
-    cls += " st-warn";
-    txt = "<b>В работе · /people/:handle</b> — на первом экране одновременно «Что предлагаю» (главное) и «О себе»";
+    cls += " st-info";
+    txt = "<b>На ревью · Публичная страница пользователя (/people/:handle)</b> — предложения, о себе, контакты с брендовыми иконками, компании";
     right = `<a href="lk/index.html?tab=offers">Править Offer в ЛК →</a>`;
   } else if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
-    cls += " st-warn";
-    txt = "<b>В работе · Админка и модерация Offer</b> — изменения сразу видны в ЛК и на /people";
+    cls += " st-info";
+    txt = "<b>На ревью · Админка и модерация</b> — изменения синхронны с ЛК и публичными карточками";
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть /people →</a>`;
   } else if (route.area === "offers") {
-    cls += " st-warn";
-    txt = "<b>В работе · Каталог предложений (/offers)</b> — сайдбар фильтров, чипсы активных условий и переход в полную карточку";
+    cls += " st-info";
+    txt = "<b>На ревью · Каталог предложений (/offers)</b> — сайдбар фильтров, переключение «Плитка / Список», чипсы условий";
     right = `<a href="lk/index.html?tab=offers">Мои предложения в ЛК →</a>`;
   } else if (route.area === "offer_detail") {
-    cls += " st-warn";
-    txt = "<b>В работе · Карточка предложения (/offers/:id)</b> — 2/3 описание, KPI, классификация, файлы · 1/3 цена, автор и CTA";
+    cls += " st-info";
+    txt = "<b>На ревью · Карточка предложения (/offers/:id)</b> — 2/3 описание, KPI, классификация, файлы · 1/3 цена, автор и CTA";
     right = `<a href="#/offers">← В каталог предложений</a>`;
   } else if (route.area === "requests") {
-    cls += " st-warn";
-    txt = "<b>В работе · Запросы и тендеры (/requests)</b> — сайдбар фильтров, статусы «Опубликовано / Завершено» и переход в карточку";
+    cls += " st-info";
+    txt = "<b>На ревью · Запросы и тендеры (/requests)</b> — единый стиль с /offers, статусы «Опубликовано / Завершено»";
     right = `<a href="lk/index.html?tab=requests">Мои запросы в ЛК →</a>`;
   } else if (route.area === "req_detail") {
-    cls += " st-warn";
-    txt = "<b>В работе · Карточка запроса (/requests/:id)</b> — 2/3 ТЗ, воронка сделки, файлы · 1/3 бюджет, срок и отклик";
+    cls += " st-info";
+    txt = "<b>На ревью · Карточка запроса (/requests/:id)</b> — 2/3 ТЗ, воронка сделки, файлы · 1/3 бюджет, срок и отклик";
     right = `<a href="#/requests">← К списку запросов</a>`;
   } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
-    cls += " st-warn";
-    txt = "<b>В работе · Страница компании (/companies/:id)</b> — вёрстка 2/3 + 1/3: предложения, запросы, портфолио, мероприятия";
-    right = `<a href="lk/index.html?tab=companies">Править компанию в ЛК →</a>`;
+    cls += " st-info";
+    txt = "<b>На ревью · Страница компании (/companies/:id)</b> — вёрстка 2/3 + 1/3: предложения, запросы, медиа, портфолио, мероприятия";
+    right = `<a href="lk/index.html?tab=company-101">Править компанию в ЛК →</a>`;
   } else {
     cls += " st-draft";
     txt = "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";

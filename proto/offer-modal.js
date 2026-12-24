@@ -21,11 +21,11 @@ function openOfferModal(editId, fromAdmin) {
         <select id="mo-fmt">${fmts.map(x => `<option ${existing && existing.format===x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       </div>
     </div>
-    <div class="field"><label>Название*</label><input id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="Например: Аудит спонсорских пакетов клуба"></div>
+    <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="Например: Аудит спонсорских пакетов клуба"></div>
     <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="Что получит заказчик / партнёр…">${esc(existing ? existing.desc : "")}</textarea></div>
     <div class="grid-2">
-      <div class="field"><label>Стоимость / условия</label><input id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
-      <div class="field"><label>Формат / география</label><input id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="Офлайн РФ / онлайн"></div>
+      <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
+      <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="Офлайн РФ / онлайн"></div>
     </div>
     <div class="field"><label>Целевая аудитория (TargetAudience)</label>
       <div class="chips">${OFFER_DICTS.targetAudiences.map(a => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(a)}" ${aud.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>

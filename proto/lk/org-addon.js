@@ -2,7 +2,7 @@
 (function () {
   const C = window.RSO_OFFER_CFG;
   const orgKey = o => String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name;
-  const inpCss = "border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:13px;background:#fff;height:36px;box-sizing:border-box;min-width:0";
+  const inpCss = "border:1px solid #cbd5e1;border-radius:10px;padding:0 11px;font-size:13.5px;background:#fff;height:38px;box-sizing:border-box;min-width:0";
   const qTip = txt => `<span title="${esc(txt)}" aria-label="${esc(txt)}" style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:800;cursor:help;margin-left:4px">?</span>`;
 
   function ensureOrgExtras(o) {
@@ -82,7 +82,7 @@
         <div class="field"><label>Описание компании *</label><textarea id="og-desc" rows="4" ${dis}>${esc(o.desc||"")}</textarea></div>
         <div class="grid-2">
           <div class="field"><label>Страна</label><select id="og-country" ${dis}>${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
-          <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="justify-content:flex-start;border-radius:10px;padding:8px 11px" onclick="openCityPicker('activeOrg')">${o.city?`${esc(o.city)} · ${esc(o.region||"")}`:"Выбрать город…"}</button></div>
+          <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500;text-align:left" onclick="openCityPicker('activeOrg')"><span>${o.city?`${esc(o.city)} · ${esc(o.region||"")}`:"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
         ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="openDeleteOrgModal(${o.id})">Удалить компанию</button>`:""}</div>`:""}
       </div>
@@ -425,4 +425,9 @@
       </div>
     </div>`;
   };
+  const qTabOrg = new URLSearchParams(location.search).get("tab") || "";
+  if (qTabOrg === "company-101" || qTabOrg === "company-102") {
+    const cid = Number(qTabOrg.split("-")[1]);
+    if (S.orgs.some(x => x.id === cid)) { S.activeOrgId = cid; S.page = "org_card"; S.orgTab = "main"; render(); }
+  }
 })();

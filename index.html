@@ -4,114 +4,200 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>РСО · Прототипы платформы</title>
+<title>РСО · Прототипы платформы (для ревью)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--navy:#12367c;--red:#e31e24;--ok:#047857;--ok-bg:#ecfdf5;--warn:#b45309;--warn-bg:#fffbeb;--r:12px}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--muted:#5b6472;--line:#e2e8f0;--navy:#16337f;--navy-deep:#0d2158;--red:#d52b1e;--ok:#047857;--ok-bg:#ecfdf5;--info:#1d4ed8;--info-bg:#eff6ff;--warn:#b45309;--warn-bg:#fffbeb;--r:14px}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+body{margin:0;font-family:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
 a{color:inherit;text-decoration:none}
-.top{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-size:12px;font-weight:900}
-.wrap{max-width:920px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:24px}
-h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-.list{display:grid;gap:10px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:border-color .12s,box-shadow .12s}
-.item:hover{border-color:#94a3b8;box-shadow:0 4px 14px rgba(15,23,42,.06)}
-.item-main{display:grid;gap:2px}
-.item-title{font-weight:700;font-size:15.5px}
-.item-sub{font-size:13px;color:var(--muted)}
+.top{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top-l{display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--red);display:grid;place-items:center;font-size:12px;font-weight:900}
+.top-meta{font-size:12px;opacity:.85}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 56px;display:grid;gap:24px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.intro p{margin:0;font-size:13.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#475569;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2 span.tz-ref{font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted)}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:border-color .12s,box-shadow .12s}
+.item:hover{border-color:#94a3b8;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+.item-main{display:grid;gap:2px;min-width:0}
+.item-title{font-weight:700;font-size:15px;color:var(--ink)}
+.item-sub{font-size:12.8px;color:var(--muted)}
 .item-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.b{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.b{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-info{background:var(--info-bg);color:var(--info)}
 .b-warn{background:var(--warn-bg);color:var(--warn)}
 .b-muted{background:#f1f5f9;color:#64748b}
-.arrow{color:var(--navy);font-weight:700;font-size:14px}
-details{font-size:12.5px;color:var(--muted);padding-top:8px}
-summary{cursor:pointer}
+.arrow{color:var(--navy);font-weight:700;font-size:15px}
+.code-tag{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:6px;margin-left:6px;font-weight:600}
+details{font-size:12.5px;color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
 .arch{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .arch a{text-decoration:underline}
-@media(max-width:640px){.item{flex-direction:column;align-items:flex-start}}
+@media(max-width:680px){.item{flex-direction:column;align-items:flex-start}.intro{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
-<header class="top"><div class="logo">РСО</div><div>Прототипы платформы</div></header>
+<header class="top">
+  <div class="top-l"><div class="logo">РСО</div><div>Прототипы платформы · Сводная карта для ревью</div></div>
+  <div class="top-meta">Актуально на 24.12.2026 · единая дизайн-система (Onest, 2/3+1/3)</div>
+</header>
+
 <main class="wrap">
+  <section class="intro">
+    <p>Все экраны ниже используют единое состояние (<code>rso_unified_proto_v9</code>) и утверждённые справочники. Лишние черновики и старые версии убраны в архив.</p>
+    <div class="legend">
+      <span class="b b-ok">Утверждено</span>
+      <span class="b b-info">На ревью</span>
+      <span class="b b-warn">База (ТЗ 01)</span>
+    </div>
+  </section>
+
   <section>
-    <h2>1. Админка</h2>
+    <h2><span>1. Админка</span><span class="tz-ref">ТЗ 01 v04 · ТЗ справочники v01 · ТЗ 07 v01 · ТЗ 08 v01</span></h2>
     <div class="list">
       <a class="item" href="proto/admin/index.html">
         <div class="item-main">
-          <div class="item-title">Единая админка (ТЗ 01 v04)</div>
-          <div class="item-sub">Обзор, модерация, пользователи и компании, контент, настройки и справочники</div>
+          <div class="item-title">Единая панель управления <span class="code-tag">/admin</span></div>
+          <div class="item-sub">Обзор, модерация, база данных, контент, настройки (базовый макет ТЗ 01 v04)</div>
         </div>
-        <div class="item-right"><span class="b b-ok">База</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-warn">База</span><span class="arrow">→</span></div>
       </a>
-    </div>
-  </section>
-
-  <section>
-    <h2>2. Пользователи</h2>
-    <div class="list">
-      <a class="item" href="proto/lk/index.html">
+      <a class="item" href="proto/#/admin/moderation">
         <div class="item-main">
-          <div class="item-title">Личный кабинет пользователя</div>
-          <div class="item-sub">Мои данные, мои компании, мои предложения, мои запросы, контакты, безопасность</div>
+          <div class="item-title">Очередь модерации <span class="code-tag">/admin/moderation</span></div>
+          <div class="item-sub">Живая связка с ЛК: одобрение/отклонение предложений с причиной и заявки компаний</div>
         </div>
-        <div class="item-right"><span class="b b-ok">Готово</span><span class="arrow">→</span></div>
-      </a>
-      <a class="item" href="proto/#/people/a_sokolov">
-        <div class="item-main">
-          <div class="item-title">Страница пользователя (/people/:handle)</div>
-          <div class="item-sub">Витрина предложений и «О себе» на первом экране, 4 роли просмотра</div>
-        </div>
-        <div class="item-right"><span class="b b-warn">В работе</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/admin/users/4082">
         <div class="item-main">
-          <div class="item-title">Карточка пользователя в админке</div>
-          <div class="item-sub">Профиль, справочники, предложения, теги, заметки команды, история</div>
+          <div class="item-title">Карточка пользователя в админке <span class="code-tag">/admin/users/:id</span></div>
+          <div class="item-sub">Основное, контакты, компании, предложения, запросы, теги, заметки команды, AuditLog</div>
         </div>
-        <div class="item-right"><span class="b b-warn">В работе</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/#/admin/directory">
+        <div class="item-main">
+          <div class="item-title">База данных (пользователи и компании) <span class="code-tag">/admin/directory</span></div>
+          <div class="item-sub">Список пользователей и переход в карточку; сверка с живой БД b2b.rusport.org</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/#/admin/settings">
+        <div class="item-main">
+          <div class="item-title">Утверждённые справочники (v02) <span class="code-tag">/admin/settings</span></div>
+          <div class="item-sub">OrgType 20 · Category 26 · Specialization 36 · Sport 72+1 · Country/City/Region · Offer/Request</div>
+        </div>
+        <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
     </div>
   </section>
 
   <section>
-    <h2>3. Компании и каталоги</h2>
+    <h2><span>2. Личный кабинет пользователя</span><span class="tz-ref">ТЗ 03 v03 · ТЗ 04 v01 · ТЗ 05 v01 · ТЗ 06 v01</span></h2>
     <div class="list">
+      <a class="item" href="proto/lk/index.html">
+        <div class="item-main">
+          <div class="item-title">Личные данные, контакты и безопасность <span class="code-tag">id.rusport.org</span></div>
+          <div class="item-sub">Аватар, handle с проверкой и кулдауном, справочники, права общения, удаление аккаунта (152-ФЗ)</div>
+        </div>
+        <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
+      </a>
       <a class="item" href="proto/lk/index.html?tab=companies">
         <div class="item-main">
-          <div class="item-title">Кабинет компании в ЛК</div>
-          <div class="item-sub">9 вкладок: Профиль, Деятельность, Медиа, Контакты, Предложения, Портфолио, Команда, Мероприятия, Реквизиты</div>
+          <div class="item-title">Мои компании <span class="code-tag">?tab=companies</span></div>
+          <div class="item-sub">Список компаний, выделение основной, подтверждение выхода, проверка владельца</div>
         </div>
-        <div class="item-right"><span class="b b-warn">В работе</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/#/companies/101">
+      <a class="item" href="proto/lk/index.html?tab=company-101">
         <div class="item-main">
-          <div class="item-title">Страница компании (/companies/:id)</div>
-          <div class="item-sub">Вёрстка 2/3 + 1/3: предложения, запросы и тендеры, портфолио, мероприятия, команда</div>
+          <div class="item-title">Кабинет компании (9 вкладок) <span class="code-tag">/org</span></div>
+          <div class="item-sub">Профиль, Деятельность, Медиа, Контакты, Предложения, Портфолио, Команда, Мероприятия, Реквизиты</div>
         </div>
-        <div class="item-right"><span class="b b-warn">В работе</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
+      <a class="item" href="proto/lk/index.html?tab=offers">
+        <div class="item-main">
+          <div class="item-title">Мои предложения (Offer) <span class="code-tag">?tab=offers</span></div>
+          <div class="item-sub">Личные и от компаний, фильтры статусов и «Удалённые», 4-вкладочная форма, пикеры и медиа</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/lk/index.html?tab=requests">
+        <div class="item-main">
+          <div class="item-title">Мои запросы (Request) <span class="code-tag">?tab=requests</span></div>
+          <div class="item-sub">Личные и от компаний, 2-вкладочная форма с ТЗ в 2 колонки, календарь, география, отклики</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>3. Предложения и запросы (витрины и карточки)</span><span class="tz-ref">ТЗ 05 v01 · ТЗ 06 v01 · ТЗ 08 v01</span></h2>
+    <div class="list">
       <a class="item" href="proto/#/offers">
         <div class="item-main">
-          <div class="item-title">Каталог предложений (/offers)</div>
-          <div class="item-sub">Общая витрина с обложками, фильтрами и сортировкой</div>
+          <div class="item-title">Каталог предложений <span class="code-tag">/offers</span></div>
+          <div class="item-sub">Sticky-сайдбар фильтров, мультичеклисты, чипсы условий, переключение «Плитка / Список»</div>
         </div>
-        <div class="item-right"><span class="b b-warn">Черновик</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/#/offers/o1">
+        <div class="item-main">
+          <div class="item-title">Карточка предложения <span class="code-tag">/offers/:id</span></div>
+          <div class="item-sub">Обложка, KPI, классификация, ограничения, файлы/видео, цена, срок, автор и похожие</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/requests">
         <div class="item-main">
-          <div class="item-title">Тендеры и запросы (/requests)</div>
-          <div class="item-sub">Список запросов с обложками, ТЗ, откликами и фильтрами</div>
+          <div class="item-title">Каталог запросов и тендеров <span class="code-tag">/requests</span></div>
+          <div class="item-sub">Единый стиль с /offers, статусы только «Опубликовано / Завершено», KPI, «Плитка / Список»</div>
         </div>
-        <div class="item-right"><span class="b b-warn">Черновик</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/#/requests/r1">
+        <div class="item-main">
+          <div class="item-title">Карточка запроса <span class="code-tag">/requests/:id</span></div>
+          <div class="item-sub">ТЗ и файлы, 4-шаговая воронка сделки, бюджет, дедлайн и модалка отклика</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>4. Компании и пользователи (публичные страницы)</span><span class="tz-ref">ТЗ 07 v01 · ТЗ 08 v01</span></h2>
+    <div class="list">
+      <a class="item" href="proto/#/people/a_sokolov">
+        <div class="item-main">
+          <div class="item-title">Страница пользователя <span class="code-tag">/people/:handle</span></div>
+          <div class="item-sub">2/3 + 1/3: о себе, предложения, запросы, отзывы, контакты с SVG-логотипами, 4 роли просмотра</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
+      </a>
+      <a class="item" href="proto/#/companies/101">
+        <div class="item-main">
+          <div class="item-title">Страница компании <span class="code-tag">/companies/:id</span></div>
+          <div class="item-sub">2/3 + 1/3: предложения, запросы, деятельность, медиа (галерея/PDF/PPTX/видео), портфолио, команда, события</div>
+        </div>
+        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
     </div>
   </section>
 
   <details>
-    <summary>Архив</summary>
+    <summary>Архив предыдущих версий (не для ревью)</summary>
     <div class="arch">
       <a href="_archive/lk-v01-7a3d9f/">lk-v01</a>
       <a href="_archive/person-v01-950395/">person-v01</a>

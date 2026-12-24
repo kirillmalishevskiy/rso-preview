@@ -82,11 +82,11 @@ function adminTabProfile(u) {
   return `<div class="card stack-sm">
     <h3>Основные данные</h3>
     <div class="grid-2">
-      <div class="field"><label>Имя *</label><input value="${esc(u.firstName)}" onchange="S.user.firstName=this.value.trim()||S.user.firstName;logAudit('PROFILE','Имя');saveState()"></div>
-      <div class="field"><label>Фамилия *</label><input value="${esc(u.lastName)}" onchange="S.user.lastName=this.value.trim()||S.user.lastName;logAudit('PROFILE','Фамилия');saveState()"></div>
+      <div class="field"><label>Имя *</label><input type="text" value="${esc(u.firstName)}" onchange="S.user.firstName=this.value.trim()||S.user.firstName;logAudit('PROFILE','Имя');saveState()"></div>
+      <div class="field"><label>Фамилия *</label><input type="text" value="${esc(u.lastName)}" onchange="S.user.lastName=this.value.trim()||S.user.lastName;logAudit('PROFILE','Фамилия');saveState()"></div>
     </div>
     <div class="field"><label>Публичная ссылка (handle)</label>${renderHandleLockedField(u.handle, u.handleChangedAt, "admin")}</div>
-    <div class="field"><label>Чем занимается</label><input value="${esc(u.occupation)}" onchange="S.user.occupation=this.value;logAudit('PROFILE','Должность');saveState()"></div>
+    <div class="field"><label>Чем занимается</label><input type="text" value="${esc(u.occupation)}" onchange="S.user.occupation=this.value;logAudit('PROFILE','Должность');saveState()"></div>
     <div class="field"><label>О себе</label><textarea rows="3" onchange="S.user.about=this.value;logAudit('PROFILE','О себе');saveState()">${esc(u.about)}</textarea></div>
     <div class="fact-row"><span class="muted">Город</span><span>${geoInlineHtml(u.country, u.city, u.region, {sm:true})} <button class="btn btn-sm" style="margin-left:8px" onclick="openCityPicker()">Изменить</button></span></div>
     <div class="fact-row"><span class="muted">Отрасли (${u.niches.length})</span><span>${u.niches.map(x=>`<span class="badge">${esc(x)}</span>`).join(" ")||"—"}</span></div>
@@ -123,10 +123,42 @@ function adminTabOffers(u) {
   </div>`;
 }
 
+function setReqStatusAdmin(id, st) {
+  const r = (S.user.requests || []).find(x => x.id === id); if (!r) return;
+  r.status = st; if (st === "APPROVED") r.rejectReason = "";
+  logAudit("REQ_STATUS", `${r.title} → ${st}`, "Админ");
+  saveState(); render(); toast(st === "APPROVED" ? "Запрос опубликован" : st === "COMPLETED" ? "Запрос завершён" : "Статус обновлён");
+}
+
 function adminTabRequests(reqs) {
+  const f = S.adminReqFilter || "ACTIVE";
+  const list = f === "ACTIVE" ? reqs.filter(r => r.status !== "DELETED")
+    : f === "PENDING_REVIEW" ? reqs.filter(r => r.status === "PENDING_REVIEW")
+    : f === "COMPLETED" ? reqs.filter(r => r.status === "COMPLETED")
+    : reqs.filter(r => r.status === "DELETED");
   return `<div class="card stack-sm">
-    <div class="row"><h3>Запросы пользователя (${reqs.length})</h3><a class="btn btn-sm" href="#/requests">Открыть каталог запросов ↗</a></div>
-    ${reqs.length ? reqs.map(r => `<div class="comp-mini"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget||"")} · ${esc(r.deadline||"")} · Откликов: ${r.responsesCnt||0}</div></div>${offerStatusBadge(r.status)}</div>`).join("") : `<div class="notice">Запросов пока нет.</div>`}
+    <div class="row"><h3>Запросы пользователя и его компаний (${reqs.filter(r=>r.status!=="DELETED").length})</h3><a class="btn btn-sm" href="#/requests">Открыть каталог запросов ↗</a></div>
+    <div class="chips">${[["ACTIVE","Активные"],["PENDING_REVIEW","На проверке"],["COMPLETED","Завершённые"],["DELETED","Удалённые"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${f===k?"active":""}" onclick="S.adminReqFilter='${k}';render()">${l}</button>`).join("")}</div>
+    ${list.length ? list.map(r => {
+      const rm = (typeof CAT_REQ_META !== "undefined" && CAT_REQ_META[r.reqType]) || { lbl: "Закупка", badge: "b-navy", color: "#16337f" };
+      const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED";
+      return `<div class="offer-card" style="border-left-color:${isDel?"#cbd5e1":rm.color};${isDel?"opacity:.72;background:#f8fafc":""}">
+        <div class="row">
+          <div class="flex"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(r.ownerOrgName):"Личное"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${offerStatusBadge(r.status)}</div>
+          <b class="offer-price num">${esc(r.budget||"по договорённости")}</b>
+        </div>
+        <div><b>${esc(r.title)}</b><div class="small">${esc(r.desc||"")}</div></div>
+        <div class="row">
+          <span class="small">Откликов: <b>${r.responsesCnt||0}</b>${r.deadline?` · до ${esc(r.deadline)}`:""}</span>
+          <div class="flex">
+            ${isDel ? `<button class="btn btn-sm btn-primary" onclick="setReqStatusAdmin('${esc(r.id)}','DRAFT')">Восстановить</button>` : `
+              ${r.status!=="APPROVED"&&r.status!=="COMPLETED"?`<button class="btn btn-sm btn-ok" onclick="setReqStatusAdmin('${esc(r.id)}','APPROVED')">Одобрить</button>`:""}
+              ${r.status==="APPROVED"?`<button class="btn btn-sm" onclick="setReqStatusAdmin('${esc(r.id)}','COMPLETED')">Завершить</button>`:""}
+              <button class="btn btn-sm" onclick="go('#/requests/${esc(r.id)}')">Открыть →</button>`}
+          </div>
+        </div>
+      </div>`;
+    }).join("") : `<div class="notice">Нет записей.</div>`}
   </div>`;
 }
 

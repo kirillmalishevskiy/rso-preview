@@ -97,7 +97,7 @@ function renderAdminSettings() {
         <tr><td><code>Specialization</code></td><td>36 атомарных ролей в 6 блоках</td><td><span class="badge b-ok">Утверждено</span></td></tr>
         <tr><td><code>Sport</code></td><td>72 + «Все виды спорта»</td><td><span class="badge b-ok">Утверждено</span></td></tr>
         <tr><td><code>Country / City / Region</code></td><td>16 стран · ~1 126 городов РФ + 14 столиц · 89 регионов (SVG-флаги)</td><td><span class="badge b-ok">Утверждено</span></td></tr>
-        <tr><td><code>OfferKind / OfferFormat</code></td><td>6 типов (3 у человека, 6 у компании) · <code>TargetAudience</code> · <code>BrandRestriction</code></td><td><span class="badge b-warn">В работе</span></td></tr>
+        <tr><td><code>OfferKind / OfferFormat</code></td><td>6 типов (3 у человека, 6 у компании) · <code>TargetAudience</code> · <code>BrandRestriction</code></td><td><span class="badge b-info">На ревью</span></td></tr>
       </tbody></table>
     </div>
   </div>`;

@@ -186,7 +186,7 @@
     const body = d.tab === "main" ? `<div class="stack">
       <div class="row" style="gap:10px">
         <div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkReqOwner('USER')">От себя</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" onclick="setLkReqOwner('ORG')">От компании</button></div>
-        ${d.ownerType === "ORG" ? `<select id="lkr-org" style="flex:1;min-width:180px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
+        ${d.ownerType === "ORG" ? `<select id="lkr-org" style="flex:1;min-width:180px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
       </div>
       <div class="field"><label>Тип задачи</label><select id="lkr-type" onchange="syncLkReqDraft()">${REQ_KIND_LIST.map(k => `<option value="${k}" ${d.reqType===k?"selected":""}>${esc(C.REQ_TYPES[k].lbl)}</option>`).join("")}</select></div>
       <div class="field"><label>Что нужно *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="Коротко: например, подрядчик на LED-борта 240 пог. м"></div>
@@ -197,7 +197,7 @@
       </div>
       <div class="grid-2" style="gap:10px">
         <div class="field"><label>Формат работы</label><select id="lkr-wf" onchange="syncLkReqDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-        <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="justify-content:space-between;height:36px;border-radius:10px;border-color:#cbd5e1;font-weight:500" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+        <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
       </div>
     </div>` : `<div class="grid-2" style="gap:14px;align-items:start">
       <div class="stack-sm">
@@ -216,9 +216,9 @@
       </div>
       <div class="stack-sm">
         <div class="field"><label>Спецификации, ТЗ и файлы</label>
-          <div class="off-drop" style="padding:10px 12px;gap:8px">
-            <div class="flex" style="gap:5px;min-width:0;flex:1">${d.media.files.length ? d.media.files.map((f,i)=>`<span class="off-chip-x">${esc(f.name)} (${esc(f.size)})<button type="button" onclick="syncLkReqDraft();window._lkReqDraft.media.files.splice(${i},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">PDF, DOCX, XLSX, DWG, ZIP</span>`}</div>
-            <label class="off-upload-lbl">+ Файлы<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.dwg,.zip" onchange="pickLkReqDocs(this)"></label>
+          <div class="off-drop" style="padding:10px 12px;gap:8px;flex-direction:column;align-items:stretch">
+            <div class="row" style="gap:8px"><span class="small">PDF, DOCX, XLSX, DWG, ZIP</span><label class="off-upload-lbl">+ Файлы<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.dwg,.zip" onchange="pickLkReqDocs(this)"></label></div>
+            ${d.media.files.length ? `<div class="flex" style="gap:5px">${d.media.files.map((f,i)=>`<span class="off-chip-x" style="word-break:break-word">${esc(f.name)} (${esc(f.size)})<button type="button" onclick="syncLkReqDraft();window._lkReqDraft.media.files.splice(${i},1);renderLkReqModal()">×</button></span>`).join("")}</div>` : ""}
           </div>
         </div>
         <div class="field"><label>Рисунки, фото и схемы</label>
@@ -256,5 +256,6 @@
   window.deleteLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DELETED"; r.deletedAt = "24.12.2026"; t = r.title; } }, "REQ_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };
   window.restoreLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DRAFT"; r.deletedAt = ""; t = r.title; } }, "REQ_RESTORE", t); render(); toast("Восстановлено в черновики"); };
   window._origUpdateSbReq = updateSbReq; updateSbReq();
-  if (new URLSearchParams(location.search).get("tab") === "requests") { S.page = "profile"; S.profileTab = "requests"; render(); }
+  const qTab = new URLSearchParams(location.search).get("tab");
+  if (qTab === "requests") { S.page = "profile"; S.profileTab = "requests"; render(); }
 })();

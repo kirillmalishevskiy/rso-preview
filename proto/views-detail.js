@@ -207,7 +207,7 @@ function openReqRespondModal(id) {
       <select id="rr-as"><option value="USER">От себя (${esc(fullName(S.user))})</option>${S.user.companies.map(c=>`<option value="ORG:${c.id}">От компании: ${esc(c.name)}</option>`).join("")}</select>
       <div class="small">Фиксируются и ваш аккаунт, и выбранная компания.</div>
     </div>
-    <div class="grid-2"><div class="field"><label>Предложенная цена</label><input id="rr-price" placeholder="Например: 5 900 000 ₽"></div><div class="field"><label>Срок выполнения</label><input id="rr-days" placeholder="Например: 30 дней"></div></div>
+    <div class="grid-2"><div class="field"><label>Предложенная цена</label><input type="text" id="rr-price" placeholder="Например: 5 900 000 ₽"></div><div class="field"><label>Срок выполнения</label><input type="text" id="rr-days" placeholder="Например: 30 дней"></div></div>
     <div class="field"><label>Комментарий / КП *</label><textarea id="rr-msg" placeholder="Коротко опишите опыт и подход…"></textarea></div>
     <div class="flex"><button class="btn btn-primary" onclick="if(!$('rr-msg').value.trim())return toast('Напишите комментарий');const x=S.user.requests.find(q=>q.id==='${esc(id)}');if(x){x.responsesCnt=(x.responsesCnt||0)+1;}saveState();closeM();render();toast('Отклик отправлен (+1 к счётчику)')">Отправить отклик</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
 }
