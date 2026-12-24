@@ -91,7 +91,7 @@ function render() {
     setActiveNav("admin_user");
     app.innerHTML = renderAdminUserPage(r.sub);
   } else if (r.area === "admin") {
-    setActiveNav(r.sub === "moderation" ? "admin_mod" : "admin_more");
+    setActiveNav(r.sub === "settings" ? "admin_settings" : (r.sub === "moderation" ? "admin_mod" : "admin_more"));
     if (r.sub === "moderation") app.innerHTML = renderAdminModeration();
     else if (r.sub === "directory") app.innerHTML = renderAdminDirectory();
     else if (r.sub === "content") app.innerHTML = renderAdminContent();

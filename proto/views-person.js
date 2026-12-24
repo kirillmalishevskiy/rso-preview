@@ -156,8 +156,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             const m = o.media || {};
             return `<article class="cat-card">
               <a href="#/offers/${esc(o.id)}" style="color:inherit;display:contents">
-                <div class="cat-cover" style="height:108px;background:${m.photo?"#0f172a":km.grad}">
-                  ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${csvg}</svg>`}
+                <div class="cat-cover" style="background:${m.photo?"#0f172a":km.grad}">
+                  ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${csvg}</svg>`}
                   <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.short)}</span>
                   <span class="cat-cover-price">${esc(o.price)}</span>
                 </div>

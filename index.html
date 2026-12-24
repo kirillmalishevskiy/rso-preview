@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>РСО · Прототипы платформы (для ревью)</title>
+<title>РСО · Прототипы платформы</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--muted:#5b6472;--line:#e2e8f0;--navy:#16337f;--navy-deep:#0d2158;--red:#d52b1e;--ok:#047857;--ok-bg:#ecfdf5;--info:#1d4ed8;--info-bg:#eff6ff;--warn:#b45309;--warn-bg:#fffbeb;--r:14px}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--muted:#5b6472;--line:#e2e8f0;--navy:#16337f;--red:#d52b1e;--ok:#047857;--ok-bg:#ecfdf5;--info:#1d4ed8;--info-bg:#eff6ff;--warn:#b45309;--warn-bg:#fffbeb;--r:14px}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
 a{color:inherit;text-decoration:none}
@@ -17,11 +17,11 @@ a{color:inherit;text-decoration:none}
 .top-l{display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px}
 .logo{width:32px;height:32px;border-radius:9px;background:var(--red);display:grid;place-items:center;font-size:12px;font-weight:900}
 .top-meta{font-size:12px;opacity:.85}
-.wrap{max-width:980px;margin:0 auto;padding:24px 20px 56px;display:grid;gap:24px}
-.intro{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.intro p{margin:0;font-size:13.5px;color:var(--muted)}
+.wrap{max-width:960px;margin:0 auto;padding:24px 20px 56px;display:grid;gap:24px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.intro p{margin:0;font-size:13.2px;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
-h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#475569;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#475569;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 h2 span.tz-ref{font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted)}
 .list{display:grid;gap:8px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:border-color .12s,box-shadow .12s}
@@ -34,25 +34,25 @@ h2 span.tz-ref{font-size:11.5px;font-weight:600;text-transform:none;letter-spaci
 .b-ok{background:var(--ok-bg);color:var(--ok)}
 .b-info{background:var(--info-bg);color:var(--info)}
 .b-warn{background:var(--warn-bg);color:var(--warn)}
-.b-muted{background:#f1f5f9;color:#64748b}
 .arrow{color:var(--navy);font-weight:700;font-size:15px}
 .code-tag{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:6px;margin-left:6px;font-weight:600}
 details{font-size:12.5px;color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:600}
 .arch{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .arch a{text-decoration:underline}
+.note-line{margin-top:8px;font-size:12.5px;color:var(--muted);padding:9px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
 @media(max-width:680px){.item{flex-direction:column;align-items:flex-start}.intro{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="top-l"><div class="logo">РСО</div><div>Прототипы платформы · Сводная карта для ревью</div></div>
-  <div class="top-meta">24.12.2026 · единая схема v10 · Onest · 2/3 + 1/3 · после аудита RSO-review</div>
+  <div class="top-l"><div class="logo">РСО</div><div>Прототипы платформы</div></div>
+  <div class="top-meta">24.12.2026 · единая схема v10 · формат обложек 16:9</div>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p>Все экраны используют единое хранилище (<code>rso_unified_proto_v10</code>), общие доменные правила, утверждённые справочники и сквозную проверку ролей, сроков (МСК), файлов и видимости.</p>
+    <p>Оставлены только актуальные и недублирующиеся экраны. Общее хранилище демо: <code>rso_unified_proto_v10</code>.</p>
     <div class="legend">
       <span class="b b-ok">Утверждено</span>
       <span class="b b-info">На ревью</span>
@@ -61,60 +61,40 @@ summary{cursor:pointer;font-weight:600}
   </section>
 
   <section>
-    <h2><span>1. Админка</span><span class="tz-ref">ТЗ 01 v04 · ТЗ справочники v01 · ТЗ 07 v01 · ТЗ 08 v01</span></h2>
+    <h2><span>1. Админка</span><span class="tz-ref">ТЗ 01 v04 · ТЗ справочники v01</span></h2>
     <div class="list">
       <a class="item" href="proto/admin/index.html">
         <div class="item-main">
           <div class="item-title">Единая панель управления <span class="code-tag">/admin</span></div>
-          <div class="item-sub">Обзор, модерация, база данных, контент, настройки (базовый макет ТЗ 01 v04)</div>
+          <div class="item-sub">Обзор, модерация, база пользователей и компаний, контент, настройки (базовый макет ТЗ 01 v04)</div>
         </div>
         <div class="item-right"><span class="b b-warn">База</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/#/admin/moderation">
-        <div class="item-main">
-          <div class="item-title">Очередь модерации <span class="code-tag">/admin/moderation</span></div>
-          <div class="item-sub">Живая связка с ЛК: одобрение/отклонение предложений с причиной и заявки компаний</div>
-        </div>
-        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
-      </a>
-      <a class="item" href="proto/#/admin/users/4082">
-        <div class="item-main">
-          <div class="item-title">Карточка пользователя в админке <span class="code-tag">/admin/users/:id</span></div>
-          <div class="item-sub">Основное, контакты, компании, предложения, запросы, теги, заметки команды, AuditLog</div>
-        </div>
-        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
-      </a>
-      <a class="item" href="proto/#/admin/directory">
-        <div class="item-main">
-          <div class="item-title">База данных (пользователи и компании) <span class="code-tag">/admin/directory</span></div>
-          <div class="item-sub">Список пользователей и переход в карточку; сверка с живой БД b2b.rusport.org</div>
-        </div>
-        <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
-      </a>
       <a class="item" href="proto/#/admin/settings">
         <div class="item-main">
-          <div class="item-title">Утверждённые справочники (v02) <span class="code-tag">/admin/settings</span></div>
-          <div class="item-sub">OrgType 20 · Category 26 · Specialization 36 · Sport 72+1 · Country/City/Region · Offer/Request</div>
+          <div class="item-title">Справочники и управление <span class="code-tag">/admin/settings</span></div>
+          <div class="item-sub">Полное заполнение и редактор: типы орг. (20), отрасли (26), специализации (36), спорт (72+1), география, предложения и запросы</div>
         </div>
         <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
     </div>
+    <div class="note-line">Вкладки «Предложения» и «Запросы» для карточки пользователя и единой очереди модерации встраиваются в существующую админку (см. ТЗ 07 и ТЗ 08) — отдельные дублирующие страницы с главной убраны.</div>
   </section>
 
   <section>
-    <h2><span>2. Личный кабинет пользователя</span><span class="tz-ref">ТЗ 03 v03 · ТЗ 04 v02 · ТЗ 05 v02 · ТЗ 06 v02 · RSO-09</span></h2>
+    <h2><span>2. Личный кабинет пользователя</span><span class="tz-ref">ТЗ 03 v03 · ТЗ 04 · ТЗ 05 · ТЗ 06</span></h2>
     <div class="list">
       <a class="item" href="proto/lk/index.html">
         <div class="item-main">
-          <div class="item-title">Личные данные, контакты и безопасность <span class="code-tag">id.rusport.org</span></div>
-          <div class="item-sub">Аватар, handle с проверкой и кулдауном, справочники, права общения, удаление аккаунта (152-ФЗ)</div>
+          <div class="item-title">Личные данные <span class="code-tag">id.rusport.org</span></div>
+          <div class="item-sub">Профиль, аватар, адрес страницы, контакты и видимость, безопасность и удаление аккаунта (152-ФЗ)</div>
         </div>
         <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/lk/index.html?tab=companies">
         <div class="item-main">
           <div class="item-title">Мои компании <span class="code-tag">?tab=companies</span></div>
-          <div class="item-sub">Список компаний, выделение основной, подтверждение выхода, проверка владельца</div>
+          <div class="item-sub">Список компаний, основная компания, выход и проверка владельца</div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
@@ -128,14 +108,14 @@ summary{cursor:pointer;font-weight:600}
       <a class="item" href="proto/lk/index.html?tab=offers">
         <div class="item-main">
           <div class="item-title">Мои предложения <span class="code-tag">?tab=offers</span></div>
-          <div class="item-sub">Личные и от компаний, фильтры статусов и «Удалённые», 4-вкладочная форма, пикеры и медиа</div>
+          <div class="item-sub">Сразу открываются только активные (опубликованные), остальные — по фильтрам; форма с обложкой 16:9</div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/lk/index.html?tab=requests">
         <div class="item-main">
           <div class="item-title">Мои запросы <span class="code-tag">?tab=requests</span></div>
-          <div class="item-sub">Личные и от компаний, 2-вкладочная форма с ТЗ в 2 колонки, календарь, география, отклики</div>
+          <div class="item-sub">Сразу открываются только активные (опубликованные), остальные — по фильтрам; форма с ТЗ и обложкой 16:9</div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
@@ -143,33 +123,33 @@ summary{cursor:pointer;font-weight:600}
   </section>
 
   <section>
-    <h2><span>3. Предложения и запросы (витрины и карточки)</span><span class="tz-ref">ТЗ 05 v02 · ТЗ 06 v02 · ТЗ 08 v02 · RSO-09</span></h2>
+    <h2><span>3. Предложения и запросы (витрины и карточки)</span><span class="tz-ref">ТЗ 05 · ТЗ 06 · ТЗ 08 · RSO-09</span></h2>
     <div class="list">
       <a class="item" href="proto/#/offers">
         <div class="item-main">
           <div class="item-title">Каталог предложений <span class="code-tag">/offers</span></div>
-          <div class="item-sub">Sticky-сайдбар фильтров, мультичеклисты, чипсы условий, переключение «Плитка / Список»</div>
+          <div class="item-sub">Фильтры, сортировка по цене и дате, «Плитка / Список», обложки 16:9</div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/offers/o1">
         <div class="item-main">
           <div class="item-title">Карточка предложения <span class="code-tag">/offers/:id</span></div>
-          <div class="item-sub">6 типов с собственной структурой, составом, показателями, личным обращением. Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o7'">аренда</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o9'">франшиза</span></div>
+          <div class="item-sub">Обложка 16:9, состав, показатели, личное обращение. Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o7'">аренда</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o9'">франшиза</span></div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/requests">
         <div class="item-main">
           <div class="item-title">Каталог запросов и тендеров <span class="code-tag">/requests</span></div>
-          <div class="item-sub">Единый стиль с /offers, статусы только «Опубликовано / Завершено», KPI, «Плитка / Список»</div>
+          <div class="item-sub">Единый стиль с /offers, статусы «Опубликовано / Приём завершён», «Плитка / Список», обложки 16:9</div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/requests/r1">
         <div class="item-main">
           <div class="item-title">Карточка запроса <span class="code-tag">/requests/:id</span></div>
-          <div class="item-sub">6 ролей (гость, участник, откликнувшийся, заказчик, победитель, админ), отклики и итог. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/requests/r4'">Завершённый пример</span></div>
+          <div class="item-sub">6 ролей, раздельные сроки (МСК), входящие отклики, выбор исполнителя. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/requests/r4'">Завершённый пример</span></div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
@@ -177,19 +157,19 @@ summary{cursor:pointer;font-weight:600}
   </section>
 
   <section>
-    <h2><span>4. Компании и пользователи (публичные страницы)</span><span class="tz-ref">ТЗ 07 v02 · ТЗ 08 v02 · RSO-09</span></h2>
+    <h2><span>4. Компании и пользователи (публичные страницы)</span><span class="tz-ref">ТЗ 07 · ТЗ 08 · RSO-09</span></h2>
     <div class="list">
       <a class="item" href="proto/#/people/a_sokolov">
         <div class="item-main">
           <div class="item-title">Страница пользователя <span class="code-tag">/people/:handle</span></div>
-          <div class="item-sub">Деловой профиль, личные публикации, отзывы, приватность, контакты. Второй профиль: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/people/d_krylova'">Дарья Крылова</span></div>
+          <div class="item-sub">Профиль, личные предложения 16:9, отзывы, приватность, контакты. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/people/d_krylova'">Дарья Крылова</span></div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/#/companies/101">
         <div class="item-main">
           <div class="item-title">Страница компании <span class="code-tag">/companies/:id</span></div>
-          <div class="item-sub">Позиционирование, предложения, запросы, кейсы, документы, отзывы, новости, сравнение. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/companies/102'">СпортТех Сенсор</span></div>
+          <div class="item-sub">Позиционирование, предложения 16:9, запросы, кейсы, документы, отзывы, новости, сравнение. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/companies/102'">СпортТех Сенсор</span></div>
         </div>
         <div class="item-right"><span class="b b-info">На ревью</span><span class="arrow">→</span></div>
       </a>

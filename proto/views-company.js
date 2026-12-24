@@ -162,7 +162,7 @@ function renderCompanyPage(idRaw) {
             const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
             return `<article class="cat-card">
               <a href="#/offers/${esc(x.id)}" style="color:inherit;display:contents">
-                <div class="cat-cover" style="height:108px;background:${km.grad}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.8">${csvg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.short)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
+                <div class="cat-cover" style="background:${km.grad}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${csvg}</svg><span class="cat-cover-kind badge" style="background:#fff;color:#0f172a">${esc(km.short)}</span><span class="cat-cover-price">${esc(x.price)}</span></div>
                 <div class="cat-body"><div class="cat-title">${esc(x.title)}</div><div class="cat-desc">${esc(x.desc)}</div>${x.kpiText?`<div><span class="badge b-ok">${esc(x.kpiText)}</span></div>`:""}</div>
               </a>
               <div class="cat-foot"><span class="small">${esc(x.geo||"Не указана")}${x.deadline?` · ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>

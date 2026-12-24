@@ -70,7 +70,7 @@
     return `${statusAct}<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">Править</button><button type="button" class="off-btn dang" onclick="${cf}deleteLkReq('${id}')">Удалить</button>`;
   }
 
-  window._lkReqFilter = "ALL";
+  window._lkReqFilter = "APPROVED";
   window._lkReqOwner = "ALL";
 
   window.renderProfileRequests = function () {
@@ -81,12 +81,12 @@
 
     return `<div class="card stack">
       <div class="row">
-        <div><h2 style="margin:0">Мои запросы</h2><div class="small" style="margin-top:2px">Закупки, тендеры, брифы, гранты, вакансии и инвест-запросы от вас или вашей компании.</div></div>
+        <div><h2 style="margin:0">Мои запросы</h2><div class="small" style="margin-top:2px">По умолчанию показаны только активные (опубликованные). Остальные — по вкладкам ниже.</div></div>
         <button type="button" class="btn btn-primary" onclick="openLkReqModal(null)">+ Создать запрос</button>
       </div>
       <div class="row" style="gap:8px;padding:8px 10px;background:var(--fill);border:1px solid var(--line);border-radius:12px">
-        <div class="flex" style="gap:5px">${[["ALL", `Все (${cnt(r=>r.status!=="DELETED")})`], ["APPROVED", `Опубликовано (${cnt(r=>r.status==="APPROVED")})`], ["PENDING_REVIEW", `На проверке (${cnt(r=>r.status==="PENDING_REVIEW")})`], ["DRAFTS", `Черновики (${cnt(r=>r.status==="DRAFT"||r.status==="REJECTED")})`], ["HIDDEN", `Скрытые (${cnt(r=>r.status==="HIDDEN")})`]].map(([k, l]) => `<button type="button" class="chip ${f===k?"sel":""}" onclick="window._lkReqFilter='${k}';render()">${l}</button>`).join("")}</div>
-        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkReqOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkReqFilter='${f==="DELETED"?"ALL":"DELETED"}';render()">Удалённые (${cnt(r=>r.status==="DELETED")})</button></div>
+        <div class="flex" style="gap:5px">${[["APPROVED", `Активные (${cnt(r=>r.status==="APPROVED")})`], ["PENDING_REVIEW", `На проверке (${cnt(r=>r.status==="PENDING_REVIEW")})`], ["DRAFTS", `Черновики (${cnt(r=>r.status==="DRAFT"||r.status==="REJECTED")})`], ["COMPLETED", `Завершённые (${cnt(r=>r.status==="COMPLETED")})`], ["HIDDEN", `Скрытые (${cnt(r=>r.status==="HIDDEN")})`], ["ALL", `Все (${cnt(r=>r.status!=="DELETED")})`]].map(([k, l]) => `<button type="button" class="chip ${f===k?"sel":""}" onclick="window._lkReqFilter='${k}';render()">${l}</button>`).join("")}</div>
+        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkReqOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkReqFilter='${f==="DELETED"?"APPROVED":"DELETED"}';render()">Удалённые (${cnt(r=>r.status==="DELETED")})</button></div>
       </div>
       ${list.length ? `<div class="off-list">${list.map(r => {
         const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq;
@@ -252,9 +252,9 @@
             ${d.media.files.length ? `<div class="flex" style="gap:5px">${d.media.files.map((f,i)=>`<span class="off-chip-x" style="word-break:break-word">${esc(f.name)} (${esc(f.size)})<button type="button" onclick="syncLkReqDraft();window._lkReqDraft.media.files.splice(${i},1);renderLkReqModal()">×</button></span>`).join("")}</div>` : ""}
           </div>
         </div>
-        <div class="field"><label>Рисунки, фото и схемы</label>
+        <div class="field"><label>Рисунки, фото и схемы (рекомендуем 16:9)</label>
           <div class="off-drop" style="padding:10px 12px;gap:8px">
-            <div class="flex" style="gap:6px;min-width:0;flex:1">${d.media.photos.length ? d.media.photos.map((p,i)=>`<span style="position:relative;display:inline-block"><img src="${esc(p.data)}" alt="" style="width:46px;height:36px;object-fit:cover;border-radius:7px;border:1px solid var(--line);display:block"><button type="button" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:99px;border:0;background:#0f172a;color:#fff;font-size:10px;cursor:pointer;line-height:1" onclick="syncLkReqDraft();window._lkReqDraft.media.photos.splice(${i},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">JPG, PNG, WebP · можно несколько</span>`}</div>
+            <div class="flex" style="gap:6px;min-width:0;flex:1">${d.media.photos.length ? d.media.photos.map((p,i)=>`<span style="position:relative;display:inline-block"><img src="${esc(p.data)}" alt="" style="width:64px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block"><button type="button" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:99px;border:0;background:#0f172a;color:#fff;font-size:10px;cursor:pointer;line-height:1" onclick="syncLkReqDraft();window._lkReqDraft.media.photos.splice(${i},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">16:9 (1920×1080 / 1280×720) · JPG, PNG, WebP до 8 МБ</span>`}</div>
             <label class="off-upload-lbl">+ Фото<input type="file" multiple accept="image/*" onchange="pickLkReqPhotos(this)"></label>
           </div>
         </div>

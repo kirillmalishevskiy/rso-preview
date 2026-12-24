@@ -10,7 +10,7 @@
       .off-row:last-child{border-bottom:0}
       .off-row:hover{background:#f8fbff}
       .off-row.is-muted{background:#f8fafc;opacity:.82}
-      .off-thumb{width:68px;height:52px;border-radius:10px;flex:0 0 68px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line)}
+      .off-thumb{width:96px;height:54px;aspect-ratio:16/9;border-radius:9px;flex:0 0 96px;overflow:hidden;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line)}
       .off-thumb img{width:100%;height:100%;object-fit:cover;display:block}
       .off-body{min-width:0;flex:1;display:grid;gap:5px}
       .off-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -119,7 +119,7 @@
     return out.join("");
   }
 
-  window._lkOfferFilter = "ALL";
+  window._lkOfferFilter = "APPROVED";
   window._lkOfferOwner = "ALL";
 
   window.renderProfileOffers = function () {
@@ -133,14 +133,14 @@
       <div class="row">
         <div>
           <h2 style="margin:0">Мои предложения</h2>
-          <div class="small" style="margin-top:2px">Личные и от ваших компаний. Клик по названию сразу открывает редактирование.</div>
+          <div class="small" style="margin-top:2px">По умолчанию показаны только активные (опубликованные). Остальные — по вкладкам ниже.</div>
         </div>
         <button type="button" class="btn btn-primary" onclick="openLkOfferModal(null)">+ Создать предложение</button>
       </div>
 
       <div class="row" style="gap:8px;padding:8px 10px;background:var(--fill);border:1px solid var(--line);border-radius:12px">
-        <div class="flex" style="gap:5px">${[["ALL", `Все (${cnt(o=>o.status!=="DELETED")})`], ["APPROVED", `Опубликовано (${cnt(o=>o.status==="APPROVED")})`], ["PENDING_REVIEW", `На проверке (${cnt(o=>o.status==="PENDING_REVIEW")})`], ["DRAFTS", `Черновики (${cnt(o=>o.status==="DRAFT"||o.status==="REJECTED")})`], ["HIDDEN", `Скрытые (${cnt(o=>o.status==="HIDDEN")})`]].map(([k, l]) => `<button type="button" class="chip ${f===k?"sel":""}" onclick="window._lkOfferFilter='${k}';render()">${l}</button>`).join("")}</div>
-        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkOfferOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkOfferFilter='${f==="DELETED"?"ALL":"DELETED"}';render()">Удалённые (${cnt(o=>o.status==="DELETED")})</button></div>
+        <div class="flex" style="gap:5px">${[["APPROVED", `Активные (${cnt(o=>o.status==="APPROVED")})`], ["PENDING_REVIEW", `На проверке (${cnt(o=>o.status==="PENDING_REVIEW")})`], ["DRAFTS", `Черновики (${cnt(o=>o.status==="DRAFT"||o.status==="REJECTED")})`], ["HIDDEN", `Скрытые (${cnt(o=>o.status==="HIDDEN")})`], ["ALL", `Все (${cnt(o=>o.status!=="DELETED")})`]].map(([k, l]) => `<button type="button" class="chip ${f===k?"sel":""}" onclick="window._lkOfferFilter='${k}';render()">${l}</button>`).join("")}</div>
+        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkOfferOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkOfferFilter='${f==="DELETED"?"APPROVED":"DELETED"}';render()">Удалённые (${cnt(o=>o.status==="DELETED")})</button></div>
       </div>
 
       ${list.length ? `<div class="off-list">${list.map(o => {
@@ -361,9 +361,9 @@
       </div>`;
     } else if (d.tab === "media") {
       body = `<div class="stack">
-        <div class="field"><label>Обложка / фото</label>
+        <div class="field"><label>Обложка / фото (формат 16:9)</label>
           <div class="off-drop">
-            <div class="flex" style="gap:12px;align-items:center">${thumbHtml(d, km, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Обложка загружена" : "Фото не выбрано"}</div><div class="small">JPG, PNG или WebP · до 5 МБ</div></div></div>
+            <div class="flex" style="gap:12px;align-items:center">${thumbHtml(d, km, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Обложка загружена" : "Фото не выбрано"}</div><div class="small">Рекомендуем 16:9 (1920×1080 или 1280×720) · JPG, PNG, WebP до 5 МБ</div></div></div>
             <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.photo ? "Заменить фото" : "Выбрать фото"}<input type="file" accept="image/*" onchange="pickLkOfferPhoto(this)"></label>${d.media.photo ? `<button type="button" class="off-btn dang" onclick="syncLkDraft();window._lkDraft.media.photo='';renderLkOfferModal()">Убрать</button>` : ""}</div>
           </div>
         </div>
