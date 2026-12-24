@@ -642,7 +642,8 @@ function brandIcon(kind) {
   if (kind==="vk") return `<span class="brand-ico" style="background:#0077FF" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12.9 17.2c-5.6 0-8.8-3.8-8.9-10.2h2.8c.1 4.7 2.2 6.7 3.8 7.1V7h2.7v4c1.6-.2 3.2-2 3.8-4h2.6c-.4 2.5-2.2 4.3-3.5 5 1.3.6 3.3 2.2 4.1 5.2h-2.9c-.6-2-2.2-3.5-4.2-3.7v3.7h-.3Z" fill="#fff"/></svg></span>`;
   if (kind==="ya") return `<span class="brand-ico" style="background:#FC3F1D" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14.3 20.5h3V3.5h-4.4c-4.3 0-6.6 2.2-6.6 5.5 0 2.6 1.3 4.2 3.5 5.4l-4 6.1h3.3l4.3-6.6-1.5-.9c-1.8-1-2.6-2-2.6-4.1 0-1.9 1.3-3 3.6-3h1.4v14.6Z" fill="#fff"/></svg></span>`;
   if (kind==="yt") return `<span class="brand-ico" style="background:#FF0000" aria-hidden="true">▶</span>`;
-  if (kind==="rt") return `<span class="brand-ico" style="background:#00A550" aria-hidden="true">R</span>`;
+  if (kind==="rt") return `<span class="brand-ico" style="background:#10091B" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5.5 18V7.2h7.2c2.5 0 4 1.3 4 3.4 0 1.6-.9 2.7-2.4 3.1L17.2 18h-2.9l-2.5-3.8H8.3V18H5.5Zm2.8-6.1h4.1c1 0 1.6-.5 1.6-1.3s-.6-1.3-1.6-1.3H8.3v2.6Z" fill="#fff"/><circle cx="18.2" cy="6.6" r="2.2" fill="#ED1C24"/></svg></span>`;
+  if (kind==="vkv") return `<span class="brand-ico" style="background:#0077FF" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4.5" fill="#fff"/><path d="M10.2 9.2 15.6 12l-5.4 2.8V9.2Z" fill="#FF2B42"/></svg></span>`;
   if (kind==="wa") return `<span class="brand-ico" style="background:#25D366" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.1 8.5c-.3-.5-.7-.5-1-.5s-.6.3-.7.7c-.2.5-.2 1.2.4 2.4.7 1.3 2 2.6 3.5 3.4 1.3.7 2 .6 2.5.4.5-.2.9-.7 1-1.1.1-.3 0-.6-.2-.7l-1.5-.7c-.2-.1-.5-.1-.7.2l-.5.6c-.2.2-.4.2-.7.1-.7-.3-1.6-1-2.2-1.9-.2-.3-.1-.5.1-.7l.4-.5c.2-.2.2-.5.1-.7l-.5-1.7Z" fill="#fff"/></svg></span>`;
   if (kind==="dz") return `<span class="brand-ico" style="background:#111827" aria-hidden="true">✦</span>`;
   return `<span class="brand-ico" style="background:linear-gradient(135deg,#6D28D9,#2563EB)" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3.2c-4.9 0-8.8 3.6-8.8 8.1 0 1.9.7 3.7 1.9 5.1L4 20.8l4.7-1.4c1 .4 2.2.6 3.3.6 4.9 0 8.8-3.6 8.8-8.1S16.9 3.2 12 3.2Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 14.2V9.8l3.5 3.1 3.5-3.1v4.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
@@ -1795,7 +1796,7 @@ function saveOrgContacts(id) {
   else if (Array.isArray(o.phones) && o.phones[0]) o.pubPhone=o.phones[0].val||"";
   o.pubEmail=($("og-email").value||"").trim(); o.site=($("og-site").value||"").trim();
   o.socials = o.socials || {};
-  ["telegram","vk","max","youtube","rutube","dzen"].forEach(k => { const el=$("og-soc-"+k); if(el) o.socials[k]=el.value.trim(); });
+  ["telegram","vk","vkvideo","max","youtube","rutube","dzen"].forEach(k => { const el=$("og-soc-"+k); if(el) o.socials[k]=el.value.trim(); });
   render(); toast("Контакты и соцсети компании сохранены");
 }
 function saveOrgReq(id) {

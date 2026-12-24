@@ -2,12 +2,15 @@
 (function () {
   const C = window.RSO_OFFER_CFG;
   const orgKey = o => String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name;
+  const inpCss = "border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:13px;background:#fff;height:36px;box-sizing:border-box;min-width:0";
+  const qTip = txt => `<span title="${esc(txt)}" aria-label="${esc(txt)}" style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:800;cursor:help;margin-left:4px">?</span>`;
+
   function ensureOrgExtras(o) {
-    if (!Array.isArray(o.phones)) o.phones = o.pubPhone ? [{ label: "Офис / основной", val: o.pubPhone }] : [{ label: "Офис", val: "+7 495 000-00-00" }];
+    if (!Array.isArray(o.phones)) o.phones = o.pubPhone ? [{ label: "Офис", val: o.pubPhone }] : [{ label: "Офис", val: "+7 495 000-00-00" }];
     if (!Array.isArray(o.addresses)) o.addresses = [{ label: "Главный офис", val: o.city ? `${o.city}, ул. Спортивная, д. 1` : "" }];
     if (!Array.isArray(o.presentations)) o.presentations = o.pdf ? [{ name: o.pdf, size: "4.2 МБ" }] : [{ name: "Презентация_компании_2027.pdf", size: "4.2 МБ" }];
     if (!Array.isArray(o.videos)) o.videos = o.videoUrl ? [{ title: "Видео о компании", url: o.videoUrl }] : [{ title: "Обзор площадки / продукта", url: "https://rutube.ru/video/demo-company" }];
-    if (!Array.isArray(o.orgEvents)) o.orgEvents = [{ id: 1, title: "Отраслевой форум «СпортБизнес 2027»", date: "18.03.2027", city: o.city || "Москва", role: "Партнёр", status: "Опубликовано" }];
+    if (!Array.isArray(o.orgEvents)) o.orgEvents = [{ id: 1, title: "Отраслевой форум «СпортБизнес 2027»", date: "18.03.2027", city: o.city || "Москва", role: "Партнёр / спонсор", status: "Опубликовано", desc: "Деловая программа по коммерциализации арен и спонсорским активациям.", url: "https://rusport.org/events/sportbusiness-2027" }];
     return o;
   }
   function getOrgOffers(o) {
@@ -18,7 +21,6 @@
     } catch (e) { return []; }
   }
 
-  // Override renderOrgCardPage cleanly with 8 focused, scannable tabs
   window.renderOrgCardPage = function () {
     const o = ensureOrgExtras(S.orgs.find(x => x.id === S.activeOrgId) || S.orgs[0]);
     const canEdit = !!o.role;
@@ -27,7 +29,7 @@
     const orgOffers = getOrgOffers(o);
     const tabs = [
       ["main", "Профиль"],
-      ["dicts", "Справочники"],
+      ["dicts", "Деятельность"],
       ["contacts", "Контакты"],
       ["offers", `Предложения (${orgOffers.length})`],
       ["portfolio", `Портфолио (${(o.cases||[]).length})`],
@@ -86,7 +88,7 @@
         <div class="status-item"><span class="small">Модерация</span><span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus]||o.modStatus)}</span></div>
         <div class="status-item"><span class="small">ФНС</span><span class="badge ${o.fnsChecked?"b-info":""}">${o.fnsChecked?"Проверена":"Не проверена"}</span></div>
         <div class="status-item"><span class="small">Ваша роль</span><span class="badge">${o.role?esc(DICTS.orgRoles[o.role]):"Гость"}</span></div>
-        <div class="small" style="margin-top:4px">Отрасли и виды спорта вынесены во вкладку <b>«Справочники»</b>, презентации и видео — в <b>«Портфолио»</b>.</div>
+        <div class="small" style="margin-top:4px">Отрасли и виды спорта вынесены во вкладку <b>«Деятельность»</b>, презентации и видео — в <b>«Портфолио»</b>.</div>
       </div>
     </div>`;
   }
@@ -94,7 +96,7 @@
   function orgTabDicts(o, canEdit) {
     const row = (lbl, hint, arr, act) => `<div class="field"><label>${lbl}</label><div class="small" style="color:#64748b;margin:-1px 0 3px">${hint}</div><div class="pick-box"><div class="flex" style="gap:5px">${(arr||[]).length ? arr.map(x=>`<span class="off-chip-x">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div>${canEdit?`<button type="button" class="off-btn" onclick="${act}">${(arr||[]).length?"Изменить":"Выбрать"}</button>`:""}</div></div>`;
     return `<div class="card stack">
-      <div><h2 style="margin:0">Справочники компании</h2><div class="small">Используются для поиска в каталоге <code>/companies</code> и подбора предложений.</div></div>
+      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге <code>/companies</code> и подбора партнёров.</div></div>
       ${row("Сегмент отрасли", "К каким областям рынка относится компания (до 3).", o.niches, "openNichesPicker('activeOrg')")}
       ${row("Специализации", "Ключевые виды деятельности команды.", o.specs, "openSpecsPicker('activeOrg')")}
       ${row("Виды спорта", "Профильные виды спорта или «Все виды спорта».", o.sports, "openSportsPicker('activeOrg')")}
@@ -103,37 +105,51 @@
 
   function orgTabContacts(o, canEdit) {
     const dis = canEdit ? "" : "disabled", soc = o.socials || {};
-    const socList = [["telegram","Telegram","tg"],["vk","ВКонтакте","vk"],["max","MAX","max"],["youtube","YouTube","yt"],["rutube","Rutube","rt"],["dzen","Дзен","dz"]];
+    const socList = [["telegram","Telegram","tg"],["vk","ВКонтакте","vk"],["vkvideo","VK Видео","vkv"],["max","MAX","max"],["youtube","YouTube","yt"],["rutube","Rutube","rt"],["dzen","Дзен","dz"]];
     return `<div class="stack">
       <div class="grid-2" style="align-items:start">
         <div class="card stack-sm">
-          <div class="row"><h3>Служебный контакт</h3><span class="badge">Скрыт</span></div>
-          <div class="small">Используется только для уведомлений о заявках. <b>На сайте не публикуется.</b></div>
-          <div class="field"><label>Служебный email</label><input type="email" id="og-leads" value="${esc(o.leadsEmail||"")}" placeholder="leads@company.ru" ${dis}></div>
+          <h3>Почта и сайт</h3>
+          <div class="field">
+            <label style="display:flex;align-items:center">Служебный email ${qTip("Отображается только в админке и используется для уведомлений о заявках. На публичной странице компании не публикуется.")}</label>
+            <input type="email" id="og-leads" value="${esc(o.leadsEmail||"")}" placeholder="leads@company.ru" ${dis}>
+          </div>
+          <div class="field"><label>Публичный email</label><input type="email" id="og-email" value="${esc(o.pubEmail||"")}" placeholder="info@company.ru" ${dis}></div>
           <div class="field"><label>Официальный сайт</label><input type="url" id="og-site" value="${esc(o.site||"")}" placeholder="https://company.ru" ${dis}></div>
-          <div class="field"><label>Публичный email (для клиентов)</label><input type="email" id="og-email" value="${esc(o.pubEmail||"")}" placeholder="info@company.ru" ${dis}></div>
         </div>
         <div class="card stack-sm">
-          <div class="row"><h3>Телефоны (публичные)</h3>${canEdit?`<button type="button" class="off-btn" onclick="addOrgPhone(${o.id})">+ Телефон</button>`:""}</div>
-          ${o.phones.map((p,i)=>`<div class="flex" style="gap:6px;flex-wrap:nowrap"><input type="text" style="width:120px" value="${esc(p.label)}" placeholder="Отдел" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).phones[${i}].label=this.value"><input type="tel" style="flex:1" value="${esc(p.val)}" placeholder="+7 495 …" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).phones[${i}].val=this.value">${canEdit&&o.phones.length>1?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).phones.splice(${i},1);render()">×</button>`:""}</div>`).join("")}
-          <div class="row" style="margin-top:6px"><h3>Адреса (публичные)</h3>${canEdit?`<button type="button" class="off-btn" onclick="addOrgAddr(${o.id})">+ Адрес</button>`:""}</div>
-          ${o.addresses.map((a,i)=>`<div class="flex" style="gap:6px;flex-wrap:nowrap"><input type="text" style="width:120px" value="${esc(a.label)}" placeholder="Офис / арена" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).addresses[${i}].label=this.value"><input type="text" style="flex:1" value="${esc(a.val)}" placeholder="Город, улица, дом" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).addresses[${i}].val=this.value">${canEdit&&o.addresses.length>1?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).addresses.splice(${i},1);render()">×</button>`:""}</div>`).join("")}
+          <div class="row"><h3>Телефоны</h3>${canEdit?`<button type="button" class="off-btn" onclick="addOrgPhone(${o.id})">+ Телефон</button>`:""}</div>
+          <div class="stack-sm" style="gap:8px">
+            ${o.phones.map((p,i)=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr) ${canEdit&&o.phones.length>1?"32px":""};gap:6px;align-items:center">
+              <input type="text" style="${inpCss}" value="${esc(p.label)}" placeholder="Отдел" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).phones[${i}].label=this.value">
+              <input type="tel" style="${inpCss}" value="${esc(p.val)}" placeholder="+7 495 000-00-00" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).phones[${i}].val=this.value">
+              ${canEdit&&o.phones.length>1?`<button type="button" class="off-btn dang" style="height:36px;padding:0" onclick="S.orgs.find(x=>x.id===${o.id}).phones.splice(${i},1);render()">×</button>`:""}
+            </div>`).join("")}
+          </div>
+          <div class="row" style="margin-top:8px"><h3>Адреса</h3>${canEdit?`<button type="button" class="off-btn" onclick="addOrgAddr(${o.id})">+ Адрес</button>`:""}</div>
+          <div class="stack-sm" style="gap:8px">
+            ${o.addresses.map((a,i)=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr) ${canEdit&&o.addresses.length>1?"32px":""};gap:6px;align-items:center">
+              <input type="text" style="${inpCss}" value="${esc(a.label)}" placeholder="Офис / арена" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).addresses[${i}].label=this.value">
+              <input type="text" style="${inpCss}" value="${esc(a.val)}" placeholder="Город, улица, дом" ${dis} onchange="S.orgs.find(x=>x.id===${o.id}).addresses[${i}].val=this.value">
+              ${canEdit&&o.addresses.length>1?`<button type="button" class="off-btn dang" style="height:36px;padding:0" onclick="S.orgs.find(x=>x.id===${o.id}).addresses.splice(${i},1);render()">×</button>`:""}
+            </div>`).join("")}
+          </div>
         </div>
       </div>
       <div class="card stack-sm">
         <h3>Соцсети и видеоканалы</h3>
-        <div class="grid-2">${socList.map(([k,l,ico])=>`<div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<input id="og-soc-${k}" type="url" value="${esc(soc[k]||"")}" placeholder="${l}: https://…" ${dis} style="flex:1;border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:13px"></div>`).join("")}</div>
+        <div class="grid-2">${socList.map(([k,l,ico])=>`<div style="display:grid;grid-template-columns:30px 104px minmax(0,1fr);gap:8px;align-items:center">${brandIcon(ico)}<span style="font-size:13px;font-weight:600">${l}</span><input id="og-soc-${k}" type="url" value="${esc(soc[k]||"")}" placeholder="https://…" ${dis} style="${inpCss}"></div>`).join("")}</div>
         ${canEdit?`<div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="saveOrgContacts(${o.id})">Сохранить контакты</button></div>`:""}
       </div>
     </div>`;
   }
-  window.addOrgPhone = id => { ensureOrgExtras(S.orgs.find(x=>x.id===id)).phones.push({label:"Доп.",val:""}); render(); };
+  window.addOrgPhone = id => { ensureOrgExtras(S.orgs.find(x=>x.id===id)).phones.push({label:"Отдел",val:""}); render(); };
   window.addOrgAddr = id => { ensureOrgExtras(S.orgs.find(x=>x.id===id)).addresses.push({label:"Филиал",val:""}); render(); };
 
   function orgTabOffers(o, list, canEdit) {
     return `<div class="card stack">
-      <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Единая схема <code>Offer</code> — синхронизировано с разделом «Мои предложения» и каталогом.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
-      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc(x.price)}</span><span class="badge ${x.status==="APPROVED"?"b-ok":x.status==="PENDING_REVIEW"?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":x.status==="PENDING_REVIEW"?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="openLkOfferViewModal('${esc(x.id)}')">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений. Нажмите «+ Создать предложение».</div>`}
+      <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Клик по предложению сразу открывает редактирование.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
+      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc(x.price)}</span><span class="badge ${x.status==="APPROVED"?"b-ok":x.status==="PENDING_REVIEW"?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":x.status==="PENDING_REVIEW"?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="openLkOfferModal('${esc(x.id)}')">${esc(x.title)}</button><div class="off-foot"><div class="off-desc" style="flex:1">${esc(x.desc)}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">Править</button></div>`:""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
     </div>`;
   }
   window.openOrgOfferModal = function (orgId) {
@@ -147,8 +163,8 @@
     const cases = o.cases || [];
     return `<div class="stack">
       <div class="card stack-sm">
-        <div class="row"><h3>Кейсы и реализованные проекты (${cases.length})</h3>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openAddCaseModal(${o.id})">+ Новый кейс</button>`:""}</div>
-        ${cases.length?cases.map(c=>`<div class="card-soft"><div class="row"><b>${esc(c.title)}</b><span class="badge b-ok">${esc(c.status)}</span></div><div class="small">${esc(c.client||"")} · ${esc(c.year||"")}</div><div class="small" style="color:var(--ink);margin-top:3px">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div></div>`).join(""):`<div class="small">Кейсов пока нет.</div>`}
+        <div class="row"><h3>Кейсы и реализованные проекты (${cases.length})</h3>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgCaseModal(${o.id}, -1)">+ Новый кейс</button>`:""}</div>
+        ${cases.length ? `<div class="off-list">${cases.map((c,i)=>`<div class="off-row" style="border-left-color:var(--navy)"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgCaseModal(${o.id}, ${i})">${esc(c.title)}</button><div class="flex" style="gap:6px"><span class="badge ${c.status==="Опубликован"?"b-ok":"b-info"}">${esc(c.status||"Черновик")}</span></div></div><div class="small">${esc(c.client||"Клиент не указан")} · ${esc(c.year||"—")}</div><div class="off-foot"><div class="off-desc" style="flex:1">${esc(c.desc)} ${c.result?`<b>Результат:</b> ${esc(c.result)}`:""}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgCaseModal(${o.id}, ${i})">Править</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).cases.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Кейсов пока нет.</div>`}
       </div>
       <div class="grid-2" style="align-items:start">
         <div class="card stack-sm">
@@ -162,26 +178,68 @@
       </div>
     </div>`;
   }
+  window.openOrgCaseModal = function (orgId, idx) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    o.cases = o.cases || [];
+    const c = idx >= 0 ? o.cases[idx] : { title:"", client:"", year:"2026", desc:"", result:"", status:"Черновик" };
+    openM(idx >= 0 ? "Редактировать кейс" : "Новый кейс", `<div class="stack">
+      <div class="field"><label>Название кейса *</label><input type="text" id="oc-t" value="${esc(c.title||"")}" placeholder="Например: Запуск спонсорского пакета арены"></div>
+      <div class="grid-2"><div class="field"><label>Клиент / партнёр</label><input type="text" id="oc-cl" value="${esc(c.client||"")}"></div><div class="field"><label>Год</label><input type="text" id="oc-y" value="${esc(c.year||"")}" placeholder="2026"></div></div>
+      <div class="field"><label>Описание задачи *</label><textarea id="oc-d" rows="3">${esc(c.desc||"")}</textarea></div>
+      <div class="field"><label>Результат / цифры</label><input type="text" id="oc-r" value="${esc(c.result||"")}" placeholder="+28% выручки за сезон"></div>
+      <div class="field"><label>Статус</label><select id="oc-s"><option ${c.status==="Опубликован"?"selected":""}>Опубликован</option><option ${c.status!=="Опубликован"?"selected":""}>Черновик</option></select></div>
+      <div class="row"><button type="button" class="btn btn-primary btn-sm" onclick="saveOrgCase(${orgId}, ${idx})">Сохранить кейс</button><button type="button" class="off-btn" onclick="closeModal()">Отмена</button></div>
+    </div>`);
+  };
+  window.saveOrgCase = function (orgId, idx) {
+    const t = $("oc-t").value.trim(), d = $("oc-d").value.trim(); if (!t || !d) return toast("Заполните название и описание");
+    const o = S.orgs.find(x => x.id === orgId), obj = { title:t, client:$("oc-cl").value.trim(), year:$("oc-y").value.trim(), desc:d, result:$("oc-r").value.trim(), status:$("oc-s").value };
+    if (idx >= 0) o.cases[idx] = { ...o.cases[idx], ...obj }; else o.cases.unshift(obj);
+    closeModal(); render(); toast("Кейс сохранён");
+  };
   window.addOrgPres = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); [...(inp.files||[])].forEach(f=>o.presentations.push({name:f.name,size:(f.size/1048576).toFixed(1)+" МБ"})); render(); };
-  window.addOrgVideo = id => { openM("Добавить видео", `<div class="stack"><div class="field"><label>Название</label><input type="text" id="ov-t" placeholder="Видеообзор продукта"></div><div class="field"><label>Ссылка (RuTube / VK / YouTube)</label><input type="url" id="ov-u" placeholder="https://rutube.ru/video/..."></div><div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="const u=$('ov-u').value.trim();if(!u)return toast('Укажите ссылку');ensureOrgExtras(S.orgs.find(x=>x.id===${id})).videos.push({title:$('ov-t').value.trim()||'Видео',url:u});closeModal();render()">Добавить</button></div></div>`); };
+  window.addOrgVideo = id => { openM("Добавить видео", `<div class="stack"><div class="field"><label>Название</label><input type="text" id="ov-t" placeholder="Видеообзор продукта"></div><div class="field"><label>Ссылка (RuTube / VK Видео / YouTube)</label><input type="url" id="ov-u" placeholder="https://rutube.ru/video/..."></div><div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="const u=$('ov-u').value.trim();if(!u)return toast('Укажите ссылку');ensureOrgExtras(S.orgs.find(x=>x.id===${id})).videos.push({title:$('ov-t').value.trim()||'Видео',url:u});closeModal();render()">Добавить</button></div></div>`); };
 
   function orgTabTeam(o) {
     const canTeam = o.role === "OWNER" || o.role === "ADMIN";
     return `<div class="card stack-sm">
-      <div class="row"><div><h2 style="margin:0">Команда (${(o.team||[]).length})</h2><div class="small">Нажмите на имя сотрудника, чтобы открыть его страницу на платформе.</div></div>${canTeam?`<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить</button>`:""}</div>
-      <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th>Роль</th></tr></thead><tbody>
-        ${(o.team||[]).map(t=>`<tr><td><a href="../#/people/${esc(t.handle||"a_sokolov")}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a></td><td>${esc(t.jobTitle||"—")}</td><td><span class="badge ${t.role==="OWNER"?"b-navy":""}">${esc(DICTS.orgRoles[t.role]||t.role)}</span></td></tr>`).join("")}
+      <div class="row"><div><h2 style="margin:0">Команда (${(o.team||[]).length})</h2><div class="small">Клик по имени открывает профиль человека. Роль меняется прямо в списке.</div></div>${canTeam?`<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить</button>`:""}</div>
+      <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:180px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
+        ${(o.team||[]).map((t,i)=>`<tr>
+          <td><a href="../#/people/${esc(t.handle||"a_sokolov")}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a></td>
+          <td>${esc(t.jobTitle||"—")}</td>
+          <td>${canTeam ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])">${Object.entries(DICTS.orgRoles).map(([rk,rl])=>`<option value="${rk}" ${t.role===rk?"selected":""}>${rl}</option>`).join("")}</select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`}</td>
+          ${canTeam ? `<td style="text-align:right">${t.role!=="OWNER"?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
+        </tr>`).join("")}
       </tbody></table></div>
     </div>`;
   }
 
   function orgTabEvents(o, canEdit) {
     return `<div class="card stack-sm">
-      <div class="row"><div><h2 style="margin:0">Мероприятия компании</h2><div class="small">Форумы, конференции, турниры и деловые встречи с участием компании.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openAddOrgEvent(${o.id})">+ Добавить мероприятие</button>`:""}</div>
-      ${o.orgEvents.length?o.orgEvents.map(e=>`<div class="card-soft row"><div><b>${esc(e.title)}</b><div class="small">${esc(e.date)} · ${esc(e.city||"")} · ${esc(e.role||"Участник")}</div></div><span class="badge ${e.status==="Опубликовано"?"b-ok":"b-warn"}">${esc(e.status)}</span></div>`).join(""):`<div class="small">Мероприятий пока нет.</div>`}
+      <div class="row"><div><h2 style="margin:0">Мероприятия компании</h2><div class="small">Клик по мероприятию открывает карточку события и редактирование.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgEventModal(${o.id}, -1)">+ Добавить мероприятие</button>`:""}</div>
+      ${o.orgEvents.length ? `<div class="off-list">${o.orgEvents.map((e,i)=>`<div class="off-row" style="border-left-color:#059669"><div class="off-body"><div class="off-top"><button type="button" class="off-title-btn" onclick="openOrgEventModal(${o.id}, ${i})">${esc(e.title)}</button><span class="badge ${e.status==="Опубликовано"?"b-ok":"b-warn"}">${esc(e.status)}</span></div><div class="off-foot"><div class="small">${esc(e.date)} · ${esc(e.city||"")} · ${esc(e.role||"Участник")}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openOrgEventModal(${o.id}, ${i})">Открыть</button><button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).orgEvents.splice(${i},1);render()">Удалить</button></div>`:""}</div></div></div>`).join("")}</div>` : `<div class="small">Мероприятий пока нет.</div>`}
     </div>`;
   }
-  window.openAddOrgEvent = id => { openM("Новое мероприятие", `<div class="stack"><div class="field"><label>Название *</label><input type="text" id="oe-t" placeholder="Форум или турнир"></div><div class="grid-2"><div class="field"><label>Дата</label><input type="text" id="oe-d" placeholder="18.03.2027"></div><div class="field"><label>Город</label><input type="text" id="oe-c" placeholder="Москва"></div></div><div class="field"><label>Роль компании</label><select id="oe-r"><option>Организатор</option><option>Партнёр / спонсор</option><option>Участник</option></select></div><button type="button" class="btn btn-primary btn-sm" onclick="const t=$('oe-t').value.trim();if(!t)return toast('Введите название');S.orgs.find(x=>x.id===${id}).orgEvents.push({id:Date.now(),title:t,date:$('oe-d').value||'2027',city:$('oe-c').value||'Москва',role:$('oe-r').value,status:'Черновик'});closeModal();render()">Сохранить</button></div>`); };
+  window.openOrgEventModal = function (orgId, idx) {
+    const o = ensureOrgExtras(S.orgs.find(x => x.id === orgId));
+    const e = idx >= 0 ? o.orgEvents[idx] : { title:"", date:"", city:o.city||"Москва", role:"Участник", status:"Черновик", desc:"", url:"" };
+    openM(idx >= 0 ? e.title : "Новое мероприятие", `<div class="stack">
+      <div class="field"><label>Название *</label><input type="text" id="oe-t" value="${esc(e.title||"")}" placeholder="Форум или турнир"></div>
+      <div class="grid-2"><div class="field"><label>Дата</label><input type="text" id="oe-d" value="${esc(e.date||"")}" placeholder="18.03.2027"></div><div class="field"><label>Город</label><input type="text" id="oe-c" value="${esc(e.city||"")}" placeholder="Москва"></div></div>
+      <div class="grid-2"><div class="field"><label>Роль компании</label><select id="oe-r"><option ${e.role==="Организатор"?"selected":""}>Организатор</option><option ${e.role==="Партнёр / спонсор"?"selected":""}>Партнёр / спонсор</option><option ${e.role==="Участник"?"selected":""}>Участник</option></select></div><div class="field"><label>Статус</label><select id="oe-s"><option ${e.status==="Опубликовано"?"selected":""}>Опубликовано</option><option ${e.status!=="Опубликовано"?"selected":""}>Черновик</option></select></div></div>
+      <div class="field"><label>Описание</label><textarea id="oe-desc" rows="3">${esc(e.desc||"")}</textarea></div>
+      <div class="field"><label>Ссылка на страницу мероприятия</label><input type="url" id="oe-u" value="${esc(e.url||"")}" placeholder="https://..."></div>
+      <div class="row"><button type="button" class="btn btn-primary btn-sm" onclick="saveOrgEvent(${orgId}, ${idx})">Сохранить</button><button type="button" class="off-btn" onclick="closeModal()">Закрыть</button></div>
+    </div>`);
+  };
+  window.saveOrgEvent = function (orgId, idx) {
+    const t = $("oe-t").value.trim(); if (!t) return toast("Введите название");
+    const o = ensureOrgExtras(S.orgs.find(x => x.id === orgId));
+    const obj = { id: idx>=0?o.orgEvents[idx].id:Date.now(), title:t, date:$("oe-d").value.trim()||"2027", city:$("oe-c").value.trim()||"Москва", role:$("oe-r").value, status:$("oe-s").value, desc:$("oe-desc").value.trim(), url:$("oe-u").value.trim() };
+    if (idx >= 0) o.orgEvents[idx] = obj; else o.orgEvents.push(obj);
+    closeModal(); render(); toast("Мероприятие сохранено");
+  };
 
   window.renderOrgPublicPage = function () {
     const o = ensureOrgExtras(S.orgs.find(x => x.id === S.activeOrgId) || S.orgs[0]);
