@@ -30,12 +30,16 @@
       .off-btn.dang:hover{background:#fef2f2;border-color:#f87171}
       .off-price{font-weight:800;font-size:13.5px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
       .off-info-kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px;padding:10px 0;border-top:1px solid var(--line)}
-      .pick-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+      .pick-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;min-height:44px}
       .pick-list-box{max-height:300px;overflow:auto;display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
-      .aud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-      .aud-chk{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;cursor:pointer}
-      .aud-chk.on{background:#eef3fc;border-color:var(--navy);color:var(--navy);font-weight:600}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv,.aud-grid{grid-template-columns:1fr}}
+      .off-chip-x{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:#eef3fc;color:var(--navy);border:1px solid #c7d7fb}
+      .off-chip-x button{border:0;background:none;color:var(--navy);cursor:pointer;padding:0;font-size:13px;line-height:1;font-weight:800;opacity:.7}
+      .off-chip-x button:hover{opacity:1;color:var(--red)}
+      .off-drop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1.5px dashed #94a3b8;border-radius:12px;background:#f8fafc;flex-wrap:wrap}
+      .off-upload-lbl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+      .off-upload-lbl:hover{background:#eef3fc}
+      .off-upload-lbl input{display:none}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
   }
@@ -256,6 +260,22 @@
     window[p.rerenderFnName]();
   };
 
+  window.removeLkDraftChip = function (field, val) {
+    syncLkDraft(); const arr = window._lkDraft[field]; const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1); renderLkOfferModal();
+  };
+  function renderSelPickRow(targetName, rerenderName, field, label, emptyTxt, pickerTitle, groupsExpr, maxCount, arr) {
+    const syncFn = targetName === "_lkReqDraft" ? "syncLkReqDraft" : "syncLkDraft";
+    return `<div class="field"><label>${label}</label>
+      <div class="pick-box">
+        <div class="flex" style="gap:5px;min-width:0">${arr.length ? arr.map(x => `<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="if(window.${syncFn})window.${syncFn}();const a=window.${targetName}.${field};const i=a.indexOf('${esc(x)}');if(i>=0)a.splice(i,1);window.${rerenderName}()">×</button></span>`).join("") : `<span class="small">${emptyTxt}</span>`}</div>
+        <button type="button" class="off-btn" onclick="if(window.${syncFn})window.${syncFn}();openDraftDictPicker('${targetName}','${rerenderName}','${field}','${pickerTitle}',${groupsExpr},${maxCount})">${arr.length ? "+ Ещё" : "Выбрать"}</button>
+      </div>
+    </div>`;
+  }
+  window._rsoAudGroups = [{ group: "Целевая аудитория (7)", items: C.AUDIENCES }];
+  window._rsoRestrGroups = [{ group: "Ограничения по категориям брендов (5)", items: C.RESTRICTIONS }];
+
   window.renderLkOfferModal = function () {
     const d = window._lkDraft, orgs = getUserOrgs(), al = d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
     const km = C.KIND_META[d.kind] || C.KIND_META.expert_offer, orgObj = orgs.find(o => o.id === d.ownerOrgId) || orgs[0];
@@ -275,24 +295,26 @@
       </div>`;
     } else if (d.tab === "seg") {
       body = `<div class="stack">
-        <div class="field"><label>Сегмент / отрасль (<code>Category</code>, до 3)</label>
-          <div class="pick-box"><div class="flex" style="gap:5px">${d.segments.length ? d.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Сегменты / отрасли (26)',DICTS.categoryGroups,3)">Выбрать…</button></div>
-        </div>
-        <div class="field"><label>Специализация / деятельность (<code>Specialization</code>, до 3)</label>
-          <div class="pick-box"><div class="flex" style="gap:5px">${d.specs.length ? d.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации (36)',DICTS.specGroups,3)">Выбрать…</button></div>
-        </div>
-        <div class="field"><label>Целевая аудитория (<code>TargetAudience</code>, 7 значений)</label>
-          <div class="aud-grid">${C.AUDIENCES.map(a => { const on = d.audience.includes(a); return `<label class="aud-chk ${on?"on":""}"><input type="checkbox" ${on?"checked":""} onchange="toggleLkDraftChip('audience','${esc(a)}')"><span>${esc(a)}</span></label>`; }).join("")}</div>
-        </div>
-        ${showRestr ? `<div class="field"><label>Ограничения по брендам (<code>BrandRestriction</code>)</label>
-          <div class="flex" style="gap:6px">${C.RESTRICTIONS.map(b => { const on = d.restrictions.includes(b); return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px" onclick="toggleLkDraftChip('restrictions','${esc(b)}')">${on?"✓ ":""}${esc(b)}</button>`; }).join("")}</div>
-        </div>` : ""}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Сегмент / отрасль (<code>Category</code>, до 3)","Не выбрано","Сегменты / отрасли (26)","DICTS.categoryGroups",3,d.segments)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализация (<code>Specialization</code>, до 3)","Не выбрано","Специализации (36)","DICTS.specGroups",3,d.specs)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория (<code>TargetAudience</code>)","Не выбрано","Целевая аудитория (7)","window._rsoAudGroups",7,d.audience)}
+        ${showRestr ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Ограничения по брендам (<code>BrandRestriction</code>)","Без ограничений","Ограничения по брендам (5)","window._rsoRestrGroups",5,d.restrictions) : ""}
       </div>`;
     } else if (d.tab === "media") {
       body = `<div class="stack">
-        <div class="field"><label>Обложка / фото</label><div class="flex" style="gap:12px;align-items:center">${thumbHtml(d, km, "")}<input type="file" accept="image/*" onchange="pickLkOfferPhoto(this)">${d.media.photo ? `<button type="button" class="off-btn" onclick="syncLkDraft();window._lkDraft.media.photo='';renderLkOfferModal()">Убрать</button>` : ""}</div></div>
+        <div class="field"><label>Обложка / фото</label>
+          <div class="off-drop">
+            <div class="flex" style="gap:12px;align-items:center">${thumbHtml(d, km, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Обложка загружена" : "Фото не выбрано"}</div><div class="small">JPG, PNG или WebP · до 5 МБ</div></div></div>
+            <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.photo ? "Заменить фото" : "Выбрать фото"}<input type="file" accept="image/*" onchange="pickLkOfferPhoto(this)"></label>${d.media.photo ? `<button type="button" class="off-btn dang" onclick="syncLkDraft();window._lkDraft.media.photo='';renderLkOfferModal()">Убрать</button>` : ""}</div>
+          </div>
+        </div>
         <div class="field"><label>Ссылка на видео (RuTube / VK Видео / YouTube)</label><input type="url" id="lko-video" value="${esc(d.media.videoUrl || "")}" placeholder="https://rutube.ru/video/..."></div>
-        <div class="field"><label>Документ / презентация (PDF, PPTX, DOCX)</label><div class="flex" style="gap:10px;align-items:center"><input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx" onchange="pickLkOfferDoc(this)">${d.media.docName ? `<span class="badge b-info">${esc(d.media.docName)} · ${esc(d.media.docSize)}</span><button type="button" class="off-btn" onclick="syncLkDraft();window._lkDraft.media.docName='';window._lkDraft.media.docSize='';renderLkOfferModal()">Убрать</button>` : ""}</div></div>
+        <div class="field"><label>Документ или презентация</label>
+          <div class="off-drop">
+            <div><div style="font-weight:600;font-size:13px">${d.media.docName ? esc(d.media.docName) : "Файл не прикреплён"}</div><div class="small">${d.media.docName ? esc(d.media.docSize) : "PDF, PPTX или DOCX · до 20 МБ"}</div></div>
+            <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.docName ? "Заменить файл" : "Загрузить файл"}<input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx" onchange="pickLkOfferDoc(this)"></label>${d.media.docName ? `<button type="button" class="off-btn dang" onclick="syncLkDraft();window._lkDraft.media.docName='';window._lkDraft.media.docSize='';renderLkOfferModal()">Убрать</button>` : ""}</div>
+          </div>
+        </div>
         <div class="field"><label>Короткий KPI (опц.)</label><input type="text" id="lko-kpi" value="${esc(d.kpiText)}" placeholder="+28% выручка · 45 тыс. TG"></div>
       </div>`;
     } else {

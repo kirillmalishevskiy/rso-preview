@@ -40,7 +40,9 @@
     return `<span class="badge b-info">Черновик</span>`;
   }
   function thumbHtml(r, rm, clickAttr) {
-    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${rm.tint};border-color:${rm.color}30"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${rm.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg></button>`;
+    const m = r.media || {};
+    const inner = m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${rm.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg>`;
+    return `<button type="button" class="off-thumb" ${clickAttr||""} title="Открыть подробности" style="background:${m.photo?"#fff":rm.tint};border-color:${m.photo?"var(--line)":rm.color+"30"}">${inner}</button>`;
   }
   function actionButtons(r, closeFirst) {
     const cf = closeFirst ? "closeModal();" : "", id = esc(r.id);
@@ -135,7 +137,7 @@
       budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", mode: ex ? (ex.mode || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       segments: ex ? [...(ex.segments || [])] : [],
-      media: ex && ex.media ? { docName: ex.media.docName || "", docSize: ex.media.docSize || "", refUrl: ex.media.refUrl || "" } : { docName: "", docSize: "", refUrl: "" }
+      media: ex && ex.media ? { photo: ex.media.photo || "", docName: ex.media.docName || "", docSize: ex.media.docSize || "", refUrl: ex.media.refUrl || "" } : { photo: "", docName: "", docSize: "", refUrl: "" }
     };
     renderLkReqModal();
   };
@@ -149,6 +151,7 @@
   };
   window.setLkReqTab = function (t) { syncLkReqDraft(); window._lkReqDraft.tab = t; renderLkReqModal(); };
   window.setLkReqOwner = function (ot) { syncLkReqDraft(); window._lkReqDraft.ownerType = ot; renderLkReqModal(); };
+  window.pickLkReqPhoto = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkReqDraft(); const r = new FileReader(); r.onload = () => { window._lkReqDraft.media.photo = r.result; renderLkReqModal(); }; r.readAsDataURL(f); };
   window.pickLkReqDoc = function (inp) { const f = inp.files && inp.files[0]; if (!f) return; syncLkReqDraft(); window._lkReqDraft.media.docName = f.name; window._lkReqDraft.media.docSize = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ"; renderLkReqModal(); };
 
   // Streamlined 2-tab buyer popup (matching real /reception & /admin/procurements workflow)
@@ -171,10 +174,19 @@
     </div>` : `<div class="stack">
       <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
       <div class="field"><label>Направление (<code>Category</code>, необяз. · до 2)</label>
-        <div class="pick-box"><div class="flex" style="gap:5px">${d.segments.length ? d.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("") : `<span class="small">Не указано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Направление запроса (Category)',DICTS.categoryGroups,2)">Выбрать…</button></div>
+        <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Направление запроса (Category)',DICTS.categoryGroups,2)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
       </div>
-      <div class="field"><label>Техзадание / бриф (PDF, DOCX, XLSX — необяз.)</label>
-        <div class="flex" style="gap:10px;align-items:center"><input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onchange="pickLkReqDoc(this)">${d.media.docName ? `<span class="badge b-info">${esc(d.media.docName)} · ${esc(d.media.docSize)}</span><button type="button" class="off-btn" onclick="syncLkReqDraft();window._lkReqDraft.media.docName='';window._lkReqDraft.media.docSize='';renderLkReqModal()">Убрать</button>` : ""}</div>
+      <div class="field"><label>Обложка / фото / схема (необяз.)</label>
+        <div class="off-drop">
+          <div class="flex" style="gap:10px;align-items:center">${thumbHtml(d, C.REQ_TYPES[d.reqType] || C.REQ_TYPES.procurement_rfq, "")}<div><div style="font-weight:600;font-size:13px">${d.media.photo ? "Изображение загружено" : "Без изображения"}</div><div class="small">JPG, PNG, WebP · до 5 МБ</div></div></div>
+          <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.photo ? "Заменить фото" : "Загрузить фото"}<input type="file" accept="image/*" onchange="pickLkReqPhoto(this)"></label>${d.media.photo ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.photo='';renderLkReqModal()">Убрать</button>` : ""}</div>
+        </div>
+      </div>
+      <div class="field"><label>Техзадание / бриф (необяз.)</label>
+        <div class="off-drop">
+          <div><div style="font-weight:600;font-size:13px">${d.media.docName ? esc(d.media.docName) : "Файл не прикреплён"}</div><div class="small">${d.media.docName ? esc(d.media.docSize) : "PDF, DOCX, XLSX или PPTX · до 20 МБ"}</div></div>
+          <div class="flex" style="gap:6px"><label class="off-upload-lbl">${d.media.docName ? "Заменить файл" : "Загрузить ТЗ"}<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onchange="pickLkReqDoc(this)"></label>${d.media.docName ? `<button type="button" class="off-btn dang" onclick="syncLkReqDraft();window._lkReqDraft.media.docName='';window._lkReqDraft.media.docSize='';renderLkReqModal()">Убрать</button>` : ""}</div>
+        </div>
       </div>
       <div class="field"><label>Ссылка на материалы (необяз.)</label><input type="url" id="lkr-ref" value="${esc(d.media.refUrl || "")}" placeholder="https://disk.yandex.ru/..."></div>
       <div class="notice notice-info" style="font-size:12px">Воронка на платформе (как в <code>/admin/procurements</code>): <b>Опубликовано → С ответом → Выбран исполнитель → Итог подтверждён</b>.</div>
