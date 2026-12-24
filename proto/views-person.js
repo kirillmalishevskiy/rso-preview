@@ -98,6 +98,8 @@ function renderPersonPage(embedded = false) {
               <div class="chips">
                 <span class="badge">📍 ${esc(o.mode)}</span>
                 ${(o.audience || []).slice(0,2).map(a => `<span class="badge">Для: ${esc(a)}</span>`).join("")}
+                ${(o.media && o.media.videoUrl) ? `<span class="badge b-info">Видео</span>` : ""}
+                ${(o.media && o.media.docName) ? `<span class="badge">Файл: ${esc(o.media.docName)}</span>` : ""}
                 ${o.restrictions && !o.restrictions.includes("Без ограничений") ? `<span class="badge b-warn">Не беру: ${esc(o.restrictions.join(", "))}</span>` : ""}
               </div>
               <button class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(km.cta)}</button>
