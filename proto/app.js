@@ -1,4 +1,26 @@
-// Hash router & top-level shell for the unified RSO prototype
+// Hash router & dual-stage shell (Stage 1: inside LK with sidebar | Stage 2: open platform without sidebar)
+const MARKET_AREAS = new Set(["offers", "offer_detail", "requests", "req_detail", "company", "person"]);
+
+(function initShellModeFromQuery() {
+  try {
+    const q = new URLSearchParams(location.search).get("shell");
+    if (q === "lk" || q === "platform") S.shellMode = q;
+    else if (!S.shellMode) S.shellMode = "lk";
+  } catch (e) {
+    if (!S.shellMode) S.shellMode = "lk";
+  }
+})();
+
+function setShellMode(mode) {
+  S.shellMode = mode === "platform" ? "platform" : "lk";
+  if (S.shellMode === "lk" && S.pvRole === "GUEST") {
+    S.pvRole = "AUTH";
+    toast("В личном кабинете пользователь авторизован (переключено на роль «Участник»)");
+  }
+  saveState();
+  render();
+}
+
 function go(hash) {
   if (hash === "#/lk/profile" || hash === "#/lk/contacts" || hash === "#/lk/security") { location.href = "lk/index.html"; return; }
   if (hash === "#/lk/offers") { location.href = "lk/index.html?tab=offers"; return; }
@@ -26,48 +48,80 @@ function updateHeaderBadges() {
   const pend = S.user.offers.filter(o => o.status === "PENDING_REVIEW").length;
   const lkCnt = $("cnt-lk-off"), modCnt = $("cnt-mod");
   if (lkCnt) lkCnt.textContent = String(S.user.offers.length);
-  if (modCnt) modCnt.textContent = String(pend + S.demoModQueueOrgs.length + S.user.requests.filter(r=>r.status==="PENDING_REVIEW").length);
+  if (modCnt) modCnt.textContent = String(pend + S.demoModQueueOrgs.length + S.user.requests.filter(r => r.status === "PENDING_REVIEW").length);
 }
 
 function setActiveNav(key) {
   document.querySelectorAll("#pb-nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === key));
 }
 
+function renderLkSidebar(route) {
+  const pubOffCnt = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {})).length;
+  const pubReqCnt = (S.user.requests || []).filter(r => r.status === "APPROVED" || r.status === "COMPLETED").length;
+  const myOffCnt = (S.user.offers || []).filter(o => o.status !== "DELETED").length;
+  const myReqCnt = (S.user.requests || []).filter(r => r.status !== "DELETED").length;
+  const myCoCnt = (S.user.companies || []).length;
+  const u = S.user || {};
+  const isAct = a => Array.isArray(a) ? a.includes(route.area) : route.area === a;
+
+  return `<aside class="lk-sb" aria-label="Меню личного кабинета РСО">
+    <a class="lk-sb-user" href="lk/index.html">
+      ${u.avatarData ? `<img class="lk-sb-av" src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">` : `<div class="lk-sb-av" style="display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:800;font-size:13px">${esc(((u.firstName||"")[0]||"")+((u.lastName||"")[0]||""))}</div>`}
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fullName(u))}</div>
+        <div class="small" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.city || "Личный кабинет")}</div>
+      </div>
+    </a>
+
+    <div class="lk-sb-grp">Платформа РСО</div>
+    <nav class="lk-sb-nav">
+      <a class="lk-sb-link ${isAct(["offers","offer_detail"])?"active":""}" href="#/offers"><span>📦 Предложения</span><span class="lk-sb-cnt">${pubOffCnt}</span></a>
+      <a class="lk-sb-link ${isAct(["requests","req_detail"])?"active":""}" href="#/requests"><span>📋 Запросы и тендеры</span><span class="lk-sb-cnt">${pubReqCnt}</span></a>
+      <a class="lk-sb-link ${isAct("company")?"active":""}" href="#/companies/101"><span>🏢 Компании</span><span class="lk-sb-cnt">${(S.companies||[]).length}</span></a>
+      <a class="lk-sb-link ${isAct("person")?"active":""}" href="#/people/a_sokolov"><span>👤 Люди и эксперты</span><span class="lk-sb-cnt">${(S.otherUsers||[]).length + 1}</span></a>
+    </nav>
+
+    <div class="lk-sb-grp">Мой кабинет</div>
+    <nav class="lk-sb-nav">
+      <a class="lk-sb-link" href="lk/index.html"><span>⚙️ Личные данные</span></a>
+      <a class="lk-sb-link" href="lk/index.html?tab=companies"><span>🏛️ Мои компании</span><span class="lk-sb-cnt">${myCoCnt}</span></a>
+      <a class="lk-sb-link" href="lk/index.html?tab=offers"><span>⭐ Мои предложения</span><span class="lk-sb-cnt">${myOffCnt}</span></a>
+      <a class="lk-sb-link" href="lk/index.html?tab=requests"><span>📨 Мои запросы</span><span class="lk-sb-cnt">${myReqCnt}</span></a>
+    </nav>
+
+    <div class="lk-sb-grp">Управление</div>
+    <nav class="lk-sb-nav">
+      <a class="lk-sb-link" href="admin/index.html"><span>🛡️ Единая админка</span></a>
+      <a class="lk-sb-link" href="#/admin/settings"><span>📚 Справочники</span></a>
+    </nav>
+  </aside>`;
+}
+
 function renderStatusStrip(route) {
   const el = $("status-strip");
+  if (MARKET_AREAS.has(route.area)) {
+    const mode = S.shellMode === "platform" ? "platform" : "lk";
+    const cls = mode === "lk" ? "status-strip st-info" : "status-strip st-warn";
+    const txt = mode === "lk"
+      ? `<b>🏢 Этап 1 (сейчас) · Вид внутри личного кабинета</b> — страница размещена в закрытом контуре <code>b2b.rusport.org</code> с левым меню.`
+      : `<b>🌐 Этап 2 (после открытия платформы) · Полноширинный вид</b> — сноска: это макет для открытой платформы <code>rusport.org</code>; пока платформа закрыта, используется вид в личном кабинете.`;
+    const switcher = `<div class="shell-tog" role="group" aria-label="Режим отображения страницы">
+      <button type="button" class="${mode==="lk"?"active":""}" onclick="setShellMode('lk')">🏢 В личном кабинете (сейчас)</button>
+      <button type="button" class="${mode==="platform"?"active":""}" onclick="setShellMode('platform')">🌐 На открытой платформе (позже)</button>
+    </div>`;
+    el.className = cls;
+    el.innerHTML = `<span>${txt}</span>${switcher}`;
+    return;
+  }
+
   let cls = "status-strip", txt = "", right = "";
-  if (route.area === "person") {
-    cls += " st-info";
-    txt = "<b>На ревью · Профиль участника</b> — разделены личные и корпоративные публикации, проверена приватность";
-    right = `<a href="lk/index.html">Личный кабинет →</a>`;
-  } else if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
+  if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
     cls += " st-info";
     txt = "<b>На ревью · Администрирование и модерация</b> — единая очередь предложений, запросов и заявок компаний";
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть профиль →</a>`;
-  } else if (route.area === "offers") {
-    cls += " st-info";
-    txt = "<b>На ревью · Каталог предложений</b> — фильтры, чипсы условий, сортировка по реальной цене и дате";
-    right = `<a href="lk/index.html?tab=offers">Мои предложения →</a>`;
-  } else if (route.area === "offer_detail") {
-    cls += " st-info";
-    txt = "<b>На ревью · Карточка предложения</b> — структура под 6 типов, состав, показатели, личное обращение";
-    right = `<a href="#/offers">← В каталог</a>`;
-  } else if (route.area === "requests") {
-    cls += " st-info";
-    txt = "<b>На ревью · Запросы и тендеры</b> — единый стиль с каталогом предложений, статусы публикации и приёма";
-    right = `<a href="lk/index.html?tab=requests">Мои запросы →</a>`;
-  } else if (route.area === "req_detail") {
-    cls += " st-info";
-    txt = "<b>На ревью · Карточка запроса</b> — 6 ролей, допуск, входящие отклики, выбор исполнителя и итог";
-    right = `<a href="#/requests">← К списку запросов</a>`;
-  } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
-    cls += " st-info";
-    const cObj = findCompanyPub(route.sub);
-    txt = "<b>На ревью · Страница компании</b> — позиционирование, предложения, запросы, кейсы, документы, отзывы, новости";
-    right = `<a href="lk/index.html?tab=company-${cObj ? cObj.id : 101}">Управлять в ЛК →</a>`;
   } else {
     cls += " st-draft";
-    txt = route.sub==="settings" ? "<b>Состав утверждён</b> · Показан образец данных" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    txt = route.sub === "settings" ? "<b>Состав утверждён</b> · 05 · Настройки · Справочники (20 словарей / 300 значений)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
     right = `<a href="../index.html">← Хаб прототипов</a>`;
   }
   el.className = cls;
@@ -76,44 +130,55 @@ function renderStatusStrip(route) {
 
 function render() {
   const r = parseRoute();
+  // Guest preview automatically switches to open platform shell (guests cannot be inside closed LK)
+  if (MARKET_AREAS.has(r.area) && S.pvRole === "GUEST" && S.shellMode !== "platform") {
+    S.shellMode = "platform";
+  }
   updateHeaderBadges();
   renderStatusStrip(r);
   const app = $("app");
+  let html = "";
 
   if (r.area === "lk") {
-    if (r.sub === "companies") { setActiveNav("company"); app.innerHTML = renderCompanyPlaceholder("companies"); }
-    else if (r.sub === "offers") { location.replace("lk/index.html?tab=offers"); }
-    else { location.replace("lk/index.html"); }
+    if (r.sub === "companies") { setActiveNav("company"); html = renderCompanyPlaceholder("companies"); }
+    else if (r.sub === "offers") { location.replace("lk/index.html?tab=offers"); return; }
+    else { location.replace("lk/index.html"); return; }
   } else if (r.area === "person") {
     setActiveNav("person");
-    app.innerHTML = renderPersonPage(false, r.sub);
+    html = renderPersonPage(false, r.sub);
   } else if (r.area === "admin_user") {
     setActiveNav("admin_user");
-    app.innerHTML = renderAdminUserPage(r.sub);
+    html = renderAdminUserPage(r.sub);
   } else if (r.area === "admin") {
     setActiveNav(r.sub === "settings" ? "admin_settings" : (r.sub === "moderation" ? "admin_mod" : "admin_more"));
-    if (r.sub === "moderation") app.innerHTML = renderAdminModeration();
-    else if (r.sub === "directory") app.innerHTML = renderAdminDirectory();
-    else if (r.sub === "content") app.innerHTML = renderAdminContent();
-    else if (r.sub === "settings") app.innerHTML = renderAdminSettings();
-    else if (r.sub === "more") app.innerHTML = renderAdminMore();
-    else app.innerHTML = renderAdminOverview();
+    if (r.sub === "moderation") html = renderAdminModeration();
+    else if (r.sub === "directory") html = renderAdminDirectory();
+    else if (r.sub === "content") html = renderAdminContent();
+    else if (r.sub === "settings") html = renderAdminSettings();
+    else if (r.sub === "more") html = renderAdminMore();
+    else html = renderAdminOverview();
   } else if (r.area === "offers") {
     setActiveNav("offers");
-    app.innerHTML = renderOffersCatalog();
+    html = renderOffersCatalog();
   } else if (r.area === "offer_detail") {
     setActiveNav("offers");
-    app.innerHTML = renderOfferDetail(r.sub);
+    html = renderOfferDetail(r.sub);
   } else if (r.area === "requests") {
     setActiveNav("requests");
-    app.innerHTML = renderRequestsCatalog();
+    html = renderRequestsCatalog();
   } else if (r.area === "req_detail") {
     setActiveNav("requests");
-    app.innerHTML = renderRequestDetail(r.sub);
+    html = renderRequestDetail(r.sub);
   } else if (r.area === "company") {
     setActiveNav("company");
-    app.innerHTML = renderCompanyPage(r.sub);
+    html = renderCompanyPage(r.sub);
   }
+
+  const useLkShell = MARKET_AREAS.has(r.area) && S.shellMode !== "platform";
+  app.classList.toggle("in-lk-shell", useLkShell);
+  app.innerHTML = useLkShell
+    ? `<div class="lk-shell">${renderLkSidebar(r)}<div class="lk-shell-main">${html}</div></div>`
+    : html;
 }
 
 window.addEventListener("hashchange", () => { render(); window.scrollTo({ top: 0 }); });
