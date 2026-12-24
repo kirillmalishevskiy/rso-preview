@@ -91,27 +91,27 @@ summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#475569}
     <div class="grid">
       <a class="card" href="proto/admin/index.html">
         <span class="b b-info">Полный прототип · ТЗ 01 v04</span>
-        <h3>Единая админка (01–05: Обзор, Модерация, База, Контент, Настройки)</h3>
-        <p>Оригинальный полный интерактивный прототип из ТЗ 01 v04 (393 КБ): фильтры KPI, графики, воронка, модерация с diff и предпросмотром, редактор контента, теги, справочники, API-ключи.</p>
-        <div class="card-foot"><span>b2b.rusport.org/admin (ТЗ 01 v04)</span><span>Открыть ТЗ 01 →</span></div>
-      </a>
-      <a class="card" href="proto/dir/index.html">
-        <span class="b b-info">Полный прототип · dir-v01</span>
-        <h3>03 · Реестр пользователей, компаний и групп</h3>
-        <p>Полный прототип реестра (158 КБ): таблицы пользователей и компаний, связи, холдинговые группы компаний и переходы между карточками.</p>
-        <div class="card-foot"><span>/admin/directory (dir-v01)</span><span>Открыть реестр →</span></div>
+        <h3>Единая админка (01–05)</h3>
+        <p>Основная панель управления из ТЗ 01 v04: Обзор, Модерация, База данных (пользователи и компании), Контент, Настройки и справочники.</p>
+        <div class="card-foot"><span>b2b.rusport.org/admin</span><span>Открыть ТЗ 01 →</span></div>
       </a>
       <a class="card" href="proto/#/admin/users/4082">
-        <span class="b b-warn">В работе · Живая связка с ЛК</span>
-        <h3>Карточка пользователя + очередь Offer</h3>
-        <p>Синхронизирована с вкладкой «Мои предложения» в ЛК: созданные пользователем <code>Offer</code> падают в очередь <b>модерации</b> → одобряешь → появляются на <code>/people</code>.</p>
-        <div class="card-foot"><span>/admin/users/4082 · Модерация</span><span>Открыть →</span></div>
+        <span class="b b-warn">Доработка для 03 · База данных</span>
+        <h3>Карточка пользователя (новая)</h3>
+        <p>Синхронизирована с ЛК Алексея Соколова: вкладка <code>Предложения Offer</code>, новые справочники, внутренние теги <code>USER</code>, заметки команды, <code>Член РСО</code>, <code>AuditLog</code>.</p>
+        <div class="card-foot"><span>/admin/directory/users/4082</span><span>Открыть карточку →</span></div>
+      </a>
+      <a class="card" href="proto/#/admin/moderation">
+        <span class="b b-warn">Доработка для 02 · Модерация</span>
+        <h3>Очередь модерации Offer</h3>
+        <p>Живая очередь: сюда автоматически падают новые <code>Offer</code> из ЛК. Кнопки <b>Одобрить</b> / <b>Отклонить с причиной</b> сразу обновляют ЛК и <code>/people</code>.</p>
+        <div class="card-foot"><span>/admin/moderation (Offer)</span><span>Открыть очередь →</span></div>
       </a>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
       <a class="btn btn-primary" href="proto/admin/index.html">Открыть единую админку (ТЗ 01 v04)</a>
-      <a class="btn" href="proto/#/admin/moderation">Живая очередь модерации Offer</a>
-      <a class="btn" href="proto/dir/index.html">Реестр и группы компаний (dir-v01)</a>
+      <a class="btn" href="proto/#/admin/users/4082">Карточка пользователя</a>
+      <a class="btn" href="proto/#/admin/moderation">Очередь модерации Offer</a>
     </div>
   </section>
 
