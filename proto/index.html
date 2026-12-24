@@ -14,8 +14,8 @@
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
-    <button type="button" data-nav="lk" onclick="go('#/lk/profile')">ЛК · Профиль</button>
-    <button type="button" data-nav="lk_offers" onclick="go('#/lk/offers')">ЛК · Offer <span class="pb-cnt" id="cnt-lk-off">0</span></button>
+    <button type="button" data-nav="lk" onclick="location.href='lk/index.html'">ЛК · Профиль</button>
+    <button type="button" data-nav="lk_offers" onclick="location.href='lk/index.html?tab=offers'">ЛК · Мои предложения <span class="pb-cnt" id="cnt-lk-off">0</span></button>
     <button type="button" data-nav="person" onclick="go('#/people/a_sokolov')">Платформа · /people</button>
     <button type="button" data-nav="admin_user" onclick="go('#/admin/users/4082')">Админка · Пользователь</button>
     <button type="button" data-nav="admin_mod" onclick="go('#/admin/moderation')">Модерация <span class="pb-cnt red" id="cnt-mod">0</span></button>
@@ -38,10 +38,11 @@
 <script src="dicts.js"></script>
 <script src="state.js"></script>
 <script src="pickers.js"></script>
-<script src="views-lk.js"></script>
-<script src="views-person.js"></script>
-<script src="views-admin.js"></script>
+<script src="offer-modal.js"></script>
 <script src="views-company.js"></script>
+<script src="views-person.js"></script>
+<script src="views-admin-user.js"></script>
+<script src="views-admin-pages.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

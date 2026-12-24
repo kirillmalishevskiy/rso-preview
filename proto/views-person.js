@@ -20,7 +20,7 @@ function renderPersonPage(embedded = false) {
   <div class="stack">
     ${!embedded ? `
     <div class="row">
-      <div class="small"><code>rusport.org/people/${esc(u.handle)}</code> · публичная страница человека · <a href="#/lk/offers"><b>Перейти в ЛК</b></a></div>
+      <div class="small"><code>rusport.org/people/${esc(u.handle)}</code> · публичная страница человека · <a href="lk/index.html?tab=offers"><b>Перейти в ЛК</b></a></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0">
           ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
@@ -51,8 +51,8 @@ function renderPersonPage(embedded = false) {
         </div>
         <div class="flex">
           ${isOwner
-            ? `<button class="btn btn-red" onclick="go('#/lk/offers')">+ Добавить / править Offer</button>
-               <button class="btn" onclick="go('#/lk/profile')">Редактировать профиль</button>`
+            ? `<button class="btn btn-red" onclick="location.href='lk/index.html?tab=offers'">+ Добавить / править Offer</button>
+               <button class="btn" onclick="location.href='lk/index.html'">Редактировать профиль</button>`
             : `<button class="btn btn-red" onclick="${canMsg ? "toast('Открыт чат с пользователем')" : "toast('Доступно после входа')"}" ${!canMsg && role!=="GUEST" ? "disabled" : ""}>${canMsg ? "Связаться" : role==="GUEST" ? "Войдите, чтобы написать" : "Сообщения закрыты"}</button>`}
         </div>
       </div>
@@ -71,7 +71,7 @@ function renderPersonPage(embedded = false) {
             <h2>Что предлагаю / Чем могу помочь <span class="badge b-navy num">${shownOffers.length}</span></h2>
             <div class="small">Главный блок страницы — единая витрина <code>Offer</code> вместо старого «Таланта».</div>
           </div>
-          ${isOwner ? `<button class="btn btn-sm btn-primary" onclick="go('#/lk/offers')">Управлять в ЛК ↗</button>` : ""}
+          ${isOwner ? `<button class="btn btn-sm btn-primary" onclick="location.href='lk/index.html?tab=offers'">Управлять в ЛК ↗</button>` : ""}
         </div>
 
         <div class="chips">
@@ -108,7 +108,7 @@ function renderPersonPage(embedded = false) {
 
       <aside class="stack">
         <section class="card stack-sm" id="sec-about">
-          <div class="row"><h3>О себе и компетенции</h3>${isOwner ? `<button class="btn btn-sm" onclick="go('#/lk/profile')">Править</button>` : ""}</div>
+          <div class="row"><h3>О себе и компетенции</h3>${isOwner ? `<button class="btn btn-sm" onclick="location.href='lk/index.html'">Править</button>` : ""}</div>
           <p style="margin:0;font-size:13.4px;color:#1e293b">${esc(u.about)}</p>
           <div><div class="small" style="font-weight:700;margin-bottom:4px">Специализации</div><div class="chips">${u.specs.map(x => `<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
           <div><div class="small" style="font-weight:700;margin-bottom:4px">Отрасли и виды спорта</div><div class="chips">${u.niches.concat(u.sports).slice(0,6).map(x => `<span class="badge">${esc(x)}</span>`).join("")}</div></div>

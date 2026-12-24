@@ -1,11 +1,13 @@
 // Hash router & top-level shell for the unified RSO prototype
 function go(hash) {
+  if (hash === "#/lk/profile" || hash === "#/lk/contacts" || hash === "#/lk/security") { location.href = "lk/index.html"; return; }
+  if (hash === "#/lk/offers") { location.href = "lk/index.html?tab=offers"; return; }
   if (location.hash === hash) render();
   else location.hash = hash;
 }
 
 function parseRoute() {
-  const h = (location.hash || "#/lk/profile").replace(/^#\/?/, "");
+  const h = (location.hash || "#/people/a_sokolov").replace(/^#\/?/, "");
   const parts = h.split("/").filter(Boolean);
   if (!parts.length) return { area: "lk", sub: "profile" };
   if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile" };
@@ -43,7 +45,7 @@ function renderStatusStrip(route) {
   } else if (route.area === "person") {
     cls += " st-warn";
     txt = "<b>В работе · /people/:handle</b> — на первом экране одновременно «Что предлагаю» (главное) и «О себе»";
-    right = `<a href="#/lk/offers">Править Offer в ЛК →</a>`;
+    right = `<a href="lk/index.html?tab=offers">Править Offer в ЛК →</a>`;
   } else if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
     cls += " st-warn";
     txt = "<b>В работе · Админка и модерация Offer</b> — изменения сразу видны в ЛК и на /people";
@@ -51,7 +53,7 @@ function renderStatusStrip(route) {
   } else if (route.area === "company" || (route.area === "lk" && route.sub === "companies")) {
     cls += " st-draft";
     txt = "<b>Не утверждено · следующий этап</b> — блок компаний начнём после закрытия пользователя и Offer";
-    right = `<a href="#/lk/offers">← Вернуться к пользователю</a>`;
+    right = `<a href="lk/index.html?tab=offers">← Вернуться к пользователю</a>`;
   } else {
     cls += " st-draft";
     txt = "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
@@ -69,7 +71,8 @@ function render() {
 
   if (r.area === "lk") {
     if (r.sub === "companies") { setActiveNav("company"); app.innerHTML = renderCompanyPlaceholder("companies"); }
-    else { setActiveNav(r.sub === "offers" ? "lk_offers" : "lk"); app.innerHTML = renderLkPage(r.sub); }
+    else if (r.sub === "offers") { location.replace("lk/index.html?tab=offers"); }
+    else { location.replace("lk/index.html"); }
   } else if (r.area === "person") {
     setActiveNav("person");
     app.innerHTML = renderPersonPage(false);

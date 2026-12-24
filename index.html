@@ -57,25 +57,25 @@ summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#475569}
       <p>Разрозненные файлы перенесены в <code>_archive/</code>. Работаем только внутри единого прототипа <b>proto/</b> — у ЛК пользователя, публичной страницы <code>/people/:handle</code> и админки <b>общая живая память</b>: создаёшь Offer в ЛК → он падает на модерацию в админку → после одобрения появляется на странице человека.</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn btn-primary" href="proto/#/lk/profile">Открыть единый прототип →</a>
-      <a class="btn btn-red" href="proto/#/people/a_sokolov">Страница человека (/people)</a>
+      <a class="btn btn-primary" href="proto/lk/index.html">Открыть ЛК Алексея Соколова →</a>
+      <a class="btn btn-red" href="proto/lk/index.html?tab=offers">Мои предложения (Offer)</a>
     </div>
   </section>
 
   <section>
     <div class="sec-h"><h2>1. Пользователь — текущий фокус</h2><span>Сначала закрываем пользователя и механику Offer</span></div>
     <div class="grid">
-      <a class="card" href="proto/#/lk/profile">
-        <span class="b b-ok">Утверждено · «Мои данные»</span>
-        <h3>ЛК · Личные данные, контакты, безопасность</h3>
-        <p>Перенесено из <code>lk-v01</code>: справочники (20/26/36/72+1/16/117), SVG-флаги, закрытый handle + кулдаун 3 дня, смена email/телефона через поддержку, рабочие переключатели безопасности.</p>
+      <a class="card" href="proto/lk/index.html">
+        <span class="b b-ok">Утверждено · оригинальный дизайн</span>
+        <h3>ЛК · Личные данные Алексея Соколова</h3>
+        <p>Оригинальный <code>lk-v01</code> без пересборки: справочники (20/26/36/72+1/16/117), SVG-флаги, закрытый handle + кулдаун 3 дня, смена email/телефона через поддержку, рабочие переключатели безопасности.</p>
         <div class="card-foot"><span>id.rusport.org/profile</span><span>Открыть →</span></div>
       </a>
-      <a class="card" href="proto/#/lk/offers">
-        <span class="b b-warn">В работе · Новое</span>
+      <a class="card" href="proto/lk/index.html?tab=offers">
+        <span class="b b-warn">В работе · Новая вкладка в ЛК</span>
         <h3>ЛК · Мои предложения (Offer)</h3>
-        <p>Создавать может любой зарегистрированный пользователь. 3 типа: <code>expert_offer</code>, <code>sponsor_inventory</code>, <code>project_initiative</code>. Публикация — сначала <b>на модерацию</b>.</p>
-        <div class="card-foot"><span>id.rusport.org/profile#offers</span><span>Открыть →</span></div>
+        <p>Встроено отдельной вкладкой прямо внутрь оригинального ЛК. Создавать может любой зарегистрированный пользователь (3 типа). Публикация — сначала <b>на модерацию</b>.</p>
+        <div class="card-foot"><span>id.rusport.org/profile?tab=offers</span><span>Открыть →</span></div>
       </a>
       <a class="card" href="proto/#/people/a_sokolov">
         <span class="b b-warn">В работе · Первый экран</span>

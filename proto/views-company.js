@@ -36,7 +36,7 @@ function renderCompanyPlaceholder(mode) {
       </div>
     </div>
     <div class="flex">
-      <button class="btn btn-primary" onclick="go('#/lk/offers')">← Вернуться к Offer пользователя</button>
+      <button class="btn btn-primary" onclick="location.href='lk/index.html?tab=offers'">← Вернуться к Offer пользователя</button>
       <a class="btn" href="../_archive/lk-v01-7a3d9f/" target="_blank">Старый черновик в архиве ↗</a>
     </div>
   </div>`;

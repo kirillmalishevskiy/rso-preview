@@ -32,7 +32,7 @@ function renderAdminUserPage() {
         <div class="flex">
           <button class="btn btn-sm" onclick="go('#/admin/directory')">← База данных</button>
           <button class="btn btn-sm btn-primary" onclick="go('#/people/${esc(u.handle)}')">Публичный профиль ↗</button>
-          <button class="btn btn-sm" onclick="go('#/lk/profile')">Открыть ЛК</button>
+          <button class="btn btn-sm" onclick="location.href='lk/index.html'">Открыть ЛК</button>
           <button class="btn btn-sm" onclick="toast('Сформирован Excel профиля #${u.id} (демо)')">Выгрузить Excel</button>
         </div>
       </div>
@@ -89,7 +89,7 @@ function adminTabProfile(u) {
       <div class="field"><label>Чем занимается</label><input value="${esc(u.occupation)}" onchange="S.user.occupation=this.value;logAudit('PROFILE','Должность');saveState()"></div>
       <div class="field"><label>О себе</label><textarea onchange="S.user.about=this.value;logAudit('PROFILE','О себе');saveState()">${esc(u.about)}</textarea></div>
       <div class="row"><div class="small">Локация: ${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div><button class="btn btn-sm" onclick="openCityPicker()">Изменить город</button></div>
-      <div class="row"><div class="small">Отрасли (${u.niches.length}) · Спец. (${u.specs.length}) · Спорт (${u.sports.length})</div><button class="btn btn-sm" onclick="go('#/lk/profile')">Правка справочников</button></div>
+      <div class="row"><div class="small">Отрасли (${u.niches.length}) · Спец. (${u.specs.length}) · Спорт (${u.sports.length})</div><button class="btn btn-sm" onclick="location.href='lk/index.html'">Правка справочников</button></div>
     </div>
     <div class="stack">
       <div class="card stack-sm">

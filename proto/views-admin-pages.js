@@ -39,7 +39,7 @@ function renderAdminModeration() {
       <div class="row">
         <div><h2>Очередь модерации · Предложения пользователей (<code>${pend.length}</code>)</h2>
         <div class="small">Любой новый <code>Offer</code> из ЛК попадает сюда автоматически.</div></div>
-        <button class="btn btn-sm" onclick="go('#/lk/offers')">Создать тестовый Offer в ЛК →</button>
+        <button class="btn btn-sm" onclick="location.href='lk/index.html?tab=offers'">Создать тестовый Offer в ЛК →</button>
       </div>
       ${pend.length ? pend.map(o => {
         const km = OFFER_DICTS.offerKindMeta[o.kind];
