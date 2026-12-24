@@ -360,8 +360,10 @@
       body = `<div class="stack"><div class="notice notice-info">После отправки предложение уйдёт <b>на проверку</b>.</div><div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span></div><span class="off-price">${esc(d.price||"по договорённости")}</span></div><div style="font-weight:700">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${[...d.segments,...d.specs].slice(0,2).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div></div>`;
     }
 
+    const isEditingLive = d.id && (getOffers().find(x => x.id === d.id)?.status === "APPROVED");
     const idx = tabs.findIndex(x => x[0] === d.tab);
     openM(d.id ? "Редактировать предложение" : "Новое предложение", `<div class="stack">
+      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованное предложение после сохранения изменений снова уйдёт <b>на проверку</b>. Чтобы просто временно убрать его с сайта без проверки — нажмите «Скрыть» в списке.</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${d.tab===k?"active":""}" onclick="setLkOfferTab('${k}')">${l}</button>`).join("")}</div>
       ${body}
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">

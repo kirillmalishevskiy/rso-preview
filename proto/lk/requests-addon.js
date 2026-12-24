@@ -231,7 +231,9 @@
       </div>
     </div>`;
 
+    const isEditingLive = d.id && (getReqs().find(x => x.id === d.id)?.status === "APPROVED");
     openM(d.id ? "Редактировать запрос" : "Новый запрос", `<div class="stack">
+      ${isEditingLive ? `<div class="notice" style="padding:7px 10px;font-size:12px">Опубликованный запрос после сохранения изменений снова уйдёт <b>на проверку</b>. Чтобы временно убрать без проверки — нажмите «Скрыть» в списке.</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${d.tab===k?"active":""}" onclick="setLkReqTab('${k}')">${l}</button>`).join("")}</div>
       ${body}
       <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">

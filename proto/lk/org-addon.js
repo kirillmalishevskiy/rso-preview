@@ -84,7 +84,7 @@
           <div class="field"><label>Страна</label><select id="og-country" ${dis}>${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
           <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="justify-content:flex-start;border-radius:10px;padding:8px 11px" onclick="openCityPicker('activeOrg')">${o.city?`${esc(o.city)} · ${esc(o.region||"")}`:"Выбрать город…"}</button></div>
         </div>
-        ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="toast('Удаление подтверждается владельцем')">Удалить компанию</button>`:""}</div>`:""}
+        ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="openDeleteOrgModal(${o.id})">Удалить компанию</button>`:""}</div>`:""}
       </div>
       <div class="card stack-sm">
         <h3>Статус</h3>
@@ -357,6 +357,48 @@
     const obj = { id: idx>=0?o.orgEvents[idx].id:Date.now(), title:t, date:$("oe-d").value.trim()||"2027", city:$("oe-c").value.trim()||"Москва", role:$("oe-r").value, status:$("oe-s").value, desc:$("oe-desc").value.trim(), url:$("oe-u").value.trim() };
     if (idx >= 0) o.orgEvents[idx] = obj; else o.orgEvents.push(obj);
     closeModal(); render(); toast("Мероприятие сохранено");
+  };
+
+  window.openDeleteOrgModal = function (orgId) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    if (o.role !== "OWNER") return toast("Удалить компанию может только владелец (OWNER)");
+    const offCnt = getOrgOffers(o).length;
+    let reqCnt = 0;
+    try {
+      const raw = localStorage.getItem(C.KEY);
+      const rArr = raw ? (JSON.parse(raw).user.requests || []) : C.DEFAULT_REQUESTS;
+      reqCnt = rArr.filter(r => r.ownerType === "ORG" && r.status !== "DELETED" && (r.ownerOrgId === o.id || r.ownerOrgName === orgKey(o))).length;
+    } catch (e) {}
+    const teamCnt = (o.team || []).length;
+    openM("Удаление компании", `<div class="stack">
+      <div class="notice notice-err">
+        <b>Внимание! Вы удаляете «${esc(o.name)}» (ИНН ${esc(o.inn||"—")}).</b>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px">
+          <li>Сотрудников в команде: <b>${teamCnt}</b> — потеряют доступ к кабинету компании.</li>
+          <li>Активных предложений (Offer): <b>${offCnt}</b> — будут сняты с публикации и переведены в «Удалённые».</li>
+          <li>Активных запросов (Request): <b>${reqCnt}</b> — будут закрыты и переведены в «Удалённые».</li>
+          <li>Публичная страница <code>/companies/${o.id}</code> станет недоступна (404).</li>
+        </ul>
+      </div>
+      <label class="chip" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><input type="checkbox" id="del-org-chk" onchange="$('del-org-go').disabled=!this.checked"> Подтверждаю удаление компании и снятие всех её публикаций</label>
+      <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" id="del-org-go" disabled onclick="confirmDeleteOrg(${o.id})">Удалить компанию</button></div>
+    </div>`);
+  };
+  window.confirmDeleteOrg = function (orgId) {
+    const idx = S.orgs.findIndex(x => x.id === orgId); if (idx < 0) return;
+    const o = S.orgs[idx], nm = o.name, ok = orgKey(o);
+    try {
+      const raw = localStorage.getItem(C.KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        (data.user.offers || []).forEach(x => { if (x.ownerType==="ORG" && (x.ownerOrgId===orgId || x.ownerOrgName===ok)) { x.status="DELETED"; x.deletedAt="24.12.2026"; } });
+        (data.user.requests || []).forEach(x => { if (x.ownerType==="ORG" && (x.ownerOrgId===orgId || x.ownerOrgName===ok)) { x.status="DELETED"; x.deletedAt="24.12.2026"; } });
+        localStorage.setItem(C.KEY, JSON.stringify(data));
+      }
+    } catch (e) {}
+    S.orgs.splice(idx, 1);
+    closeModal(); S.page = "companies"; S.compTab = "list"; render();
+    toast(`Компания «${nm}» удалена, её предложения и запросы перенесены в «Удалённые»`);
   };
 
   window.renderOrgPublicPage = function () {
