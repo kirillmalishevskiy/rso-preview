@@ -1,4 +1,20 @@
 // Redesigned public Company page (/companies/:idOrSlug) grounded in RSO-09 and live b2b.rusport.org
+function companyLogoMeta(id) {
+  const n = Number(id);
+  if (n === 101) return { bg: "linear-gradient(135deg,#0f2c66,#2563eb)", svg: "<path d='M3 10.5C3 7.5 7 5 12 5s9 2.5 9 5.5v5c0 2-4 3.5-9 3.5s-9-1.5-9-3.5v-5Z'/><ellipse cx='12' cy='10.5' rx='9' ry='3.5'/>" };
+  if (n === 102) return { bg: "linear-gradient(135deg,#0f172a,#0284c7)", svg: "<path d='M2 12h4l3-7 4 14 3-7h6'/>" };
+  if (n === 103) return { bg: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" };
+  if (n === 104) return { bg: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M3 20h18M5 20V8l7-4 7 4v12M9 20v-5h6v5M9 11h.01M15 11h.01'/>" };
+  return { bg: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M9 9h6M9 13h6M9 17h4'/>" };
+}
+function companyLogoHtml(org, size, cls) {
+  const m = companyLogoMeta(org && org.id);
+  const sz = size || 40;
+  const ico = Math.round(sz * 0.48);
+  const rad = Math.round(sz * 0.24);
+  return `<div class="${cls||""}" style="width:${sz}px;height:${sz}px;border-radius:${rad}px;background:${m.bg};color:#fff;display:grid;place-items:center;flex:0 0 ${sz}px" aria-hidden="true"><svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${m.svg}</svg></div>`;
+}
+
 function findCompanyPub(idOrSlug) {
   const key = String(idOrSlug || "").trim().toLowerCase();
   const list = S.companies || [];
@@ -121,10 +137,8 @@ function renderCompanyPage(idRaw) {
       <div class="profile-hero-body">
         <div class="profile-hero-left">
           <div class="profile-avatar-wrap">
-            <div class="profile-logo-box" style="background:${o.id===102?"linear-gradient(135deg,#0f172a,#0284c7)":"linear-gradient(135deg,#0f2c66,#2563eb)"};color:#fff">
-              ${o.id === 102
-                ? `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>`
-                : `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5C3 7.5 7 5 12 5s9 2.5 9 5.5v5c0 2-4 3.5-9 3.5s-9-1.5-9-3.5v-5Z"/><ellipse cx="12" cy="10.5" rx="9" ry="3.5"/></svg>`}
+            <div class="profile-logo-box" style="background:${companyLogoMeta(o.id).bg};color:#fff">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${companyLogoMeta(o.id).svg}</svg>
             </div>
           </div>
           <div class="profile-hero-info">
@@ -290,6 +304,40 @@ function renderCompanyPage(idRaw) {
     </div>
 
     ${(() => {
+      const myInd = o.niches || [];
+      const marketOffers = (S.user.offers || [])
+        .filter(x => RSO_RULES.canViewOffer(x, "GUEST", 0, {}) && !(x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.id)))
+        .sort((a, b) => {
+          const aHit = (a.segments || []).some(s => myInd.includes(s)) ? 1 : 0;
+          const bHit = (b.segments || []).some(s => myInd.includes(s)) ? 1 : 0;
+          return bHit - aHit || Number(!!(b.rsoBenefit && b.rsoBenefit.enabled)) - Number(!!(a.rsoBenefit && a.rsoBenefit.enabled));
+        })
+        .slice(0, 3);
+      if (!marketOffers.length) return "";
+      return `<section class="card stack-sm">
+        <div class="row"><h2>Похожие предложения на рынке</h2><a class="btn btn-sm" href="#/offers">Все предложения →</a></div>
+        <div class="rec-grid-3">
+          ${marketOffers.map(x => {
+            const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+            const xm = x.media || {}, rb = (x.rsoBenefit && x.rsoBenefit.enabled) ? x.rsoBenefit : null;
+            return `<a href="#/offers/${esc(x.id)}" class="cat-cross-card" style="${rb?"border-color:#f59e0b":""}">
+              <div class="cat-cross-thumb" style="background:${xm.photo?"#0f172a":km.grad}">
+                ${xm.photo ? `<img src="${esc(xm.photo)}" alt="${esc(x.title)}">` : ""}
+                <span class="badge" style="left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(km.short)}</span>
+                <span class="cat-cover-price" style="right:8px;bottom:8px;font-size:11.5px;padding:2px 8px">${esc(x.price)}</span>
+              </div>
+              <div class="cat-cross-card-body">
+                <div class="small" style="font-weight:600;color:var(--navy)">${esc(x.ownerType==="ORG"?x.ownerOrgName:fullName(S.user))}</div>
+                <div style="font-weight:700;font-size:14px;line-height:1.3;color:var(--ink)">${esc(x.title)}</div>
+                <div class="small" style="margin-top:auto">${rb?`<span style="color:#b45309;font-weight:700">★ ${esc(rb.badge)}</span> · `:""}${esc(x.geo||"РФ")}</div>
+              </div>
+            </a>`;
+          }).join("")}
+        </div>
+      </section>`;
+    })()}
+
+    ${(() => {
       const others = (S.companies || []).filter(c => c.id !== o.id && !c.deleted && !(S.deletedOrgIds||[]).includes(c.id));
       const myInd = o.niches || [], mySports = o.sports || [];
       const scored = others.map(c => {
@@ -299,20 +347,22 @@ function renderCompanyPage(idRaw) {
         return { c, score: commonInd.length * 10 + commonSp.length, reason };
       }).sort((a, b) => b.score - a.score).slice(0, 3);
       if (!scored.length) return "";
-      const logoBg = id => id === 102 ? "linear-gradient(135deg,#0f172a,#0284c7)" : id === 103 ? "linear-gradient(135deg,#991b1b,#ef4444)" : id === 104 ? "linear-gradient(135deg,#065f46,#10b981)" : "linear-gradient(135deg,#0f2c66,#2563eb)";
       return `<section class="card stack-sm">
         <div class="row"><h2>Другие компании по теме</h2><a class="btn btn-sm" href="#/offers">Все предложения рынка →</a></div>
         <div class="rec-grid-3">
-          ${scored.map(({ c, reason }) => `<a href="#/companies/${c.id}" class="rec-company-card">
-            <div class="rec-company-cover"><img src="${esc(c.coverImg || "img/cover-arena.jpg")}" alt="${esc(c.name)}"></div>
-            <div class="rec-company-body">
-              <div class="rec-company-logo" style="background:${logoBg(c.id)}">${esc(c.name.slice(0,2).toUpperCase())}</div>
-              <div style="font-weight:700;font-size:15px;line-height:1.25">${esc(c.name)}</div>
-              <div class="small">${esc(c.orgType)} · ${esc(c.city)}</div>
-              <div class="small" style="color:#475569;line-height:1.35">${esc(c.shortSummary || "")}</div>
-              <div class="row" style="margin-top:auto;padding-top:4px"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Открыть →</span></div>
-            </div>
-          </a>`).join("")}
+          ${scored.map(({ c, reason }) => {
+            const lm = companyLogoMeta(c.id);
+            return `<a href="#/companies/${c.id}" class="rec-company-card">
+              <div class="rec-company-cover"><img src="${esc(c.coverImg || "img/cover-arena.jpg")}" alt="${esc(c.name)}"></div>
+              <div class="rec-company-body">
+                <div class="rec-company-logo" style="background:${lm.bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${lm.svg}</svg></div>
+                <div style="font-weight:700;font-size:15px;line-height:1.25">${esc(c.name)}</div>
+                <div class="small">${esc(c.orgType)} · ${esc(c.city)}</div>
+                <div class="small" style="color:#475569;line-height:1.35">${esc(c.shortSummary || "")}</div>
+                <div class="row" style="margin-top:auto;padding-top:4px"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Открыть →</span></div>
+              </div>
+            </a>`;
+          }).join("")}
         </div>
       </section>`;
     })()}

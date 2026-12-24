@@ -8,7 +8,7 @@ function authorBlockHtml(ownerType, ownerOrgId, ownerOrgName) {
     const org = getCompanyById(cid);
     if (!org) return `<div class="author-card"><div class="avatar-sm" style="background:#94a3b8">—</div><div><b>Компания недоступна</b><div class="small">Организация была удалена или скрыта</div></div></div>`;
     return `<a class="author-card" href="#/companies/${org.id}">
-      <div class="avatar-sm" style="background:var(--navy)">${esc(org.name.slice(0,2).toUpperCase())}</div>
+      ${typeof companyLogoHtml === "function" ? companyLogoHtml(org, 40) : `<div class="avatar-sm" style="background:var(--navy)">${esc(org.name.slice(0,2).toUpperCase())}</div>`}
       <div style="min-width:0;flex:1">
         <div class="flex" style="gap:5px"><b style="font-size:14px">${esc(org.name)}</b>${org.fnsChecked?`<span class="badge b-ok" style="padding:1px 6px;font-size:10.5px">ФНС ✓</span>`:""}</div>
         <div class="small">${esc(org.orgType)} · ${esc(org.city)}</div>

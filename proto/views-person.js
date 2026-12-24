@@ -177,6 +177,33 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           }).join("")}</div>` : `<div class="notice">Опубликованных личных предложений пока нет. Корпоративные предложения представлены на страницах компаний.</div>`}
         </section>
 
+        ${(() => {
+          const compIds = pubCompanies.map(c => Number(c.id));
+          const linkedOffers = (S.user.offers || [])
+            .filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline))
+            .slice(0, 4);
+          if (!linkedOffers.length) return "";
+          return `<section class="card stack-sm">
+            <div class="row"><h2>Услуги и предложения связанных компаний (${linkedOffers.length})</h2><a class="btn btn-sm" href="#/offers">Весь каталог →</a></div>
+            <div class="case-grid">${linkedOffers.map(o => {
+              const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+              const m = o.media || {}, rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
+              return `<article class="cat-card ${rb?"has-rso-benefit":""}">
+                <a href="#/offers/${esc(o.id)}" style="color:inherit;display:contents">
+                  <div class="cat-cover" style="background:${m.photo?"#0f172a":km.grad}">
+                    ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(o.title)}">` : ""}
+                    <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(o.ownerOrgName)}</span>
+                    ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px">★ ${esc(rb.badge||"Условия РСО")}</span>` : ""}
+                    <span class="cat-cover-price">${esc(o.price)}</span>
+                  </div>
+                  <div class="cat-body"><div class="cat-title">${esc(o.title)}</div><div class="cat-desc">${esc(o.desc)}</div></div>
+                </a>
+                <div class="cat-foot"><span class="small">${esc(km.short)} · ${esc(o.geo||"РФ")}</span><a href="#/offers/${esc(o.id)}" class="btn btn-sm btn-primary">Подробнее →</a></div>
+              </article>`;
+            }).join("")}</div>
+          </section>`;
+        })()}
+
         ${userReqs.length ? `<section class="card stack-sm">
           <div class="row"><h2>Открытые личные запросы (${userReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
           ${userReqs.map(r => `<a href="#/requests/${esc(r.id)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(RSO_RULES.fmtDeadline(r.deadline))}</div></div><span class="btn btn-sm btn-primary">Открыть</span></a>`).join("")}
@@ -200,7 +227,13 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
         ${pubCompanies.length ? `<section class="card stack-sm">
           <h3>Компании (${pubCompanies.length})</h3>
-          ${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div><span class="badge">${esc(c.orgType)}</span></a>`).join("")}
+          ${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)">
+            <div class="flex" style="gap:10px;align-items:center;min-width:0">
+              ${typeof companyLogoHtml === "function" ? companyLogoHtml(c, 38) : `<div class="avatar-xs" style="border-radius:10px">${esc(c.name.slice(0,2).toUpperCase())}</div>`}
+              <div style="min-width:0"><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div>
+            </div>
+            <span class="small" style="color:var(--navy)">→</span>
+          </a>`).join("")}
         </section>` : ""}
       </aside>
     </div>
@@ -223,7 +256,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
       if (!scored.length) return "";
       return `<section class="card stack-sm">
         <div class="row">
-          <h2>Специалисты по теме</h2>
+          <h2>Другие эксперты платформы</h2>
           <div class="chips">
             <button type="button" class="chip chip-btn ${mode==="spec"?"active":""}" onclick="S.personRelMode='spec';render()">По специализации</button>
             <button type="button" class="chip chip-btn ${mode==="sport"?"active":""}" onclick="S.personRelMode='sport';render()">По виду спорта</button>
