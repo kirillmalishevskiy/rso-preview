@@ -53,6 +53,11 @@ function renderOfferDetail(id) {
     <div class="row">
       <div class="small"><a href="#/offers">← Каталог предложений</a> · <code>rusport.org/offers/${esc(o.id)}</code></div>
       <div class="flex">
+        <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
+          ${[["GUEST","Гость"],["AUTH","Участник"],["MEMBER","Член РСО"],["OWNER","Владелец"]].map(([k,l]) =>
+            `<button type="button" style="color:${S.pvRole===k?"var(--navy)":"#334155"};${S.pvRole===k?"background:#fff":""}" class="${S.pvRole===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
+          ).join("")}
+        </div>
         <button type="button" class="btn btn-sm" onclick="shareCurrentUrl('${esc(o.title)}')">Поделиться</button>
         ${isOwnerSide ? `<a class="btn btn-sm" href="lk/index.html?tab=offers">Редактировать в ЛК</a>` : ""}
       </div>
@@ -117,9 +122,41 @@ function renderOfferDetail(id) {
 
       <aside class="col-1 stack">
         <section class="card stack-sm">
-          <div class="det-price">${esc(o.price || "По договорённости")}</div>
+          ${(() => {
+            const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
+            const role = S.pvRole || "OWNER";
+            const canUnlock = rb && (rb.scope === "AUTH" ? role !== "GUEST" : (role === "MEMBER" || role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN"));
+            if (rb && canUnlock && rb.specialPrice) {
+              return `<div class="flex" style="align-items:baseline;gap:8px"><span class="rso-benefit-price-new">${esc(rb.specialPrice)}</span><span class="rso-benefit-price-old">${esc(o.price)}</span></div>`;
+            }
+            return `<div class="det-price">${esc(o.price || "По договорённости")}</div>`;
+          })()}
           ${o.priceUnit ? `<div class="small" style="margin-top:-6px">условие расчёта: ${esc(o.priceUnit)}</div>` : ""}
           <div class="small">${o.deadline ? `${esc(fmtRuDateDetail(o.deadline))} · <b>${esc(daysLeftLabel(o.deadline))}</b>` : "Актуально бессрочно"}</div>
+          ${(() => {
+            const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
+            if (!rb) return "";
+            const role = S.pvRole || "OWNER";
+            const scopeLbl = rb.scope === "MEMBER" ? "Только членам РСО" : "Участникам РСО";
+            const canUnlock = rb.scope === "AUTH" ? role !== "GUEST" : (role === "MEMBER" || role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN");
+            if (role === "GUEST") {
+              return `<div class="rso-benefit-box">
+                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">${esc(rb.badge || "Спецусловие")}</span></h4>
+                <div class="small" style="color:#78350f">Для зарегистрированных участников (${esc(scopeLbl.toLowerCase())}) действует спеццена или бонус.</div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='MEMBER';saveState();render()">Войти и открыть условие</button>
+              </div>`;
+            }
+            if (!canUnlock) {
+              return `<div class="rso-benefit-box">
+                <h4><span>★ ${esc(rb.badge || "Условия для членов РСО")}</span></h4>
+                <div class="small" style="color:#78350f">Это спецусловие доступно официальным членам РСО. <a href="lk/index.html" style="text-decoration:underline;font-weight:600">Узнать о членстве →</a></div>
+              </div>`;
+            }
+            return `<div class="rso-benefit-box">
+              <h4><span>★ Условия для РСО</span><span class="badge" style="background:#fff;color:#78350f">${esc(scopeLbl)}</span></h4>
+              <div style="font-size:12.5px;color:#451a03;line-height:1.45">${esc(rb.text || rb.badge)}</div>
+            </div>`;
+          })()}
           <button type="button" ${o.status!=="APPROVED"?"disabled":""} class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(kc.cta)}</button>
           <div class="small" style="text-align:center">Создаёт личное обращение автору, без публикации в каталоге запросов.</div>
           <div style="border-top:1px solid var(--line);padding-top:10px">

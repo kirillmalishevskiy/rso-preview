@@ -260,6 +260,7 @@
       venueTypeCode: ex ? (ex.venueTypeCode || "") : "",
       venueCapacity: ex && ex.venueCapacity != null ? String(ex.venueCapacity) : "",
       venueAmenities: ex ? [...(ex.venueAmenities || [])] : [],
+      rsoBenefit: ex && ex.rsoBenefit ? { ...ex.rsoBenefit } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" },
       media: ex && ex.media ? { ...ex.media } : { photo: "", videoUrl: "", docName: "", docSize: "" }
     };
     renderLkOfferModal();
@@ -280,6 +281,12 @@
     }
     if (g("lko-vtype")) d.venueTypeCode = g("lko-vtype").value;
     if (g("lko-vcap")) d.venueCapacity = g("lko-vcap").value;
+    if (!d.rsoBenefit) d.rsoBenefit = { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
+    if (g("lko-rb-en")) d.rsoBenefit.enabled = !!g("lko-rb-en").checked;
+    if (g("lko-rb-scope")) d.rsoBenefit.scope = g("lko-rb-scope").value;
+    if (g("lko-rb-badge")) d.rsoBenefit.badge = g("lko-rb-badge").value;
+    if (g("lko-rb-price")) d.rsoBenefit.specialPrice = g("lko-rb-price").value;
+    if (g("lko-rb-text")) d.rsoBenefit.text = g("lko-rb-text").value;
     if (g("lko-bpol")) {
       d.brandPolicy = g("lko-bpol").value;
       if (d.brandPolicy !== "EXCLUDE") d.restrictions = [];
@@ -424,6 +431,20 @@
           <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
           <div class="field"><label>Город / география</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
+        <div class="card-soft stack-sm" style="border:1px solid #f59e0b;background:#fffbeb">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13px;color:#78350f">
+            <input type="checkbox" id="lko-rb-en" ${d.rsoBenefit && d.rsoBenefit.enabled ? "checked" : ""} onchange="syncLkDraft();renderLkOfferModal()">
+            <span>★ Добавить спецусловия для РСО (подсвечивается и показывается выше в каталоге)</span>
+          </label>
+          ${d.rsoBenefit && d.rsoBenefit.enabled ? `<div class="grid-3">
+            <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" ${d.rsoBenefit.scope==="AUTH"?"selected":""}>Все участники РСО</option><option value="MEMBER" ${d.rsoBenefit.scope==="MEMBER"?"selected":""}>Только члены РСО</option></select></div>
+            <div class="field"><label>Короткий бейдж (до 28 зн.)</label><input type="text" id="lko-rb-badge" maxlength="28" value="${esc(d.rsoBenefit.badge||"")}" placeholder="−15% для РСО"></div>
+            <div class="field"><label>Спеццена (необязательно)</label><input type="text" id="lko-rb-price" value="${esc(d.rsoBenefit.specialPrice||"")}" placeholder="от 127 500 ₽"></div>
+          </div>
+          <div class="field"><label>Описание преимущества (до 240 зн.)</label><input type="text" id="lko-rb-text" maxlength="240" value="${esc(d.rsoBenefit.text||"")}" placeholder="Скидка, бесплатный пилот, приоритетный слот…"></div>` : ""}
+        </div>
+        <div style="display:none">
+        </div>
       </div>`;
     } else if (d.tab === "seg") {
       body = `<div class="grid-2" style="gap:10px;align-items:start">
@@ -495,7 +516,8 @@
     const sportScope = sArr.includes("Все виды спорта") ? "ALL" : (sArr.length ? "SELECTED" : "UNSPECIFIED");
     const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const directionCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
-    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, venueTypeCode: isVenue ? d.venueTypeCode : "", venueCapacity: isVenue && d.venueCapacity !== "" ? Number(d.venueCapacity) : null, venueAmenities: isVenue ? [...(d.venueAmenities||[])] : [], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const rbClean = (d.rsoBenefit && d.rsoBenefit.enabled) ? { enabled: true, scope: d.rsoBenefit.scope === "MEMBER" ? "MEMBER" : "AUTH", badge: (d.rsoBenefit.badge || "Условия для РСО").trim(), specialPrice: (d.rsoBenefit.specialPrice || "").trim(), text: (d.rsoBenefit.text || "").trim() } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
+    const payload = { offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, venueTypeCode: isVenue ? d.venueTypeCode : "", venueCapacity: isVenue && d.venueCapacity !== "" ? Number(d.venueCapacity) : null, venueAmenities: isVenue ? [...(d.venueAmenities||[])] : [], rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], specs: [...d.specs], audience: [...d.audience], restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };
