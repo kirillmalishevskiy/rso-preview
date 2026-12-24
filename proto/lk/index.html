@@ -1065,9 +1065,12 @@ function renderProfileSecurity(u) {
       <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
   </div>
-  <div class="card row" style="margin-top:14px;border-color:#fecaca;background:#fffafa">
-    <div><h3>Удаление профиля</h3><div class="small">Если вы владелец компании, перед удалением нужно передать права другому сотруднику.</div></div>
-    <button type="button" class="btn btn-red btn-sm" onclick="openDeleteAccountModal()">Удалить профиль</button>
+  <div class="card stack-sm" style="margin-top:14px;border-color:#fecaca;background:#fffafa">
+    <div class="row">
+      <div><h3>Удаление профиля</h3><div class="small">${(() => { const owned = S.orgs.filter(o => o.role === "OWNER"); return owned.length ? `Вы владелец в <b>${owned.length}</b> ${owned.length===1?"компании":"компаниях"}: передайте права другому сотруднику или подтвердите удаление вместе с профилем.` : "Перед удалением проверьте, не привязаны ли к профилю ваши компании."; })()}</div></div>
+      <button type="button" class="btn btn-red btn-sm" onclick="openDeleteAccountModal()">Удалить профиль</button>
+    </div>
+    ${(() => { const owned = S.orgs.filter(o => o.role === "OWNER"); return owned.length ? `<div class="stack-sm" style="gap:6px">${owned.map(o => `<div class="card-soft row" style="padding:8px 10px;background:#fff"><span><b>${esc(o.name)}</b> <span class="badge b-navy" style="background:var(--navy);color:#fff;margin-left:6px">Владелец</span></span><button type="button" class="btn btn-sm" onclick="S.activeOrgId=${o.id};S.orgTab='team';S.page='org_card';render()">Команда / передать права →</button></div>`).join("")}</div>` : ""; })()}
   </div>`;
 }
 function renderFullProfilePage() {
@@ -2022,11 +2025,19 @@ function demoToggleCompletion() {
   }
 }
 function openDeleteAccountModal() {
-  const owns = S.orgs.some(o => o.role === "OWNER");
+  const owned = S.orgs.filter(o => o.role === "OWNER");
   openM("Удаление профиля", `<div class="stack">
-    ${owns?`<div class="notice notice-err">Вы владелец компании. Сначала передайте права владельца другому сотруднику в разделе «Мои компании».</div>`:`<div class="notice">Действие необратимо. После удаления аккаунта доступ ко всем сервисам РСО будет закрыт.</div>`}
+    ${owned.length ? `<div class="notice notice-err">
+      <b>Внимание! Вы владелец (${owned.length}):</b>
+      <div class="stack-sm" style="gap:6px;margin-top:8px">
+        ${owned.map(o => `<div class="card-soft row" style="padding:8px 10px;background:#fff"><span><b>${esc(o.name)}</b> · ИНН ${esc(o.inn||"—")}</span><button type="button" class="btn btn-sm" onclick="closeModal();S.activeOrgId=${o.id};S.orgTab='team';S.page='org_card';render()">Команда / передать права →</button></div>`).join("")}
+      </div>
+      <div class="small" style="margin-top:8px">Передайте права владельца другому сотруднику (у компании всегда ровно 1 владелец) либо подтвердите, что эти компании будут <b>удалены вместе с аккаунтом</b>.</div>
+    </div>
+    <label class="chip" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><input type="checkbox" id="del-cascade" onchange="$('del-submit').disabled=!this.checked"> Понимаю, что указанные компании будут удалены вместе с профилем</label>`
+    : `<div class="notice">Действие необратимо. После удаления аккаунта доступ ко всем сервисам РСО будет закрыт.</div>`}
     <div class="field"><label>Текущий пароль *</label><input type="password" id="del-pw" placeholder="Подтвердите паролем"></div>
-    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" ${owns?"disabled":""} onclick="if(!($('del-pw').value||'').trim())return toast('Введите пароль');closeModal();toast('Запрос на удаление профиля принят')">Подтвердить удаление</button></div>
+    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" id="del-submit" ${owned.length?"disabled":""} onclick="if(!($('del-pw').value||'').trim())return toast('Введите пароль');closeModal();toast('Запрос на удаление профиля принят')">Подтвердить удаление</button></div>
   </div>`);
 }
 function openEditBasic(kind) {

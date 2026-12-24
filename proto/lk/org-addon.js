@@ -253,18 +253,49 @@
 
   function orgTabTeam(o) {
     const canTeam = o.role === "OWNER" || o.role === "ADMIN";
+    const isOwner = o.role === "OWNER";
+    const team = o.team || [];
+    const others = team.filter(t => t.role !== "OWNER");
     return `<div class="card stack-sm">
-      <div class="row"><div><h2 style="margin:0">Команда (${(o.team||[]).length})</h2><div class="small">Клик по имени открывает профиль человека. Роль меняется прямо в списке.</div></div>${canTeam?`<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить</button>`:""}</div>
-      <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:180px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
-        ${(o.team||[]).map((t,i)=>`<tr>
+      <div class="row">
+        <div><h2 style="margin:0">Команда (${team.length})</h2><div class="small">У компании всегда <b>ровно один владелец</b>. Клик по имени открывает страницу человека.</div></div>
+        <div class="flex" style="gap:6px">
+          ${isOwner && others.length ? `<button type="button" class="btn btn-sm" onclick="openTransferOwnerModal(${o.id})">Передать права владельца</button>` : ""}
+          ${canTeam ? `<button type="button" class="btn btn-primary btn-sm" onclick="openInviteMemberModal(${o.id})">+ Пригласить</button>` : ""}
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:190px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
+        ${team.map((t,i)=>`<tr>
           <td><a href="../#/people/${esc(t.handle||"a_sokolov")}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a></td>
           <td>${esc(t.jobTitle||"—")}</td>
-          <td>${canTeam ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])">${Object.entries(DICTS.orgRoles).map(([rk,rl])=>`<option value="${rk}" ${t.role===rk?"selected":""}>${rl}</option>`).join("")}</select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`}</td>
+          <td>${t.role==="OWNER"
+            ? `<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Владелец</span>`
+            : (canTeam ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Сотрудник</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
           ${canTeam ? `<td style="text-align:right">${t.role!=="OWNER"?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
         </tr>`).join("")}
       </tbody></table></div>
+      <div class="small">Инвариант: нельзя назначить второго владельца напрямую. Чтобы сменить владельца, нажмите «Передать права владельца» — прежний владелец станет Администратором.</div>
     </div>`;
   }
+  window.openTransferOwnerModal = function (orgId) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    const candidates = (o.team || []).map((t, idx) => ({ t, idx })).filter(x => x.t.role !== "OWNER");
+    if (!candidates.length) return toast("Сначала пригласите хотя бы одного сотрудника");
+    openM("Передача прав владельца", `<div class="stack">
+      <div class="notice">У компании <b>«${esc(o.name)}»</b> может быть только <b>один владелец</b>. После передачи вы автоматически станете <b>Администратором</b>.</div>
+      <div class="field"><label>Новый владелец</label><select id="tr-owner">${candidates.map(x=>`<option value="${x.idx}">${esc(x.t.name)} (${esc(DICTS.orgRoles[x.t.role]||x.t.role)})</option>`).join("")}</select></div>
+      <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="confirmTransferOwner(${orgId})">Передать права</button><button type="button" class="off-btn" onclick="closeModal()">Отмена</button></div>
+    </div>`);
+  };
+  window.confirmTransferOwner = function (orgId) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    const idx = Number($("tr-owner").value);
+    const target = o.team[idx]; if (!target) return;
+    o.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
+    target.role = "OWNER";
+    o.role = (target.handle && target.handle === S.user.handle) ? "OWNER" : "ADMIN";
+    closeModal(); render(); toast(`Владелец изменён: ${target.name} (вы теперь Администратор)`);
+  };
 
   function orgTabEvents(o, canEdit) {
     return `<div class="card stack-sm">
