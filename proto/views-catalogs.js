@@ -206,7 +206,7 @@ function renderOffersCatalog() {
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
   const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
-  const audGroups = [{ group: "Для кого", items: OFFER_DICTS.targetAudiences }];
+  const audGroups = [{ group: "Типы организаций и частные лица", items: OFFER_DICTS.targetAudiences }];
   const base = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
   let list = base.filter(o =>
     (f === "ALL" || o.kind === f) && (ow === "ALL" || (o.ownerType || "USER") === ow) &&

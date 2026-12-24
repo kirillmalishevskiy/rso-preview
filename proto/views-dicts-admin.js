@@ -1,4 +1,4 @@
-// Unified Dictionaries Manager (#/admin/settings) — 18 separate dictionaries in 3 groups with passports
+// Unified Dictionaries Manager (#/admin/settings) — 17 unique dictionaries in 3 groups
 function getAdminDictsStore() {
   if (!S.adminDicts) {
     S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {} };
@@ -9,20 +9,20 @@ function getAdminDictsStore() {
 
 const DICT_GROUPS = [
   { id: "profiles", label: "Профили и рынок (8)" },
-  { id: "market", label: "Предложения и запросы (8)" },
+  { id: "market", label: "Предложения и запросы (7)" },
   { id: "tags", label: "Служебные теги админки (2)" }
 ];
 
 const DICT_ORDER = [
   "OrgType", "Category", "Specialization", "Sport", "SportDirection", "geo", "CompanySize", "CompanyAge",
-  "OfferKind", "OfferFormat", "TargetAudience", "BrandRestriction", "RequestType", "RespondentType", "WorkFormat", "GeoScope",
+  "OfferKind", "OfferFormat", "BrandRestriction", "RequestType", "RespondentType", "WorkFormat", "GeoScope",
   "UserTag", "OrgTag"
 ];
 
 const DICT_MODE_META = {
-  managed: { label: "Управляемый", cls: "b-ok", note: "Значения можно безопасно добавлять и отключать (используемые не удаляются)." },
-  internal: { label: "Служебный · только админка", cls: "b-info", note: "Внутренняя пометка команды РСО — никогда не публикуется и не меняет роли." },
-  system: { label: "Системный · только просмотр", cls: "b-warn", note: "Задаёт логику форм, фильтров и прав доступа — меняется только вместе с разработкой." }
+  managed: { label: "Управляемый", cls: "b-ok", note: "Можно добавлять и отключать строки (используемые не удаляются)." },
+  internal: { label: "Только админка", cls: "b-info", note: "Не публикуется на сайте." },
+  system: { label: "Только просмотр", cls: "b-warn", note: "Меняется вместе с разработкой." }
 };
 
 function getDictDefinitions() {
@@ -189,7 +189,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">18 отдельных справочников платформы (277 значений в базовом реестре), сгруппированных по назначению. У каждого — короткое описание и разделы внутри таблицы.</div>
+        <div class="small">17 уникальных справочников платформы (270 значений в базовом реестре), разложенных по назначению.</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>

@@ -99,7 +99,7 @@ function renderOfferDetail(id) {
         </section>` : ""}
 
         <section class="card stack-sm">
-          <h2>Классификация и аудитория</h2>
+          <h2>Отрасли и для кого</h2>
           ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${o.kind === "expert_offer" && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}

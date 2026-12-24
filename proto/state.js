@@ -16,7 +16,7 @@ function defaultCompanies() {
       activeDealsCount: 1, hasDisputes: false,
       shortSummary: "Многофункциональная ледовая арена для матчей, форумов и коммерческих активаций брендов",
       coverImg: "img/cover-arena.jpg",
-      audience: ["Клубы и лиги", "Бизнес и бренды", "Органы власти и учреждения"],
+      audience: ["Спортивный клуб или команда", "Лига, турнир или чемпионат", "Орган государственной власти"],
       desc: "Управляем ледовой ареной вместимостью 7 500 зрителей: принимаем матчи профессиональных и любительских лиг, отраслевые форумы, концерты и деловые мероприятия. Помогаем брендам запускать спонсорские интеграции под ключ с подтверждённой отчётностью.",
       categoryCodes: ["venues", "marketing"], niches: ["Управление и эксплуатация объектов", "Реклама, маркетинг и спонсорство"],
       directionCodes: ["professional", "mass"],
@@ -76,7 +76,7 @@ function defaultCompanies() {
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Телеметрия, трекинг нагрузки и аналитика травматизма для клубов и академий",
       coverImg: "img/cover-sporttech.jpg",
-      audience: ["Клубы и лиги", "Спортивные школы и академии", "Федерации и ассоциации"],
+      audience: ["Спортивный клуб или команда", "Спортивная школа или секция", "Общероссийская федерация"],
       desc: "Разрабатываем носимые датчики и облачную платформу для тренерских штабов: контроль интенсивности, восстановление игроков и единый кабинет команды с интеграцией в CRM и видеоанализ.",
       categoryCodes: ["tech"], niches: ["Спортивные технологии и ПО"],
       directionCodes: ["professional", "youth"],
@@ -125,7 +125,7 @@ function defaultCompanies() {
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Спонсорские активации, брендинг арен и медиаподдержка спортивных лиг",
       coverImg: "img/cover-person.jpg",
-      audience: ["Клубы и лиги", "Бизнес и бренды", "Федерации и ассоциации"],
+      audience: ["Спортивный клуб или команда", "Агентство", "Общероссийская федерация"],
       desc: "Разрабатываем и реализуем спонсорские интеграции для банков, букмекеров и FMCG-брендов в профессиональном и массовом спорте.",
       categoryCodes: ["marketing", "events"], niches: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
       directionCodes: ["professional", "mass"],
@@ -152,7 +152,7 @@ function defaultCompanies() {
       activeDealsCount: 0, hasDisputes: false,
       shortSummary: "Проектирование, оснащение LED-бортами и реконструкция ледовых арен и ФОКов",
       coverImg: "img/cover-arena.jpg",
-      audience: ["Объекты и фитнес-клубы", "Органы власти и учреждения", "Клубы и лиги"],
+      audience: ["Оператор спортивного объекта", "Фитнес-клуб или сеть", "Государственное или муниципальное учреждение"],
       desc: "Выполняем модернизацию спортивных объектов под ключ: ледовые поля, мультимедиа-борта, трибуны и инженерные системы.",
       categoryCodes: ["venues", "build"], niches: ["Управление и эксплуатация объектов", "Строительство и реконструкция"],
       directionCodes: ["professional", "youth"],
@@ -265,7 +265,7 @@ function defaultOffers() {
       categoryCodes: ["venues", "consult"], segments: ["Управление и эксплуатация объектов", "Консалтинг и аудит"],
       specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
-      audienceCodes: ["clubs", "venues"], audience: ["Клубы и лиги", "Объекты и фитнес-клубы"],
+      audienceCodes: ["club", "venue"], audience: ["Спортивный клуб или команда", "Оператор спортивного объекта"],
       brandPolicy: "NONE", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-audit.jpg", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-10", publishedAt: "2026-12-10", rejectReason: "", deletedAt: ""
@@ -284,7 +284,7 @@ function defaultOffers() {
       categoryCodes: ["marketing", "events"], segments: ["Реклама, маркетинг и спонсорство", "Организация и обслуживание мероприятий"],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional", "corporate"],
-      audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
+      audienceCodes: ["agency"], audience: ["Агентство"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["alcohol", "tobacco"], restrictions: ["Алкоголь", "Табак и вейпы"],
       media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "Медиакит_СпортБизнес_2027.pdf", docSize: "4.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
@@ -302,7 +302,7 @@ function defaultOffers() {
       categoryCodes: ["education"], segments: ["Образование и повышение квалификации"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "school"],
-      audienceCodes: ["schools", "brands"], audience: ["Спортивные школы и академии", "Бизнес и бренды"],
+      audienceCodes: ["school_academy", "agency"], audience: ["Спортивная школа или секция", "Агентство"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/cover-arena.jpg", videoUrl: "https://vkvideo.ru/video-demo-ice", docName: "", docSize: "" },
       status: "PENDING_REVIEW", suspended: false, createdAt: "2026-12-23", publishedAt: "", rejectReason: "", deletedAt: ""
@@ -321,7 +321,7 @@ function defaultOffers() {
       categoryCodes: ["venues", "marketing"], segments: ["Управление и эксплуатация объектов", "Реклама, маркетинг и спонсорство"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
-      audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
+      audienceCodes: ["agency"], audience: ["Агентство"],
       brandPolicy: "EXCLUDE", brandRestrictionCodes: ["tobacco"], restrictions: ["Табак и вейпы"],
       media: { photo: "img/offer-sponsor.jpg", videoUrl: "https://rutube.ru/video/demo-arena", docName: "Пакет_АренаПро_2027.pptx", docSize: "8.7 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-14", publishedAt: "2026-12-14", rejectReason: "", deletedAt: ""
@@ -341,7 +341,7 @@ function defaultOffers() {
       categoryCodes: ["venues", "events"], segments: ["Управление и эксплуатация объектов", "Организация и обслуживание мероприятий"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["professional", "mass"],
-      audienceCodes: ["fed", "clubs", "brands"], audience: ["Федерации и ассоциации", "Клубы и лиги", "Бизнес и бренды"],
+      audienceCodes: ["fed_national", "club", "agency"], audience: ["Общероссийская федерация", "Спортивный клуб или команда", "Агентство"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-venue.jpg", videoUrl: "https://vkvideo.ru/video-arena-hall", docName: "Планировки_АренаПро.pdf", docSize: "5.3 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-19", publishedAt: "2026-12-19", rejectReason: "", deletedAt: ""
@@ -361,7 +361,7 @@ function defaultOffers() {
       categoryCodes: ["tech"], segments: ["Спортивные технологии и ПО"],
       specializationCodes: [], specs: [],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"],
-      audienceCodes: ["clubs", "fed", "schools"], audience: ["Клубы и лиги", "Федерации и ассоциации", "Спортивные школы и академии"],
+      audienceCodes: ["club", "fed_national", "school_academy"], audience: ["Спортивный клуб или команда", "Общероссийская федерация", "Спортивная школа или секция"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-tech.jpg", videoUrl: "https://rutube.ru/video/demo-saas", docName: "Техспецификация_SaaS.pdf", docSize: "1.9 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-20", publishedAt: "2026-12-20", rejectReason: "", deletedAt: ""
@@ -380,7 +380,7 @@ function defaultOffers() {
       categoryCodes: [], segments: [],
       specializationCodes: [], specs: [],
       sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: [],
-      audienceCodes: ["brands"], audience: ["Бизнес и бренды"],
+      audienceCodes: ["agency"], audience: ["Агентство"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-franchise.jpg", videoUrl: "", docName: "Финмодель_партнёр.pdf", docSize: "3.1 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
@@ -392,7 +392,7 @@ function defaultOffers() {
       whatIncluded: [], whatExcluded: [], buyerReq: "",
       price: "от 60 000 ₽", priceMin: 60000, priceUnit: "", workFormat: "Онлайн", geo: "Вся Россия", deadline: "2026-12-01", mode: "Онлайн",
       kpiText: "", kpis: [], segments: ["Образование и обучение"], specs: ["Продажи и работа с клиентами"],
-      audience: ["Объекты и фитнес"], restrictions: ["Без ограничений"],
+      audience: ["Оператор спортивного объекта", "Фитнес-клуб или сеть"], restrictions: ["Без ограничений"],
       status: "DELETED", suspended: false, createdAt: "2026-11-01", publishedAt: "", rejectReason: "", deletedAt: "2026-12-18"
     }
   ];

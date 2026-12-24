@@ -55,8 +55,8 @@ function openOfferModal(editId, fromAdmin) {
       <div class="chips"><label class="chip chip-btn"><input type="checkbox" id="mo-sp-all" ${existing&&existing.sportScope==="ALL"?"checked":""} onchange="if(this.checked)document.querySelectorAll('input[name=mo-sp]').forEach(x=>x.checked=false)">Все виды спорта</label></div>
       <div class="chips" style="max-height:110px;overflow:auto;margin-top:4px">${(R?R.byDict("Sport"):[]).map(sp=>`<label class="chip chip-btn"><input type="checkbox" name="mo-sp" value="${esc(sp.code)}" ${existing&&(existing.sportCodes||[]).includes(sp.code)?"checked":""} onchange="if(this.checked){const a=document.getElementById('mo-sp-all');if(a)a.checked=false;}">${esc(sp.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Целевая аудитория</label>
-      <div class="chips">${(R?R.byDict("TargetAudience"):[]).map(a => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(a.name)}" ${aud.includes(a.name)?"checked":""}>${esc(a.name)}</label>`).join("")}</div>
+    <div class="field"><label>Для кого (типы организаций и частные лица)</label>
+      <div class="chips">${[...(R?R.byDict("OrgType").filter(x=>x.code!=="other").map(x=>x.name):[]),"Частные лица"].map(nm => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(nm)}" ${aud.includes(nm)?"checked":""}>${esc(nm)}</label>`).join("")}</div>
     </div>
     <div id="mo-restr-wrap" class="field" style="display:${showRestr?"grid":"none"}"><label>Ограничения по брендам</label>
       <select id="mo-bpol" onchange="document.getElementById('mo-restr-chips').style.display=this.value==='EXCLUDE'?'flex':'none'">

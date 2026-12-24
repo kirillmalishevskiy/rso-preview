@@ -98,9 +98,12 @@
   }
 
   window.openOrgAudiencePicker = function () {
-    const audItems = window.RSO_D04 ? RSO_D04.byDict("TargetAudience").map(x => x.name) : ["Клубы и лиги","Федерации и ассоциации","Органы власти и учреждения","Объекты и фитнес-клубы","Бизнес и бренды","Спортивные школы и академии","Частные лица"];
+    const audItems = [
+      ...(window.RSO_D04 ? RSO_D04.byDict("OrgType").filter(x => x.code !== "other").map(x => x.name) : []),
+      "Частные лица"
+    ];
     if (typeof openMultiPicker === "function") {
-      openMultiPicker("activeOrg", "audience", "Аудитория компании", [{ group: "Кому полезны ваши товары, услуги и продукты", items: audItems }], 7, "Выберите, с какими категориями клиентов и партнёров работает компания.");
+      openMultiPicker("activeOrg", "audience", "Для кого работает компания", [{ group: "Типы организаций и частные лица", items: audItems }], 16, "Выберите типы организаций из единого справочника или отметьте «Частные лица».");
     }
   };
 
@@ -115,7 +118,7 @@
     return `<div class="card stack">
       <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
       ${row("Отрасли", "В каких отраслях работает ваша компания.", o.niches, "openNichesPicker('activeOrg')")}
-      ${row("Аудитория", "Кому полезны ваши товары, услуги и продукты.", o.audience || [], "openOrgAudiencePicker()")}
+      ${row("Для кого", "Кому полезны ваши товары, услуги и продукты (типы организаций или частные лица).", o.audience || [], "openOrgAudiencePicker()")}
       ${row("Виды спорта", "Для каких видов спорта предназначены ваши товары, услуги и продукты.", o.sports, "openSportsPicker('activeOrg')")}
       ${row("Направления спорта", "В каких направлениях вы работаете.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
       <div class="card-soft stack-sm" style="padding:12px 14px">

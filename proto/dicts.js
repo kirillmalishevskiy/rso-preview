@@ -219,7 +219,10 @@ const OFFER_DICTS = {
   orgTags: _d04Names("OrgTag"),
   offerFormats: _d04OfferFormats(),
   offerKindMeta: _d04KindMeta,
-  targetAudiences: _d04Names("TargetAudience"),
+  targetAudiences: [
+    ...(_D04 ? _D04.byDict("OrgType").filter(x => x.code !== "other").map(x => x.name) : []),
+    "Частные лица"
+  ],
   brandRestrictions: _d04Names("BrandRestriction"),
   visContact:{NONE:"Никому", PUBLIC:"Всем"},
   visComm:{AUTH:"Зарегистрированным", NONE:"Никому"}

@@ -194,7 +194,7 @@
         ${o.kpiText ? `<span class="small">KPI / цифры</span><span>${esc(o.kpiText)}</span>` : ""}
         <span class="small">Отрасли</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
         ${o.kind==="expert_offer"?`<span class="small">Специализации</span><span>${(o.specs||[]).length ? o.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>`:""}
-        <span class="small">Целевая аудитория</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>
+        <span class="small">Для кого</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>
         ${(o.kind==="sponsor_inventory"||o.kind==="expert_offer") ? `<span class="small">Ограничения брендов</span><span>${(()=>{const bp=o.brandPolicy||"UNSPECIFIED";if(bp==="UNSPECIFIED")return "Не указано";if(bp==="NONE")return "Без ограничений";return (o.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c).join(", ")||esc((o.restrictions||[]).join(", "))||"Не указано";})()}</span>` : ""}
         ${m.videoUrl ? `<span class="small">Видео</span><a href="${esc(m.videoUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(m.videoUrl)}</a>` : ""}
         ${m.docName ? `<span class="small">Документ</span><span class="badge b-info">${esc(m.docName)} · ${esc(m.docSize||"")}</span>` : ""}
@@ -254,7 +254,7 @@
       specs: ex ? [...((ex.specs&&ex.specs.length)?ex.specs:(ex.specializationCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Specialization",c):c))] : [],
       sports: ex ? (ex.sportScope === "ALL" ? ["Все виды спорта"] : [...(ex.sports || (ex.sportCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Sport",c):c))]) : [],
       directions: ex ? [...(ex.directions || (ex.directionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c))] : [],
-      audience: ex ? [...((ex.audience&&ex.audience.length)?ex.audience:(ex.audienceCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("TargetAudience",c):c))] : [],
+      audience: ex ? [...((ex.audience&&ex.audience.length)?ex.audience:(ex.audienceCodes||[]).map(c=>c==="individuals"?"Частные лица":(window.RSO_D04?RSO_D04.nameOf("OrgType",c):c)))] : [],
       brandPolicy: ex ? (ex.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED",
       restrictions: ex ? [...((ex.restrictions&&ex.restrictions.length)?ex.restrictions:(ex.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c))].filter(x => x !== "Без ограничений") : [],
       rsoBenefit: ex && ex.rsoBenefit ? { ...ex.rsoBenefit } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" },
@@ -378,7 +378,7 @@
       </div>
     </div>`;
   }
-  window._rsoAudGroups = [{ group: "Целевая аудитория (7)", items: C.AUDIENCES }];
+  window._rsoAudGroups = [{ group: "Типы организаций и частные лица", items: C.AUDIENCES }];
   window._rsoRestrGroups = [{ group: "Ограничения по категориям брендов (5)", items: C.RESTRICTIONS }];
 
   window.renderLkOfferModal = function () {
@@ -387,7 +387,7 @@
     const showRestr = d.kind === "sponsor_inventory" || d.kind === "expert_offer";
     const catList = (typeof DICTS !== "undefined" && DICTS.categoryGroups) ? DICTS.categoryGroups : [];
     const specList = (typeof DICTS !== "undefined" && DICTS.specGroups) ? DICTS.specGroups : [];
-    const tabs = [["main", "1. Основное"], ["seg", "2. Отрасли, спорт и ЦА"], ["media", "3. Медиа и файлы"], ["pub", "4. Превью"]];
+    const tabs = [["main", "1. Основное"], ["seg", "2. Отрасли, спорт и для кого"], ["media", "3. Медиа и файлы"], ["pub", "4. Превью"]];
 
     let body = "";
     if (d.tab === "main") {
@@ -430,7 +430,7 @@
         ${d.kind === "expert_offer" ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализации","Какую функцию специалиста продаёте (0–3).","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : ""}
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","Виды спорта","До 15 или «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","Направления спорта","Необязательно (0–9).","Не выбрано","Направления спорта","DICTS.directionGroups",9,d.directions||[])}
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Целевая аудитория","Для кого предложение.","Не выбрано","Целевая аудитория","window._rsoAudGroups",7,d.audience)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","Для кого","Типы организаций или частные лица.","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",16,d.audience)}
         ${showRestr ? `<div class="field"><label>Ограничения по брендам</label>
           <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()">
             <option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option>
