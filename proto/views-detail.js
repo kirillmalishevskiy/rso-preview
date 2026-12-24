@@ -211,8 +211,8 @@ function renderRequestDetail(id) {
   const isGuest = S.pvRole === "GUEST";
   const canSeeCustomer = !isGuest || !!r.showCustomerToGuests;
   const isAdmin = S.pvRole === "ADMIN_MOD" || S.pvRole === "SUPERADMIN";
-  const isCustomerOwner = (r.ownerType === "ORG" && ["OWNER", "ADMIN"].includes(roleMap[r.ownerOrgId])) || (r.ownerType === "USER" && Number(r.ownerUserId || 4082) === Number(S.user.id) && S.pvRole === "OWNER");
-  const isCustomerViewer = isCustomerOwner || (r.ownerType === "ORG" && roleMap[r.ownerOrgId] === "MANAGER");
+  const isCustomerOwner = S.pvRole === "OWNER";
+  const isCustomerViewer = isCustomerOwner;
 
   const reqResponses = (S.responses || []).filter(x => x.requestId === r.id && x.status !== "WITHDRAWN");
   const myResponses = reqResponses.filter(x => Number(x.authorUserId) === Number(S.user.id));
@@ -251,20 +251,20 @@ function renderRequestDetail(id) {
           </div>
           <h1>${esc(r.title)}</h1>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(r.desc || "")}</p>
-          ${r.criteria ? `<div class="card-soft"><span class="small" style="font-weight:700">Критерии выбора:</span> <span style="font-size:13.5px">${esc(r.criteria)}</span></div>` : ""}
+          ${!isGuest && r.criteria ? `<div class="card-soft"><span class="small" style="font-weight:700">Критерии выбора:</span> <span style="font-size:13.5px">${esc(r.criteria)}</span></div>` : ""}
         </section>
 
-        <section class="card stack-sm">
+        ${!isGuest ? `<section class="card stack-sm">
           <h3>Ход сделки</h3>
           <div class="funnel-steps">
             <div class="f-step ${r.status==="APPROVED"||r.status==="COMPLETED"?"done":"cur"}">1. Опубликовано</div>
-            <div class="f-step ${!isGuest && reqResponses.length?"done":(isClosed?"":"cur")}">2. ${isGuest ? "Приём откликов" : `Отклики (${reqResponses.length})`}</div>
+            <div class="f-step ${reqResponses.length?"done":(isClosed?"":"cur")}">2. Отклики (${reqResponses.length})</div>
             <div class="f-step ${r.selectedResponseId?"done":""}">3. ${outcome==="CLOSED_NO_WINNER"?"Без победителя":"Выбран исполнитель"}</div>
             <div class="f-step ${r.resultConfirmedAt?"done":""}">4. Итог подтверждён</div>
           </div>
           ${outcome === "CLOSED_NO_WINNER" ? `<div class="notice">Приём откликов завершён без выбора победителя.</div>` : ""}
           ${selectedResp && (isCustomerViewer || isAdmin) ? `<div class="notice notice-ok"><b>Выбран исполнитель:</b> ${esc(selectedResp.orgName || selectedResp.authorName)} (${esc(selectedResp.price)}).${r.resultConfirmedAt ? ` Итог подтверждён ${esc(r.resultConfirmedAt)}.` : ""}</div>` : ""}
-        </section>
+        </section>` : ""}
 
         <section class="card stack-sm">
           <h2>Параметры и допуск</h2>
@@ -276,12 +276,18 @@ function renderRequestDetail(id) {
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 
-        ${(files.length || photos.length > 1 || m.refUrl) ? `<section class="card stack-sm">
+        ${(files.length || photos.length > 1 || m.refUrl) ? (isGuest ? `<section class="card stack-sm">
+          <h2>Материалы и ТЗ</h2>
+          <div class="card-soft row" style="gap:10px">
+            <div><b>Материалы и ТЗ скрыты для гостей</b><div class="small">Прикреплено файлов: ${files.length}${m.refUrl?" · есть ссылка на папку":""}. Авторизуйтесь, чтобы скачать ТЗ и изучить требования.</div></div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти</button>
+          </div>
+        </section>` : `<section class="card stack-sm">
           <h2>Материалы и ТЗ</h2>
           ${files.map(f=>`<div class="file-row"><div class="flex" style="min-width:0"><span class="badge b-info">${esc(RSO_RULES.fileExtBadge(f.name))}</span><b style="word-break:break-word">${esc(f.name)}</b><span class="small">${esc(f.size||"")}</span></div><button type="button" class="btn btn-sm" onclick="toast('Демо-режим: файл выдаётся по защищённой временной ссылке')">Скачать</button></div>`).join("")}
           ${m.refUrl ? `<div class="file-row"><a href="${esc(RSO_RULES.safeHref(m.refUrl))}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(m.refUrl)}</a><span class="small">Внешняя папка</span></div>` : ""}
           ${photos.length > 1 ? `<div class="gallery-grid">${photos.slice(1).map(p=>`<div class="gallery-tile"><img src="${esc(p.data)}" alt=""></div>`).join("")}</div>` : ""}
-        </section>` : ""}
+        </section>`) : ""}
 
         ${(isCustomerViewer || isAdmin) ? `<section class="card stack-sm">
           <div class="row">
@@ -312,17 +318,26 @@ function renderRequestDetail(id) {
       </div>
 
       <aside class="col-1 stack">
-        <section class="card stack-sm" style="position:sticky;top:64px">
+        <section class="card stack-sm">
           <div class="small" style="font-weight:700;text-transform:uppercase">Бюджет задачи</div>
           <div class="det-price">${esc(r.budget || "По договорённости")}</div>
           ${r.budgetUnit ? `<div class="small" style="margin-top:-6px">${esc(r.budgetUnit)}</div>` : ""}
-          ${!isGuest ? `<div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>` : `<div class="small">Отклики и условия участников скрыты</div>`}
-          ${isClosed
+          ${!isGuest ? `<div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>` : `<div class="small">Отклики и детали доступны после входа</div>`}
+          ${isCustomerOwner ? `<div class="card-soft stack-sm" style="gap:8px;border:1px solid #bfdbfe;background:#f8fbff">
+            <div class="small" style="font-weight:700;color:var(--navy)">Управление запросом (Заказчик)</div>
+            <a class="btn btn-primary btn-sm" style="width:100%" href="lk/index.html?tab=requests">✏️ Редактировать в ЛК</a>
+            ${!isClosed ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="extendRequestDeadline('${esc(r.id)}')">🗓️ Продлить срок (+7 дн.)</button>` : ""}
+            <button type="button" class="btn btn-sm" style="width:100%" onclick="toggleRequestHidden('${esc(r.id)}')">${r.status==="HIDDEN"?"🚀 Вернуть на витрину":"👁️ Скрыть с витрины"}</button>
+            ${!isClosed ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="closeRequestNoWinner('${esc(r.id)}')">✅ Завершить приём откликов</button>` : ""}
+            <label style="display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;padding-top:4px;border-top:1px solid #e2e8f0">
+              <input type="checkbox" ${r.showCustomerToGuests?"checked":""} onchange="toggleRequestGuestVisibility('${esc(r.id)}',this.checked)">
+              <span>Показывать заказчика гостям</span>
+            </label>
+          </div>`
+            : isClosed
             ? `<div class="notice">Приём откликов по этому запросу завершён${expired && r.status==="APPROVED"?" (срок истёк)":""}.</div>`
             : S.pvRole === "GUEST"
             ? `<button type="button" class="btn btn-red" style="width:100%;height:42px" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button>`
-            : isCustomerViewer
-            ? `<div class="notice">Вы видите этот запрос как представитель заказчика.</div>`
             : elig.blockedReason
             ? `<div class="notice notice-warn">${esc(elig.blockedReason)}</div>`
             : `<button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openReqRespondModal('${esc(r.id)}')">Откликнуться</button>`}
@@ -374,6 +389,25 @@ function closeRequestNoWinner(reqId) {
   r.intakeStatus = "CLOSED"; r.outcome = "CLOSED_NO_WINNER"; r.status = "COMPLETED";
   logAudit("Закрытие без победителя", r.title, fullName(S.user));
   saveState(); render(); toast("Приём закрыт без выбора победителя");
+}
+function extendRequestDeadline(reqId) {
+  const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
+  const base = r.deadline && /^\d{4}-\d{2}-\d{2}$/.test(r.deadline) ? new Date(r.deadline + "T00:00:00Z") : new Date("2027-01-20T00:00:00Z");
+  base.setUTCDate(base.getUTCDate() + 7);
+  r.deadline = base.toISOString().slice(0, 10);
+  logAudit("Продление срока запроса", `${r.title} → до ${r.deadline}`, fullName(S.user));
+  saveState(); render(); toast(`Срок приёма продлён до ${RSO_RULES.fmtRuDate(r.deadline)}`);
+}
+function toggleRequestHidden(reqId) {
+  const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
+  r.status = r.status === "HIDDEN" ? "APPROVED" : "HIDDEN";
+  logAudit("Видимость запроса", `${r.title} → ${r.status}`, fullName(S.user));
+  saveState(); render(); toast(r.status === "HIDDEN" ? "Запрос скрыт с витрины" : "Запрос снова на витрине");
+}
+function toggleRequestGuestVisibility(reqId, checked) {
+  const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
+  r.showCustomerToGuests = !!checked;
+  saveState(); render(); toast(checked ? "Заказчик виден гостям" : "Заказчик скрыт для гостей");
 }
 function confirmRequestOutcome(reqId) {
   const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
