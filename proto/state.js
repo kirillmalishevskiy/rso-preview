@@ -33,9 +33,9 @@ function defaultCompanies() {
         { platform: "Rutube", label: "Rutube", url: "https://rutube.ru/channel/arenapro_demo" }
       ],
       gallery: [
-        { title: "Ледовая чаша и трибуны", palette: "linear-gradient(135deg,#0d2158,#2b59c3)" },
-        { title: "VIP-ложа и медиазона", palette: "linear-gradient(135deg,#1e3a8a,#4f46e5)" },
-        { title: "Конференц-зал форума", palette: "linear-gradient(135deg,#065f46,#10b981)" }
+        { title: "Ледовая чаша и трибуны", img: "img/cover-arena.jpg", palette: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+        { title: "VIP-ложа и медиазона", img: "img/offer-sponsor.jpg", palette: "linear-gradient(135deg,#1e3a8a,#4f46e5)" },
+        { title: "Конференц-зал форума", img: "img/offer-venue.jpg", palette: "linear-gradient(135deg,#065f46,#10b981)" }
       ],
       presentations: [
         { name: "Презентация_АренаПро_2027.pdf", size: "4.2 МБ", kind: "Презентация", verified: true, access: "PUBLIC" },
@@ -54,8 +54,8 @@ function defaultCompanies() {
         { id: "ev2", day: "05", mon: "апр", year: "2027", date: "05.04.2027", title: "Финал корпоративного кубка по хоккею", city: "Москва", role: "Организатор", desc: "Итоговый турнир среди 16 корпоративных команд со зрительской программой и трансляцией.", url: "https://rusport.org/events/corp-cup-2027" }
       ],
       news: [
-        { id: "nw1", date: "15.12.2026", title: "Обновили медиацентр и систему билетной аналитики", text: "Открыли 2 новые переговорные зоны для спонсоров и внедрили сквозной отчёт по охватам после каждого матча." },
-        { id: "nw2", date: "28.11.2026", title: "Открыто бронирование слотов на деловой сезон 2027", text: "Доступны даты на март–ноябрь 2027 года для форумов, корпоративных турниров и презентаций брендов." }
+        { id: "nw1", date: "15.12.2026", img: "img/req-led.jpg", title: "Обновили медиацентр и систему билетной аналитики", text: "Открыли 2 новые переговорные зоны для спонсоров и внедрили сквозной отчёт по охватам после каждого матча." },
+        { id: "nw2", date: "28.11.2026", img: "img/offer-forum.jpg", title: "Открыто бронирование слотов на деловой сезон 2027", text: "Доступны даты на март–ноябрь 2027 года для форумов, корпоративных турниров и презентаций брендов." }
       ],
       reviews: [
         { id: "rv-c1", author: "Мария Иванова", org: "Агентство Старт", date: "09.12.2026", score: 5, text: "Чёткая работа техслужбы: площадку перестроили за ночь, все договорённости по LED-роликам соблюдены." },
@@ -90,7 +90,11 @@ function defaultCompanies() {
         { platform: "Telegram", label: "Telegram", url: "https://t.me/sporttech_sensor" },
         { platform: "Rutube", label: "Rutube", url: "https://rutube.ru/channel/sporttech" }
       ],
-      gallery: [],
+      gallery: [
+        { title: "Дашборд телеметрии нагрузки", img: "img/offer-tech.jpg", palette: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+        { title: "Полевые тесты в академиях", img: "img/cover-sporttech.jpg", palette: "linear-gradient(135deg,#0f172a,#0284c7)" },
+        { title: "Пилот с юношескими клубами", img: "img/req-brief.jpg", palette: "linear-gradient(135deg,#065f46,#10b981)" }
+      ],
       presentations: [{ name: "Техспецификация_SaaS.pdf", size: "1.9 МБ", kind: "Документация", verified: true, access: "PUBLIC" }],
       videos: [{ title: "Демо платформы за 3 минуты", url: "https://rutube.ru/video/demo-saas" }],
       cases: [
@@ -100,9 +104,12 @@ function defaultCompanies() {
         { id: "ev3", day: "24", mon: "мая", year: "2027", date: "24.05.2027", title: "Демо-день спортивных технологий", city: "Санкт-Петербург", role: "Организатор", desc: "Презентация новых датчиков и разбор кейсов с тренерами клубов.", url: "https://rusport.org/events/sporttech-demo" }
       ],
       news: [
-        { id: "nw3", date: "02.12.2026", title: "Запустили модуль прогнозирования усталости для вратарей", text: "Новый алгоритм снижает риск перегрузки в плотном игровом календаре." }
+        { id: "nw3", date: "02.12.2026", img: "img/offer-tech.jpg", title: "Запустили модуль прогнозирования усталости для вратарей", text: "Новый алгоритм снижает риск перегрузки в плотном игровом календаре." },
+        { id: "nw4", date: "14.11.2026", img: "img/offer-franchise.jpg", title: "Открыли региональную партнёрскую программу в 12 городах", text: "Клубы и академии теперь могут подключать телеметрию через локальных сертифицированных представителей." }
       ],
-      reviews: [],
+      reviews: [
+        { id: "rv-c102-1", author: "Алексей Соколов", org: "Арена Про", date: "12.12.2026", score: 5, text: "Быстрое внедрение за 2 недели: тренеры сразу получили понятные отчёты по нагрузке игроков." }
+      ],
       team: [
         { userId: 4084, name: "Игорь Петров", handle: "i_petrov", jobTitle: "Генеральный директор", role: "OWNER", showPublicly: true, isPrimary: true, active: true },
         { userId: 4082, name: "Алексей Соколов", handle: "a_sokolov", jobTitle: "Советник по развитию", role: "MANAGER", showPublicly: true, isPrimary: false, active: true }
@@ -128,7 +135,11 @@ function defaultCompanies() {
       addresses: [{ label: "Офис", val: "Москва, ул. Тверская, д. 12" }],
       legalAddr: "125009, г. Москва, ул. Тверская, д. 12", signer: "Крылова Дарья", signerRole: "Управляющий партнёр",
       socials: [{ platform: "Telegram", label: "Telegram", url: "https://t.me/sportmedia_demo" }],
-      gallery: [], presentations: [], videos: [], cases: [], events: [], news: [], reviews: [],
+      gallery: [
+        { title: "Дашборд телеметрии нагрузки", img: "img/offer-tech.jpg", palette: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+        { title: "Полевые тесты в академиях", img: "img/cover-sporttech.jpg", palette: "linear-gradient(135deg,#0f172a,#0284c7)" },
+        { title: "Пилот с юношескими клубами", img: "img/req-brief.jpg", palette: "linear-gradient(135deg,#065f46,#10b981)" }
+      ], presentations: [], videos: [], cases: [], events: [], news: [], reviews: [],
       team: [{ userId: 4083, name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Управляющий партнёр", role: "OWNER", showPublicly: true, isPrimary: false, active: true }]
     },
     {

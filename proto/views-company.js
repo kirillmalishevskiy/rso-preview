@@ -154,7 +154,7 @@ function renderCompanyPage(idRaw) {
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
           ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Отрасли</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Кому полезны</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Аудитория</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>`:"";})()}
         </section>
@@ -202,18 +202,12 @@ function renderCompanyPage(idRaw) {
 
         ${((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? `<section id="sec-co-media" class="card stack-sm">
           <h2>Документы и медиа</h2>
-          ${(o.gallery || []).length ? `<div class="gallery-grid">${o.gallery.map(g => `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>` : ""}
+          ${(o.gallery || []).length ? `<div class="gallery-grid">${o.gallery.map(g => g.img
+            ? `<div class="gallery-tile" style="position:relative;padding:0;overflow:hidden;background:#0f172a"><img src="${esc(g.img)}" alt="${esc(g.title)}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(15,23,42,.82));color:#fff;font-size:12px;font-weight:600;text-align:left">${esc(g.title)}</span></div>`
+            : `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>` : ""}
           ${(o.presentations || []).map(p => `<div class="file-row"><div class="flex" style="min-width:0"><span class="badge b-info">${esc(RSO_RULES.fileExtBadge(p.name))}</span><b style="word-break:break-word">${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div><button type="button" class="btn btn-sm" onclick="toast('Демо-режим: на стенде файл выдаётся по защищённой временной ссылке')">Скачать</button></div>`).join("")}
           ${(o.videos || []).map(v => `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(v.url)}<b style="word-break:break-word">${esc(v.title)}</b></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(v.url))}" target="_blank" rel="noopener">Смотреть ↗</a></div>`).join("")}
         </section>` : ""}
-
-        <section id="sec-co-reviews" class="card stack-sm">
-          <div class="row">
-            <h2>${avgScore ? `Отзывы и репутация · ★ ${avgScore}` : "Отзывы"}</h2>
-            <button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">Оставить отзыв</button>
-          </div>
-          ${reviews.length ? `<div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>` : `<div class="notice">Отзывов пока нет. Если вы работали с компанией — поделитесь опытом.</div>`}
-        </section>
 
         ${(o.events || []).length ? `<section id="sec-co-events" class="card stack-sm">
           <h2>Мероприятия (${o.events.length})</h2>
@@ -222,7 +216,13 @@ function renderCompanyPage(idRaw) {
 
         ${(o.news || []).length ? `<section id="sec-co-news" class="card stack-sm">
           <h2>Новости компании (${o.news.length})</h2>
-          ${o.news.map(n => `<article class="card-soft stack-sm" style="gap:4px"><div class="row"><b>${esc(n.title)}</b><span class="small">${esc(n.date)}</span></div><div style="font-size:13.2px;color:#334155">${esc(n.text)}</div></article>`).join("")}
+          ${o.news.map(n => `<article class="card-soft" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+            ${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.title)}" style="width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:0 0 168px;border:1px solid var(--line)">` : ""}
+            <div style="flex:1;min-width:200px;display:grid;gap:4px">
+              <div class="row"><b>${esc(n.title)}</b><span class="small">${esc(n.date)}</span></div>
+              <div style="font-size:13.2px;color:#334155;line-height:1.45">${esc(n.text)}</div>
+            </div>
+          </article>`).join("")}
         </section>` : ""}
 
         <section id="sec-co-legal" class="card stack-sm">
@@ -277,6 +277,14 @@ function renderCompanyPage(idRaw) {
           <div class="fact-row"><span class="muted">Основана</span><span>${esc(o.foundedYear)} г.</span></div>
           <div class="fact-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
           <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
+        </section>
+
+        <section id="sec-co-reviews" class="card stack-sm">
+          <div class="row">
+            <h3>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h3>
+            <button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>
+          </div>
+          ${reviews.length ? reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("") : `<div class="small">Отзывов пока нет.</div>`}
         </section>
       </aside>
     </div>

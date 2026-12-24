@@ -97,6 +97,13 @@
     </div>`;
   }
 
+  window.openOrgAudiencePicker = function () {
+    const audItems = window.RSO_D04 ? RSO_D04.byDict("TargetAudience").map(x => x.name) : ["Клубы и лиги","Федерации и ассоциации","Органы власти и учреждения","Объекты и фитнес-клубы","Бизнес и бренды","Спортивные школы и академии","Частные лица"];
+    if (typeof openMultiPicker === "function") {
+      openMultiPicker("activeOrg", "audience", "Аудитория компании", [{ group: "Кому полезны ваши товары, услуги и продукты", items: audItems }], 7, "Выберите, с какими категориями клиентов и партнёров работает компания.");
+    }
+  };
+
   function orgTabDicts(o, canEdit) {
     const row = (lbl, hint, arr, act) => `<div class="field"><label>${lbl}</label><div class="small" style="color:#64748b;margin:-1px 0 3px">${hint}</div><div class="pick-box"><div class="flex" style="gap:5px">${(arr||[]).length ? arr.map(x=>`<span class="off-chip-x">${esc(x)}</span>`).join("") : `<span class="small">Не выбрано</span>`}</div>${canEdit?`<button type="button" class="off-btn" onclick="${act}">${(arr||[]).length?"Изменить":"Выбрать"}</button>`:""}</div></div>`;
     const pubOffers = getOrgOffers(o)
@@ -107,17 +114,10 @@
       : `<div class="small">Опубликованных предложений пока нет — блок «Что предлагаем» на публичной странице сформируется автоматически после публикации предложения.</div>`;
     return `<div class="card stack">
       <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
-      ${row("Отрасли", "Необязательно: до 5 равноправных отраслей (без основной и дополнительных).", o.niches, "openNichesPicker('activeOrg')")}
-      <div class="field"><label>Кому мы полезны (клиенты и аудитория)</label><div class="small" style="color:#64748b;margin:-1px 0 6px">Отметьте, с кем работает компания (из единого справочника аудитории, необязательно).</div>
-        <div class="flex" style="gap:6px;flex-wrap:wrap">
-          ${(window.RSO_D04 ? RSO_D04.byDict("TargetAudience").map(x=>x.name) : ["Клубы и лиги","Федерации и ассоциации","Органы власти и учреждения","Объекты и фитнес-клубы","Бизнес и бренды","Спортивные школы и академии","Частные лица"]).map(aud => {
-            const on = (o.audience || []).includes(aud);
-            return `<button type="button" class="chip chip-btn ${on?"active":""}" ${canEdit?`onclick="const o=S.orgs.find(x=>x.id===S.activeOrgId);if(!o)return;o.audience=Array.isArray(o.audience)?o.audience:[];const i=o.audience.indexOf('${esc(aud)}');if(i>=0)o.audience.splice(i,1);else o.audience.push('${esc(aud)}');render()"`: "disabled"} style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(aud)}</button>`;
-          }).join("")}
-        </div>
-      </div>
-      ${row("Виды спорта", "До 30 видов спорта или взаимоисключающая опция «Все виды спорта».", o.sports, "openSportsPicker('activeOrg')")}
-      ${row("Направления спорта", "Необязательно: до 9 направлений работы компании.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
+      ${row("Отрасли", "В каких отраслях работает ваша компания.", o.niches, "openNichesPicker('activeOrg')")}
+      ${row("Аудитория", "Кому полезны ваши товары, услуги и продукты.", o.audience || [], "openOrgAudiencePicker()")}
+      ${row("Виды спорта", "Для каких видов спорта предназначены ваши товары, услуги и продукты.", o.sports, "openSportsPicker('activeOrg')")}
+      ${row("Направления спорта", "В каких направлениях вы работаете.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
       <div class="card-soft stack-sm" style="padding:12px 14px">
         <div class="row"><div><b>Что предлагаем</b> <span class="badge">${pubOffers.length}</span><div class="small">Формируется автоматически из опубликованных предложений компании (до 6). Отдельный список услуг больше не дублируется.</div></div>${canEdit?`<button type="button" class="btn btn-sm btn-primary" onclick="goOrgTab('offers')">Управлять предложениями →</button>`:""}</div>
         ${whatList}
@@ -170,8 +170,8 @@
 
   function orgTabOffers(o, list, canEdit) {
     return `<div class="card stack">
-      <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Клик по предложению сразу открывает редактирование.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
-      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc(x.price)}</span><span class="badge ${x.status==="APPROVED"?"b-ok":x.status==="PENDING_REVIEW"?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":x.status==="PENDING_REVIEW"?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="openLkOfferModal('${esc(x.id)}')">${esc(x.title)}</button><div class="off-foot"><div class="off-desc" style="flex:1">${esc(x.desc)}</div>${canEdit?`<div class="off-acts"><button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">Править</button></div>`:""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
+      <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Управляйте публикациями или переходите на публичную страницу предложения.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
+      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc(x.price)}</span><span class="badge ${x.status==="APPROVED"?"b-ok":x.status==="PENDING_REVIEW"?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":x.status==="PENDING_REVIEW"?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="openLkOfferModal('${esc(x.id)}')">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div><div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9"><a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${esc(x.id)}" target="_blank" rel="noopener">↗️ Открыть страницу</a>${canEdit?`<button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">✏️ Править</button>`:""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
     </div>`;
   }
   window.openOrgOfferModal = function (orgId) {
