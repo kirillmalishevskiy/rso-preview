@@ -255,8 +255,8 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso5"></script>
-<script src="../state.js?v=rso5" data-cabinet></script>
+<script src="../reference-data.js?v=rso6"></script>
+<script src="../state.js?v=rso6" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -548,7 +548,7 @@ function makeState() {
         role:"OWNER", jobTitle:"Генеральный директор", showPublicly:true, isPrimary:true,
         projectIds:[1,2], servicesCount:2, casesCount:1,
         services:[
-          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Маркетинг, реклама и спонсорство",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"Россия и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
+          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Спортивный маркетинг и реклама",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"Россия и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
           {id:2,title:"Операционный аудит спортивного объекта",cat:"Спортивная недвижимость",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
         ],
         cases:[
@@ -574,7 +574,7 @@ function makeState() {
         pdf:"", modStatus:"APPROVED", fnsChecked:true, rsoMember:false,
         role:"MANAGER", jobTitle:"Советник по развитию", showPublicly:true, isPrimary:false,
         projectIds:[2,3], servicesCount:1, casesCount:1,
-        services:[{id:1,title:"СКУД и телеметрия посещаемости",cat:"Спортивные технологии и IT",desc:"Внедрение датчиков прохода и онлайн-аналитики загрузки кортов.",audience:"Фитнес и падел-клубы",geo:"РФ",days:"14",priceFrom:"",priceTo:"",pdf:"",status:"Опубликована"}],
+        services:[{id:1,title:"СКУД и телеметрия посещаемости",cat:"Спортивные технологии и ПО",desc:"Внедрение датчиков прохода и онлайн-аналитики загрузки кортов.",audience:"Фитнес и падел-клубы",geo:"РФ",days:"14",priceFrom:"",priceTo:"",pdf:"",status:"Опубликована"}],
         cases:[{id:1,title:"14 падел-кортов с автоучётом",client:"Падел-Центр",year:"2026",desc:"Автоматический учёт слотов и загрузки.",link:"",scale:"14 кортов",result:"Сокращение простоев на 19%",source:"",status:"Черновик"}],
         orgEvents:[],
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
@@ -891,10 +891,11 @@ function applyMp() {
     else { obj.sportScope = "UNSPECIFIED"; obj.sportCodes = []; }
   }
   if (p.field === "niches" && window.RSO_D04) {
+    obj.categoryCodes=uniq.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean);
   }
   if (p.field === "audience" && window.RSO_D04) {
     obj.audienceCodes=RSO_D04.recipientCodes(uniq);
-    obj.categoryCodes = uniq.map(n => window.RSO_D04.codeOf("Category", n)).filter(Boolean);
+
   }
   if (p.field === "specs" && window.RSO_D04) {
     obj.specializationCodes = uniq.map(n => window.RSO_D04.codeOf("Specialization", n)).filter(Boolean);
@@ -1956,30 +1957,10 @@ function onOrgLogoFile(id, inp) {
   const r = new FileReader(); r.onload = () => { S.orgs.find(x=>x.id===id).logoData = String(r.result||""); closeModal(); render(); toast("Логотип обновлён"); }; r.readAsDataURL(f);
 }
 function openAddServiceModal(id) {
-  openM("Новая услуга (/org/services)", `<div class="stack-sm">
-    <div class="field"><label>Название (до 150) *</label><input type="text" id="sv-t" maxlength="150"></div>
-    <div class="field"><label>Категория</label><select id="sv-c">${DICTS.nichesTree.map(n=>`<option>${esc(n.name)}</option>`).join("")}</select></div>
-    <div class="field"><label>Описание (до 3000) *</label><textarea id="sv-d" maxlength="3000"></textarea></div>
-    <div class="grid-2">
-      <div class="field"><label>Для кого (до 300)</label><input type="text" id="sv-a" maxlength="300"></div>
-      <div class="field"><label>География (до 300)</label><input type="text" id="sv-g" maxlength="300"></div>
-      <div class="field"><label>Срок оказания, дней</label><input type="number" id="sv-days" min="1"></div>
-      <div class="field"><label>PDF услуги (до 20 МБ)</label><input type="text" id="sv-pdf" placeholder="price-2026.pdf"></div>
-      <div class="field"><label>Цена от, ₽</label><input type="number" id="sv-pf" min="0" placeholder="Пусто = по запросу"></div>
-      <div class="field"><label>Цена до, ₽</label><input type="number" id="sv-pt" min="0" placeholder="0/0 = бесплатно"></div>
-    </div>
-    <div class="flex" style="margin-top:6px">
-      <button type="button" class="btn btn-primary" onclick="submitOrgService(${id},'Опубликована')">Опубликовать</button>
-      <button type="button" class="btn" onclick="submitOrgService(${id},'Черновик')">Сохранить черновик</button>
-    </div>
-  </div>`);
-}
-function submitOrgService(id, status) {
-  const t=($("sv-t").value||"").trim(), d=($("sv-d").value||"").trim();
-  if (!t || !d) return toast("Название и описание обязательны");
-  const o=S.orgs.find(x=>x.id===id); o.services=o.services||[];
-  o.services.unshift({id:Date.now(),title:t,cat:$("sv-c").value,desc:d,audience:$("sv-a").value.trim(),geo:$("sv-g").value.trim(),days:$("sv-days").value.trim(),priceFrom:$("sv-pf").value.trim(),priceTo:$("sv-pt").value.trim(),pdf:$("sv-pdf").value.trim(),status});
-  o.servicesCount = o.services.length; closeModal(); render(); toast(`Услуга сохранена (${status})`);
+  openLkOfferModal(null);setLkDraftOwner("ORG");
+  const select=$("lko-org");
+  if(select&&[...select.options].some(o=>o.value===String(id)))select.value=String(id);
+  setLkDraftKind("service_product",true);
 }
 function openAddCaseModal(id) {
   openM("Новый кейс (/org/services)", `<div class="stack-sm">
@@ -2137,14 +2118,14 @@ function demoToggleCompletion() {
   const { missing } = calcUserProfile(S.user);
   if (missing.length) {
     S.user.birthDate = S.user.birthDate || "1990-05-14";
-    if (!S.user.specs.length) S.user.specs = ["Управление проектами (PM)","Спонсорство и фандрайзинг"];
-    if (!S.user.sports.length) S.user.sports = ["Футбол","Падел"];
-    if (!S.user.niches.length) S.user.niches = ["Управление и обслуживание объектов: Стадионы"];
+    if (!S.user.specs.length) {S.user.specializationCodes=["pm","fund"];S.user.specs=S.user.specializationCodes.map(c=>RSO_D04.nameOf("Specialization",c));}
+    if (!S.user.sports.length) {S.user.sports=["Футбол","Падел"];S.user.sportCodes=["football","padel"];S.user.sportScope="SELECTED";}
+
     if (S.user.about.trim().length < 20) S.user.about = "12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.";
     if (!S.user.city) { S.user.country = "Россия"; S.user.city = "Москва"; S.user.region = "г. Москва"; }
     render(); toast("Профиль заполнен на 100%");
   } else {
-    S.user.birthDate = ""; S.user.specs = []; render(); toast("Показан пример неполного профиля");
+    S.user.birthDate = ""; S.user.specs = []; S.user.specializationCodes=[]; render(); toast("Показан пример неполного профиля");
   }
 }
 function openDeleteAccountModal() {
@@ -2241,6 +2222,11 @@ function finishRegistration(toAddOrg) {
   if (d.sports.length) S.user.sports=[...d.sports];
   if (Array.isArray(d.directions) && d.directions.length) S.user.directions=[...d.directions];
   S.user.privacy.profile=d.vis; S.user.channels.digest=d.digest; S.user.emailVerified=true;
+  S.user.specializationCodes=S.user.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean);
+  S.user.directionCodes=(S.user.directions||[]).map(n=>RSO_D04.codeOf("SportDirection",n)).filter(Boolean);
+  S.user.sportCodes=S.user.sports.map(n=>RSO_D04.codeOf("Sport",n)).filter(Boolean);
+  S.user.sportScope=S.user.sports.includes("Все виды спорта")?"ALL":S.user.sportCodes.length?"SELECTED":"UNSPECIFIED";
+  if(!syncLkInterestsToUnified(true))return;
   if (toAddOrg) startAddCompany(); else goProfileTab("main");
   toast("Аккаунт настроен!");
 }
@@ -2274,7 +2260,7 @@ function render() {
 }
 
 S = makeState();
-const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes"];
+const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes"];
 try {
   const existing=loadState();
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
@@ -2294,10 +2280,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso5"></script>
-<script src="offers-data.js?v=rso5"></script>
-<script src="offers-addon.js?v=rso5"></script>
-<script src="requests-addon.js?v=rso5"></script>
-<script src="org-addon.js?v=rso5"></script>
+<script src="../core-rules.js?v=rso6"></script>
+<script src="offers-data.js?v=rso6"></script>
+<script src="offers-addon.js?v=rso6"></script>
+<script src="requests-addon.js?v=rso6"></script>
+<script src="org-addon.js?v=rso6"></script>
 </body>
 </html>

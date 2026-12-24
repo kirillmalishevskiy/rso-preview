@@ -194,7 +194,7 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">Редакция 5 · 16 справочников · 261 значение</div>
+        <div class="small">Редакция 6 · 16 справочников · 261 значение</div>
       </div>
       <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
     </div>

@@ -243,8 +243,8 @@
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       kind: ex ? ex.kind : "expert_offer",
-      offerFormatCode: ex ? (ex.offerFormatCode || (window.RSO_D04 ? (RSO_D04.formatsFor(ex.kind)[0]||{}).code : "")) : "expert_offer_advisory",
-      format: ex ? ex.format : C.FORMATS.expert_offer[0],
+      offerFormatCode: ex ? (ex.offerFormatCode || RSO_D04.codeOf("OfferFormat",ex.format)) : "",
+      format: ex ? ex.format : "",
       title: ex ? ex.title : "", desc: ex ? ex.desc : "", price: ex ? ex.price : "",
       workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
       geo: ex ? (ex.geo || "") : "",
@@ -292,14 +292,12 @@
   window.setLkDraftKind = function (k, skipConfirm) {
     syncLkDraft(); const d = window._lkDraft;
     if (k === d.kind) return;
-    const hasCond = (d.specs && d.specs.length) || (d.restrictions && d.restrictions.length);
-    if (!skipConfirm && hasCond && !confirm("При смене типа предложения поля, недоступные для нового типа (специализации или ограничения брендов), будут очищены. Продолжить?")) {
+    const hasCond = d.offerFormatCode || (d.specs && d.specs.length) || (d.restrictions && d.restrictions.length);
+    if (!skipConfirm && hasCond && !confirm("При смене типа предложения будут сброшены формат и неприменимые специализации или ограничения брендов. Продолжить?")) {
       renderLkOfferModal(); return;
     }
     d.kind = k;
-    const fmts = window.RSO_D04 ? RSO_D04.formatsFor(k) : [];
-    d.offerFormatCode = fmts[0] ? fmts[0].code : "";
-    d.format = fmts[0] ? fmts[0].name : (C.FORMATS[k] ? C.FORMATS[k][0] : "");
+    d.offerFormatCode = ""; d.format = "";
     if (k !== "expert_offer") d.specs = [];
     if (k !== "sponsor_inventory" && k !== "expert_offer") { d.brandPolicy = "UNSPECIFIED"; d.restrictions = []; }
     renderLkOfferModal();
@@ -393,7 +391,7 @@
     if (d.tab === "main") {
       body = `<div class="stack">
         <div class="row" style="gap:10px"><div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkDraftOwner('USER')">Личное</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkDraftOwner('ORG')">От компании</button>${!orgs.length?`<span class="small">Нет активной компании</span>`:""}</div>${d.ownerType === "ORG" && orgs.length ? `<select id="lko-org" style="flex:1;min-width:180px" onchange="syncLkDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}</div>
-        <div class="grid-2"><div class="field"><label>Что вы предлагаете?</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${al.map(k => `<option value="${k}" ${d.kind===k?"selected":""}>${esc(C.KIND_META[k].lbl)}</option>`).join("")}</select></div><div class="field"><label>${esc(RSO_D04.getItem("OfferKind",d.kind).field)}</label><select id="lko-fmt" onchange="onLkFmtChange()">${(()=>{
+        <div class="grid-2"><div class="field"><label>Что вы предлагаете?</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${al.map(k => `<option value="${k}" ${d.kind===k?"selected":""}>${esc(C.KIND_META[k].lbl)}</option>`).join("")}</select></div><div class="field"><label>${esc(RSO_D04.getItem("OfferKind",d.kind).field)}</label><select id="lko-fmt" onchange="onLkFmtChange()"><option value="">Выберите вариант</option>${(()=>{
           if (d.kind === "service_product" && window.RSO_D04) {
             return RSO_D04.serviceSubjectMenu().map(entry => entry.kind === "group"
               ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
@@ -473,6 +471,7 @@
 
   window.saveLkOffer = function (st) {
     syncLkDraft(); const d = window._lkDraft;
+    if(st!=="DRAFT" && RSO_D04.getItem("OfferFormat",d.offerFormatCode)?.group!==d.kind){d.tab="main";renderLkOfferModal();return toast("Выберите формат предложения");}
     if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");

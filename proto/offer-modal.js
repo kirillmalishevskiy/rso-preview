@@ -2,8 +2,8 @@
 function openOfferModal(editId, fromAdmin) {
   const existing = editId ? S.user.offers.find(x => x.id === editId) : null;
   const k = existing ? existing.kind : "expert_offer";
-  const fmtCode = existing ? (existing.offerFormatCode || (window.RSO_D04 ? RSO_D04.codeOf("OfferFormat", existing.format) : "")) : (window.RSO_D04 ? (RSO_D04.formatsFor(k)[0] || {}).code || "" : "");
-  window._offCtx = { editId: editId || null, fromAdmin: !!fromAdmin };
+  const fmtCode = existing ? (existing.offerFormatCode || (window.RSO_D04 ? RSO_D04.codeOf("OfferFormat", existing.format) : "")) : "";
+  window._offCtx = { kind:k, editId: editId || null, fromAdmin: !!fromAdmin };
   const aud = existing ? (existing.audience || []) : [];
   const bp = existing ? (existing.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED";
   const resCodes = existing ? (existing.brandRestrictionCodes || []) : [];
@@ -33,7 +33,7 @@ function openOfferModal(editId, fromAdmin) {
         </select>
       </div>
       <div class="field"><label><span id="mo-field">${esc(R.getItem("OfferKind",k).field)}</span></label>
-        <select id="mo-fmt">${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
+        <select id="mo-fmt"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
       </div>
     </div>
     <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("OfferKind",k).example)}"></div>
@@ -80,12 +80,21 @@ function openOfferModal(editId, fromAdmin) {
 function updateOfferModalD04() {
   const k = $("mo-kind").value, R = window.RSO_D04;
   if (R) {
+    if (($("mo-fmt").value || document.querySelector('[name="mo-spec"]:checked,[name="mo-res"]:checked') || $("mo-bpol").value!=="UNSPECIFIED") && !confirm("Сменить тип и сбросить формат и неприменимые поля?")) {
+      $("mo-kind").value=window._offCtx.kind;return;
+    }
+    window._offCtx.kind=k;
+    if(k!=="expert_offer")document.querySelectorAll('[name="mo-spec"]').forEach(el=>el.checked=false);
+    if(!["expert_offer","sponsor_inventory"].includes(k)){
+      $("mo-bpol").value="UNSPECIFIED";document.querySelectorAll('[name="mo-res"]').forEach(el=>el.checked=false);
+    }
     $("mo-fmt").innerHTML = k === "service_product"
       ? R.serviceSubjectMenu().map(e => e.kind === "group"
           ? `<optgroup label="${esc(e.label)}">${e.items.map(it => `<option value="${esc(it.code)}">${esc(it.name)}</option>`).join("")}</optgroup>`
           : `<option value="${esc(e.item.code)}">${esc(e.item.name)}</option>`).join("")
       : R.formatsFor(k).map(it => `<option value="${esc(it.code)}">${esc(it.name)}</option>`).join("");
   }
+  $("mo-fmt").prepend(new Option("Выберите вариант","","",true));
   $("mo-title").placeholder=R.getItem("OfferKind",k).example;
   $("mo-desc").placeholder=R.getItem("OfferKind",k).prompt;
   $("mo-field").textContent=R.getItem("OfferKind",k).field;
@@ -99,6 +108,7 @@ function saveOfferModal(targetStatus) {
   const title = $("mo-title").value.trim(), desc = $("mo-desc").value.trim();
   if (!title || !desc) return toast("Заполните название и описание");
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
+  if(targetStatus!=="DRAFT" && R.getItem("OfferFormat",fmtCode)?.group!==k)return toast("Выберите формат предложения");
   const catCodes = [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value);
   if (catCodes.length > 5) return toast("Отрасли: можно выбрать не более 5 значений.");
   const specCodes = k === "expert_offer" ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];

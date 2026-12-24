@@ -221,7 +221,7 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
-<script src="../reference-data.js?v=rso5"></script>
+<script src="../reference-data.js?v=rso6"></script>
 <script>
 const mkAv=(bg,skin,hair,shirt)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${bg}'/><circle cx='32' cy='25' r='11' fill='${skin}'/><path d='M21 24c0-9 22-12 22 0-3-4-7-6-11-6s-8 2-11 6z' fill='${hair}'/><path d='M12 62c2-15 11-22 20-22s18 7 20 22z' fill='${shirt}'/></svg>`);
 const mkLg=(bg,fg,inner)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='${bg}'/><g fill='none' stroke='${fg}' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'>${inner}</g></svg>`);
@@ -238,11 +238,11 @@ const PEOPLE=[
   {id:10,name:"Наталья Фомина",role:"Координатор турниров",city:"Новосибирск",via:"Команда «СибирьСпорт»",src:"Приглашение по почте",at:"17.12 14:15",slot:"17 дек",hour:"14:00",mail:true,prof:true,act:true,actText:"Добавила кейс «Зимний кубок»",actTime:"17.12 · 16:32",actObj:{lbl:"Открыть кейс ↗",href:"https://b2b.rusport.org/companies",path:"b2b.rusport.org/companies/sibir-sport#cases"}}
 ];
 const COMPANIES=[
-  {id:1,name:"Лёд рядом",city:"Москва",type:"Спорт. объект",niche:"Управление аренами",inn:"7701123456",by:"Максим Громов",st:"Одобрена",at:"22.12",color:"#16337f",mono:"ЛР",logo:mkLg("#16337f","#fff","<path d='M32 14v36M14 32h36M20 20l24 24M44 20L20 44'/>"),desc:"Сеть крытых ледовых площадок и аренда льда для детских школ и любительских лиг.",mail:"hello@ledryadom.example",tel:"+7 900 100-10-01"},
-  {id:2,name:"Академия «Волна»",city:"Казань",type:"Клуб",niche:"Плавание и обучение",inn:"1655000111",by:"Алина Соколова",st:"На модерации",at:"22.12",color:"#0e7490",mono:"АВ",logo:mkLg("#0e7490","#fff","<path d='M12 28c6-8 14-8 20 0s14 8 20 0M12 40c6-8 14-8 20 0s14 8 20 0'/>"),desc:"Обучаем плаванию детей и взрослых в трёх бассейнах города, проводим открытые старты.",mail:"info@volna.example",tel:"+7 900 100-10-02"},
-  {id:3,name:"БФ «Дополнительное время»",city:"Москва",type:"Фонд",niche:"Благотворительность",inn:"7704556677",by:"Виктор Новиков",st:"Одобрена",at:"21.12",color:"#b91c1c",mono:"ДВ",desc:"Поддержка детского адаптивного спорта и оснащение школьных залов в регионах.",mail:"fond@dtime.example",tel:"+7 900 100-10-03"},
-  {id:4,name:"ИП Блохин Д. В.",city:"Санкт-Петербург",type:"ИП",niche:"Спорт. маркетинг",inn:"780100112233",by:"Дмитрий Блохин",st:"Одобрена",at:"21.12",color:"#374151",mono:"ДБ",desc:"Продвижение спортивных турниров, спонсорские интеграции и медиасопровождение.",mail:"db@blokhin.example",tel:"+7 900 100-10-04"},
-  {id:5,name:"ООО «Тен.лаб»",city:"Москва",type:"Компания",niche:"Спорттех",inn:"7709887766",by:"Сергей Петров",st:"Одобрена",at:"21.12",color:"#4f46e5",mono:"ТЛ",logo:mkLg("#4f46e5","#fff","<circle cx='32' cy='32' r='16'/><path d='M19 23c7 5 19 5 26 0M19 41c7-5 19-5 26 0'/>"),desc:"Цифровые решения для бронирования кортов, расписаний и видеоразборов матчей.",mail:"team@tenlab.example",tel:"+7 900 100-10-05"}
+  {id:1,name:"Лёд рядом",city:"Москва",type:"Оператор спортивного объекта",niche:"Спортивная недвижимость",inn:"7701123456",by:"Максим Громов",st:"Одобрена",at:"22.12",color:"#16337f",mono:"ЛР",logo:mkLg("#16337f","#fff","<path d='M32 14v36M14 32h36M20 20l24 24M44 20L20 44'/>"),desc:"Сеть крытых ледовых площадок и аренда льда для детских школ и любительских лиг.",mail:"hello@ledryadom.example",tel:"+7 900 100-10-01"},
+  {id:2,name:"Академия «Волна»",city:"Казань",type:"Спортивная школа или секция",niche:"Подготовка спортсменов",inn:"1655000111",by:"Алина Соколова",st:"На модерации",at:"22.12",color:"#0e7490",mono:"АВ",logo:mkLg("#0e7490","#fff","<path d='M12 28c6-8 14-8 20 0s14 8 20 0M12 40c6-8 14-8 20 0s14 8 20 0'/>"),desc:"Обучаем плаванию детей и взрослых в трёх бассейнах города, проводим открытые старты.",mail:"info@volna.example",tel:"+7 900 100-10-02"},
+  {id:3,name:"БФ «Дополнительное время»",city:"Москва",type:"Некоммерческая организация",niche:"",inn:"7704556677",by:"Виктор Новиков",st:"Одобрена",at:"21.12",color:"#b91c1c",mono:"ДВ",desc:"Поддержка детского адаптивного спорта и оснащение школьных залов в регионах.",mail:"fond@dtime.example",tel:"+7 900 100-10-03"},
+  {id:4,name:"ИП Блохин Д. В.",city:"Санкт-Петербург",type:"Компания, оказывающая услуги",niche:"Спортивный маркетинг и реклама",inn:"780100112233",by:"Дмитрий Блохин",st:"Одобрена",at:"21.12",color:"#374151",mono:"ДБ",desc:"Продвижение спортивных турниров, спонсорские интеграции и медиасопровождение.",mail:"db@blokhin.example",tel:"+7 900 100-10-04"},
+  {id:5,name:"ООО «Тен.лаб»",city:"Москва",type:"Компания, оказывающая услуги",niche:"Спортивные технологии и ПО",inn:"7709887766",by:"Сергей Петров",st:"Одобрена",at:"21.12",color:"#4f46e5",mono:"ТЛ",logo:mkLg("#4f46e5","#fff","<circle cx='32' cy='32' r='16'/><path d='M19 23c7 5 19 5 26 0M19 41c7-5 19-5 26 0'/>"),desc:"Цифровые решения для бронирования кортов, расписаний и видеоразборов матчей.",mail:"team@tenlab.example",tel:"+7 900 100-10-05"}
 ];
 const ATTENTION={
   orgs:[{t:"Академия «Волна»",k:"Новая компания (PENDING)",cid:2,at:"22.12 10:15",actUrl:"https://id.rusport.org/admin/applications",actLbl:"Решить ↗"}],
@@ -331,9 +331,9 @@ const USER_EXTRA={
   10:{mail:"n.fomina@example.ru",tel:"+7 900 111-22-10",tg:"@nfomina",tgBot:false,twoFa:true,mailings:"Включены",last:"20.12 · 10:15",roleKey:"USER",inCat:true,rso:false,blocked:false,fill:76,act1:0,act7:6,act30:12,talent:false,ageGrp:"35–44",rating:4.1,cids:[]}
 };
 const ORG_EXTRA={
-  1:{legal:"ООО «Лёд рядом»",ogrn:"1177746000101",kpp:"770101001",addr:"г. Москва, ул. Примерная, 12",site:"ledryadom.example",sport:"Хоккей",age:"5+ лет",fns:true,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:6,act7:21,act30:41,teamCnt:14,team:[{uid:2,role:"Владелец",joined:"22.12"},{uid:5,role:"Сотрудник",joined:"21.12"}],invites:1,content:{services:["Аудит аренды ледовой арены"],cases:[],news:["Зимний кубок по плаванию в Казани"],reviews:["Елена Ким · 5/5 — «Чёткие условия аренды»"],projects:["Обновление расписания арен (Активен)"],appeals:["Жалоба: Клуб «Олимп» — неверные контакты"]}},
+  1:{legal:"ООО «Лёд рядом»",ogrn:"1177746000101",kpp:"770101001",addr:"г. Москва, ул. Примерная, 12",site:"ledryadom.example",sport:"Хоккей с шайбой",age:"5 лет и более",fns:true,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:6,act7:21,act30:41,teamCnt:14,team:[{uid:2,role:"Владелец",joined:"22.12"},{uid:5,role:"Сотрудник",joined:"21.12"}],invites:1,content:{services:["Аудит аренды ледовой арены"],cases:[],news:["Зимний кубок по плаванию в Казани"],reviews:["Елена Ким · 5/5 — «Чёткие условия аренды»"],projects:["Обновление расписания арен (Активен)"],appeals:["Жалоба: Клуб «Олимп» — неверные контакты"]}},
   2:{legal:"АНО «Академия плавания Волна»",ogrn:"1191690000202",kpp:"165501001",addr:"г. Казань, ул. Тестовая, 5",site:"volna.example",sport:"Плавание",age:"От 3 до менее чем 5 лет",fns:false,rso:false,blocked:false,rejectReason:"",dupInn:true,act1:9,act7:11,act30:12,teamCnt:4,team:[{uid:1,role:"Владелец",joined:"22.12"}],invites:0,content:{services:[],cases:["Запуск зимнего кубка (350 участников)"],news:[],reviews:[],projects:[],appeals:[]}},
-  3:{legal:"БФ «Дополнительное время»",ogrn:"1187700000303",kpp:"770401001",addr:"г. Москва, пр-т Демо, 8",site:"dtime.example",sport:"Адаптивный спорт",age:"От 3 до менее чем 5 лет",fns:true,rso:true,blocked:false,rejectReason:"",dupInn:false,act1:4,act7:16,act30:27,teamCnt:8,team:[{uid:9,role:"Владелец",joined:"18.12"}],invites:2,content:{services:[],cases:[],news:[],reviews:[],projects:["Оснащение 4 школьных залов (Активен)"],appeals:["Запрос доступа: «Это моя компания»"]}},
+  3:{legal:"БФ «Дополнительное время»",ogrn:"1187700000303",kpp:"770401001",addr:"г. Москва, пр-т Демо, 8",site:"dtime.example",sport:"",directions:"Адаптивный спорт",age:"От 3 до менее чем 5 лет",fns:true,rso:true,blocked:false,rejectReason:"",dupInn:false,act1:4,act7:16,act30:27,teamCnt:8,team:[{uid:9,role:"Владелец",joined:"18.12"}],invites:2,content:{services:[],cases:[],news:[],reviews:[],projects:["Оснащение 4 школьных залов (Активен)"],appeals:["Запрос доступа: «Это моя компания»"]}},
   4:{legal:"ИП Блохин Дмитрий Владимирович",ogrn:"318784700000404",kpp:"—",addr:"г. Санкт-Петербург, Невский пр., 1",site:"blokhin.example",sport:"Все виды спорта",age:"Менее 3 лет",fns:false,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:1,act7:4,act30:9,teamCnt:1,team:[],invites:0,content:{services:["Спортивный маркетинг под ключ"],cases:[],news:[],reviews:[],projects:[],appeals:[]}},
   5:{legal:"ООО «Тен.лаб»",ogrn:"1207700000505",kpp:"770901001",addr:"г. Москва, ул. Спорттех, 3",site:"tenlab.example",sport:"Теннис",age:"Менее 3 лет",fns:true,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:3,act7:9,act30:19,teamCnt:6,team:[],invites:0,content:{services:[],cases:[],news:[],reviews:[],projects:[],appeals:[]}}
 };
@@ -618,7 +618,7 @@ function exportCsv(kind,onlySel){
     fn="rso_users.csv";
   }else if(kind==="orgs"){
     const src=onlySel?COMPANIES.filter(c=>S.selOrgs.includes(c.id)):COMPANIES;
-    rows=[["ID","Название","Тип","Ниша","Город","ИНН","Статус","Проверена ФНС","Член РСО","В каталоге"]];
+    rows=[["ID","Название","Тип","Отрасль","Город","ИНН","Статус","Проверена ФНС","Член РСО","В каталоге"]];
     src.forEach(c=>{const ex=ORG_EXTRA[c.id]||{};rows.push([c.id,c.name,c.type,c.niche,c.city,c.inn,ex.blocked?"Заблокирована":c.st,ex.fns?"Да":"Нет",ex.rso?"Да":"Нет",(c.st==="Одобрена"&&!ex.blocked&&!ex.hiddenCat)?"Да":"Нет"])});
     fn="rso_organizations.csv";
   }else if(kind==="user"){
@@ -1163,9 +1163,6 @@ const CONTENT_ITEMS=[
   {id:"n3",type:"news",title:"Запуск партнёрской программы РСО",st:"Черновик",days:0,at:"22.12 · 13:05",by:"Кирилл",views:0,extra:"Новости · B2B",url:"/news/partner-program",lead:"Условия участия для клубов и поставщиков.",body:"",rub:"Новости",org:""},
   {id:"e1",type:"events",title:"Зимний кубок по плаванию",st:"Опубликован",days:1,at:"18.01.2027",by:"Кирилл",views:96,extra:"Казань · рег.: 42",url:"/events/winter-cup",evDate:"2027-01-18",evEnd:"2027-01-19",evCity:"Казань, Дворец водных видов спорта",evFmt:"Офлайн",evLink:"https://b2b.rusport.org/events/winter-cup",body:"Командные и личные старты."},
   {id:"e2",type:"events",title:"Воркшоп по маркетингу клубов",st:"Черновик",days:12,at:"04.02.2027",by:"Мария В.",views:0,extra:"Москва · рег.: 11",url:"/events/marketing-workshop",evDate:"2027-02-04",evEnd:"2027-02-04",evCity:"Москва",evFmt:"Гибрид",evLink:"",body:"Разбор кейсов привлечения спонсоров."},
-  {id:"a1",type:"auction",title:"#42 · Встреча с капитаном сборной",st:"Идут торги",days:0,at:"22.12 · 10:00",by:"Кирилл",views:118,extra:"12 000 ₽ · 3 ставки · БФ «Доп. время»",url:"auction.rusport.org/lots/42",lotKind:"Встреча",fund:"БФ «Дополнительное время»",person:"Алексей С.",startPrice:10000,step:1000,bids:3,pay:"NONE",lotEnd:"2026-12-30",body:"Личная встреча и обед в Москве."},
-  {id:"a2",type:"auction",title:"#41 · Игровая форма с автографом",st:"Завершён",days:3,at:"19.12 · 18:00",by:"Мария В.",views:241,extra:"25 000 ₽ · 7 ставок · Ждём оплату",url:"auction.rusport.org/lots/41",lotKind:"Артефакт",fund:"Фонд «Спорт детям»",person:"Дмитрий К.",startPrice:15000,step:1000,bids:7,pay:"AWAITING",lotEnd:"2026-12-19",body:"Оригинальная майка сезона 2025/26."},
-  {id:"a3",type:"auction",title:"#40 · Экскурсия на базу клуба",st:"Завершён",days:7,at:"15.12 · 12:00",by:"Кирилл",views:167,extra:"18 000 ₽ · 5 ставок · Оплачено",url:"auction.rusport.org/lots/40",lotKind:"Встреча",fund:"БФ «Дополнительное время»",person:"Штаб клуба",startPrice:10000,step:2000,bids:5,pay:"PAID",lotEnd:"2026-12-15",body:"Тур по тренировочному центру."},
   {id:"b1",type:"banners",title:"Вступите в Русское спортивное общество",st:"Включён",days:8,at:"14.12 · 09:00",by:"Кирилл",views:null,extra:"Строка сверху · порядок 1",url:"/",bFmt:"Строка сверху",bOrder:1,bLink:"https://rusport.org/society"},
   {id:"b2",type:"banners",title:"Аукцион встреч — зимний сезон",st:"Включён",days:4,at:"18.12 · 14:00",by:"Мария В.",views:null,extra:"Квадрат в ленте · порядок 2",url:"auction.rusport.org",bFmt:"Квадрат в ленте",bOrder:2,bLink:"https://auction.rusport.org"}
 ];
@@ -1180,6 +1177,7 @@ const cIcoSm=t=>`<span class="c-sm ${(C_META[t]||C_META.news).cls}"><svg viewBox
 function openContentEditor(type,id){
   const it=id?CONTENT_ITEMS.find(x=>x.id===id):null;
   const tp=it?it.type:type,m=C_META[tp]||C_META.news;
+  if(tp==="auction")return location.assign("../../auction.html?v=rso6#/admin");
   const locked=tp==="auction"&&it&&it.bids>0;
   let extra="";
   if(tp==="news"){
@@ -1242,6 +1240,7 @@ function saveContentEditor(tp,id){
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
+  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso6#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso6#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;
@@ -1362,6 +1361,19 @@ function hideReviewModal(id){
     <div class="field"><label><b>Причина скрытия (обязательно)</b></label><textarea id="rv-r" placeholder="Например: спам, оскорбления или недобросовестная реклама…"></textarea></div>
     <div class="flex"><button class="btn btn-rej" onclick="const r=($('rv-r')||{}).value?.trim();if(!r){toast('Укажите причину');return}const x=PART_ITEMS.find(i=>i.id==='${id}');if(x)x.st='Скрыт';MOD_HISTORY.unshift({at:'только что',cat:'reviews',title:x?x.title:'Отзыв',cid:x?x.cid:null,uid:x?x.uid:null,decision:'Скрыт',by:ADMIN_ME,reason:r});$('modal').close();toast('Отзыв скрыт');render()">Скрыть отзыв</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
 }
+function readRefs(root){return [...root.querySelectorAll('input:checked')].map(el=>el.value).join(root.dataset.field==="directions"?" · ":", ")}
+function refChecks(key,value,max,id,field=''){
+ const opts=RSO_D04.byDict(key).map(i=>i.name);
+ if(key==='Sport')opts.unshift('Все виды спорта');
+ return `<details id="${id}" data-field="${field}"><summary>${esc(value||"Не выбрано")}</summary><div style="max-height:215px;overflow:auto;padding:8px">${opts.map(n=>`<label style="display:flex;gap:8px;padding:5px"><input style="width:auto" type="checkbox" value="${esc(n)}" ${value.split(key==='SportDirection'?' · ':', ').includes(n)?'checked':''} onchange="toggleRef(this,${max})">${esc(n)}</label>`).join('')}</div></details>`;
+}
+function toggleRef(el,max){
+ const root=el.closest("details"), all=[...root.querySelectorAll("input")];
+ if(el.checked&&max===30){if(el===all[0])all.slice(1).forEach(v=>v.checked=false);else all[0].checked=false}
+ if(all.filter(v=>v.checked).length>max){el.checked=false;return toast("Максимум "+max)}
+ const value=readRefs(root);root.querySelector("summary").textContent=value||"Не выбрано";
+ if(root.dataset.field)AE.draft[root.dataset.field]=value;
+}
 function openQuickAddOrg(){
   openM("Добавить компанию","Создаётся с обязательной записью причины в AuditLog и «Последние изменения»",`
     <div class="kv-grid">
@@ -1369,8 +1381,8 @@ function openQuickAddOrg(){
       <div class="field"><label><b>Город*</b></label><input type="text" id="qo-city" value="Москва"></div>
     </div>
     <div class="kv-grid">
-      <div class="field"><label><b>Тип организации</b></label><select id="qo-type">${["Компания","Клуб","Федерация","Спорт. объект","Фонд","ИП","Другое"].map(v=>`<option>${v}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Ниша</b></label><input type="text" id="qo-niche" placeholder="Например: Строительство объектов"></div>
+      <div class="field"><label><b>Тип организации</b></label><select id="qo-type"><option value="">Выберите тип</option>${RSO_D04.byDict("OrgType").map(v=>`<option>${esc(v.name)}</option>`).join("")}</select></div>
+      <div class="field"><label><b>Отрасли · до 5</b></label>${refChecks("Category","",5,"qo-niche")}</div>
     </div>
     <div class="kv-grid">
       <div class="field"><label><b>ИНН</b></label><input type="text" id="qo-inn" placeholder="10 или 12 цифр"></div>
@@ -1385,12 +1397,12 @@ function saveQuickAddOrg(){
   if(!r){toast("Укажите причину для AuditLog");return}
   const id=Math.max(0,...COMPANIES.map(c=>c.id))+1;
   const st=($("qo-st")||{}).value||"На модерации";
-  const type=($("qo-type")||{}).value||"Компания";
-  const niche=($("qo-niche")||{}).value?.trim()||"Спорт";
+  const type=$("qo-type").value;if(!type)return toast("Выберите тип организации");
+  const niche=readRefs($("qo-niche"));
   const inn=($("qo-inn")||{}).value?.trim()||"—";
   const mono=name.replace(/[^А-Яа-яA-Za-z]/g,"").slice(0,2).toUpperCase()||"КМ";
   COMPANIES.unshift({id,name,city,type,niche,inn,by:ADMIN_ME,st,at:"22.12",color:"#16337f",mono,desc:"",mail:"",tel:""});
-  ORG_EXTRA[id]={legal:name,ogrn:"—",kpp:"—",addr:city,site:"",sport:"Все виды спорта",age:"От 3 до менее чем 5 лет",fns:false,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:0,act7:0,act30:0,teamCnt:0,team:[],invites:0,content:{services:[],cases:[],news:[],reviews:[],projects:[],appeals:[]}};
+  ORG_EXTRA[id]={legal:name,ogrn:"—",kpp:"—",addr:city,site:"",sport:"",age:"",fns:false,rso:false,blocked:false,rejectReason:"",dupInn:false,act1:0,act7:0,act30:0,teamCnt:0,team:[],invites:0,content:{services:[],cases:[],news:[],reviews:[],projects:[],appeals:[]}};
   MOD_QUEUE.unshift({id:`org-${id}`,cat:"orgs",status:st==="Одобрена"?"approved":"pending",title:name,sub:`${city} · ${type} · ИНН ${inn}`,by:ADMIN_ME,uid:null,cid:id,at:"22.12 · только что",ts:Date.now(),days:0,wait:st==="Одобрена"?"—":"0 мин",warn:[],desc:`Добавлена вручную из раздела «Контент участников».`});
   MOD_CHANGES.unshift({id:`chg-${Date.now()}`,kind:"org",important:false,title:`Добавлена компания «${name}» (${ADMIN_ME})`,by:ADMIN_ME,uid:null,cid:id,at:"только что",oldVal:"(новая запись)",newVal:`${st} · ${r}`});
   $("modal").close();toast(`Компания «${name}» добавлена`);render();
@@ -1772,7 +1784,7 @@ function render(){
         <button class="sub-btn ${(S.contentTab||"all")==="all"||S.contentTab==="participants"||S.contentTab==="services"||S.contentTab==="talents"||S.contentTab==="reviews"?"active":""}" onclick="setS({contentTab:'all',cToday:false})"><span>Обзор контента</span><span>${CONTENT_ITEMS.length}</span></button>
         <button class="sub-btn ${S.contentTab==="news"?"active":""}" onclick="setS({contentTab:'news',cToday:false})"><span>Новости</span><span>${CONTENT_ITEMS.filter(x=>x.type==="news").length}</span></button>
         <button class="sub-btn ${S.contentTab==="events"?"active":""}" onclick="setS({contentTab:'events',cToday:false})"><span>Мероприятия</span><span>${CONTENT_ITEMS.filter(x=>x.type==="events").length}</span></button>
-        <button class="sub-btn ${S.contentTab==="auction"?"active":""}" onclick="setS({contentTab:'auction',cToday:false})"><span>Аукцион и сделки</span><span>${CONTENT_ITEMS.filter(x=>x.type==="auction").length}</span></button>
+        <button class="sub-btn ${S.contentTab==="auction"?"active":""}" onclick="setS({contentTab:'auction',cToday:false})"><span>Аукцион и сделки</span><span>→</span></button>
         <button class="sub-btn ${S.contentTab==="banners"?"active":""}" onclick="setS({contentTab:'banners',cToday:false})"><span>Баннеры</span><span>${CONTENT_ITEMS.filter(x=>x.type==="banners").length}</span></button>
       </div>`:""}
       <button class="nav-btn ${S.view==="refs"?"active":""}" onclick="goView('refs',{settingsTab:'refs'})"><span>05 · Настройки</span></button>
@@ -1909,7 +1921,7 @@ let AE={kind:"",id:0,tab:"main",draft:{}};
 function openAdminEditOrg(id,tab){
   const c=COMPANIES.find(x=>x.id===id),ex=ORG_EXTRA[id]||{};if(!c)return;
   if(!tab||AE.kind!=="org"||AE.id!==id){
-    AE={kind:"org",id,tab:tab||"main",draft:{name:c.name,legal:ex.legal||"",type:c.type,niche:c.niche,age:ex.age||"",sport:ex.sport||"",size:ex.size||"",desc:c.desc||"",city:c.city,addr:ex.addr||"",mail:c.mail,tel:c.tel,site:ex.site||"",social:ex.social||"",inn:c.inn,kpp:ex.kpp||"",ogrn:ex.ogrn||"",bank:ex.bank||"",rs:ex.rs||"",bik:ex.bik||"",ks:ex.ks||"",director:ex.director||"",reason:""}};
+    AE={kind:"org",id,tab:tab||"main",draft:{name:c.name,legal:ex.legal||"",type:c.type,niche:c.niche,age:ex.age||"",sport:ex.sport||"",directions:ex.directions||"",size:ex.size||"",desc:c.desc||"",city:c.city,addr:ex.addr||"",mail:c.mail,tel:c.tel,site:ex.site||"",social:ex.social||"",inn:c.inn,kpp:ex.kpp||"",ogrn:ex.ogrn||"",bank:ex.bank||"",rs:ex.rs||"",bik:ex.bik||"",ks:ex.ks||"",director:ex.director||"",reason:""}};
   }else AE.tab=tab;
   const d=AE.draft;
   const tabs=`<div class="tabs">${[["main","Основное"],["contacts","Контакты"],["req","Реквизиты"]].map(([k,l])=>`<button type="button" class="tab ${AE.tab===k?"active":""}" style="padding:5px 12px;font-size:12.5px" onclick="openAdminEditOrg(${id},'${k}')">${l}</button>`).join("")}</div>`;
@@ -1919,9 +1931,9 @@ function openAdminEditOrg(id,tab){
       <div class="field"><label><b>Название (до 200)*</b></label><input type="text" value="${esc(d.name)}" oninput="AE.draft.name=this.value"></div>
       <div class="field"><label><b>Юридическое название (до 300)*</b></label><input type="text" value="${esc(d.legal)}" oninput="AE.draft.legal=this.value"></div>
       <div class="field"><label><b>Тип организации*</b></label><select onchange="AE.draft.type=this.value">${(window.RSO_D04?RSO_D04.byDict("OrgType"):[]).map(v=>`<option value="${esc(v.name)}" ${d.type===v.name?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Отрасли (необяз., до 5)</b></label><input type="text" value="${esc(d.niche)}" oninput="AE.draft.niche=this.value" placeholder="Без основной отрасли"></div>
+      <div class="field"><label><b>Отрасли (необяз., до 5)</b></label>${refChecks("Category",d.niche,5,"edit-niches","niche")}</div>
       <div class="field"><label><b>Возраст компании</b></label><select onchange="AE.draft.age=this.value"><option value="">Не указано</option>${(window.RSO_D04?RSO_D04.byDict("CompanyAge"):[]).map(v=>`<option value="${esc(v.name)}" ${d.age===v.name?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Виды спорта</b></label><input type="text" value="${esc(d.sport)}" oninput="AE.draft.sport=this.value" placeholder="До 30 видов спорта или «Все виды спорта»"></div>
+      <div class="field"><label><b>Виды спорта</b></label>${refChecks("Sport",d.sport,30,"edit-sports","sport")}</div><div class="field"><label>Направления спорта</label>${refChecks("SportDirection",d.directions,7,"edit-dir","directions")}</div><div class="field"><label>Численность</label><select onchange="AE.draft.size=this.value"><option value="">Не указано</option>${RSO_D04.byDict("CompanySize").map(x=>`<option ${d.size===x.name?"selected":""}>${x.name}</option>`).join("")}</select></div>
     </div><div class="field"><label><b>Описание (30–10 000 знаков)*</b></label><textarea style="min-height:90px" oninput="AE.draft.desc=this.value">${esc(d.desc)}</textarea></div>`;
   }else if(AE.tab==="contacts"){
     pane=`<div class="kv-grid">
@@ -1956,7 +1968,7 @@ function saveAdminEditOrg(id){
   const imp=c.name!==d.name.trim()||c.inn!==d.inn.trim();
   const oldN=c.name;
   c.name=d.name.trim();c.type=d.type.trim();c.niche=d.niche.trim();c.desc=d.desc.trim();c.city=d.city.trim();c.mail=d.mail.trim();c.tel=d.tel.trim();c.inn=d.inn.trim();
-  Object.assign(ex,{legal:d.legal,age:d.age,sport:d.sport,addr:d.addr,site:d.site,social:d.social,kpp:d.kpp,ogrn:d.ogrn,bank:d.bank,bik:d.bik,rs:d.rs,ks:d.ks,director:d.director});
+  Object.assign(ex,{legal:d.legal,age:d.age,sport:d.sport,directions:d.directions,size:d.size,addr:d.addr,site:d.site,social:d.social,kpp:d.kpp,ogrn:d.ogrn,bank:d.bank,bik:d.bik,rs:d.rs,ks:d.ks,director:d.director});
   logAudit("Редактирование",`Правка компании (${d.reason})`,c.name);
   if(imp)MOD_CHANGES.unshift({id:`chg-${Date.now()}`,kind:"org",important:true,title:`${c.name} — правка названия/реквизитов админом`,by:ADMIN_ME,uid:null,cid:id,at:"только что",oldVal:oldN,newVal:`${c.name} (${d.reason})`});
   $("modal").close();toast("Компания обновлена и записана в AuditLog");render();
@@ -1989,7 +2001,7 @@ function openAdminEditUser(id,tab){
   }else{
     pane=`<div class="kv-grid">
       <div class="field"><label><b>Кто вы</b></label><select onchange="AE.draft.tKind=this.value">${["","Спортсмен","Блогер","Комментатор"].map(v=>`<option value="${v}" ${d.tKind===v?"selected":""}>${v||"Нет анкеты"}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Виды спорта</b></label><input type="text" value="${esc(d.tSports)}" oninput="AE.draft.tSports=this.value"></div>
+      <div class="field"><label><b>Виды спорта</b></label>${refChecks("Sport",d.tSports,30,"user-sports","tSports")}</div>
       <div class="field"><label><b>Стоимость от, ₽</b></label><input type="text" value="${esc(d.tPrice)}" oninput="AE.draft.tPrice=this.value"></div>
       <label class="flex small" style="align-self:end;padding-bottom:8px"><input type="checkbox" ${d.tBarter?"checked":""} onchange="AE.draft.tBarter=this.checked"> Бартер возможен</label>
     </div><div class="small muted">Достижения (до 3 000), соцсети (до 20), ограничения (алкоголь/беттинг/казино) и галерея (до 10 фото) — в полной форме.</div>`;
@@ -2110,7 +2122,7 @@ function renderDirDashOrgs(){
     </div>
     <div class="card stack" style="gap:6px;padding:14px">
       <div class="spread"><b>По категориям (нишам)</b><button class="btn btn-xs btn-outline" onclick="openAllStatsPopup('orgs','niche','Все ниши · компании')">Все →</button></div>
-      ${byNiche.slice(0,3).map(([k,ids])=>barPop(k,ids,maxC,`openSlicePopup('orgs','Ниша: ${esc(k)}',[${ids.join(",")}],{dirTab:'orgs',dirNiche:'${esc(k)}',dirFiltersOpen:true})`)).join("")}
+      ${byNiche.slice(0,3).map(([k,ids])=>barPop(k,ids,maxC,`openSlicePopup('orgs','Отрасль: ${esc(k)}',[${ids.join(",")}],{dirTab:'orgs',dirNiche:'${esc(k)}',dirFiltersOpen:true})`)).join("")}
     </div>
   </div>`;
 }
@@ -2304,7 +2316,7 @@ function renderDirPage(){
         <td class="nowrap"><div class="flex nowrap" style="justify-content:flex-end;gap:4px"><button class="btn btn-xs btn-outline" onclick="openMsgModal('user',${u.id})">Написать</button><button class="btn btn-xs btn-outline" onclick="goView('user',{userId:${u.id}})">Открыть →</button></div></td></tr>`;}).join("")}
     </tbody></table></div>${pag}`:`<div class="notice">По выбранным фильтрам пользователей нет.</div>`}`;
   }else{
-    const cities=[...new Set(COMPANIES.map(c=>c.city))],niches=[...new Set(COMPANIES.map(c=>c.niche))],types=[...new Set(COMPANIES.map(c=>c.type))],sports=[...new Set(COMPANIES.map(c=>(ORG_EXTRA[c.id]||{}).sport).filter(Boolean))],ages=[...new Set(COMPANIES.map(c=>(ORG_EXTRA[c.id]||{}).age).filter(Boolean))];
+    const cities=[...new Set(COMPANIES.map(c=>c.city))],niches=[...new Set(COMPANIES.flatMap(c=>c.niche.split(", ")).filter(Boolean))],types=[...new Set(COMPANIES.map(c=>c.type))],sports=[...new Set(COMPANIES.flatMap(c=>((ORG_EXTRA[c.id]||{}).sport||"").split(", ")).filter(Boolean))],ages=[...new Set(COMPANIES.map(c=>(ORG_EXTRA[c.id]||{}).age).filter(Boolean))];
     let list=COMPANIES.filter(c=>{
       const ex=ORG_EXTRA[c.id]||{};
       if(q&&!`${c.name} ${c.inn} ${c.city} ${c.type} ${c.niche}`.toLowerCase().includes(q))return false;
@@ -2316,9 +2328,9 @@ function renderDirPage(){
       if(S.dirOrgFlag==="rso"&&!ex.rso)return false;
       if(S.dirOrgFlag==="blk"&&!ex.blocked)return false;
       if(S.dirCity!=="all"&&c.city!==S.dirCity)return false;
-      if(S.dirNiche!=="all"&&c.niche!==S.dirNiche)return false;
+      if(S.dirNiche!=="all"&&!c.niche.split(", ").includes(S.dirNiche))return false;
       if(S.dirType!=="all"&&c.type!==S.dirType)return false;
-      if(S.dirSport!=="all"&&ex.sport!==S.dirSport)return false;
+      if(S.dirSport!=="all"&&!(ex.sport||"").split(", ").includes(S.dirSport))return false;
       if(S.dirAge!=="all"&&ex.age!==S.dirAge)return false;
       if(S.dirOrgCat==="yes"&&!orgInCat(c,ex))return false;
       if(S.dirOrgCat==="no"&&orgInCat(c,ex))return false;
