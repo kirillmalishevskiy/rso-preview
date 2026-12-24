@@ -868,7 +868,7 @@ function renderProfileMain(u) {
         <div class="stack-sm" style="gap:4px">
           <h2 style="font-size:20px">${esc(fullName(u))}</h2>
           <div class="small">${geoInlineHtml(u.country, u.city, u.region, {sm:true})}</div>
-          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">${esc(prim.name)} ↗</button></div>`:""}
+          ${prim?`<div class="chip-list"><button type="button" class="badge badge-link b-info" title="Открыть карточку компании" onclick="openOrgCard(${prim.id})">${esc(prim.name)} · ${esc(prim.orgType)} ↗</button></div>`:""}
         </div>
       </div>
 
@@ -966,6 +966,8 @@ function renderProfileContacts(u) {
         <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
         <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
+      <div class="switch-row"><div><b>Показывать профиль в каталоге <code>/people</code></b><div class="small">Если выключить — карточка видна только по прямой ссылке</div></div><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;toast('Видимость в каталоге обновлена')"></div>
+      <div class="switch-row"><div><b>Запретить индексацию в поисковиках (<code>noindex</code>)</b><div class="small">Страница не попадёт в Яндекс и Google</div></div><input type="checkbox" ${u.privacy.noIndex?"checked":""} onchange="S.user.privacy.noIndex=this.checked;toast('Индексация обновлена')"></div>
     </div>
   </div>`;
 }

@@ -391,6 +391,7 @@ function openHandleModal() {
 
 /* ===== СПРАВОЧНИКИ (СТРОГО ПО ТЗ 2026-12-24) ===== */
 const DICTS = {
+  orgTypeGroups: [{"group": "Спортивные организации", "items": ["Всероссийская федерация", "Региональная федерация", "Лига", "Клуб / команда", "Школа / академия / секция"]}, {"group": "Площадки и фитнес", "items": ["Стадион / арена / объект", "Фитнес-клуб / сеть"]}, {"group": "Государство и НКО", "items": ["Орган власти", "Госучреждение", "Ассоциация / союз", "Фонд"]}, {"group": "Бизнес, сервис и медиа", "items": ["Производитель", "Поставщик / дистрибьютор", "Агентство / организатор", "IT-компания / платформа", "Медиа / СМИ", "Образовательная организация"]}, {"group": "Спонсоры и капитал", "items": ["Корпорация / бренд", "Банк / инвестор", "Букмекер"]}],
   categoryGroups: [{"group": "Инфраструктура и материальная база", "items": ["Проектирование и архитектура объектов", "Строительство и девелопмент объектов", "Управление и эксплуатация объектов", "Экипировка, одежда и атрибутика", "Инвентарь, оборудование и награды"]}, {"group": "Технологии, маркетинг и события", "items": ["Спортивные технологии и IT", "Маркетинг, реклама и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования"]}, {"group": "Сервисы, туризм и здоровье", "items": ["Логистика и транспорт", "Гостиницы, туризм и сборы", "Кейтеринг и питание на событиях", "Медицина и реабилитация", "Спортивное питание и фармацевтика", "Спортивная психология"]}, {"group": "Финансы, инвестиции и беттинг", "items": ["Инвестиции и ГЧП", "Банки и финансы", "Страхование", "Букмекерство и беттинг"]}, {"group": "Бизнес-услуги, образование и прочее", "items": ["Консалтинг и аудит", "Юридические услуги", "HR и подбор персонала", "Охрана и безопасность", "Образование и обучение", "Корпоративный спорт", "Другое"]}],
   categories: ["Проектирование и архитектура объектов", "Строительство и девелопмент объектов", "Управление и эксплуатация объектов", "Экипировка, одежда и атрибутика", "Инвентарь, оборудование и награды", "Спортивные технологии и IT", "Маркетинг, реклама и спонсорство", "Медиа, контент и трансляции", "Мероприятия и соревнования", "Логистика и транспорт", "Гостиницы, туризм и сборы", "Кейтеринг и питание на событиях", "Медицина и реабилитация", "Спортивное питание и фармацевтика", "Спортивная психология", "Инвестиции и ГЧП", "Банки и финансы", "Страхование", "Букмекерство и беттинг", "Консалтинг и аудит", "Юридические услуги", "HR и подбор персонала", "Охрана и безопасность", "Образование и обучение", "Корпоративный спорт", "Другое"],
   specGroups: [{"group": "Управление и бизнес", "items": ["Руководитель / директор / владелец", "Спортивный директор / функционер", "Управление проектами (PM)", "Управляющий объектом / фитнес-клубом", "Администрирование и АХО"]}, {"group": "Коммерция, партнёрства и закупки", "items": ["Продажи и работа с клиентами", "Развитие бизнеса и партнёрств", "Спонсорство и фандрайзинг", "Закупки и тендеры"]}, {"group": "Маркетинг, медиа и события", "items": ["Маркетинг и бренд", "PR и работа со СМИ", "SMM и контент", "Журналистика и редактура", "Креатив и дизайн", "Фото, видео и продакшн", "Организация мероприятий (Event)"]}, {"group": "Спорт, медицина и образование", "items": ["Тренер / инструктор", "Преподаватель / методист", "Судейство и проведение соревнований", "Агент и скаутинг", "Спортивная аналитика", "Спортивная медицина и реабилитация", "Нутрициология и питание", "Спортивная психология"]}, {"group": "Стройка и технологии", "items": ["Архитектура и проектирование", "Строительство и инженерия", "Эксплуатация и тех. обеспечение", "IT, разработка и продукт", "Данные, BI и автоматизация"]}, {"group": "Право, финансы, HR и обеспечение", "items": ["Юриспруденция и право", "Финансы и бухгалтерия", "Инвестиции и ГЧП", "HR и подбор персонала", "Безопасность и охрана", "Консалтинг и стратегия", "Логистика и travel-менеджмент"]}],
@@ -435,7 +436,7 @@ const S = {
     about:"12 лет вывожу спортивные объекты, лиги и федерации на самоокупаемость: упаковка спонсорских пакетов, билетные программы, партнёрства с брендами и запуск крупных форумов.",
     country:"Россия", city:"Сочи", region:"Краснодарский край", birthDate:"1987-04-19",
     loginEmail:"alexey.login@example.ru", regPhone:"+79990001122",
-    emailVerified:true, inCatalog:true, blocked:false, platformRole:"Участник", twoFA:true,
+    emailVerified:true, inCatalog:true, noIndex:false, digest:true, blocked:false, platformRole:"Участник", twoFA:true, avatarData:"",
     categories:["Управление и эксплуатация объектов","Маркетинг, реклама и спонсорство","Мероприятия и соревнования"],
     specs:["Руководитель / директор / владелец","Спонсорство и фандрайзинг","Продажи и работа с клиентами","Организация мероприятий (Event)"],
     sports:["Футбол","Хоккей","Падел"],
@@ -472,7 +473,7 @@ const S = {
       contacts:{phone:"NONE", email:"PUBLIC", telegram:"PUBLIC", whatsapp:"PUBLIC", vk:"PUBLIC", max:"NONE", site:"PUBLIC"},
       messages:"AUTH", invites:"AUTH", reviews:"RSO"
     },
-    channels:{telegramBot:true, tgName:"@rso_notify_bot", emailFreq:"INSTANT"},
+    channels:{telegramBot:true, tgName:"@rso_notify_bot", vkOauth:false, yaOauth:false, maxBot:false, emailFreq:"INSTANT", notifyMsg:true, notifyTeam:true, notifyReviews:true},
     sessions:[{dev:"Windows · Chrome",loc:"Сочи",at:"Сейчас",cur:true},{dev:"iPhone · Safari",loc:"Сочи",at:"Вчера, 21:10",cur:false}]
   },
   userMin: {
@@ -481,7 +482,7 @@ const S = {
     about:"Работаю в продажах спортивной экипировки и клубной атрибутики в Поволжье.",
     country:"Россия", city:"Тольятти", region:"Самарская область", birthDate:"",
     loginEmail:"daria.login@example.ru", regPhone:"+79990004455",
-    emailVerified:true, inCatalog:true, blocked:false, platformRole:"Участник", twoFA:true,
+    emailVerified:true, inCatalog:true, noIndex:false, digest:false, blocked:false, platformRole:"Участник", twoFA:true, avatarData:"",
     categories:["Экипировка, одежда и атрибутика"],
     specs:["Продажи и работа с клиентами"],
     sports:["Все виды спорта"],
@@ -492,7 +493,7 @@ const S = {
       contacts:{phone:"NONE", email:"NONE", telegram:"PUBLIC", whatsapp:"NONE", vk:"NONE", max:"NONE", site:"NONE"},
       messages:"AUTH", invites:"AUTH", reviews:"AUTH"
     },
-    channels:{telegramBot:false, tgName:"", emailFreq:"DAILY"},
+    channels:{telegramBot:false, tgName:"", vkOauth:false, yaOauth:false, maxBot:false, emailFreq:"DAILY", notifyMsg:true, notifyTeam:true, notifyReviews:false},
     sessions:[{dev:"Android · Chrome",loc:"Тольятти",at:"Сейчас",cur:true}]
   }
 };
@@ -879,6 +880,10 @@ function adminTabProfile(u){
       <div class="field"><label>О себе (20–500 зн.)</label><textarea id="af-about">${esc(u.about)}</textarea><span class="small num">${u.about.length} / 500</span></div>
 
       <div class="sub-sec">
+        <div class="sub-title">Тип организации (OrgType · 20 в 5 блоках)</div>
+        ${(()=>{const pm=u.companies.find(c=>c.isPrimary)||u.companies[0];return pm?`<div class="grid-2" style="align-items:end"><div class="field"><label>Основная компания</label><div class="handle-locked" style="background:#f1f5f9"><span style="font-weight:700;font-size:13px">${esc(pm.name)}</span><button type="button" class="btn btn-sm" onclick="S.adminTab='companies';render()">Все (${u.companies.length})</button></div></div><div class="field"><label>Тип организации (OrgType)</label><select onchange="curU().companies[${u.companies.indexOf(pm)}].orgType=this.value;logAudit('ORG_TYPE',this.value);render();toast('Тип организации обновлён')">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${pm.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div></div>`:`<div class="row card-soft"><span class="small">У человека пока нет привязанной компании.</span><button type="button" class="btn btn-sm btn-primary" onclick="openAddCompanyModal()">+ Привязать компанию и выбрать OrgType</button></div>`;})()}
+      </div>
+      <div class="sub-sec">
         <div class="sub-title">Специализации (Specialization · 36 ролей в 6 блоках · до 5)</div>
         ${DICTS.specGroups.map(g=>`<div class="stack-sm" style="gap:4px"><span class="small"><b>${esc(g.group)}</b></span><div class="chips">${g.items.map(s=>`<button type="button" class="chip ${u.specs.includes(s)?"sel":""}" onclick="toggleArr('specs','${esc(s)}',5)">${u.specs.includes(s)?"✓ ":""}${esc(s)}</button>`).join("")}</div></div>`).join("")}
       </div>
@@ -898,6 +903,10 @@ function adminTabProfile(u){
         <div class="row"><h3>Внутренние теги <code>USER</code></h3><span class="badge b-warn">Только админ</span></div>
         <div class="small">Никогда не показываются пользователю и не отдаются публичному API.</div>
         <div class="chips">${DICTS.userTags.map(t=>`<button type="button" class="chip tag-int ${u.intTags.includes(t)?"sel":""}" onclick="toggleArr('intTags','${esc(t)}',9)">${u.intTags.includes(t)?"✓ ":""}${esc(t)}</button>`).join("")}</div>
+      </div>
+      <div class="card stack-sm">
+        <div class="row"><h3>Фото профиля (аватар)</h3><button type="button" class="btn btn-sm" onclick="openAvatarModal()">Управлять</button></div>
+        <div class="small">JPG/PNG/WebP до 5 МБ → квадрат 256×256 WebP без метаданных; проверка NSFW.</div>
       </div>
       <div class="card stack-sm">
         <h3>Заполненность профиля</h3>
@@ -942,7 +951,10 @@ function adminTabPrivacy(u){
       <h3>Закрытые данные входа (не публикуются никогда)</h3>
       <div class="field"><label>Email логина (смена через поддержку)</label><div class="handle-locked"><span aria-hidden="true">🔒</span><code>${esc(u.loginEmail)}</code><button type="button" class="btn btn-sm" onclick="openSupportModal('email')">Заявка</button></div></div>
       <div class="field"><label>Телефон регистрации (смена через поддержку)</label><div class="handle-locked"><span aria-hidden="true">🔒</span><code>${esc(u.regPhone)}</code><button type="button" class="btn btn-sm" onclick="openSupportModal('phone')">Заявка</button></div></div>
-      <div class="small">Каналы входа (в ТЗ): Telegram (работает), <b>ВКонтакте ID</b> (OAuth 2.1 + PKCE), <b>Яндекс ID</b> (OAuth 2.0), <b>MAX</b> (Bot API).</div>
+      <div class="switch-row"><span><b>Telegram</b> (уведомления и бот)</span><span class="badge ${u.channels.telegramBot?"b-ok":""}">${u.channels.telegramBot?"Подключён":"Не привязан"}</span></div>
+      <div class="switch-row"><span><b>ВКонтакте ID</b> (OAuth 2.1 + PKCE)</span><span class="badge b-info">В ТЗ · этап интеграций</span></div>
+      <div class="switch-row"><span><b>Яндекс ID</b> (OAuth 2.0)</span><span class="badge b-info">В ТЗ · этап интеграций</span></div>
+      <div class="switch-row"><span><b>MAX</b> (MAX Bot API)</span><span class="badge b-info">В ТЗ · этап интеграций</span></div>
       <div class="notice">Код из почты при входе (2FA) <b>всегда включён</b> без переключателя.</div>
     </div>
     <div class="card stack-sm">
@@ -950,6 +962,8 @@ function adminTabPrivacy(u){
       ${[["messages","Личные сообщения"],["invites","Приглашения в команду"],["reviews","Оставлять отзывы"]].map(([k,l])=>`
         <div class="switch-row"><span>${l}</span><select style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px" onchange="curU().privacy.${k}=this.value;logAudit('PRIVACY','${l}: '+this.value);toast('Сохранено')">${Object.entries(DICTS.visComm).map(([vk,vl])=>`<option value="${vk}" ${u.privacy[k]===vk?"selected":""}>${vl}</option>`).join("")}</select></div>`).join("")}
       <div class="small">Гостям до входа все действия общения недоступны.</div>
+      <div class="switch-row"><span>Показывать в каталоге <code>/people</code></span><input type="checkbox" ${u.inCatalog?"checked":""} onchange="uToggle('inCatalog')"></div>
+      <div class="switch-row"><span>Скрыть от поисковиков (<code>noindex</code>)</span><input type="checkbox" ${u.noIndex?"checked":""} onchange="uToggle('noIndex')"></div>
     </div>
     <div class="card stack-sm" style="grid-column:1/-1">
       <h3>Публичные контакты и соцсети (видимость: Никому / Всем)</h3>
@@ -965,8 +979,8 @@ function adminTabPrivacy(u){
 function adminTabCompanies(u){
   return `
   <div class="card stack-sm">
-    <h2>Связанные компании (${u.companies.length})</h2>
-    <div class="small">На публичной странице выводятся только строки с флагом «Показывать на /people», <b>без</b> админской роли (<code>OWNER/ADMIN/MANAGER</code>).</div>
+    <div class="row"><h2>Связанные компании (${u.companies.length})</h2><button type="button" class="btn btn-sm btn-primary" onclick="openAddCompanyModal()">+ Привязать компанию</button></div>
+    <div class="small">На публичной странице выводятся только строки с флагом «Показывать на /people», <b>без</b> админской роли (<code>OWNER/ADMIN/MANAGER</code>). <code>OrgType</code> — 20 типов в 5 блоках.</div>
     ${u.companies.length?`<div class="tbl-wrap"><table><thead><tr><th>Компания</th><th>Тип (OrgType)</th><th>Должность</th><th>Роль в компании</th><th>Основная</th><th>На /people</th></tr></thead><tbody>
       ${u.companies.map((c,i)=>`<tr>
         <td><b>${esc(c.name)}</b><div class="small">${esc(c.city)}</div></td>
@@ -986,7 +1000,10 @@ function adminTabSecurity(u){
     <div class="card stack-sm">
       <h3>Активные сессии и уведомления</h3>
       ${u.sessions.map(s=>`<div class="switch-row"><span><b>${esc(s.dev)}</b><div class="small">${esc(s.loc)} · ${esc(s.at)}</div></span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button class="btn btn-sm" onclick="toast('Сессия завершена')">Сбросить</button>`}</div>`).join("")}
-      <div class="switch-row"><span>Частота email-уведомлений</span><b>${esc(u.channels.emailFreq)}</b></div>
+      <div class="switch-row"><span>Частота email-уведомлений</span><select style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-size:12.5px" onchange="curU().channels.emailFreq=this.value;logAudit('EMAIL_FREQ',this.value);toast('Сохранено')">${[["INSTANT","Сразу"],["DAILY","Раз в день"],["OFF","Выкл"]].map(([k,l])=>`<option value="${k}" ${u.channels.emailFreq===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="switch-row"><span>Уведомлять: сообщения / команда / отзывы</span><div class="flex" style="gap:8px;font-size:12px"><label><input type="checkbox" ${u.channels.notifyMsg?"checked":""} onchange="curU().channels.notifyMsg=this.checked"> Сообщ.</label><label><input type="checkbox" ${u.channels.notifyTeam?"checked":""} onchange="curU().channels.notifyTeam=this.checked"> Команда</label><label><input type="checkbox" ${u.channels.notifyReviews?"checked":""} onchange="curU().channels.notifyReviews=this.checked"> Отзывы</label></div></div>
+      <div class="switch-row"><span>Согласие на новости, события и дайджест</span><input type="checkbox" ${u.digest?"checked":""} onchange="uToggle('digest')"></div>
+      <div class="switch-row"><span>Пароль и доступ</span><button type="button" class="btn btn-sm" onclick="logAudit('RESET_PASS_LINK',curU().loginEmail);toast('Отправлена ссылка сброса пароля')">Отправить сброс пароля</button></div>
       <div class="switch-row"><span>Удаление профиля (152-ФЗ)</span>${u.companies.some(c=>c.orgRole==="OWNER")?`<span class="badge b-warn">Заблокировано (OWNER компании)</span>`:`<button class="btn btn-sm btn-outline-danger" onclick="toast('Запрошено обезличивание 152-ФЗ')">Обезличить</button>`}</div>
     </div>
     <div class="card stack-sm">
@@ -1028,7 +1045,7 @@ function openAddOfferModal(){
       <option value="expert_offer">Экспертиза и услуги</option>
       <option value="sponsor_inventory">Рекламный / спонсорский инвентарь</option>
       <option value="project_initiative">Проект / инициатива (НКО)</option>
-    </select></div>
+    </select><div class="small">Ещё 3 типа из ТЗ (<code>service_product</code>, <code>investment_deal</code>, <code>franchise</code>) выставляются от карточки компании.</div></div>
     <div class="field"><label>Формат (OfferFormat)</label><select id="mo-fmt">${DICTS.offerFormats.expert_offer.map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
     <div class="field"><label>Название*</label><input id="mo-title" placeholder="Например: Выступление на форуме по спонсорству"></div>
     <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="Что получит заказчик / партнёр…"></textarea></div>
@@ -1058,6 +1075,28 @@ function openSupportModal(kind){
     <div class="field"><label>Новое значение*</label><input id="ad-sup-new" placeholder="${isE?"new@company.ru":"+79XXXXXXXXX"}"></div>
     <div class="field"><label>Комментарий / основание проверки</label><textarea id="ad-sup-note" placeholder="Укажите основание смены…"></textarea></div>
     <div class="flex"><button class="btn btn-primary" onclick="const v=$('ad-sup-new').value.trim();if(!v)return toast('Укажите значение');logAudit('SUPPORT_REQ_${kind.toUpperCase()}',v);closeM();toast('Заявка зафиксирована в AuditLog')">Создать заявку</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
+}
+
+
+function openAvatarModal(){
+  const u=curU();
+  openM(`<h3>Фото профиля (аватар)</h3>
+    <div class="small">JPG/PNG/WebP до 5 МБ → квадрат 256×256 WebP без метаданных; автопроверка NSFW.</div>
+    <div class="flex" style="padding:10px 0"><div class="avatar lg">${esc(initials(u))}</div><div class="small">Пользователь: <b>${esc(fullName(u))}</b></div></div>
+    <div class="flex"><button class="btn btn-primary" onclick="closeM();toast('В проде: загрузка JPG/PNG/WebP')">Загрузить / заменить</button><button class="btn" onclick="closeM();toast('Аватар сброшен')">Удалить фото</button><button class="btn" onclick="closeM()">Закрыть</button></div>`);
+}
+function openAddCompanyModal(){
+  openM(`<h3>Привязать компанию</h3>
+    <div class="field"><label>Название компании*</label><input id="nc-name" placeholder="Например: Федерация падела"></div>
+    <div class="field"><label>Тип организации (OrgType · 20 в 5 блоках)</label><select id="nc-type">${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${"Клуб / команда"===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+    <div class="grid-2"><div class="field"><label>Должность</label><input id="nc-job" placeholder="Директор по развитию"></div><div class="field"><label>Роль в компании</label><select id="nc-role"><option value="OWNER">OWNER</option><option value="ADMIN">ADMIN</option><option value="MANAGER">MANAGER</option></select></div></div>
+    <div class="flex"><button class="btn btn-primary" onclick="saveNewCompany()">Добавить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
+}
+function saveNewCompany(){
+  const nm=$("nc-name").value.trim(); if(!nm) return toast("Введите название компании");
+  const u=curU();
+  u.companies.push({id:Date.now()%100000, name:nm, short:nm.slice(0,2).toUpperCase(), orgType:$("nc-type").value, city:u.city||"Москва", jobTitle:$("nc-job").value.trim()||"Представитель", orgRole:$("nc-role").value, isPrimary:!u.companies.length, showPublicly:true});
+  logAudit("COMPANY_LINK", nm+" ("+$("nc-type").value+")"); closeM(); render(); toast("Компания привязана");
 }
 
 function openContactModal(){
