@@ -155,14 +155,20 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
           const linkedOffers = (S.user.offers || []).filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended);
-          const combined = [...allOffers, ...linkedOffers];
+          const linkedReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && compIds.includes(Number(r.ownerOrgId)) && r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && !r.suspended);
+          const combined = [
+            ...allOffers.map(o => ({ ...o, _isReq: false })),
+            ...userReqs.map(r => ({ ...r, _isReq: true })),
+            ...linkedOffers.map(o => ({ ...o, _isReq: false })),
+            ...linkedReqs.map(r => ({ ...r, _isReq: true }))
+          ];
           const filtered = S.offerFilter === "ALL" ? combined : combined.filter(o => o.kind === S.offerFilter);
           if (!combined.length && !isOwner) return "";
           const lim = S.personOffersLimit || 4;
           const vis = filtered.slice(0, lim);
           return `<section class="card stack-sm">
             <div class="row">
-              <h2>Предложения и услуги (${filtered.length})</h2>
+              <h2>Предложения и запросы (${filtered.length})</h2>
               <div class="flex">
                 ${combined.length ? `<div class="chips">${[["ALL","Все"], ...[...new Set(combined.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>` : ""}
                 ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
@@ -172,25 +178,23 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
               const m = o.media || {};
-              const ownerLbl = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
-              return `<a href="#/offers/${esc(o.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
+              const baseOwner = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
+              const ownerLbl = o._isReq ? `Запрос · ${baseOwner}` : baseOwner;
+              const href = o._isReq ? `#/requests/${esc(o.id)}` : `#/offers/${esc(o.id)}`;
+              const priceLbl = o._isReq ? (o.budget || "По договорённости") : (o.price || "По договорённости");
+              return `<a href="${href}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
                 <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
                   ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
                 <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${o.ownerType==="ORG"?"":km.badge}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(o.price)}</b></div>
+                  <div class="row"><span class="badge ${o._isReq?"b-warn":(o.ownerType==="ORG"?"":km.badge)}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(priceLbl)}</b></div>
                   <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</div>
                   <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.desc || o.format || "")}</div>
                 </div>
               </a>`;
-            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру записей нет.</div>`}
           </section>`;
         })()}
-
-        ${userReqs.length ? `<section class="card stack-sm">
-          <div class="row"><h2>Открытые личные запросы (${userReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
-          ${userReqs.map(r => `<a href="#/requests/${esc(r.id)}" class="comp-mini" style="color:var(--ink)"><div><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · ${esc(RSO_RULES.fmtDeadline(r.deadline))}</div></div><span class="btn btn-sm btn-primary">Открыть</span></a>`).join("")}
-        </section>` : ""}
 
         ${reviews.length ? `<section class="card stack-sm">
           <div class="row">
