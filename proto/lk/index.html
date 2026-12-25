@@ -28,13 +28,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .specbar{background:#111827;color:#f8fafc;border-bottom:3px solid var(--red);padding:7px 0;font-size:12px}
 .spec-btn{border:1px solid #475569;background:#1e293b;color:#f1f5f9;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .spec-btn:hover,.spec-btn.active{background:var(--red);border-color:var(--red)}
-.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.proto-bar{position:sticky;top:0;z-index:50;min-height:48px;background:#16337f;color:#fff;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(18,54,124,.22);font:14px/1.45 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pb-left,.pb-nav,.pb-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pb-hub{color:#fff;font-size:12.5px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.12);font-weight:600;line-height:1.35;text-decoration:none;display:inline-flex;align-items:center}
+.pb-hub:hover{background:rgba(255,255,255,.2);color:#fff}
+.pb-hub.active{background:#fff;color:#16337f}
+.pb-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;margin-left:4px;color:#fff;white-space:nowrap}
+.pb-dot{background:#d52b1e;color:#fff;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:900;line-height:1.2}
+.pb-nav button,.pb-nav a{background:transparent;border:1px solid transparent;color:rgba(255,255,255,.88);padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.35;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.pb-nav button:hover,.pb-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.pb-nav button.active,.pb-nav a.active{background:#fff;color:#16337f}
+.pb-reset{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;padding:4px 9px;border-radius:8px;font-size:12px;line-height:1.35;cursor:pointer;font-weight:600;font-family:inherit}
+.pb-reset:hover{background:rgba(255,255,255,.2)}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1440px;margin:0 auto;padding:10px clamp(12px,2.5vw,24px);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;color:var(--navy-deep)}
 .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
 .brand-pill{background:var(--red);color:#fff;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .shell{max-width:1440px;margin:0 auto;padding:18px clamp(12px,2.5vw,24px) 48px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;align-items:start}
-.sidebar{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow);position:sticky;top:68px}
+.sidebar{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow);position:sticky;top:64px}
 .snav-lbl{font-size:10.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
 .snav-btn{width:100%;border:0;background:transparent;border-radius:10px;padding:9px 11px;font-size:13.5px;font-weight:600;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
 .snav-btn:hover{background:var(--fill)}
@@ -138,7 +150,7 @@ dialog::backdrop{background:rgba(13,33,88,.48)}
 .dlg-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:2}
 .dlg-body{padding:16px 18px;overflow-y:auto;max-height:calc(88vh - 64px)}
 #toast{position:fixed;right:16px;bottom:16px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:100;display:none;max-width:min(420px,calc(100vw - 32px))}
-body.embed-mode .specbar,body.embed-mode .topbar{display:none}
+body.embed-mode .proto-bar,body.embed-mode .topbar{display:none}
 body.embed-mode .shell{padding-top:12px}
 @media(max-width:1024px){
   .shell{grid-template-columns:minmax(0,1fr)}
@@ -194,22 +206,24 @@ body.embed-mode .shell{padding-top:12px}
 </style></head>
 <body>
 
-<div class="specbar">
-  <div class="topbar-in" style="padding-top:0;padding-bottom:0">
-    <div class="flex">
-      <span class="brand-pill" style="background:var(--red)">ЕДИНЫЙ ПРОТОТИП · ЛК</span>
-      <span>На утверждении · Личный кабинет Алексея Соколова (профиль, компании, предложения, запросы)</span>
-    </div>
-    <div class="flex">
-      <a class="proto-switch-link" href="../../index.html">← Прототипы</a>
-      <a class="proto-switch-link" href="../admin/index.html">Админка</a>
-      <a class="proto-switch-link" href="../#/people/a_sokolov">Страница пользователя</a>
-      <a class="proto-switch-link" href="../#/admin/users/4082">Карточка в админке</a>
-      <button type="button" class="spec-btn" onclick="toggleEmbed()">Встройка (?embed=1)</button>
-      <button type="button" class="spec-btn" onclick="resetDemo()">Сбросить демо</button>
-    </div>
+<header class="proto-bar">
+  <div class="pb-left">
+    <a class="pb-hub" href="../../index.html?v=rso11">← Хаб прототипов</a>
+    <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
-</div>
+  <nav class="pb-nav" id="pb-nav">
+    <a href="../admin/index.html?v=rso11">Админка</a>
+    <a href="../?v=rso11#/admin/settings">Справочники</a>
+    <button type="button" class="active" data-nav="lk" onclick="goProfileTab('main')">ЛК</button>
+    <a href="../?v=rso11#/offers">Предложения</a>
+    <a href="../?v=rso11#/requests">Запросы</a>
+    <a href="../?v=rso11#/companies/101">Компания</a>
+    <a href="../?v=rso11#/people/a_sokolov">Пользователь</a>
+  </nav>
+  <div class="pb-right">
+    <button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button>
+  </div>
+</header>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -222,6 +236,7 @@ body.embed-mode .shell{padding-top:12px}
     </div>
     <div class="flex">
       <span class="small" id="top-url" style="font-family:ui-monospace,Consolas,monospace;background:var(--fill);padding:3px 9px;border-radius:8px;border:1px solid var(--line)">id.rusport.org/profile</span>
+      <button type="button" class="btn btn-sm" onclick="toggleEmbed()">Встройка (?embed=1)</button>
       <button type="button" class="btn btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>
       <div class="avatar" style="width:34px;height:34px;font-size:12px" id="top-av"><img src="../img/avatar-sokolov.jpg" alt="АС"></div>
     </div>

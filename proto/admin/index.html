@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ТЗ 01 · v04 — Единая админка платформы РСО (интерактивный прототип)</title>
+<title>РСО · Единая админка платформы (редакция 11)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#16337f;--navy-deep:#0d2158;--navy-2:#2145a0;
@@ -196,28 +199,49 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 @media(max-width:960px){.layout{grid-template-columns:1fr}.sidebar{display:none}.mob-nav{display:flex}.cols-2,.detail-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.kpi-4,.kv-grid{grid-template-columns:1fr}.chart{gap:4px}}
 .flex.nowrap{flex-wrap:nowrap}
-.imp-bar{position:sticky;top:0;z-index:80;background:#991b1b;color:#fff;padding:10px 0;border-bottom:2px solid #7f1d1d;box-shadow:0 4px 16px rgba(153,27,27,.22)}
+.imp-bar{position:sticky;top:48px;z-index:80;background:#991b1b;color:#fff;padding:10px 0;border-bottom:2px solid #7f1d1d;box-shadow:0 4px 16px rgba(153,27,27,.22)}
 .imp-bar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
 .imp-chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
 .imp-exit{border:1px solid #fff;background:#fff;color:#991b1b;font-weight:700;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:12.5px}
 .imp-site-hdr{background:var(--navy);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .imp-nav-pill{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.12);font-size:12.5px;color:#dbeafe}
+.proto-bar{position:sticky;top:0;z-index:50;min-height:48px;background:#16337f;color:#fff;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(18,54,124,.22);font:14px/1.45 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pb-left,.pb-nav,.pb-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pb-hub{color:#fff;font-size:12.5px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.12);font-weight:600;line-height:1.35;text-decoration:none;display:inline-flex;align-items:center}
+.pb-hub:hover{background:rgba(255,255,255,.2);color:#fff}
+.pb-hub.active{background:#fff;color:#16337f}
+.pb-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;margin-left:4px;color:#fff;white-space:nowrap}
+.pb-dot{background:#d52b1e;color:#fff;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:900;line-height:1.2}
+.pb-nav button,.pb-nav a{background:transparent;border:1px solid transparent;color:rgba(255,255,255,.88);padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.35;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.pb-nav button:hover,.pb-nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.pb-nav button.active,.pb-nav a.active{background:#fff;color:#16337f}
+.pb-reset{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;padding:4px 9px;border-radius:8px;font-size:12px;line-height:1.35;cursor:pointer;font-weight:600;font-family:inherit}
+.pb-reset:hover{background:rgba(255,255,255,.2)}
+.status-strip{padding:8px 16px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;background:#fff;flex-wrap:wrap;color:#1e293b}
+.ss-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ss-btn:hover{background:#eef2fb;border-color:#93c5fd;color:#16337f}
+.ss-btn.active{background:#16337f;border-color:#16337f;color:#fff}
 </style>
 </head>
 <body>
-<div style="background:#0f172a;color:#fff;padding:7px 14px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid #e31e24;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <a href="../../index.html" style="color:#fff;background:rgba(255,255,255,.15);padding:3px 9px;border-radius:999px;font-weight:700;text-decoration:none">← Хаб прототипов</a>
-    <span style="font-weight:700">Единая админка · ТЗ 01 v04 (полный рабочий прототип)</span>
+<header class="proto-bar">
+  <div class="pb-left">
+    <a class="pb-hub" href="../../index.html?v=rso11">← Хаб прототипов</a>
+    <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
-  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-    <a href="../lk/index.html" style="color:#fff;background:rgba(255,255,255,.12);padding:3px 9px;border-radius:999px;text-decoration:none;font-weight:600">ЛК пользователя</a>
-    <a href="../#/people/a_sokolov" style="color:#fff;background:rgba(255,255,255,.12);padding:3px 9px;border-radius:999px;text-decoration:none;font-weight:600">Страница пользователя</a>
-    <a href="../#/admin/users/4082" style="color:#fff;background:rgba(255,255,255,.12);padding:3px 9px;border-radius:999px;text-decoration:none;font-weight:600">Карточка пользователя</a>
-    <a href="../#/offers" style="color:#fff;background:rgba(255,255,255,.12);padding:3px 9px;border-radius:999px;text-decoration:none;font-weight:600">Каталог Offer</a>
-    <a href="../#/requests" style="color:#fff;background:rgba(255,255,255,.12);padding:3px 9px;border-radius:999px;text-decoration:none;font-weight:600">Тендеры и запросы</a>
+  <nav class="pb-nav" id="pb-nav">
+    <button type="button" class="active" data-nav="admin_more" onclick="goView('overview')">Админка</button>
+    <a href="../?v=rso11#/admin/settings">Справочники</a>
+    <a href="../lk/index.html?v=rso11">ЛК</a>
+    <a href="../?v=rso11#/offers">Предложения</a>
+    <a href="../?v=rso11#/requests">Запросы</a>
+    <a href="../?v=rso11#/companies/101">Компания</a>
+    <a href="../?v=rso11#/people/a_sokolov">Пользователь</a>
+  </nav>
+  <div class="pb-right">
+    <button type="button" class="pb-reset" onclick="location.reload()">Сбросить демо</button>
   </div>
-</div>
+</header>
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
@@ -1721,22 +1745,17 @@ function render(){
   const appTotal=ATTENTION.comp.length+ATTENTION.feedback.length;
   const body=S.view==="modpv"?modRenderFullPreview():S.view==="mod"?modRenderPage():S.view==="dir"?renderDirPage():S.view==="user"?renderUserPage():S.view==="org"?renderOrgPage():S.view==="content"?renderContentPage():S.view==="deals"?renderDealsPage():S.view==="refs"?renderSettingsPage():renderOverview();
   $("app").innerHTML=`
-  <div class="specbar"><div class="wrap row">
-    <div class="flex"><b>ТЗ 01 · v04</b><span class="badge-v">Полный эталон · 103 города · плоские категории · PDF & Audit diff · 0 заглушек</span></div>
+  <div class="status-strip"><div class="wrap row" style="padding:0">
+    <div><b>Единая панель управления · Админка РСО</b> <span class="small muted">· Редакция 11 · D04</span></div>
     <div class="flex">
-      <span class="small" style="color:#93c5fd">Роль:</span>
-      <button class="spec-btn" style="${isSA()?"background:#2145a0;border-color:#93c5fd":""}" onclick="setS({previewRole:'SUPERADMIN'})">SUPERADMIN</button>
-      <button class="spec-btn" style="${!isSA()?"background:#2145a0;border-color:#93c5fd":""}" onclick="setS({previewRole:'ADMIN'})">ADMIN</button>
-      <button class="spec-btn" onclick="openSpecGuide()">Что проверить</button>
-      <button class="spec-btn" onclick="location.reload()">Сбросить демо</button>
-      <label class="flex small" style="color:#cbd5e1"><input type="checkbox" ${S.simZero?"checked":""} onchange="setS({simZero:this.checked})"> 0 событий</label>
-      <label class="flex small" style="color:#cbd5e1"><input type="checkbox" ${S.simMetrikaErr?"checked":""} onchange="setS({simMetrikaErr:this.checked})"> Сбой Метрики</label>
+      <span class="small muted">Роль:</span>
+      <button type="button" class="ss-btn ${isSA()?"active":""}" onclick="setS({previewRole:'SUPERADMIN'})">SUPERADMIN</button>
+      <button type="button" class="ss-btn ${!isSA()?"active":""}" onclick="setS({previewRole:'ADMIN'})">ADMIN</button>
+      <button type="button" class="ss-btn" onclick="openSpecGuide()">Что проверить</button>
+      <label class="flex small muted"><input type="checkbox" ${S.simZero?"checked":""} onchange="setS({simZero:this.checked})"> 0 событий</label>
+      <label class="flex small muted"><input type="checkbox" ${S.simMetrikaErr?"checked":""} onchange="setS({simMetrikaErr:this.checked})"> Сбой Метрики</label>
     </div>
   </div></div>
-  <header class="rso-header"><div class="wrap row">
-    <div class="brand"><div class="brand-mark">РСО</div><span>Русское спортивное общество</span><span class="tag-red">Админка</span></div>
-    <div class="small" style="color:#dbeafe">Демо-данные · Клик по пользователю или компании открывает отдельную страницу</div>
-  </div></header>
   <div class="wrap">
     <div class="mob-nav">
       <button class="tab ${S.view==="overview"?"active":""}" onclick="goView('overview')">01 · Обзор</button>
