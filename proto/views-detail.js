@@ -119,24 +119,37 @@ function renderOfferDetail(id) {
           ${m.videoUrl ? `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(m.videoUrl)}<a href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(m.videoUrl)}</a></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(m.videoUrl))}" target="_blank" rel="noopener">Открыть ↗</a></div>` : ""}
         </section>` : ""}
 
-        ${relatedReqs.length ? `<section class="card stack-sm">
-          <div class="row"><h2>Открытые запросы по теме</h2><a class="btn btn-sm" href="#/requests">Все запросы →</a></div>
-          <div class="cat-cross-list">${relatedReqs.map(x => {
-            const xrc = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
-            const cust = S.pvRole === "GUEST" && !x.showCustomerToGuests ? "Заказчик скрыт" : (x.ownerType === "ORG" ? x.ownerOrgName : "Личный запрос");
-            return `<a href="#/requests/${esc(x.id)}" class="cat-cross-row" style="border-left-color:${xrc.color}">
-              <div class="cat-cross-row-body">
-                <div class="flex" style="gap:5px"><span class="badge ${xrc.badge}" style="font-size:11px">${esc(xrc.lbl)}</span><span class="small">${esc(cust)}</span></div>
-                <div class="cat-cross-row-title">${esc(x.title)}</div>
-                <div class="cat-cross-row-desc">${esc(x.desc || "")}</div>
-              </div>
-              <div class="cat-cross-row-side">
-                <b class="offer-price num" style="font-size:14.5px">${esc(x.budget)}</b>
-                <span class="small">${esc(x.geo||"РФ")}${x.deadline?` · до ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span>
-              </div>
-            </a>`;
-          }).join("")}</div>
-        </section>` : ""}
+        ${(() => {
+          const isOrgOff = o.ownerType === "ORG" && o.ownerOrgId;
+          const coOffers = (S.user.offers || []).filter(x => {
+            if (x.id === o.id || x.status !== "APPROVED" || RSO_RULES.isDateExpired(x.deadline) || x.suspended) return false;
+            return isOrgOff
+              ? (x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.ownerOrgId))
+              : (x.ownerType === "USER" && Number(x.ownerUserId || 4082) === Number(o.ownerUserId || 4082));
+          }).slice(0, 4);
+          if (!coOffers.length) return "";
+          const blkTitle = isOrgOff ? `Другие предложения компании (${coOffers.length})` : `Другие предложения автора (${coOffers.length})`;
+          const allHref = isOrgOff ? `#/companies/${o.ownerOrgId}` : `#/people/${esc(((S.user.id === Number(o.ownerUserId || 4082) ? S.user : (S.otherUsers||[]).find(u=>Number(u.id)===Number(o.ownerUserId)))||S.user).handle)}`;
+          const allLbl = isOrgOff ? "Все в профиле компании →" : "Все в профиле →";
+          return `<section class="card stack-sm">
+            <div class="row"><h2>${blkTitle}</h2><a class="btn btn-sm" href="${allHref}">${allLbl}</a></div>
+            <div class="offer-grid-2">${coOffers.map(x => {
+              const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+              const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
+              const xm = x.media || {};
+              return `<a href="#/offers/${esc(x.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
+                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
+                  ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
+                </div>
+                <div style="min-width:0;flex:1;display:grid;gap:3px">
+                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(x.price)}</b></div>
+                  <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
+                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.desc || x.format || "")}</div>
+                </div>
+              </a>`;
+            }).join("")}</div>
+          </section>`;
+        })()}
 
       </div>
 
@@ -206,35 +219,6 @@ function renderOfferDetail(id) {
         </section>` : ""}
       </aside>
     </div>
-    ${o.ownerType === "ORG" && o.ownerOrgId ? (() => {
-      const coOffers = (S.user.offers || []).filter(x => x.id !== o.id && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 4);
-      const coReqs = (S.user.requests || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
-      return `${coOffers.length ? `<section class="card stack-sm">
-        <div class="row"><h2>Другие предложения компании (${coOffers.length})</h2><a class="btn btn-sm" href="#/companies/${o.ownerOrgId}">Все в профиле компании →</a></div>
-        <div class="offer-grid-2">${coOffers.map(x => {
-          const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
-          const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
-          const xm = x.media || {};
-          return `<a href="#/offers/${esc(x.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
-            <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
-              ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
-            </div>
-            <div style="min-width:0;flex:1;display:grid;gap:3px">
-              <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(x.price)}</b></div>
-              <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
-              <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.desc || x.format || "")}</div>
-            </div>
-          </a>`;
-        }).join("")}</div>
-      </section>` : ""}
-      ${coReqs.length ? `<section class="card stack-sm">
-        <div class="row"><h2>Запросы компании (${coReqs.length})</h2><a class="btn btn-sm" href="#/companies/${o.ownerOrgId}">Профиль компании →</a></div>
-        ${coReqs.map(x => {
-          const rm = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
-          return `<a href="#/requests/${esc(x.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)"><div style="flex:1;min-width:0;display:grid;gap:4px"><div class="row"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><b class="offer-price num">${esc(x.budget)}</b></div><div style="font-weight:700;font-size:15px">${esc(x.title)}</div><div class="row"><span class="small">Приём ${esc(RSO_RULES.fmtDeadline(x.deadline))}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div></a>`;
-        }).join("")}
-      </section>` : ""}`;
-    })() : ""}
   </div>`;
 }
 
