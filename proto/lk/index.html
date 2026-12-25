@@ -1726,15 +1726,15 @@ function renderCompList(myOrgs) {
     const roleLbl = DICTS.orgRoles[o.role] || "Сотрудник";
     return `<div class="card" style="padding:14px 16px;${o.isPrimary?"background:#f4f8ff;border:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(18,54,124,.08)":""}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-        <div class="flex" style="gap:12px;min-width:240px;flex:1">
+        <div class="flex" style="gap:12px;min-width:240px;flex:1;cursor:pointer" onclick="openOrgCard(${o.id})" title="Открыть настройки и деятельность компании">
           ${lkOrgLogoHtml(o, 44)}
           <div style="min-width:0">
             <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">
-              <h2 style="font-size:16.5px;margin:0">${esc(o.name)}</h2>
+              <h2 style="font-size:16.5px;margin:0;color:var(--navy)">${esc(o.name)}</h2>
               <span class="badge b-navy">${esc(roleLbl)}</span>
               <span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus])}</span>
             </div>
-            <div class="small" style="margin-top:3px;color:#64748b">${esc(o.orgType)} · ${esc(o.jobTitle||"Должность не задана")}</div>
+            <div class="small" style="margin-top:3px;color:#64748b">${esc((Array.isArray(o.orgTypes)&&o.orgTypes.length?o.orgTypes.join(" · "):o.orgType))} · ${esc(o.jobTitle||"Должность не задана")}</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
