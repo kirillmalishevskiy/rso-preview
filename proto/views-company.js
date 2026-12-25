@@ -232,10 +232,25 @@ function renderCompanyPage(idRaw) {
           }).join("")}
         </section>` : ""}
 
-        ${(o.cases || []).length ? `<section id="sec-co-cases" class="card stack-sm">
-          <h2>Кейсы и результаты</h2>
-          <div class="case-grid">${o.cases.map((c, i) => `<div class="case-card" style="cursor:pointer" onclick="openCompanyCaseModal(${o.id},${i})"><div class="row" style="align-items:flex-start"><b style="font-size:14px;flex:1;min-width:0">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(c.desc)}</div><div class="row"><span class="case-res">${esc(c.result)}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div>`).join("")}</div>
-        </section>` : ""}
+        ${(o.cases || []).length ? (() => {
+          const cases = o.cases || [];
+          const dirs = [...new Set(cases.map(c => c.direction).filter(Boolean))];
+          const cf = S.coCaseFilter || "ALL";
+          const filteredCases = cf === "ALL" ? cases : cases.filter(c => c.direction === cf);
+          const lim = S.coCasesLimit || 4;
+          const visCases = filteredCases.slice(0, lim);
+          return `<section id="sec-co-cases" class="card stack-sm">
+            <div class="row">
+              <h2>Кейсы и портфолио (${filteredCases.length})</h2>
+              ${dirs.length > 1 ? `<div class="chips">${[["ALL","Все"], ...dirs.map(d=>[d,d])].map(([k,l])=>`<button type="button" class="chip chip-btn ${cf===k?"active":""}" onclick="S.coCaseFilter='${esc(k)}';render()">${esc(l)}</button>`).join("")}</div>` : ""}
+            </div>
+            <div class="case-grid">${visCases.map((c) => {
+              const idx = cases.indexOf(c);
+              return `<div class="case-card" style="cursor:pointer" onclick="openCompanyCaseModal(${o.id},${idx})"><div class="row" style="align-items:flex-start"><b style="font-size:14px;flex:1;min-width:0">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}${c.confirmedPartner ? ` · <span style="color:#15803d">✓ Подтверждён</span>` : ""}</div><div style="font-size:13px;color:#334155;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(c.desc)}</div><div class="row"><span class="case-res">${esc(c.result)}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div>`;
+            }).join("")}</div>
+            ${filteredCases.length > visCases.length ? `<button type="button" class="btn btn-sm" onclick="S.coCasesLimit=(S.coCasesLimit||4)+4;render()">Показать ещё (${filteredCases.length - visCases.length})</button>` : ""}
+          </section>`;
+        })() : ""}
 
         ${((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? `<section id="sec-co-media" class="card stack-sm">
           <h2>Документы и медиа</h2>
@@ -401,9 +416,13 @@ function openCompanyCaseModal(orgId, idx) {
   const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
   const c = o && (o.cases || [])[idx];
   if (!c) return;
+  const partner = c.partnerOrgId ? (S.companies || []).find(x => Number(x.id) === Number(c.partnerOrgId)) : null;
   openM(c.title || "Кейс", `
     <div class="stack-sm">
-      <div class="row"><span class="badge b-navy">${esc(c.client || o.name)}</span><span class="small">${esc(c.year || "")}</span></div>
+      <div class="row">
+        <span class="badge b-navy">${partner ? `<a href="#/companies/${partner.id}" style="color:#fff" onclick="closeM()">${esc(partner.name)}</a>` : esc(c.client || o.name)}</span>
+        <span class="small">${esc(c.year || "")}${c.confirmedPartner ? " · ✓ Подтверждён партнёром" : ""}</span>
+      </div>
       <div style="font-size:14px;color:#1e293b;line-height:1.55">${esc(c.desc || "")}</div>
       ${c.result ? `<div class="card-soft" style="padding:10px 12px"><div class="small muted">Результат</div><b style="color:var(--navy)">${esc(c.result)}</b></div>` : ""}
     </div>
