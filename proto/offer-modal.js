@@ -2,7 +2,7 @@
 function openOfferModal(editId, fromAdmin) {
   const existing = editId ? S.user.offers.find(x => x.id === editId) : null;
   const k = existing ? existing.kind : "expert_offer";
-  const fmtCode = existing ? (existing.offerFormatCode || (window.RSO_D04 ? RSO_D04.codeOf("OfferFormat", existing.format) : "")) : "";
+  const fmtCode = existing ? (existing.offerFormatCode || (window.RSO_D04 ? RSO_D04.conditionCode( existing.format) : "")) : "";
   window._offCtx = { kind:k, editId: editId || null, fromAdmin: !!fromAdmin };
   const aud = existing ? (existing.audience || []) : [];
   const bp = existing ? (existing.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED";
@@ -18,7 +18,7 @@ function openOfferModal(editId, fromAdmin) {
     }
     return R.formatsFor(kind).map(it => `<option value="${esc(it.code)}" ${selCode===it.code?"selected":""}>${esc(it.name)}</option>`).join("");
   };
-  const showSpecs = k === "expert_offer";
+  const showSpecs = RSO_D04.hasSpecs(k);
   const showRestr = k === "sponsor_inventory" || k === "expert_offer";
   const kinds = (existing && existing.ownerType === "ORG")
     ? RSO_D04.byDict("PublicationType").map(t=>t.code)
@@ -26,6 +26,7 @@ function openOfferModal(editId, fromAdmin) {
 
   openM(existing ? "Редактировать предложение" : "Новое предложение", `
     ${!fromAdmin ? `<div class="notice notice-warn"><b>Публикация через модерацию:</b> после отправки статус станет <b>«На проверке»</b>, а после одобрения предложение появится в каталоге и профиле.</div>` : `<div class="notice">Правка от имени администратора записывается в журнал.</div>`}
+    ${existing && existing.needsTypeReview ? `<div class="notice">В старом предложении требуется уточнение. Проверьте тип и условия перед публикацией.</div>` : ""}
     <div class="grid-2">
       <div class="field"><label>Что вы предлагаете?</label>
         <select id="mo-kind" onchange="updateOfferModalD04()">
@@ -33,7 +34,7 @@ function openOfferModal(editId, fromAdmin) {
         </select>
       </div>
       <div class="field"><label><span id="mo-field">${esc(R.getItem("PublicationType",k).field)}</span></label>
-        <select id="mo-fmt" onchange="$('mo-help').textContent=RSO_D04.getItem('OfferFormat',this.value)?.desc||RSO_D04.getItem('PublicationType',$('mo-kind').value).desc"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("PublicationType",k).offerLabel)}</small>
+        <select id="mo-fmt" onchange="$('mo-help').textContent=RSO_D04.condition(this.value)?.desc||RSO_D04.getItem('PublicationType',$('mo-kind').value).desc"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("PublicationType",k).offerLabel)}</small>
       </div>
     </div>
     <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("PublicationType",k).example)}"></div>
@@ -43,7 +44,7 @@ function openOfferModal(editId, fromAdmin) {
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
     </div>
     ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Товары, услуги, спорт и получатели · по желанию</summary>`}
-    <div class="field"><label>Товары и услуги (необязательно, до 5)</label>${refOther("Category")}
+    <div id="mo-cats-wrap" class="field"><label>Товары и услуги (необязательно, до 5)</label>${refOther("Category")}
       <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
     <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (до 3)</label>${refOther("Specialization")}
@@ -75,16 +76,24 @@ function openOfferModal(editId, fromAdmin) {
            <button class="btn" onclick="saveOfferModal('DRAFT')">Сохранить черновик</button>`}
       <button class="btn" onclick="closeM()">Отмена</button>
     </div>`);
+  const cw=$("mo-cats-wrap"), sw=$("mo-specs-wrap");
+  if(cw && sw && cw.parentNode===sw.parentNode && k==="expert_offer") cw.parentNode.insertBefore(sw, cw);
 }
 
 function updateOfferModalD04() {
   const k = $("mo-kind").value, R = window.RSO_D04;
   if (R) {
-    if (($("mo-fmt").value || document.querySelector('[name="mo-spec"]:checked,[name="mo-res"]:checked') || $("mo-bpol").value!=="UNSPECIFIED") && !confirm("Сменить тип и сбросить формат и неприменимые поля?")) {
-      $("mo-kind").value=window._offCtx.kind;return;
+    const dropCond = !!$("mo-fmt").value;
+    const dropSpecs = !!document.querySelector('[name="mo-spec"]:checked') && !RSO_D04.hasSpecs(k);
+    const dropRestr = (!!document.querySelector('[name="mo-res"]:checked') || $("mo-bpol").value !== "UNSPECIFIED") && !["expert_offer","sponsor_inventory"].includes(k);
+    if (dropCond || dropSpecs || dropRestr) {
+      const lost = [dropCond && "выбранные условия", dropSpecs && "специализации", dropRestr && "ограничения брендов"].filter(Boolean).join(", ");
+      if (!confirm(`При смене типа будут сброшены: ${lost}. Остальные поля сохранятся. Продолжить?`)) {
+        $("mo-kind").value = window._offCtx.kind; return;
+      }
     }
     window._offCtx.kind=k;
-    if(k!=="expert_offer")document.querySelectorAll('[name="mo-spec"]').forEach(el=>el.checked=false);
+    if(!RSO_D04.hasSpecs(k))document.querySelectorAll('[name="mo-spec"]').forEach(el=>el.checked=false);
     if(!["expert_offer","sponsor_inventory"].includes(k)){
       $("mo-bpol").value="UNSPECIFIED";document.querySelectorAll('[name="mo-res"]').forEach(el=>el.checked=false);
     }
@@ -99,7 +108,12 @@ function updateOfferModalD04() {
   $("mo-desc").placeholder=R.getItem("PublicationType",k).prompt;
   $("mo-field").textContent=R.getItem("PublicationType",k).field;
   $("mo-help").textContent=R.getItem("PublicationType",k).offerLabel;
-  $("mo-specs-wrap").style.display = k === "expert_offer" ? "grid" : "none";
+  $("mo-specs-wrap").style.display = RSO_D04.hasSpecs(k) ? "grid" : "none";
+  const cw=$("mo-cats-wrap"), sw=$("mo-specs-wrap");
+  if(cw && sw && cw.parentNode===sw.parentNode){
+    if(k==="expert_offer") cw.parentNode.insertBefore(sw, cw);
+    else cw.parentNode.insertBefore(cw, sw);
+  }
   $("mo-restr-wrap").style.display = (k === "sponsor_inventory" || k === "expert_offer") ? "grid" : "none";
 }
 
@@ -108,20 +122,22 @@ function saveOfferModal(targetStatus) {
   const title = $("mo-title").value.trim(), desc = $("mo-desc").value.trim();
   if (!title || !desc) return toast("Заполните название и описание");
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
-  if(targetStatus!=="DRAFT" && R.getItem("OfferFormat",fmtCode)?.group!==k)return toast("Уточните предмет предложения");
+  if(targetStatus!=="DRAFT" && R.condition(fmtCode)?.group!==k)return toast("Уточните условия предложения");
   const catCodes = [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value);
   if (catCodes.length > 5) return toast("Товары и услуги: можно выбрать не более 5 значений.");
-  const specCodes = k === "expert_offer" ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];
+  const specCodes = RSO_D04.hasSpecs(k) ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];
   if (specCodes.length > 3) return toast("Специализации: можно выбрать не более 3 значений.");
   const bpVal = (k === "sponsor_inventory" || k === "expert_offer") ? $("mo-bpol").value : "UNSPECIFIED";
   const resCodes = bpVal === "EXCLUDE" ? [...document.querySelectorAll('input[name="mo-res"]:checked')].map(el => el.value) : [];
   const bpCheck = RSO_RULES.validateBrandPolicy(k, bpVal, resCodes);
   if (!bpCheck.ok) return toast(bpCheck.msg);
   const ctx = window._offCtx || {};
+  const existing = ctx.editId ? S.user.offers.find(x => x.id === ctx.editId) : null;
   const payload = {
+    needsTypeReview: !!(existing && existing.needsTypeReview && !(R && R.validSubject(k, fmtCode))),
     kind: k,
     offerFormatCode: fmtCode,
-    format: R ? R.nameOf("OfferFormat", fmtCode) : fmtCode,
+    format: R ? R.conditionName( fmtCode) : fmtCode,
     title, desc,
     price: $("mo-price").value.trim() || "по договорённости",
     mode: $("mo-mode").value.trim() || "Онлайн / по договорённости",

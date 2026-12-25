@@ -1,6 +1,6 @@
 // Unified Dictionaries Manager (#/admin/settings) — 15 unique dictionaries in 3 groups
 let initialDict = new URLSearchParams(location.search).get("dict");
-if(["OfferKind","RequestType"].includes(initialDict))initialDict="PublicationType";
+if(["OfferKind","RequestType","OfferFormat"].includes(initialDict))initialDict="PublicationType";
 function getAdminDictsStore() {
   if (!S.adminDicts) {
     S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {} };
@@ -14,14 +14,14 @@ function getAdminDictsStore() {
 }
 
 const DICT_GROUPS = [
-  { id: "profiles", label: "Профили и рынок (8)" },
-  { id: "market", label: "Публикации и доступ (5)" },
+  { id: "profiles", label: "Профили и рынок (9)" },
+  { id: "market", label: "Публикации и доступ (4)" },
   { id: "tags", label: "Служебные теги админки (2)" }
 ];
 
 const DICT_ORDER = [
-  "OrgType", "Category", "Specialization", "Sport", "SportDirection", "geo", "CompanySize", "CompanyAge",
-  "PublicationType", "OfferFormat", "BrandRestriction", "AccessRule", "WorkFormat",
+  "OrgType", "VenueType", "Category", "Specialization", "Sport", "SportDirection", "geo", "CompanySize", "CompanyAge",
+  "PublicationType", "BrandRestriction", "AccessRule", "WorkFormat",
   "UserTag", "OrgTag"
 ];
 
@@ -37,11 +37,8 @@ function getDictDefinitions() {
   if (!R) return [];
   const mkRows = (dict) => R.grouped(dict, true).flatMap(g => g.items.map(x => {
     let grp = g.group || "Общее";
-    if (dict === "OfferFormat" && grp !== "Общее") {
-      const kName = R.nameOf("PublicationType", grp);
-      if (kName) grp = kName;
-    }
-    return { name: x.name, code: x.code || "", group: grp, synonyms:x.synonyms, desc: x.desc || "", requestLabel:x.requestLabel,offerLabel:x.offerLabel };
+
+    return { name: x.name, code: x.code || "", group: grp, synonyms:x.synonyms, desc: x.desc || "", options:x.options,field:x.field,requestLabel:x.requestLabel,offerLabel:x.offerLabel };
   }));
   const total = (d) => R.byDict(d, true).length;
 
@@ -146,7 +143,7 @@ function renderAdminSettings() {
       const off = !isReadonly && disabledSet.has(keyVal);
       return `<tr style="${off?"opacity:.55":""}">
         <td class="small" style="color:#64748b">${num}</td>
-        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}`:esc(r.desc)}</div>` : ""}</td>
+        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}<br><b>${esc(r.field)}</b> · ${r.options.map(x=>esc(x.name)).join(" · ")}`:esc(r.desc)}</div>` : ""}</td>
         ${useSectionHeaders ? "" : `<td><span class="tag-soft">${esc(r.group)}</span></td>`}
         <td class="small"><code>${esc(r.code || "—")}</code></td>
         <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
@@ -195,9 +192,9 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">Редакция 10 · 15 справочников · 276 значений</div>
+        <div class="small">Редакция 11 · 15 справочников · 260 значений</div>
       </div>
-      <button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html?v=rso10">← Единая панель управления</a>
+      <button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html?v=rso11">← Единая панель управления</a>
     </div>
 
     <div class="card stack-sm">

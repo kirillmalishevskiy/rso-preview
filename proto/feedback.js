@@ -1,7 +1,7 @@
 // Suggestions are separate from the controlled codes stored in a profile.
 (() => {
- const labels={OrgType:"Тип организации",Category:"Товары и услуги",Specialization:"Специализация",Sport:"Вид спорта",SportDirection:"Направление спорта",Country:"Страна",OfferFormat:"Предмет запроса или предложения",PublicationType:"Тип запроса или предложения",BrandRestriction:"Ограничения брендов",CompanyAge:"Возраст организации",CompanySize:"Численность",WorkFormat:"Формат работы",AccessRule:"Правило доступа",UserTag:"Пометка о человеке",OrgTag:"Пометка об организации"};
- const fields={niches:"Category",segments:"Category",specs:"Specialization",sports:"Sport",directions:"SportDirection",audience:"OrgType",interestCategoryCodes:"Category",interestOrgTypeCodes:"OrgType",interestOfferFormatCodes:"OfferFormat",restrictions:"BrandRestriction",geo:"Country"};
+ const labels={OrgType:"Тип организации",Category:"Товары и услуги",Specialization:"Специализация",Sport:"Вид спорта",SportDirection:"Направление спорта",Country:"Страна",Condition:"Условие публикации",VenueType:"Тип спортивного объекта",PublicationType:"Тип запроса или предложения",BrandRestriction:"Ограничения брендов",CompanyAge:"Возраст организации",CompanySize:"Численность",WorkFormat:"Формат работы",AccessRule:"Правило доступа",UserTag:"Пометка о человеке",OrgTag:"Пометка об организации"};
+ const fields={niches:"Category",segments:"Category",specs:"Specialization",sports:"Sport",directions:"SportDirection",audience:"OrgType",interestCategoryCodes:"Category",interestOrgTypeCodes:"OrgType",venueTypes:"VenueType",restrictions:"BrandRestriction",geo:"Country"};
  const prefix="rso.suggestions.v1.";
  const keyOf=k=>fields[k]||k;
  const normalize=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("ru").replaceAll("ё","е");
@@ -19,7 +19,7 @@
   document.body.append(d);return d;
  }
  function context(k){
-  if(k!=="OfferFormat")return "";
+  if(k!=="Condition")return "";
   const kind=document.querySelector("#lko-kind,#mo-kind")?.value;
   return kind|| (document.querySelector("#lkr-type")?.value||"");
  }
@@ -34,7 +34,7 @@
    e.preventDefault();
    const value=input.value.trim().replace(/\s+/g," "),n=normalize(value);
    if(value.length<2||!/[\p{L}]/u.test(value)||n==="другое"){msg.textContent="Введите название из двух или более символов.";return}
-   const match=RSO_D04.byDict(k).find(x=>(!group||x.group===group)&&[x.name,...(x.synonyms||[])].some(a=>normalize(a)===n));
+   const match=(k==="Condition"?RSO_D04.formatsFor(group):RSO_D04.byDict(k)).find(x=>(!group||x.group===group)&&[x.name,...(x.synonyms||[])].some(a=>normalize(a)===n));
    if(match){msg.textContent="Уже есть в списке — "+match.name;return}
    try{
     const id=prefix+JSON.stringify([k,group,n]);
@@ -71,7 +71,7 @@
  },true);
  const targets={
   '#og-type,select[onchange*="addOrgDraft.orgType"],#qo-type,select[onchange*="AE.draft.type="]':'OrgType',
-  '#lko-kind,#mo-kind':'PublicationType','#lko-fmt,#mo-fmt,#lkr-subj':'OfferFormat','#lkr-type':'PublicationType',
+  '#lko-kind,#mo-kind':'PublicationType','#lko-fmt,#mo-fmt,#lkr-subj':'Condition','#lkr-type':'PublicationType',
   '#pf-country,#og-country,select[onchange*="Country("]':'Country','#og-age':'CompanyAge','#og-size':'CompanySize',
   '#lko-wf,#lkr-wf':'WorkFormat','#lkr-resp':'AccessRule','#mo-bpol,#lko-bpol':'BrandRestriction',
   '#qo-niche,#edit-niches':'Category','#edit-sports,#user-sports':'Sport','#edit-dir':'SportDirection'

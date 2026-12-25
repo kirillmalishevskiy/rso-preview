@@ -196,7 +196,7 @@ function renderOffersCatalog() {
   document.title = "Каталог предложений · РСО";
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
-  if (f!=="ALL" && f!=="expert_offer") S.catOfferSpec=[];
+  if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catOfferSpec=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catOfferSubj)) S.catOfferSubj="";
   const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
   const audGroups = [{ group: "Типы организаций и частные лица", items: OFFER_DICTS.targetAudiences }];
@@ -233,7 +233,7 @@ function renderOffersCatalog() {
   selAud.forEach(x => ac.push([x, `toggleMselVal('catOfferAud','${esc(x)}')`]));
   selDir.forEach(x => ac.push([x, `toggleMselVal('catOfferDir','${esc(x)}')`]));
   selSport.forEach(x => ac.push([x, `toggleMselVal('catOfferSport','${esc(x)}')`]));
-  if (selSubj && window.RSO_D04) ac.push([RSO_D04.nameOf("OfferFormat", selSubj), "S.catOfferSubj='';render()"]);
+  if (selSubj && window.RSO_D04) ac.push([RSO_D04.conditionName( selSubj), "S.catOfferSubj='';render()"]);
 
   const role = S.pvRole || "OWNER";
   const isGuest = role === "GUEST";
@@ -283,17 +283,17 @@ function renderOffersCatalog() {
           </div>
         </div>
         <div class="flt-sec">
-          <div class="flt-lbl">Предмет и спорт</div>
+          <div class="flt-lbl">Условия и спорт</div>
           ${renderMultiSelect("oi", "Товары и услуги", "catOfferInd", DICTS.categoryGroups)}
           ${renderMultiSelect("osp", "Виды спорта", "catOfferSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
         </div>
         <details class="flt-more" ${(selSpec.length||selAud.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withMedia)?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSpec.length,selAud.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,geo!=="ALL"?1:0,withMedia?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
-            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || RSO_D04.hasSpecs(f)) ? renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
             ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
-            ${window.RSO_D04 ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">Любой предмет</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
+            ${window.RSO_D04 ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">${esc(RSO_D04.conditionLabel(f))} · любые</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catOfferWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
             <select onchange="S.catOfferGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(base,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withMedia?"checked":""} onchange="S.catOfferMedia=this.checked;render()"> С презентацией или видео</span></label>
@@ -334,7 +334,7 @@ function renderOffersCatalog() {
                   <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
                   <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
                   ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
-                  <div class="row"><div class="chips">${(o.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+                  <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
             }
@@ -350,7 +350,7 @@ function renderOffersCatalog() {
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
                 ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
-                <div class="chips">${(o.segments||[]).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}</div>
+                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}</div>
               </div>
               <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
             </a>`;
@@ -378,7 +378,7 @@ function renderRequestsCatalog() {
   const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
-  if (f!=="ALL" && f!=="expert_offer") S.catReqSpec=[];
+  if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catReqSpec=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catReqSubj)) S.catReqSubj="";
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
@@ -409,7 +409,7 @@ function renderRequestsCatalog() {
   selSpec.forEach(x => ac.push([x, `toggleMselVal('catReqSpec','${esc(x)}')`]));
   selDir.forEach(x => ac.push([x, `toggleMselVal('catReqDir','${esc(x)}')`]));
   selSport.forEach(x => ac.push([x, `toggleMselVal('catReqSport','${esc(x)}')`]));
-  if (selSubj && window.RSO_D04) ac.push([RSO_D04.nameOf("OfferFormat", selSubj), "S.catReqSubj='';render()"]);
+  if (selSubj && window.RSO_D04) ac.push([RSO_D04.conditionName( selSubj), "S.catReqSubj='';render()"]);
 
   const role = S.pvRole || "OWNER";
   const isGuest = role === "GUEST";
@@ -460,9 +460,9 @@ function renderRequestsCatalog() {
           <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
             ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
-            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || RSO_D04.hasSpecs(f)) ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
-            ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
+            ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">${esc(RSO_D04.conditionLabel(f))} · любые</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catReqWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withDoc?"checked":""} onchange="S.catReqDoc=this.checked;render()"> Только с файлами ТЗ</span></label>
             <div class="chips">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>
@@ -500,7 +500,7 @@ function renderRequestsCatalog() {
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
                   <div class="cat-desc">${esc(r.desc||"")}</div>
-                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?[...(r.specs||[]),...(r.segments||[])]:(r.segments||[])).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
                 </div>
                 <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </a>`;
@@ -510,7 +510,7 @@ function renderRequestsCatalog() {
                 <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
                 <div class="small" style="color:#475569;line-height:1.45">${esc(r.desc||"")}</div>
-                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${(r.segments||[]).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?[...(r.specs||[]),...(r.segments||[])]:(r.segments||[])).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </div>
             </a>`;
           };

@@ -7,7 +7,7 @@ const SCHEMA_VERSION = 11;
 function defaultCompanies() {
   return [
     {
-      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form: "LEGAL",
+      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form: "LEGAL",
       orgTypeCode: "venue", orgType: "Оператор спортивного объекта", inn: "7701234567", kpp: "770101001", ogrn: "1187746001234",
       okved: "93.11", okvedName: "Деятельность спортивных объектов",
       foundedYear: "2018", regDate: "2018-04-12", headcount: 112, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
@@ -251,7 +251,7 @@ function defaultOtherUsers() {
 function defaultOffers() {
   return [
     {
-      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Консультация или аудит",
+      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Разовая работа",
       title: "Аудит коммерциализации спортивного объекта или лиги",
       desc: "Комплексный разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев. Включает интервью с командой, аудит прайсов, матрицу партнёрских активаций и защиту стратегии перед руководством.",
       whatIncluded: ["Интервью с руководством и коммерческим блоком", "Разбор билетной воронки и спонсорских пакетов", "План роста выручки и презентация для совета директоров"],
@@ -261,7 +261,7 @@ function defaultOffers() {
       rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для участников РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "+28% выручка",
       kpis: [["12 лет", "опыт работы с аренами", "2014–2026"], ["+28%", "ср. рост спонсорской выручки", "3 кейса 2025–2026"], ["14 дней", "срок проведения аудита", "по договору"]],
-      offerFormatCode: "expert_offer_advisory", workFormatCode: "hybrid", geoScopeCode: "cis",
+      offerFormatCode: "expert_offer_once", workFormatCode: "hybrid", geoScopeCode: "cis",
       categoryCodes: ["consult"], segments: ["Консультации и аудит"],
       specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
@@ -386,12 +386,12 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Мастер-класс или тренинг",
+      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Разовая работа",
       title: "Закрытый воркшоп по продажам абонементов (архивный)",
       desc: "Программа прошлого сезона — снята автором.",
       whatIncluded: [], whatExcluded: [], buyerReq: "",
       price: "от 60 000 ₽", priceMin: 60000, priceUnit: "", workFormat: "Онлайн", geo: "Вся Россия", deadline: "2026-12-01", mode: "Онлайн",
-      kpiText: "", kpis: [], segments: ["Курсы и обучение специалистов"], specs: ["Продажи и ведение клиентов"],
+      kpiText: "", kpis: [], segments: ["Курсы и семинары"], specs: ["Продажи и ведение клиентов"],
       audience: ["Оператор спортивного объекта", "Фитнес-клуб или сеть"], restrictions: ["Без ограничений"],
       status: "DELETED", suspended: false, createdAt: "2026-11-01", publishedAt: "", rejectReason: "", deletedAt: "2026-12-18"
     }
@@ -414,7 +414,7 @@ function defaultRequests() {
       workFormatCode: "offline", geoScopeCode: "city",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 2,
-      categoryCodes: ["scoreboards"], segments: ["Табло и системы хронометража"],
+      categoryCodes: ["scoreboards"], segments: ["Спортивные табло"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
       media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ", access: "PUBLIC" }], photos: [{ name: "Обложка", data: "img/req-led.jpg" }] },
@@ -477,7 +477,7 @@ function defaultRequests() {
     },
     {
       id: "r5", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
-      reqType: "expert_offer", subjectCode: "expert_offer_advisory",
+      reqType: "expert_offer", subjectCode: "expert_offer_project",
       title: "Консультант по упаковке спонсорских пакетов на сезон 2027/28",
       desc: "Ищем профильного эксперта для аудита коммерческого инвентаря региональной хоккейной лиги и защиты стратегии перед брендами.",
       criteria: "Подтверждённые сделки со спонсорами в спорте от 5 млн ₽, готовность к 2 очным сессиям.",
@@ -505,7 +505,7 @@ function defaultRequests() {
       respondentTypeCode: "org", respondentType: "Только представитель компании",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 0,
-      categoryCodes: ["scoreboards"], segments: ["Табло и системы хронометража"],
+      categoryCodes: ["scoreboards"], segments: ["Спортивные табло"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "mass"],
       media: { files: [{ name: "Спецификация_табло_ФОК.pdf", size: "2.1 МБ", access: "PUBLIC" }], photos: [] },
