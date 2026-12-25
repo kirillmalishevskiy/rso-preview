@@ -555,7 +555,7 @@ function makeState() {
     orgs: [
       {
         id:101, name:"Арена Про", legalName:"ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], form:"LEGAL", country:"Россия",
-        orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
+        orgTypeCode:"venue", orgType:"Оператор спортивного объекта", orgTypeCodes:["venue","agency"], orgTypes:["Оператор спортивного объекта","Компания, оказывающая услуги"], niche:"",
         categoryCodes:["venues","marketing"], niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
         directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
         sportScope:"ALL", sportCodes:[], sports:["Все виды спорта"], city:"Москва", region:"г. Москва", age:"5 лет и более", size:"201–1000",
@@ -969,10 +969,31 @@ function applyMp() {
   if (p.field === "directions" && window.RSO_D04) {
     obj.directionCodes = uniq.map(n => window.RSO_D04.codeOf("SportDirection", n)).filter(Boolean);
   }
+  if (p.field === "orgTypes" && window.RSO_D04) {
+    obj.orgTypeCodes = uniq.map(n => RSO_D04.codeOf("OrgType", n)).filter(Boolean);
+    obj.orgType = uniq[0] || "";
+    obj.orgTypeCode = obj.orgTypeCodes[0] || "";
+    if (!obj.orgTypeCodes.includes("venue")) { obj.venueTypes = []; obj.venueTypeCodes = []; }
+  }
   if(p.field==="venueTypes")obj.venueTypeCodes=uniq.map(n=>RSO_D04.codeOf("VenueType",n)).filter(Boolean);
-  if (p.field === "venueTypes" && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
+  if ((p.field === "venueTypes" || p.field === "orgTypes") && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
   if (p.target === "user" && typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
   closeModal(); render(); toast("Сохранено");
+}
+function openOrgTypesPicker(target) {
+  const obj = getTargetObj(target);
+  if (obj && (!Array.isArray(obj.orgTypes) || !obj.orgTypes.length) && obj.orgType) obj.orgTypes = [obj.orgType];
+  openMultiPicker(target, "orgTypes", "Типы организации", DICTS.orgTypeGroups, 3,
+    "Выберите 1–3 типа организации. Если выбран «Оператор спортивного объекта», откроется выбор типов объектов.");
+}
+function toggleOrgDirection(orgId, code) {
+  const o = S.orgs.find(x => x.id === orgId); if (!o || !window.RSO_D04) return;
+  const full = RSO_D04.nameOf("SportDirection", code);
+  o.directionCodes = Array.isArray(o.directionCodes) ? [...o.directionCodes] : (o.directions||[]).map(n=>RSO_D04.codeOf("SportDirection",n)).filter(Boolean);
+  const i = o.directionCodes.indexOf(code);
+  if (i >= 0) o.directionCodes.splice(i, 1); else o.directionCodes.push(code);
+  o.directions = o.directionCodes.map(c => RSO_D04.nameOf("SportDirection", c)).filter(Boolean);
+  render();
 }
 function openNichesPicker(target) {
   openMultiPicker(target, "niches", "Товары и услуги", DICTS.categoryGroups, 5,
@@ -1829,9 +1850,16 @@ function renderOrgMain(o, canEdit) {
       <div class="grid-2">
         <div class="field"><label for="og-name">Название бренда (до 200) *</label><input type="text" id="og-name" maxlength="200" value="${esc(o.name)}" ${dis}></div>
         <div class="field"><label for="og-legal">Официальное название (до 300) *</label><input type="text" id="og-legal" maxlength="300" value="${esc(o.legalName)}" ${dis}></div>
-        <div class="field"><label for="og-type">Тип организации</label><select id="og-type" ${dis}>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${o.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-        <div class="field"><label for="og-age">Возраст компании</label><select id="og-age" ${dis}>${DICTS.ages.map(t=>`<option ${o.age===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
         <div class="field"><label for="og-size">Размер компании</label><select id="og-size" ${dis}>${DICTS.sizes.map(t=>`<option ${o.size===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
+        <div class="field">
+          <label for="og-year">Год основания ${(()=>{const y=Number(o.foundedYear);const ac=window.RSO_D04&&y?RSO_D04.calcCompanyAgeCode(y,o.regDate):"";const lbl=ac?RSO_D04.nameOf("CompanyAge",ac):"";return lbl?`<span class="badge" style="margin-left:6px;font-weight:500">${esc(lbl)}</span>`:"";})()}</label>
+          <input type="number" id="og-year" min="1900" max="2026" value="${esc(o.foundedYear||"")}" placeholder="2018" ${dis}>
+          <div class="small">Возраст для фильтров каталога рассчитывается автоматически.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="og-country">Страна</label><select id="og-country" ${dis}>${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('activeOrg')">${o.city?`${esc(o.city)} (${esc(o.region||"")})`:"Выбрать город…"}</button></div>
       </div>
       <div class="field"><label for="og-short">Короткий анонс для каталога (до 200)</label><input type="text" id="og-short" maxlength="200" value="${esc(o.shortSummary||"")}" placeholder="Одна фраза о пользе компании" ${dis}></div>
       <div class="field">
@@ -1839,18 +1867,52 @@ function renderOrgMain(o, canEdit) {
         <textarea id="og-desc" maxlength="10000" ${dis} oninput="const c=$('og-desc-cnt');if(c)c.textContent=this.value.length+' / 10 000 знаков'">${esc(o.desc||"")}</textarea>
         <div id="og-desc-cnt" class="small" style="${descLen<150?"color:var(--warn)":""}">${descLen} / 10 000 знаков${descLen<150?" (для +10% нужно ≥150)":""}</div>
       </div>
-      <div class="grid-3">
-        <div class="field"><label for="og-country">Страна</label><select id="og-country" ${dis}>${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
-        <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500" onclick="openCityPicker('activeOrg')">${o.city?`${esc(o.city)} (${esc(o.region||"")})`:"Выбрать город…"}</button></div>
-        <div class="field"><label for="og-year">Год основания</label><input type="number" id="og-year" min="1900" max="2026" value="${esc(o.foundedYear||"")}" placeholder="2018" ${dis}></div>
-      </div>
-      <div class="card-soft">
-        <h3 style="margin-bottom:4px">Деятельность компании</h3>
-        ${o.orgType===RSO_D04.nameOf("OrgType","venue")?`${pickBlock("Типы спортивных объектов","до 5",o.venueTypes||[],"openVenuePicker('activeOrg')")}`:""}
-        ${pickBlock("Товары и услуги","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
-        ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
-        ${pickBlock("Направления спорта","(необязательно, до 7)",o.directions||[],"openDirectionsPicker('activeOrg')")}
-      </div>
+      ${(()=>{
+        const oTypes = (Array.isArray(o.orgTypes) && o.orgTypes.length) ? o.orgTypes : (o.orgType ? [o.orgType] : []);
+        const oTypeCodes = (Array.isArray(o.orgTypeCodes) && o.orgTypeCodes.length) ? o.orgTypeCodes : oTypes.map(n => RSO_D04.codeOf("OrgType", n)).filter(Boolean);
+        const hasVenue = oTypeCodes.includes("venue");
+        const curDirs = (Array.isArray(o.directionCodes) && o.directionCodes.length) ? o.directionCodes : (o.directions||[]).map(n => RSO_D04.codeOf("SportDirection", n)).filter(Boolean);
+        const allDirs = RSO_D04.grouped("SportDirection").flatMap(g => g.items);
+        return `<div class="card-soft stack-sm" style="gap:10px">
+          <div><h3 style="margin:0">Деятельность компании</h3><div class="small" style="margin-top:2px">4 шага: кто вы, что делаете, для кого работаете и в каких видах спорта.</div></div>
+          <div style="padding:8px 0;border-top:1px solid var(--line)">
+            <div class="pick-head" style="margin-bottom:5px">
+              <div><b>1. Кто мы — Тип организации *</b> <span class="small">1–3 типа</span></div>
+              ${canEdit?`<button type="button" class="pick-link" onclick="openOrgTypesPicker('activeOrg')">${oTypes.length?"Изменить ›":"+ Выбрать"}</button>`:""}
+            </div>
+            ${chipSummary(oTypes, "Не выбран", 5)}
+            ${hasVenue ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid #2563eb;background:#fff;border-radius:8px">
+              <div class="pick-head" style="margin-bottom:4px">
+                <div><b style="font-size:12.5px">Типы спортивных объектов</b> <span class="small">до 5</span></div>
+                ${canEdit?`<button type="button" class="pick-link" onclick="openVenuePicker('activeOrg')">${(o.venueTypes||[]).length?"Изменить ›":"+ Выбрать"}</button>`:""}
+              </div>
+              ${chipSummary(o.venueTypes||[], "Не выбраны", 5)}
+            </div>` : ""}
+          </div>
+          <div style="padding:8px 0;border-top:1px solid var(--line)">
+            <div class="pick-head" style="margin-bottom:4px">
+              <div><b>2. Что мы делаем — Товары и услуги</b> <span class="small">необязательно, до 5</span></div>
+              ${canEdit?`<button type="button" class="pick-link" onclick="openNichesPicker('activeOrg')">${(o.niches||[]).length?"Изменить ›":"+ Выбрать"}</button>`:""}
+            </div>
+            <div class="small" style="margin-bottom:5px">Для производителей, подрядчиков, агентств и IT; федерациям и клубам можно пропустить.</div>
+            ${chipSummary(o.niches||[], "Не выбраны", 5)}
+          </div>
+          <div style="padding:8px 0;border-top:1px solid var(--line)">
+            <div style="margin-bottom:6px"><b>3. Для кого — Направления спорта</b> <span class="small">необязательно, в 1 клик</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">${allDirs.map(item => {
+              const on = curDirs.includes(item.code);
+              return `<button type="button" ${dis} title="${esc(item.name)}" onclick="toggleOrgDirection(${o.id},'${item.code}')" style="font-size:11.5px;line-height:1.25;padding:3px 9px;border-radius:999px;cursor:${canEdit?"pointer":"default"};border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#fff"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(DIR_SHORT_LABEL[item.code]||item.name)}</button>`;
+            }).join("")}</div>
+          </div>
+          <div style="padding:8px 0 2px;border-top:1px solid var(--line)">
+            <div class="pick-head" style="margin-bottom:5px">
+              <div><b>4. В каких видах спорта</b> <span class="small">до 30 или «Все виды спорта»</span></div>
+              ${canEdit?`<button type="button" class="pick-link" onclick="openSportsPicker('activeOrg')">${(o.sports||[]).length?"Изменить ›":"+ Выбрать"}</button>`:""}
+            </div>
+            ${chipSummary(o.sports||[], "Не выбраны", 12)}
+          </div>
+        </div>`;
+      })()}
       <div class="grid-2">
         <div class="field"><label for="og-pdf">Презентация PDF (до 20 МБ)</label><input type="text" id="og-pdf" value="${esc(o.pdf||"")}" placeholder="company-2026.pdf" ${dis}></div>
         <div class="field"><label for="og-video">Видео о компании (URL, из in_Sport)</label><input type="url" id="og-video" value="${esc(o.videoUrl||"")}" placeholder="https://rutube.ru/..." ${dis}></div>
@@ -2216,17 +2278,22 @@ function saveOrgMain(id) {
   const nm = ($("og-name").value||"").trim(), lg = ($("og-legal").value||"").trim();
   if (!nm || !lg) return toast("Бренд и официальное название обязательны");
   const renamed = (nm !== o.name || lg !== o.legalName) && o.modStatus === "APPROVED";
-  const ot = $("og-type").value;
-  if (!ot) return toast("Выберите тип организации");
-  o.name=nm; o.legalName=lg; o.orgType=ot;
-  o.orgTypeCode = window.RSO_D04 ? window.RSO_D04.codeOf("OrgType", ot) : "";
-  if(o.orgTypeCode!=="venue"){o.venueTypes=[];o.venueTypeCodes=[]}
-  o.specializationCodes=(o.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean);
+  const oTypes = (Array.isArray(o.orgTypes) && o.orgTypes.length) ? o.orgTypes : (o.orgType ? [o.orgType] : []);
+  if (!oTypes.length) return toast("Выберите хотя бы один тип организации");
+  o.name=nm; o.legalName=lg;
+  o.orgTypes = oTypes;
+  o.orgTypeCodes = window.RSO_D04 ? oTypes.map(t => window.RSO_D04.codeOf("OrgType", t)).filter(Boolean) : [];
+  o.orgType = oTypes[0] || "";
+  o.orgTypeCode = o.orgTypeCodes[0] || "";
+  if(!o.orgTypeCodes.includes("venue")){o.venueTypes=[];o.venueTypeCodes=[]}
   saveOrgSkills(o);
-  o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
+  o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
   o.foundedYear=($("og-year")?($("og-year").value||"").trim():o.foundedYear);
-  if (window.RSO_D04 && o.foundedYear) o.ageCode = window.RSO_D04.calcCompanyAgeCode(o.foundedYear, o.regDate);
+  if (window.RSO_D04 && o.foundedYear) {
+    o.ageCode = window.RSO_D04.calcCompanyAgeCode(o.foundedYear, o.regDate);
+    o.age = o.ageCode ? window.RSO_D04.nameOf("CompanyAge", o.ageCode) : "";
+  } else { o.ageCode = ""; o.age = ""; }
   if ($("og-pdf")) o.pdf=($("og-pdf").value||"").trim();
   if ($("og-video")) o.videoUrl=($("og-video").value||"").trim();
   // D04: industries are optional 0-5 equal — NEVER assign a primary niche
