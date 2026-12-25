@@ -267,12 +267,15 @@ body.embed-mode .shell{padding-top:12px}
       <button type="button" class="btn btn-sm" id="modal-back" style="display:none;flex-shrink:0" onclick="modalBack()">← Назад</button>
       <h2 id="modal-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Окно</h2>
     </div>
-    <button type="button" class="btn btn-sm" id="modal-close" onclick="closeModal()">Закрыть</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <span id="modal-head-extra" style="display:inline-flex;align-items:center;gap:6px"></span>
+      <button type="button" class="btn btn-sm" id="modal-close" onclick="closeModal()">Закрыть</button>
+    </div>
   </div>
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso11"></script>
+<script src="../reference-data.js?v=rso28"></script>
 <script src="../feedback.js?v=rso11"></script>
 <script src="../state.js?v=rso11" data-cabinet></script>
 <script>
@@ -684,18 +687,21 @@ function _syncModalHeader(title) {
   const nested = window._modalStack.length > 1;
   const bk = $("modal-back"); if (bk) bk.style.display = nested ? "inline-flex" : "none";
   const cl = $("modal-close"); if (cl) cl.textContent = nested ? "Закрыть всё" : "Закрыть";
+  const ex = $("modal-head-extra");
+  if (ex) ex.innerHTML = (window._modalStack.length && window._modalStack[window._modalStack.length - 1].headExtra) || "";
 }
 function openM(title, html, opts) {
   const dlg = $("modal"), st = window._modalStack, replace = opts && opts.replace;
+  const headExtra = (opts && opts.headExtra) || "";
   if (!dlg.open) {
     window._modalOpener = document.activeElement;
-    st.length = 0; st.push({ title, html });
+    st.length = 0; st.push({ title, html, headExtra });
   } else if (replace || (st.length && st[st.length - 1].title === title)) {
-    st[st.length - 1] = { title, html };
+    st[st.length - 1] = { title, html, headExtra };
   } else {
     // Keep the real nodes, including form values entered after rendering.
     st[st.length - 1].nodes = Array.from($("modal-body").childNodes);
-    st.push({ title, html });
+    st.push({ title, html, headExtra });
   }
   _syncModalHeader(title);
   $("modal-body").innerHTML = html;
@@ -2748,13 +2754,13 @@ function render() {
     const active = k==="profile" ? (S.page==="profile" && S.profileTab!=="offers" && S.profileTab!=="requests" && S.profileTab!=="applications") : (S.page===k || (k==="companies" && (S.page==="org_card" || S.page==="org_public" || S.page==="fill_org")));
     const el = $("snav-"+k); if (el) el.classList.toggle("active", active);
   });
-  const so = $("snav-offers"); if (so) so.classList.toggle("active", S.page==="profile" && S.profileTab==="offers");
-  const sr = $("snav-requests"); if (sr) sr.classList.toggle("active", S.page==="profile" && S.profileTab==="requests");
+  const so = $("snav-offers"); if (so) so.classList.toggle("active", (S.page==="profile" && S.profileTab==="offers") || S.page==="offer_edit");
+  const sr = $("snav-requests"); if (sr) sr.classList.toggle("active", (S.page==="profile" && S.profileTab==="requests") || S.page==="req_edit");
   const sa = $("snav-applications"); if (sa) sa.classList.toggle("active", S.page==="profile" && S.profileTab==="applications");
   if (window._origUpdateSb) window._origUpdateSb();
   if (window._origUpdateSbReq) window._origUpdateSbReq();
   if (window._origUpdateSbApps) window._origUpdateSbApps();
-  const urls = {profile:`id.rusport.org/profile?tab=${S.profileTab}`,companies:`id.rusport.org/companies?tab=${S.compTab}`,add_company:"id.rusport.org/companies/new",fill_org:`b2b.rusport.org/org/${S.fillOrgId}/setup`,org_card:`b2b.rusport.org/org/${S.activeOrgId}?tab=${S.orgTab}`,org_public:`b2b.rusport.org/companies/${S.activeOrgId}`,register:"id.rusport.org/register",full_profile:`rusport.org/people/${S.user.handle}`};
+  const urls = {profile:`id.rusport.org/profile?tab=${S.profileTab}`,companies:`id.rusport.org/companies?tab=${S.compTab}`,add_company:"id.rusport.org/companies/new",fill_org:`b2b.rusport.org/org/${S.fillOrgId}/setup`,org_card:`b2b.rusport.org/org/${S.activeOrgId}?tab=${S.orgTab}`,org_public:`b2b.rusport.org/companies/${S.activeOrgId}`,offer_edit:window._lkDraft&&window._lkDraft.id?`id.rusport.org/offers/${window._lkDraft.id}/edit`:"id.rusport.org/offers/new",req_edit:window._lkReqDraft&&window._lkReqDraft.id?`id.rusport.org/requests/${window._lkReqDraft.id}/edit`:"id.rusport.org/requests/new",register:"id.rusport.org/register",full_profile:`rusport.org/people/${S.user.handle}`};
   $("top-url").textContent = urls[S.page] || "id.rusport.org";
   const app = $("app");
   if (S.page==="profile") app.innerHTML = renderProfilePage();
@@ -2762,6 +2768,8 @@ function render() {
   else if (S.page==="add_company") app.innerHTML = renderProfileProgressCard() + renderAddCompanyWizard();
   else if (S.page==="fill_org") app.innerHTML = renderProfileProgressCard() + renderFillOrgWizard();
   else if (S.page==="org_card") app.innerHTML = renderProfileProgressCard() + renderOrgCardPage();
+  else if (S.page==="offer_edit") app.innerHTML = renderProfileProgressCard() + (window.renderLkOfferEditPage ? window.renderLkOfferEditPage() : "");
+  else if (S.page==="req_edit") app.innerHTML = renderProfileProgressCard() + (window.renderLkReqEditPage ? window.renderLkReqEditPage() : "");
   else if (S.page==="org_public") app.innerHTML = renderOrgPublicPage();
   else if (S.page==="register") app.innerHTML = renderRegisterFlow();
   else app.innerHTML = renderFullProfilePage();
@@ -2800,8 +2808,8 @@ render();
 </script>
 <script src="../core-rules.js?v=rso11"></script>
 <script src="offers-data.js?v=rso11"></script>
-<script src="offers-addon.js?v=rso11"></script>
-<script src="requests-addon.js?v=rso11"></script>
+<script src="offers-addon.js?v=rso29"></script>
+<script src="requests-addon.js?v=rso29"></script>
 <script src="applications-addon.js?v=rso11"></script>
 <script src="org-addon.js?v=rso27"></script>
 </body>
