@@ -40,9 +40,8 @@ function evParseRoute() {
   if (parts[0] === "calendar") return { area: "calendar", sub: "" };
   if (parts[0] === "event" || parts[0] === "events") return { area: "detail", sub: parts[1] || "ev-sportbiz-2027" };
   if (parts[0] === "my-tickets") return { area: "my-tickets", sub: "" };
-  if (parts[0] === "organizer") return { area: "organizer", sub: parts[1] || "" };
-  if (parts[0] === "admin") return { area: "admin", sub: parts[1] || "" };
-  if (parts[0] === "tz") return { area: "tz", sub: "" };
+  if (parts[0] === "organizer") return parts[1] === "manage" ? { area: "org_manage", sub: parts[2] || EV.orgEventId } : { area: "organizer", sub: parts[1] || "" };
+  if (parts[0] === "admin") return parts[1] === "manage" ? { area: "admin_manage", sub: parts[2] || EV.orgEventId } : { area: "admin", sub: parts[1] || "" };
   return { area: "catalog", sub: "" };
 }
 
@@ -89,9 +88,8 @@ function evRenderLkSidebar(route) {
     </nav>
     <div class="lk-sb-grp">Управление</div>
     <nav class="lk-sb-nav">
-      <a class="lk-sb-link ${route.area==="admin"?"active":""}" href="#/admin"><span>🛡️ Админка мероприятий</span></a>
+      <a class="lk-sb-link ${route.area==="admin"||route.area==="admin_manage"?"active":""}" href="#/admin"><span>🛡️ Админка мероприятий</span></a>
       <a class="lk-sb-link" href="proto/admin/index.html?v=rso11"><span>⚙️ Единая админка</span></a>
-      <a class="lk-sb-link ${route.area==="tz"?"active":""}" href="#/tz"><span>📄 ТЗ 11</span></a>
     </nav>
   </aside>`;
 }
@@ -100,7 +98,10 @@ function evRender() {
   const route = evParseRoute();
   if (route.area === "organizer" && route.sub) EV.orgTab = route.sub;
   if (route.area === "admin" && route.sub) EV.adminTab = route.sub;
-  document.querySelectorAll("#ev-pb-nav button").forEach(b => b.classList.toggle("active", b.dataset.evnav === route.area));
+  document.querySelectorAll("#ev-pb-nav button").forEach(b => {
+    const key = route.area === "org_manage" ? "organizer" : (route.area === "admin_manage" ? "admin" : route.area);
+    b.classList.toggle("active", b.dataset.evnav === key);
+  });
   const tktCnt = ev$("ev-cnt-tkt"), modCnt = ev$("ev-cnt-mod");
   if (tktCnt) tktCnt.textContent = String(EV.orders.filter(o => o.status !== "REFUNDED").length);
   if (modCnt) modCnt.textContent = String(EV.events.filter(e => e.status === "PENDING_REVIEW").length);
@@ -115,8 +116,9 @@ function evRender() {
   else if (route.area === "detail") content = evRenderDetailPage(route.sub);
   else if (route.area === "my-tickets") content = evRenderMyTicketsPage();
   else if (route.area === "organizer") content = evRenderOrganizerPage();
+  else if (route.area === "org_manage") content = evRenderManageEventPage(route.sub, "organizer");
   else if (route.area === "admin") content = evRenderAdminPage();
-  else if (route.area === "tz") content = evRenderTzPage();
+  else if (route.area === "admin_manage") content = evRenderManageEventPage(route.sub, "admin");
   else content = evRenderCatalogPage(false);
 
   const inLk = EV.shell === "lk" && EV.role !== "GUEST";

@@ -125,10 +125,12 @@ function evRenderOrganizerPage() {
           <a href="#/event/${evEsc(e.id)}" style="font-weight:800;font-size:15.5px;color:var(--ink)">${evEsc(e.title)}</a>
           <div class="small">Организатор: <b>${evEsc(evOrganizerInfo(e).name)}</b> · Билетов продано: <b>${sold} / ${quota}</b> · Оценка выручки: <b class="num">${evFmtRub(rev)}</b> · Пакетов: <b>${(e.packages||[]).length}</b></div>
           <div class="flex" style="margin-top:4px">
+            <button type="button" class="btn btn-primary btn-sm" onclick="window._evMgmtSub='general';evGo('#/organizer/manage/${evEsc(e.id)}')">✏️ Изменить / Управлять</button>
             <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">↗️ Открыть страницу</a>
             <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('orders')">👥 Участники</button>
             <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('checkin')">📱 QR Check-in</button>
-            <button type="button" class="btn btn-sm" onclick="evCloneNextYear('${evEsc(e.id)}')">🔁 Клонировать на 2028</button>
+            <button type="button" class="btn btn-sm" onclick="evCloneNextYear('${evEsc(e.id)}')">🔁 На 2028</button>
+            <a class="btn btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='admin'">🛡️ В админке →</a>
           </div>
         </div>
       </article>`;

@@ -27,6 +27,7 @@ function evRenderAdminPage() {
             <div class="small">Организатор: <b>${evEsc(evOrganizerInfo(e).name)}</b> · Формат: ${evEsc(e.workFormat)} · Тарифов: ${e.tiers.length} · Пакетов: ${(e.packages||[]).length}</div>
           </div>
           <div class="flex">
+            <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Управлять</a>
             <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">Просмотр</a>
             <button type="button" class="btn btn-sm btn-ok" onclick="evModerateEvent('${evEsc(e.id)}','APPROVED')">Одобрить</button>
             <button type="button" class="btn btn-sm btn-outline-danger" onclick="evModerateEvent('${evEsc(e.id)}','REJECTED')">Отклонить</button>
@@ -45,7 +46,10 @@ function evRenderAdminPage() {
               <td>${evEsc(evOrganizerInfo(e).name)}</td>
               <td><span class="badge ${stCls}">${stLbl}</span></td>
               <td class="num">${e.tiers.reduce((s,t)=>s+t.sold,0)} шт. / ${(e.packages||[]).length} пак.</td>
-              <td>${e.status==="APPROVED" ? `<button type="button" class="btn btn-sm" onclick="evModerateEvent('${evEsc(e.id)}','PENDING_REVIEW')">Снять на проверку</button>` : `<button type="button" class="btn btn-sm btn-ok" onclick="evModerateEvent('${evEsc(e.id)}','APPROVED')">Одобрить</button>`}</td>
+              <td class="flex" style="gap:4px">
+                <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Управлять</a>
+                ${e.status==="APPROVED" ? `<button type="button" class="btn btn-sm" onclick="evModerateEvent('${evEsc(e.id)}','PENDING_REVIEW')">На проверку</button>` : `<button type="button" class="btn btn-sm btn-ok" onclick="evModerateEvent('${evEsc(e.id)}','APPROVED')">Одобрить</button>`}
+              </td>
             </tr>`;
           }).join("")}
         </tbody></table></div>

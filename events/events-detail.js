@@ -264,7 +264,7 @@ function evRenderDetailPage(id) {
       <div class="small"><a href="#/catalog">← Все мероприятия</a> · <a href="#/calendar">Деловой календарь</a> · <code>rusport.org/events/${evEsc(e.slug)}</code></div>
       <div class="flex">
         <button type="button" class="btn btn-sm" onclick="evDownloadIcs('${evEsc(e.id)}')">📅 В календарь (.ics)</button>
-        ${EV.role === "OWNER" ? `<button type="button" class="btn btn-sm btn-primary" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='orders';evSave();evGo('#/organizer')">Управлять в кабинете</button>` : ""}
+        ${EV.role === "OWNER" ? `<a class="btn btn-sm btn-primary" href="#/organizer/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Изменить мероприятие</a><a class="btn btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='admin'">🛡️ В админке</a>` : ""}
       </div>
     </div>
 
@@ -384,6 +384,26 @@ function evRenderDetailPage(id) {
       </div>
 
       <div class="col-1 stack">
+        ${EV.role === "OWNER" ? (() => {
+          const sold = e.tiers.reduce((s, t) => s + t.sold, 0);
+          const quota = e.tiers.reduce((s, t) => s + t.quota, 0);
+          const rev = e.tiers.reduce((s, t) => s + t.sold * (t.rsoPrice ?? t.price), 0);
+          const wait = EV.orders.filter(o => o.eventId === e.id && o.status === "APPROVAL_WAIT").length;
+          return `<section class="card stack-sm" style="border:2px solid var(--navy);background:#f5f8ff">
+            <div class="row" style="gap:6px"><h3 style="font-size:14.5px">🛡️ Управление мероприятием</h3><span class="badge ${e.status==="APPROVED"?"b-ok":"b-warn"}">${e.status==="APPROVED"?"Опубликовано":"На модерации"}</span></div>
+            <div class="fact-row"><span class="muted">Билетов продано</span><b class="num">${sold} / ${quota}</b></div>
+            <div class="fact-row"><span class="muted">Оценка выручки</span><b class="num" style="color:var(--navy)">${evFmtRub(rev)}</b></div>
+            <div class="fact-row"><span class="muted">Заявок на одобрении</span><b class="num" style="color:${wait?"var(--warn)":"inherit"}">${wait}</b></div>
+            <div class="grid-2" style="gap:6px">
+              <a class="btn btn-primary btn-sm" href="#/organizer/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Редактировать</a>
+              <a class="btn btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='admin'">🛡️ Админка</a>
+              <button type="button" class="btn btn-sm" onclick="window._evMgmtSub='tickets';evGo('#/organizer/manage/${evEsc(e.id)}')">🎟 Тарифы (${e.tiers.length})</button>
+              <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='checkin';evSave();evGo('#/organizer')">📱 QR Check-in</button>
+              <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='orders';evSave();evGo('#/organizer')">👥 Участники</button>
+              <button type="button" class="btn btn-sm" onclick="window._evMgmtSub='packages';evGo('#/organizer/manage/${evEsc(e.id)}')">💼 Пакеты (${(e.packages||[]).length})</button>
+            </div>
+          </section>`;
+        })() : ""}
         ${evRenderTicketWidget(e)}
         ${(e.partnerOrgIds || []).length ? `<section class="card stack-sm">
           <h3>Партнёры и экспоненты (${e.partnerOrgIds.length})</h3>
