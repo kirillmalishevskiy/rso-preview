@@ -610,6 +610,8 @@ function defaultState() {
       interestOrgTypeCodes: [],
       interestOfferKindCodes: [],
       interestOfferFormatCodes: [],
+      interestBlocks: {},
+      interestIntents: [],
       loginEmail: "alexey@arena-demo.ru", emailVerified: true,
       regPhone: "+7 999 000-11-22", phoneFilled: true,
       contacts: { email: "alexey@arena-demo.ru", phone: "+7 999 000-11-22", telegram: "@a_sokolov", whatsapp: "+7 999 000-11-22", vk: "https://vk.com/asokolov", max: "", site: "https://sokolov-demo.ru" },
@@ -670,6 +672,8 @@ function hydrateState(saved) {
   if (!Array.isArray(out.user.interestOrgTypeCodes)) out.user.interestOrgTypeCodes = [];
   if (!Array.isArray(out.user.interestOfferKindCodes)) out.user.interestOfferKindCodes = [];
   if (!Array.isArray(out.user.interestOfferFormatCodes)) out.user.interestOfferFormatCodes = [];
+  if (!out.user.interestBlocks || typeof out.user.interestBlocks !== "object") out.user.interestBlocks = {};
+  if (!Array.isArray(out.user.interestIntents)) out.user.interestIntents = [];
   if (!Array.isArray(out.user.offers)) out.user.offers = base.user.offers;
   else {
     const baseOffMap = new Map(base.user.offers.map(x => [x.id, x]));
@@ -860,13 +864,10 @@ function migrateLegacyToD04(saved, sourceKey) {
   if (Array.isArray(copy.companies)) {
 
     copy.companies.forEach(c => {
-
-      const codes=[...new Set([...(c.specializationCodes||[]),...(c.specs||[])].map(n=>R.codeOf("Specialization",n)))];
-      if(codes.includes("")||codes.length>5){
-        c.legacySpecializations=[...(c.specializationCodes||[]),...(c.specs||[])];
-        report.review.push({ctx:"company:"+c.id+".specs",dict:"Specialization",reason:"Проверить специализации компании"});
-        c.specializationCodes=[];c.specs=[];
-      }else{c.specializationCodes=codes;c.specs=codes.map(k=>R.nameOf("Specialization",k))}
+      if ((c.specializationCodes||[]).length || (c.specs||[]).length) {
+        c.legacySpecializations = [...(c.specializationCodes||[]), ...(c.specs||[])];
+        delete c.specializationCodes; delete c.specs;
+      }
       if (!Array.isArray(c.categoryCodes)) {
 
         const rawCategories = [c.niche,...(c.niches||[]),...(c.segments||[])].filter(Boolean);

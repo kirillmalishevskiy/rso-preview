@@ -536,6 +536,9 @@ function makeState() {
       interestOrgTypeCodes:["league"],
       interestOfferKindCodes:["service_product","sponsor_inventory"],
       interestOfferFormatCodes:[],
+      interestBlocks:{
+        clients:{categoryCodes:["tech"],orgTypeCodes:["league"],sportCodes:[]},
+      },
       pubContacts:{ phone:"+74951112233", email:"alexey@arena-demo.ru", telegram:"@a_sokolov", whatsapp:"+79161112233", vk:"https://vk.com/asokolov", max:"", site:"https://arena-demo.ru" },
       privacy:{
         profile:"PUBLIC", inCatalog:true, noIndex:false,
@@ -818,6 +821,7 @@ function chipSummary(arr, emptyTxt="Не выбрано", max=5) {
   return `<div class="chip-list">${shown}${more}</div>`;
 }
 function getTargetObj(target) {
+  if (target==="_intDraft") return window._intDraft || {};
   if (target==="user") return S.user;
   if (target==="talent") return S.user.talent;
   if (target==="reg") return S.regDraft;
@@ -989,29 +993,155 @@ function openDirectionsPicker(target) {
   openMultiPicker(target, "directions", "Направления спорта", DICTS.directionGroups, 7,
     "Необязательно: отметьте направления, в которых у вас есть опыт (0–7).");
 }
-function openInterestCategoriesPicker() {
-  const R = window.RSO_D04; if (!R) return;
-  const groups = R.grouped("Category").map(g => ({ group: g.group, items: g.items.map(x => x.name), entries: g.items.map(x => ({ val: x.code, lbl: x.name })) }));
-  window._mp = { target:"user", field:"interestCategoryCodes", title:"Интересующие товары и услуги", groups, max:5, sourceNote:"Необязательно (0–5). Видно только вам — не влияет на заполненность, публичный профиль и опыт.", q:"", sel:[...(S.user.interestCategoryCodes||[])] };
-  renderMultiPicker();
+const INTEREST_DEFS = [
+  { key:"clients", label:"Клиенты и заказы", hint:"Из каких отраслей и каких типов организаций вы ищете клиентов?", fields:["categories","orgTypes","sports"] },
+  { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или услуги вам нужны?", fields:["categories","sports"] },
+  { key:"partners", label:"Сотрудничество и партнёры", hint:"С кем и в каком формате хотите сотрудничать?", fields:["partnerKinds","orgTypes","categories"] },
+  { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования и от каких организаций вам интересен?", fields:["fundingFormats","orgTypes"] },
+  { key:"talent", label:"Специалисты и команда", hint:"Какие специалисты и в каком формате работы вам нужны?", fields:["specs","workFormats"] },
+  { key:"events_info", label:"События, обучение и аналитика", hint:"Какие темы, курсы и виды спорта вы отслеживаете?", fields:["categories","sports"] },
+];
+const PARTNER_KIND_OPTS = [
+  ["sponsor_inventory","Реклама и спонсорство"],
+  ["project_initiative","Совместный проект"],
+  ["franchise","Франшиза"],
+];
+const FUNDING_FORMAT_OPTS = [
+  ["funding_grant","Грант"],
+  ["funding_loan","Заём"],
+  ["funding_leasing","Лизинг / рассрочка"],
+  ["investment_deal_equity","Доля в бизнесе"],
+  ["investment_deal_ppp","ГЧП / концессия"],
+  ["investment_deal_growth","Капитал на развитие"],
+];
+function getInterestBlockDraft(key) {
+  if (!window._intDraft || window._intDraft.key !== key) {
+    const saved = (S.user.interestBlocks || {})[key] || {};
+    window._intDraft = {
+      key,
+      categoryCodes: [...(saved.categoryCodes || [])],
+      orgTypeCodes: [...(saved.orgTypeCodes || [])],
+      sportCodes: [...(saved.sportCodes || [])],
+      specCodes: [...(saved.specCodes || [])],
+      workFormatCodes: [...(saved.workFormatCodes || [])],
+      partnerKinds: [...(saved.partnerKinds || [])],
+      fundingFormats: [...(saved.fundingFormats || [])],
+    };
+  }
+  return window._intDraft;
 }
-function openInterestOrgTypesPicker() {
-  const R = window.RSO_D04; if (!R) return;
-  const groups = R.grouped("OrgType").map(g => {
-    const allowed = g.items.filter(x => x.code !== "other");
+function openInterestBlock(key) {
+  window._intActiveKey = (window._intActiveKey === key) ? null : key;
+  window._intDraft = null;
+  if (window._intActiveKey) getInterestBlockDraft(key);
+  render();
+}
+function toggleInterestDraftOpt(field, val) {
+  const d = window._intDraft; if (!d) return;
+  const arr = d[field] || (d[field] = []);
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1); else arr.push(val);
+  render();
+}
+function openInterestBlockPicker(dict, field, title, max) {
+  const R = window.RSO_D04, d = window._intDraft; if (!R || !d) return;
+  const groups = R.grouped(dict).map(g => {
+    const allowed = dict === "OrgType" ? g.items.filter(x => x.code !== "other") : g.items;
     return { group: g.group, items: allowed.map(x => x.name), entries: allowed.map(x => ({ val: x.code, lbl: x.name })) };
   }).filter(g => g.entries.length);
-  window._mp = { target:"user", field:"interestOrgTypeCodes", title:"Интересующие типы организаций", groups, max:5, sourceNote:"Необязательно (0–5, без «Другая организация»). Видно только вам.", q:"", sel:[...(S.user.interestOrgTypeCodes||[])] };
+  window._mp = {
+    target:"_intDraft", field, title, groups, max,
+    sourceNote:`Необязательно (до ${max}). Видно только вам.`,
+    q:"", sel:[...(d[field] || [])],
+    onApply:(obj, uniq) => { d[field] = uniq; }
+  };
   renderMultiPicker();
 }
-
-function toggleInterestOfferKind(code) {
-  const arr = Array.isArray(S.user.interestOfferKindCodes) ? S.user.interestOfferKindCodes : (S.user.interestOfferKindCodes = []);
-  const i = arr.indexOf(code);
-  if (i >= 0) arr.splice(i, 1);
-  else arr.push(code);
+function aggregateInterestBlocks() {
+  const blocks = S.user.interestBlocks || {};
+  const cats = new Set(), orgs = new Set(), kinds = new Set();
+  for (const [k, b] of Object.entries(blocks)) {
+    (b.categoryCodes || []).forEach(c => cats.add(c));
+    (b.orgTypeCodes || []).forEach(c => orgs.add(c));
+    (b.partnerKinds || []).forEach(c => kinds.add(c));
+    if (k === "goods_services") { kinds.add("goods"); kinds.add("service_product"); }
+    if (k === "funding") { kinds.add("funding"); kinds.add("investment_deal"); }
+    if (k === "talent") kinds.add("expert_offer");
+  }
+  S.user.interestCategoryCodes = [...cats].slice(0, 5);
+  S.user.interestOrgTypeCodes = [...orgs].slice(0, 5);
+  S.user.interestOfferKindCodes = [...kinds];
+  S.user.interestIntents = Object.keys(blocks);
+}
+function saveInterestBlock() {
+  const d = window._intDraft; if (!d) return;
+  S.user.interestBlocks = S.user.interestBlocks || {};
+  const copy = { ...d }; delete copy.key;
+  S.user.interestBlocks[d.key] = copy;
+  window._intActiveKey = null; window._intDraft = null;
+  aggregateInterestBlocks();
   syncLkInterestsToUnified();
-  render();
+  render(); toast("Интерес сохранён");
+}
+function removeInterestBlock(key) {
+  if (S.user.interestBlocks) delete S.user.interestBlocks[key];
+  if (window._intActiveKey === key) { window._intActiveKey = null; window._intDraft = null; }
+  aggregateInterestBlocks();
+  syncLkInterestsToUnified();
+  render(); toast("Блок удалён");
+}
+function renderInterestBlocksSection(u) {
+  const R = window.RSO_D04, blocks = u.interestBlocks || {}, activeKey = window._intActiveKey;
+  const nm = (dict, code) => R ? R.nameOf(dict, code) : code;
+  const optLbl = (list, code) => (list.find(x => x[0] === code) || [code, code])[1];
+  const wfOpts = R ? R.byDict("WorkFormat").map(x => [x.code, x.name]) : [];
+  const renderEditor = () => {
+    const def = INTEREST_DEFS.find(x => x.key === activeKey); if (!def) return "";
+    const d = getInterestBlockDraft(activeKey);
+    const chipToggle = (field, opts, lbl) => `<div class="field"><label>${lbl}</label><div class="chips" style="gap:6px">${opts.map(([c,n]) => {
+      const on = (d[field] || []).includes(c);
+      return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestDraftOpt('${field}','${c}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(n)}</button>`;
+    }).join("")}</div></div>`;
+    const parts = [];
+    if (def.fields.includes("partnerKinds")) parts.push(chipToggle("partnerKinds", PARTNER_KIND_OPTS, "Формат сотрудничества"));
+    if (def.fields.includes("fundingFormats")) parts.push(chipToggle("fundingFormats", FUNDING_FORMAT_OPTS, "Формат финансирования"));
+    if (def.fields.includes("categories")) parts.push(pickBlock("Отрасли / товары и услуги", "до 5", (d.categoryCodes||[]).map(c => nm("Category", c)), "openInterestBlockPicker('Category','categoryCodes','Отрасли / товары и услуги',5)"));
+    if (def.fields.includes("orgTypes")) parts.push(pickBlock(activeKey==="funding"?"От каких организаций":"Типы организаций", "до 5", (d.orgTypeCodes||[]).map(c => nm("OrgType", c)), "openInterestBlockPicker('OrgType','orgTypeCodes','Типы организаций',5)"));
+    if (def.fields.includes("specs")) parts.push(pickBlock("Какие специалисты нужны", "до 5", (d.specCodes||[]).map(c => nm("Specialization", c)), "openInterestBlockPicker('Specialization','specCodes','Специализации',5)"));
+    if (def.fields.includes("workFormats")) parts.push(chipToggle("workFormatCodes", wfOpts, "Формат работы"));
+    if (def.fields.includes("sports")) parts.push(pickBlock("Виды спорта (по желанию)", "до 10", (d.sportCodes||[]).map(c => nm("Sport", c)), "openInterestBlockPicker('Sport','sportCodes','Виды спорта',10)"));
+    return `<div class="card stack-sm" style="padding:14px 16px;background:#f8fafc;border:1.5px solid #16337f">
+      <div class="row"><div><b>${esc(def.label)}</b><div class="small muted">${esc(def.hint)}</div></div><button type="button" class="btn btn-sm" onclick="openInterestBlock('${def.key}')">Закрыть</button></div>
+      ${parts.join("")}
+      <div class="flex" style="gap:8px;margin-top:4px"><button type="button" class="btn btn-sm btn-primary" onclick="saveInterestBlock()">Сохранить блок</button>${blocks[def.key]?`<button type="button" class="btn btn-sm" onclick="removeInterestBlock('${def.key}')">Удалить блок</button>`:""}</div>
+    </div>`;
+  };
+  const savedCards = INTEREST_DEFS.filter(def => blocks[def.key] && def.key !== activeKey).map(def => {
+    const b = blocks[def.key];
+    const tags = [
+      ...(b.partnerKinds||[]).map(c => optLbl(PARTNER_KIND_OPTS, c)),
+      ...(b.fundingFormats||[]).map(c => optLbl(FUNDING_FORMAT_OPTS, c)),
+      ...(b.categoryCodes||[]).map(c => nm("Category", c)),
+      ...(b.orgTypeCodes||[]).map(c => nm("OrgType", c)),
+      ...(b.specCodes||[]).map(c => nm("Specialization", c)),
+      ...(b.workFormatCodes||[]).map(c => nm("WorkFormat", c)),
+      ...(b.sportCodes||[]).map(c => nm("Sport", c)),
+    ];
+    return `<div class="card-soft row" style="padding:10px 12px;align-items:flex-start;gap:10px">
+      <div style="min-width:0;flex:1"><b>✓ ${esc(def.label)}</b><div class="chips" style="gap:5px;margin-top:6px">${tags.length?tags.map(t=>`<span class="badge">${esc(t)}</span>`).join(""):`<span class="small muted">Без уточнений — интерес зафиксирован</span>`}</div></div>
+      <div class="flex" style="gap:6px;flex-shrink:0"><button type="button" class="btn btn-sm" onclick="openInterestBlock('${def.key}')">Изменить</button><button type="button" class="btn btn-sm" onclick="removeInterestBlock('${def.key}')">✕</button></div>
+    </div>`;
+  }).join("");
+  return `<div id="lk-private-interests" class="card stack-sm" style="padding:14px 16px;background:#fff;border:1px solid #dbe4f3">
+    <div class="row"><div><b>Профессиональные интересы · Я ищу</b><div class="small muted">Видно только вам. Выберите направление — ниже откроются уточнения. Можно добавить несколько блоков.</div></div></div>
+    <div class="chips" style="gap:6px">${INTEREST_DEFS.map(def => {
+      const saved = !!blocks[def.key], open = activeKey === def.key;
+      const st = open ? "background:#16337f;color:#fff;border-color:#16337f" : saved ? "background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700" : "background:#fff";
+      return `<button type="button" class="chip chip-btn ${open?"active":""}" onclick="openInterestBlock('${def.key}')" style="${st}">${saved?"✓ ":""}${esc(def.label)}</button>`;
+    }).join("")}</div>
+    ${renderEditor()}
+    ${savedCards ? `<div class="stack-sm" style="gap:8px;margin-top:4px">${savedCards}</div>` : ""}
+  </div>`;
 }
 function syncLkInterestsToUnified(saveProfile=false) {
   try {
@@ -1127,30 +1257,7 @@ function renderProfileMain(u) {
         ${pickBlock("Направления спорта","необязательно, до 7",u.directions||[],"openDirectionsPicker('user')")}
       </div>
 
-<details id="lk-private-interests" class="rso-extra" ${window._interestsOpen?"open":""} ontoggle="if(this.isConnected)window._interestsOpen=this.open"><summary>Профессиональные интересы · только для вас</summary>
-
-        <div class="card stack-sm" style="padding:12px 14px;margin-bottom:10px;background:#fff">
-          <b>1. Я ищу</b>
-          <div class="chips" style="gap:6px">
-            ${[["clients","Клиенты и заказы"],["suppliers","Поставщики и подрядчики"],["partners","Партнёры и спонсоры"],["talent","Специалисты и команда"],["capital","Инвестиции и финансирование"],["info","Информация и события"]].map(([k,l]) => {
-              const on = (u.interestIntents || []).includes(k);
-              return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="S.user.interestIntents=S.user.interestIntents||[];const i=S.user.interestIntents.indexOf('${k}');if(i>=0)S.user.interestIntents.splice(i,1);else S.user.interestIntents.push('${k}');saveState();render()" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(l)}</button>`;
-            }).join("")}
-          </div>
-        </div>
-
-        <div class="card stack-sm" style="padding:12px 14px;background:#fff">
-          <b>2. Какие темы и компании интересны</b>
-          <div class="chips" style="gap:6px">
-            ${(window.RSO_D04 ? RSO_D04.byDict("PublicationType") : []).map(it => {
-              const on = (u.interestOfferKindCodes || []).includes(it.code);
-              return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
-            }).join("")}
-          </div>
-          ${pickBlock("Товары и услуги","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
-          ${pickBlock("Типы организаций","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
-        </div>
-      </details>
+${renderInterestBlocksSection(u)}
 
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
     </div>
@@ -2347,7 +2454,7 @@ function render() {
 }
 
 S = makeState();
-const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes"];
+const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes","interestBlocks","interestIntents"];
 try {
   const existing=loadState();
   const savedSkills=JSON.parse(localStorage.getItem("rso.company.skills.v10")||"{}");
@@ -2359,7 +2466,6 @@ try {
     const match=stored||fromSite;
     if(match?.orgTypeCode){org.orgTypeCode=match.orgTypeCode;org.orgType=RSO_D04.nameOf("OrgType",org.orgTypeCode)}
     if(Array.isArray(match?.venueTypeCodes)){org.venueTypeCodes=org.orgTypeCode==="venue"?match.venueTypeCodes:[];org.venueTypes=org.venueTypeCodes.map(k=>RSO_D04.nameOf("VenueType",k))}
-    if(Array.isArray(match?.specializationCodes)){org.specializationCodes=[...match.specializationCodes];org.specs=org.specializationCodes.map(k=>RSO_D04.nameOf("Specialization",k))}
   }
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
     for (const key of sharedProfileFields) if (existing.user[key]!==undefined) S.user[key]=existing.user[key];
