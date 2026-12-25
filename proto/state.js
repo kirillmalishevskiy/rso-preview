@@ -612,6 +612,7 @@ function defaultState() {
       interestOfferFormatCodes: [],
       interestBlocks: {},
       interestIntents: [],
+      openToWork: false,
       loginEmail: "alexey@arena-demo.ru", emailVerified: true,
       regPhone: "+7 999 000-11-22", phoneFilled: true,
       contacts: { email: "alexey@arena-demo.ru", phone: "+7 999 000-11-22", telegram: "@a_sokolov", whatsapp: "+7 999 000-11-22", vk: "https://vk.com/asokolov", max: "", site: "https://sokolov-demo.ru" },

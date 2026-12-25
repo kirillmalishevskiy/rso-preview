@@ -122,6 +122,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               <h1>${esc(fullName(rawU))}</h1>
               ${(() => { const rvs = rawU.reviews || []; const avg = rvs.length ? (rvs.reduce((s,r)=>s+Number(r.score||0),0)/rvs.length).toFixed(1) : ""; return `<button type="button" class="pill-soft gold" style="cursor:pointer;border:0" title="Нажмите, чтобы оценить" onclick="openPersonRateModal('${esc(rawU.handle)}')">${avg ? `★ ${avg} (${rvs.length})` : "★ Оценить"}</button>`; })()}
               ${rawU.isMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
+              ${rawU.openToWork ? `<span class="pill-soft" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">Открыт к работе · SportHunter</span>` : ""}
             </div>
             <div class="profile-hero-sub">${esc(rawU.occupation)}</div>
             <div class="profile-hero-meta">
