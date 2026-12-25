@@ -1026,9 +1026,7 @@ function syncLkInterestsToUnified(saveProfile=false) {
   } catch(e) {toast("Не удалось сохранить профиль. Проверьте хранилище браузера.");return false;}
 }
 
-function renderProfilePage() {
-  const u = S.user;
-  const { pct, missing } = calcUserProfile(u);
+function renderLkSectionTabs(activeKey) {
   const tabs = [
     ["main","Мои данные"],
     ["companies",`Мои компании (${S.orgs.filter(o=>o.role).length})`],
@@ -1037,6 +1035,12 @@ function renderProfilePage() {
     ["contacts","Контакты и видимость"],
     ["security","Безопасность"]
   ];
+  return `<div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${activeKey===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("")}</div>`;
+}
+
+function renderProfilePage() {
+  const u = S.user;
+  const { pct, missing } = calcUserProfile(u);
   let body = "";
   if (S.profileTab === "contacts") body = renderProfileContacts(u);
   else if (S.profileTab === "security") body = renderProfileSecurity(u);
@@ -1068,7 +1072,7 @@ function renderProfilePage() {
     ${isListTab ? "" : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`}
   </div>
   ${progressCard}
-  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.profileTab===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("")}</div>
+  ${renderLkSectionTabs(S.profileTab)}
   ${body}`;
 }
 
@@ -1402,7 +1406,8 @@ function renderCompaniesPage() {
       <button type="button" class="btn btn-primary btn-sm" onclick="startAddCompany()">+ Добавить компанию</button>
     </div>
   </div>
-  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.compTab===k?"active":""}" onclick="S.compTab='${k}';render()">${l}</button>`).join("")}</div>
+  ${renderLkSectionTabs("companies")}
+  <div class="chips" style="gap:6px">${tabs.map(([k,l])=>`<button type="button" class="chip chip-btn ${S.compTab===k?"active":""}" onclick="S.compTab='${k}';render()">${l}</button>`).join("")}</div>
   ${body}`;
 }
 
