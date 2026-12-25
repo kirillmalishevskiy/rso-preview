@@ -19,20 +19,25 @@ function evRenderAdminPage() {
   if (tab === "moderation") {
     body = `<div class="stack-sm">
       <section class="card stack-sm">
-        <div class="row"><h2>Очередь модерации мероприятий (${pending.length})</h2><span class="small">По правилам ТЗ 01: одобренные события не скрываются при правках</span></div>
-        ${pending.length ? pending.map(e => `<div class="card-soft row" style="gap:12px;align-items:flex-start">
-          <div style="flex:1;min-width:220px;display:grid;gap:4px">
-            <div class="flex"><span class="badge b-warn">Ожидает проверки</span><span class="badge">${evEsc(evType(e.typeCode).name.split("(")[0].trim())}</span><span class="small">${evEsc(e.dateLabel)}</span></div>
+        <div class="row"><h2>Очередь модерации (${pending.length})</h2><span class="small">По канону ТЗ 01</span></div>
+        ${pending.length ? pending.map(e => `<div class="card-soft row" style="gap:12px;align-items:center">
+          <div style="flex:1;min-width:220px;display:grid;gap:3px">
+            <div class="ev-meta-line"><span class="badge b-warn">На проверке</span><span>${evEsc(evType(e.typeCode).name.split("(")[0].trim())}</span><span>·</span><span>${evEsc(e.dateLabel.split("·")[0].trim())}</span></div>
             <b>${evEsc(e.title)}</b>
-            <div class="small">Организатор: <b>${evEsc(evOrganizerInfo(e).name)}</b> · Формат: ${evEsc(e.workFormat)} · Тарифов: ${e.tiers.length} · Пакетов: ${(e.packages||[]).length}</div>
+            <div class="small">${evEsc(evOrganizerInfo(e).name)} · ${evEsc(e.workFormat)}</div>
           </div>
-          <div class="flex">
-            <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Управлять</a>
-            <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">Просмотр</a>
+          <div class="flex" style="gap:6px;flex-wrap:nowrap">
             <button type="button" class="btn btn-sm btn-ok" onclick="evModerateEvent('${evEsc(e.id)}','APPROVED')">Одобрить</button>
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="evModerateEvent('${evEsc(e.id)}','REJECTED')">Отклонить</button>
+            <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">Управлять</a>
+            <details class="ev-menu">
+              <summary class="btn btn-sm">⋯</summary>
+              <div class="ev-menu-pop">
+                <a href="#/event/${evEsc(e.id)}">↗ Открыть страницу</a>
+                <button type="button" onclick="evModerateEvent('${evEsc(e.id)}','REJECTED')">Отклонить</button>
+              </div>
+            </details>
           </div>
-        </div>`).join("") : `<div class="notice notice-ok">Очередь модерации пуста — все события проверены.</div>`}
+        </div>`).join("") : `<div class="notice notice-ok">Очередь пуста — все события проверены.</div>`}
       </section>
       <section class="card stack-sm">
         <h2>Все мероприятия реестра (${EV.events.length})</h2>
@@ -46,10 +51,10 @@ function evRenderAdminPage() {
               <td>${evEsc(evOrganizerInfo(e).name)}</td>
               <td><span class="badge ${stCls}">${stLbl}</span></td>
               <td class="num">${e.tiers.reduce((s,t)=>s+t.sold,0)} шт. / ${(e.packages||[]).length} пак.</td>
-              <td class="flex" style="gap:4px">
-                <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">✏️ Управлять</a>
+              <td><div class="flex" style="gap:6px;flex-wrap:nowrap">
+                <a class="btn btn-primary btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='general'">Управлять</a>
                 ${e.status==="APPROVED" ? `<button type="button" class="btn btn-sm" onclick="evModerateEvent('${evEsc(e.id)}','PENDING_REVIEW')">На проверку</button>` : `<button type="button" class="btn btn-sm btn-ok" onclick="evModerateEvent('${evEsc(e.id)}','APPROVED')">Одобрить</button>`}
-              </td>
+              </div></td>
             </tr>`;
           }).join("")}
         </tbody></table></div>
@@ -88,19 +93,23 @@ function evRenderAdminPage() {
   }
 
   return `<div class="stack">
-    <section class="cat-hero">
-      <div><h1>Админка мероприятий РСО</h1><p>Модерация публикаций, управление сериями и SEO-хабами, справочник EventType, билетные транзакции и аудит.</p></div>
-      <a class="btn btn-sm" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)" href="proto/admin/index.html?v=rso11">← Единая админка РСО</a>
+    <section class="ev-page-head">
+      <div><h1>Админка мероприятий</h1><p>Модерация, серии, справочник EventType и аудит.</p></div>
+      <a class="btn btn-sm" href="proto/admin/index.html?v=rso11">← Единая админка РСО</a>
     </section>
-    <div class="grid-3">
-      <div class="kpi-card" onclick="evAdminSetTab('moderation')"><span class="small">На модерации</span><div class="kpi-v" style="color:var(--warn)">${pending.length}</div></div>
-      <div class="kpi-card" onclick="evAdminSetTab('moderation')"><span class="small">Опубликовано</span><div class="kpi-v" style="color:var(--ok)">${approved.length}</div></div>
-      <div class="kpi-card" onclick="evAdminSetTab('finance')"><span class="small">Заказов в системе</span><div class="kpi-v">${EV.orders.length}</div></div>
+    <div class="ev-kpi-strip">
+      <button type="button" onclick="evAdminSetTab('moderation')">На модерации: <b style="color:var(--warn)">${pending.length}</b></button>
+      <span style="color:#cbd5e1">·</span>
+      <button type="button" onclick="evAdminSetTab('moderation')">Опубликовано: <b style="color:var(--ok)">${approved.length}</b></button>
+      <span style="color:#cbd5e1">·</span>
+      <button type="button" onclick="evAdminSetTab('finance')">Заказов: <b>${EV.orders.length}</b></button>
+      <span style="color:#cbd5e1">·</span>
+      <button type="button" onclick="evAdminSetTab('series')">Серий: <b>${Object.keys(EV.series).length}</b></button>
     </div>
     <div class="tabs">
       <button type="button" class="tab ${tab==="moderation"?"active":""}" onclick="evAdminSetTab('moderation')">Модерация (${pending.length})</button>
-      <button type="button" class="tab ${tab==="series"?"active":""}" onclick="evAdminSetTab('series')">Серии (${Object.keys(EV.series).length})</button>
-      <button type="button" class="tab ${tab==="types"?"active":""}" onclick="evAdminSetTab('types')">Справочник EventType</button>
+      <button type="button" class="tab ${tab==="series"?"active":""}" onclick="evAdminSetTab('series')">Серии</button>
+      <button type="button" class="tab ${tab==="types"?"active":""}" onclick="evAdminSetTab('types')">EventType</button>
       <button type="button" class="tab ${tab==="finance"?"active":""}" onclick="evAdminSetTab('finance')">Финансы и аудит</button>
     </div>
     ${body}

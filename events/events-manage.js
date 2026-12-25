@@ -127,47 +127,64 @@ function evMgmtAddField(evId) {
 function evRenderMgmtGeneralTab(e) {
   const fwList = evGetForWhomList();
   return `<section class="card stack-sm">
-    <div class="row"><h2>Основная информация, даты, серия и аудитория</h2><button type="button" class="btn btn-primary btn-sm" onclick="evSaveMgmtGeneral('${evEsc(e.id)}')">💾 Сохранить изменения</button></div>
-    <div class="grid-2">
-      <div class="field"><label>Название мероприятия *</label><input id="mg-title" value="${evEsc(e.title)}"></div>
-      <div class="field"><label>SEO-адрес (slug)</label><input id="mg-slug" value="${evEsc(e.slug)}"></div>
-      <div class="field"><label>Организатор (Компания или Человек)</label><select id="mg-org">
-        ${Object.values(EV_ORGS).map(o => `<option value="${o.id}" ${e.organizerType==="ORG"&&Number(e.organizerOrgId)===o.id?"selected":""}>Компания: ${evEsc(o.name)} (ИНН ${o.inn})</option>`).join("")}
-        <option value="PERSON" ${e.organizerType==="PERSON"?"selected":""}>Частное лицо: Александр Соколов</option>
-      </select></div>
-      <div class="field"><label>Семейство</label><select id="mg-fam">${EV_FAMILIES.map(f=>`<option value="${f.code}" ${e.family===f.code?"selected":""}>${evEsc(f.name)}</option>`).join("")}</select></div>
-      <div class="field"><label>Тип события (EventType)</label><select id="mg-type">${EV_TYPES.map(t=>`<option value="${t.code}" ${e.typeCode===t.code?"selected":""}>${evEsc(t.name)}</option>`).join("")}</select></div>
-      <div class="field"><label>Аудитория</label><select id="mg-aud">
-        <option value="B2B" ${e.audienceMode==="B2B"?"selected":""}>B2B · Деловой и индустриальный</option>
-        <option value="B2C" ${e.audienceMode==="B2C"?"selected":""}>B2C · Спортсмены и зрители</option>
-        <option value="B2B_B2C" ${e.audienceMode==="B2B_B2C"?"selected":""}>B2B + B2C (смешанный)</option>
-      </select></div>
-      <div class="field"><label>Регулярность</label><select id="mg-rec">${EV_RECURRENCE.map(r=>`<option value="${r.code}" ${e.recurrence===r.code?"selected":""}>${evEsc(r.name)}</option>`).join("")}</select></div>
-      <div class="field"><label>Привязка к серии (SEO-хаб)</label><select id="mg-series"><option value="">— Без серии (разовое) —</option>${Object.values(EV.series).map(s=>`<option value="${evEsc(s.id)}" ${e.seriesId===s.id?"selected":""}>${evEsc(s.title)}</option>`).join("")}</select></div>
-      <div class="field"><label>Точность даты</label><select id="mg-prec">
-        <option value="EXACT" ${e.datePrecision==="EXACT"?"selected":""}>Точная дата</option>
-        <option value="MONTH_TBA" ${e.datePrecision==="MONTH_TBA"?"selected":""}>Только месяц (дата уточняется — TBA)</option>
-      </select></div>
-      <div class="field"><label>Месяц в календаре</label><select id="mg-month">${EV_MONTHS_2027.map(m=>`<option value="${m.key}" ${e.monthKey===m.key?"selected":""}>${evEsc(m.name)}</option>`).join("")}</select></div>
-      <div class="field"><label>Дата начала</label><input id="mg-date" type="date" value="${evEsc(e.dateFrom||"2027-06-24")}"></div>
-      <div class="field"><label>Дата окончания</label><input id="mg-date-to" type="date" value="${evEsc(e.dateTo||e.dateFrom||"2027-06-24")}"></div>
-      <div class="field"><label>Отображаемая строка дат</label><input id="mg-date-lbl" value="${evEsc(e.dateLabel||"")}"></div>
-      <div class="field"><label>Формат (WorkFormat)</label><select id="mg-fmt">
-        <option ${e.workFormat==="На месте"?"selected":""}>На месте</option>
-        <option ${e.workFormat==="Онлайн"?"selected":""}>Онлайн</option>
-        <option ${e.workFormat==="Онлайн и на месте"?"selected":""}>Онлайн и на месте</option>
-      </select></div>
-      <div class="field"><label>Город</label><input id="mg-city" value="${evEsc(e.city||"")}"></div>
-      <div class="field"><label>Адрес / площадка / эфир</label><input id="mg-addr" value="${evEsc(e.address||"")}"></div>
-      <div class="field"><label>Возрастной рейтинг (436-ФЗ)</label><select id="mg-age">${["0+","6+","12+","16+","18+"].map(a=>`<option ${e.ageRating===a?"selected":""}>${a}</option>`).join("")}</select></div>
-      <div class="field"><label>Бейдж «★ Условия РСО»</label><input id="mg-rso" value="${evEsc(e.rsoBenefitBadge||"")}" placeholder="Напр.: Скидка −20% участникам РСО"></div>
-    </div>
-    <div class="field"><label>Описание мероприятия</label><textarea id="mg-sum">${evEsc(e.summary||"")}</textarea></div>
-    <div class="field"><label>Политика возвратов билетов</label><input id="mg-refund" value="${evEsc(e.refundPolicy||"")}"></div>
-    <div class="card-soft stack-sm">
-      <b style="font-size:12.5px">Для кого (единый словарь RSO-D04: OrgType + Частные лица)</b>
-      <div class="chips">${fwList.map(w => `<label class="chip chip-btn" style="font-size:11.5px"><input type="checkbox" name="mg-fw" value="${evEsc(w.code)}" ${(e.forWhom||[]).includes(w.code)?"checked":""}><span>${evEsc(w.name)}</span></label>`).join("")}</div>
-    </div>
+    <div class="row"><h2>Основное и даты</h2><button type="button" class="btn btn-primary btn-sm" onclick="evSaveMgmtGeneral('${evEsc(e.id)}')">💾 Сохранить</button></div>
+    <details class="ev-fold" open>
+      <summary>1. Главное: название, тип, даты, место</summary>
+      <div class="ev-fold-body">
+        <div class="grid-2">
+          <div class="field"><label>Название мероприятия *</label><input id="mg-title" value="${evEsc(e.title)}"></div>
+          <div class="field"><label>Организатор</label><select id="mg-org">
+            ${Object.values(EV_ORGS).map(o => `<option value="${o.id}" ${e.organizerType==="ORG"&&Number(e.organizerOrgId)===o.id?"selected":""}>Компания: ${evEsc(o.name)}</option>`).join("")}
+            <option value="PERSON" ${e.organizerType==="PERSON"?"selected":""}>Частное лицо: Александр Соколов</option>
+          </select></div>
+          <div class="field"><label>Направление</label><select id="mg-fam">${EV_FAMILIES.map(f=>`<option value="${f.code}" ${e.family===f.code?"selected":""}>${evEsc(f.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Тип события</label><select id="mg-type">${EV_TYPES.map(t=>`<option value="${t.code}" ${e.typeCode===t.code?"selected":""}>${evEsc(t.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Месяц в календаре</label><select id="mg-month">${EV_MONTHS_2027.map(m=>`<option value="${m.key}" ${e.monthKey===m.key?"selected":""}>${evEsc(m.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Дата начала</label><input id="mg-date" type="date" value="${evEsc(e.dateFrom||"2027-06-24")}"></div>
+          <div class="field"><label>Город</label><input id="mg-city" value="${evEsc(e.city||"")}"></div>
+          <div class="field"><label>Формат</label><select id="mg-fmt">
+            <option ${e.workFormat==="На месте"?"selected":""}>На месте</option>
+            <option ${e.workFormat==="Онлайн"?"selected":""}>Онлайн</option>
+            <option ${e.workFormat==="Онлайн и на месте"?"selected":""}>Онлайн и на месте</option>
+          </select></div>
+        </div>
+        <div class="field"><label>Описание мероприятия</label><textarea id="mg-sum">${evEsc(e.summary||"")}</textarea></div>
+      </div>
+    </details>
+    <details class="ev-fold">
+      <summary>2. Аудитория, серия и регулярность</summary>
+      <div class="ev-fold-body">
+        <div class="grid-2">
+          <div class="field"><label>Аудитория</label><select id="mg-aud">
+            <option value="B2B" ${e.audienceMode==="B2B"?"selected":""}>B2B · Деловая</option>
+            <option value="B2C" ${e.audienceMode==="B2C"?"selected":""}>B2C · Массовая</option>
+            <option value="B2B_B2C" ${e.audienceMode==="B2B_B2C"?"selected":""}>B2B + B2C</option>
+          </select></div>
+          <div class="field"><label>Возрастной рейтинг (436-ФЗ)</label><select id="mg-age">${["0+","6+","12+","16+","18+"].map(a=>`<option ${e.ageRating===a?"selected":""}>${a}</option>`).join("")}</select></div>
+          <div class="field"><label>Регулярность</label><select id="mg-rec">${EV_RECURRENCE.map(r=>`<option value="${r.code}" ${e.recurrence===r.code?"selected":""}>${evEsc(r.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Серия (SEO-хаб)</label><select id="mg-series"><option value="">— Без серии —</option>${Object.values(EV.series).map(s=>`<option value="${evEsc(s.id)}" ${e.seriesId===s.id?"selected":""}>${evEsc(s.title)}</option>`).join("")}</select></div>
+        </div>
+        <div class="small"><b>Для кого (RSO-D04):</b></div>
+        <div class="chips">${fwList.map(w => `<label class="chip chip-btn" style="font-size:11.5px"><input type="checkbox" name="mg-fw" value="${evEsc(w.code)}" ${(e.forWhom||[]).includes(w.code)?"checked":""}><span>${evEsc(w.name)}</span></label>`).join("")}</div>
+      </div>
+    </details>
+    <details class="ev-fold">
+      <summary>3. Дополнительно: точные даты, адрес, возвраты и SEO</summary>
+      <div class="ev-fold-body">
+        <div class="grid-2">
+          <div class="field"><label>SEO-адрес (slug)</label><input id="mg-slug" value="${evEsc(e.slug)}"></div>
+          <div class="field"><label>Точность даты</label><select id="mg-prec">
+            <option value="EXACT" ${e.datePrecision==="EXACT"?"selected":""}>Точная дата</option>
+            <option value="MONTH_TBA" ${e.datePrecision==="MONTH_TBA"?"selected":""}>Только месяц (TBA)</option>
+          </select></div>
+          <div class="field"><label>Дата окончания</label><input id="mg-date-to" type="date" value="${evEsc(e.dateTo||e.dateFrom||"2027-06-24")}"></div>
+          <div class="field"><label>Отображаемая строка дат</label><input id="mg-date-lbl" value="${evEsc(e.dateLabel||"")}"></div>
+          <div class="field"><label>Адрес / площадка / эфир</label><input id="mg-addr" value="${evEsc(e.address||"")}"></div>
+          <div class="field"><label>Бейдж «★ Условия РСО»</label><input id="mg-rso" value="${evEsc(e.rsoBenefitBadge||"")}" placeholder="Скидка −20% участникам РСО"></div>
+        </div>
+        <div class="field"><label>Политика возвратов</label><input id="mg-refund" value="${evEsc(e.refundPolicy||"")}"></div>
+      </div>
+    </details>
     <div class="flex"><button type="button" class="btn btn-primary" onclick="evSaveMgmtGeneral('${evEsc(e.id)}')">💾 Сохранить изменения</button><a class="btn" href="#/event/${evEsc(e.id)}">Открыть страницу ↗</a></div>
   </section>`;
 }
@@ -184,21 +201,23 @@ function evRenderMgmtTicketsTab(e) {
         <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="evMgmtDelTier('${evEsc(e.id)}','${evEsc(t.id)}')">Удалить</button></td>
       </tr>`).join("")}
     </tbody></table></div>
-    <div class="card-soft stack-sm">
-      <b style="font-size:13px">+ Добавить новый тариф / слот</b>
-      <div class="grid-3">
-        <div class="field"><label>Название *</label><input id="mgt-name" placeholder="Например: VIP + презентации"></div>
-        <div class="field"><label>Обычная цена, ₽</label><input id="mgt-price" type="number" value="9900"></div>
-        <div class="field"><label>Спеццена РСО, ₽</label><input id="mgt-rso" type="number" value="7900"></div>
-        <div class="field"><label>Квота мест</label><input id="mgt-quota" type="number" value="50"></div>
-        <div class="field"><label>Скрыть под промокодом</label><input id="mgt-hidden" placeholder="Необязательно (напр. PRESS)"></div>
-        <div class="field"><label>Описание</label><input id="mgt-desc" placeholder="Что входит в билет"></div>
+    <details class="ev-fold">
+      <summary>+ Добавить тариф / слот</summary>
+      <div class="ev-fold-body">
+        <div class="grid-3">
+          <div class="field"><label>Название *</label><input id="mgt-name" placeholder="Например: VIP + презентации"></div>
+          <div class="field"><label>Обычная цена, ₽</label><input id="mgt-price" type="number" value="9900"></div>
+          <div class="field"><label>Спеццена РСО, ₽</label><input id="mgt-rso" type="number" value="7900"></div>
+          <div class="field"><label>Квота мест</label><input id="mgt-quota" type="number" value="50"></div>
+          <div class="field"><label>Скрыть под промокодом</label><input id="mgt-hidden" placeholder="Необязательно (напр. PRESS)"></div>
+          <div class="field"><label>Описание</label><input id="mgt-desc" placeholder="Что входит в билет"></div>
+        </div>
+        <div class="row">
+          <label class="msel-opt"><input type="checkbox" id="mgt-appr"><span>Требовать ручное одобрение заявки</span></label>
+          <button type="button" class="btn btn-primary btn-sm" onclick="evMgmtAddTier('${evEsc(e.id)}')">+ Добавить тариф</button>
+        </div>
       </div>
-      <div class="row">
-        <label class="msel-opt"><input type="checkbox" id="mgt-appr"><span>Требовать ручное одобрение заявки (премодерация)</span></label>
-        <button type="button" class="btn btn-primary btn-sm" onclick="evMgmtAddTier('${evEsc(e.id)}')">+ Добавить тариф</button>
-      </div>
-    </div>
+    </details>
   </section>`;
 }
 
@@ -209,47 +228,55 @@ function evRenderMgmtPromosTab(e) {
       ${(e.promoCodes||[]).length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Код</th><th>Тип</th><th>Значение</th><th>Использовано</th><th>Описание</th><th></th></tr></thead><tbody>
         ${e.promoCodes.map(p => `<tr><td><code>${evEsc(p.code)}</code></td><td>${p.type==="PERCENT"?"%":(p.type==="FIXED"?"Фикс ₽":"Открытие тарифа")}</td><td class="num">${p.type==="PERCENT"?p.value+"%":(p.type==="FIXED"?evFmtRub(p.value):"UNLOCK")}</td><td class="num">${p.used} / ${p.maxUses}</td><td class="small">${evEsc(p.note||"")}</td><td><button type="button" class="btn btn-sm btn-outline-danger" onclick="evMgmtDelPromo('${evEsc(e.id)}','${evEsc(p.code)}')">×</button></td></tr>`).join("")}
       </tbody></table></div>` : `<div class="small">Промокоды пока не добавлены.</div>`}
-      <div class="card-soft grid-3" style="align-items:end">
-        <div class="field"><label>Код промокода *</label><input id="mgp-code" placeholder="PARTNER15"></div>
-        <div class="field"><label>Тип скидки</label><select id="mgp-type"><option value="PERCENT">Процент (%)</option><option value="FIXED">Фиксированная сумма (₽)</option><option value="UNLOCK">Открыть скрытый тариф</option></select></div>
-        <div class="field"><label>Значение</label><input id="mgp-val" type="number" value="15"></div>
-        <div class="field"><label>Лимит активаций</label><input id="mgp-max" type="number" value="50"></div>
-        <div class="field"><label>Комментарий</label><input id="mgp-note" placeholder="Для партнёров / СМИ"></div>
-        <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddPromo('${evEsc(e.id)}')">+ Создать промокод</button>
-      </div>
+      <details class="ev-fold">
+        <summary>+ Создать промокод</summary>
+        <div class="ev-fold-body grid-3" style="align-items:end">
+          <div class="field"><label>Код промокода *</label><input id="mgp-code" placeholder="PARTNER15"></div>
+          <div class="field"><label>Тип скидки</label><select id="mgp-type"><option value="PERCENT">Процент (%)</option><option value="FIXED">Фиксированная сумма (₽)</option><option value="UNLOCK">Открыть скрытый тариф</option></select></div>
+          <div class="field"><label>Значение</label><input id="mgp-val" type="number" value="15"></div>
+          <div class="field"><label>Лимит активаций</label><input id="mgp-max" type="number" value="50"></div>
+          <div class="field"><label>Комментарий</label><input id="mgp-note" placeholder="Для партнёров / СМИ"></div>
+          <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddPromo('${evEsc(e.id)}')">+ Создать</button>
+        </div>
+      </details>
     </section>
     <section class="card stack-sm">
-      <h2>Конструктор анкеты участника (${(e.customFields||[]).length})</h2>
-      ${(e.customFields||[]).map(cf => `<div class="fact-row"><span><b>${evEsc(cf.label)}</b> ${cf.required?`<span class="badge b-warn">обяз.</span>`:""} <span class="small">(${evEsc(cf.type)}${cf.options?": "+cf.options.join(", "):""})</span></span></div>`).join("") || `<div class="small">Используются только базовые поля (ФИО, Email, Телефон).</div>`}
-      <div class="card-soft grid-3" style="align-items:end">
-        <div class="field"><label>Вопрос анкеты *</label><input id="mgf-label" placeholder="Например: Размер футболки"></div>
-        <div class="field"><label>Тип поля</label><select id="mgf-type"><option value="text">Короткий текст</option><option value="select">Выбор из списка</option><option value="checkbox">Чекбокс (подтверждение)</option></select></div>
-        <div class="field"><label>Варианты (через запятую)</label><input id="mgf-opts" placeholder="S, M, L, XL"></div>
-        <label class="msel-opt"><input type="checkbox" id="mgf-req"><span>Обязательное поле</span></label>
-        <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddField('${evEsc(e.id)}')">+ Добавить вопрос</button>
-      </div>
+      <h2>Анкета участника (${(e.customFields||[]).length})</h2>
+      ${(e.customFields||[]).map(cf => `<div class="fact-row"><span><b>${evEsc(cf.label)}</b> ${cf.required?`<span class="badge b-warn">обяз.</span>`:""} <span class="small">(${evEsc(cf.type)}${cf.options?": "+cf.options.join(", "):""})</span></span></div>`).join("") || `<div class="small">Только базовые поля (ФИО, Email, Телефон).</div>`}
+      <details class="ev-fold">
+        <summary>+ Добавить вопрос в анкету</summary>
+        <div class="ev-fold-body grid-3" style="align-items:end">
+          <div class="field"><label>Вопрос анкеты *</label><input id="mgf-label" placeholder="Например: Размер футболки"></div>
+          <div class="field"><label>Тип поля</label><select id="mgf-type"><option value="text">Короткий текст</option><option value="select">Выбор из списка</option><option value="checkbox">Чекбокс</option></select></div>
+          <div class="field"><label>Варианты (через запятую)</label><input id="mgf-opts" placeholder="S, M, L, XL"></div>
+          <label class="msel-opt"><input type="checkbox" id="mgf-req"><span>Обязательное поле</span></label>
+          <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddField('${evEsc(e.id)}')">+ Добавить</button>
+        </div>
+      </details>
     </section>
   </div>`;
 }
 
 function evRenderMgmtPackagesTab(e) {
   return `<section class="card stack-sm">
-    <div class="row"><h2>Коммерческие предложения и спонсорские пакеты (${(e.packages||[]).length})</h2><span class="small">Публикуются в карточке события и синхронизируются с /offers</span></div>
+    <div class="row"><h2>Коммерческие пакеты (${(e.packages||[]).length})</h2><span class="small">Синхронизация с /offers</span></div>
     ${(e.packages||[]).map(p => `<div class="card-soft row" style="align-items:flex-start">
-      <div style="flex:1;min-width:220px"><div class="flex"><span class="badge ${p.kind==="sponsor_inventory"?"b-err":"b-navy"}">${p.kind==="sponsor_inventory"?"Спонсорство":"Экспо / Услуга"}</span><span class="small">${evEsc(p.slots)}</span></div><b>${evEsc(p.title)}</b><div class="small">${evEsc(p.deliverables)}</div><div class="small">Цена: <b>${evFmtRub(p.price)}</b> · Для РСО: <b>${evFmtRub(p.rsoPrice)}</b></div></div>
+      <div style="flex:1;min-width:220px"><div class="flex"><span class="badge ${p.kind==="sponsor_inventory"?"b-err":"b-navy"}">${p.kind==="sponsor_inventory"?"Спонсорство":"Экспо"}</span><span class="small">${evEsc(p.slots)}</span></div><b>${evEsc(p.title)}</b><div class="small">${evEsc(p.deliverables)}</div><div class="small">Цена: <b>${evFmtRub(p.price)}</b> · Для РСО: <b>${evFmtRub(p.rsoPrice)}</b></div></div>
       <button type="button" class="btn btn-sm btn-outline-danger" onclick="evMgmtDelPkg('${evEsc(e.id)}','${evEsc(p.id)}')">Удалить</button>
-    </div>`).join("") || `<div class="small">Пакеты для спонсоров и экспонентов пока не добавлены.</div>`}
-    <div class="card-soft stack-sm">
-      <b style="font-size:13px">+ Добавить коммерческий пакет</b>
-      <div class="grid-2">
-        <div class="field"><label>Название пакета *</label><input id="mgk-title" placeholder="Например: Партнёр зоны нетворкинга"></div>
-        <div class="field"><label>Категория</label><select id="mgk-kind"><option value="sponsor_inventory">Реклама и спонсорство</option><option value="service_product">Экспо-стенд / Услуга</option><option value="expert_offer">Консультация / аудит</option></select></div>
-        <div class="field"><label>Стоимость, ₽</label><input id="mgk-price" type="number" value="300000"></div>
-        <div class="field"><label>Свободные слоты</label><input id="mgk-slots" value="Свободно 2 слота"></div>
+    </div>`).join("") || `<div class="small">Пакеты для спонсоров пока не добавлены.</div>`}
+    <details class="ev-fold">
+      <summary>+ Добавить коммерческий пакет</summary>
+      <div class="ev-fold-body">
+        <div class="grid-2">
+          <div class="field"><label>Название пакета *</label><input id="mgk-title" placeholder="Например: Партнёр зоны нетворкинга"></div>
+          <div class="field"><label>Категория</label><select id="mgk-kind"><option value="sponsor_inventory">Реклама и спонсорство</option><option value="service_product">Экспо-стенд / Услуга</option><option value="expert_offer">Консультация / аудит</option></select></div>
+          <div class="field"><label>Стоимость, ₽</label><input id="mgk-price" type="number" value="300000"></div>
+          <div class="field"><label>Свободные слоты</label><input id="mgk-slots" value="Свободно 2 слота"></div>
+        </div>
+        <div class="field"><label>Что входит в пакет</label><input id="mgk-deliv" placeholder="Логотип, доклад, лиды, VIP-билеты…"></div>
+        <button type="button" class="btn btn-primary btn-sm" style="width:fit-content" onclick="evMgmtAddPkg('${evEsc(e.id)}')">+ Добавить пакет</button>
       </div>
-      <div class="field"><label>Что входит в пакет</label><input id="mgk-deliv" placeholder="Логотип, доклад, лиды, VIP-билеты…"></div>
-      <button type="button" class="btn btn-primary btn-sm" style="width:fit-content" onclick="evMgmtAddPkg('${evEsc(e.id)}')">+ Добавить пакет</button>
-    </div>
+    </details>
   </section>`;
 }
 
@@ -260,14 +287,17 @@ function evRenderMgmtProgramTab(e) {
       <div><div class="small"><b>${evEsc(pr.day)}</b> · ${evEsc(pr.time)} · ${evEsc(pr.track)}</div><b>${evEsc(pr.title)}</b><div class="small">Спикеры: ${(pr.speakers||[]).map(h=>(EV_PEOPLE[h]||{}).name||h).join(", ")||"—"}</div></div>
       <button type="button" class="btn btn-sm btn-outline-danger" onclick="evMgmtDelProg('${evEsc(e.id)}',${idx})">×</button>
     </div>`).join("") || `<div class="small">Программа пока не заполнена.</div>`}
-    <div class="card-soft grid-3" style="align-items:end">
-      <div class="field"><label>День</label><input id="mgpr-day" value="День 1"></div>
-      <div class="field"><label>Время</label><input id="mgpr-time" value="14:00–15:30"></div>
-      <div class="field"><label>Зал / поток</label><input id="mgpr-track" value="Главный зал"></div>
-      <div class="field"><label>Тема выступления *</label><input id="mgpr-title" placeholder="Название доклада или сессии"></div>
-      <div class="field"><label>Спикер</label><select id="mgpr-spk"><option value="">— Без спикера —</option>${Object.values(EV_PEOPLE).map(p=>`<option value="${evEsc(p.handle)}">${evEsc(p.name)}</option>`).join("")}</select></div>
-      <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddProg('${evEsc(e.id)}')">+ Добавить в программу</button>
-    </div>
+    <details class="ev-fold">
+      <summary>+ Добавить пункт программы</summary>
+      <div class="ev-fold-body grid-3" style="align-items:end">
+        <div class="field"><label>День</label><input id="mgpr-day" value="День 1"></div>
+        <div class="field"><label>Время</label><input id="mgpr-time" value="14:00–15:30"></div>
+        <div class="field"><label>Зал / поток</label><input id="mgpr-track" value="Главный зал"></div>
+        <div class="field"><label>Тема выступления *</label><input id="mgpr-title" placeholder="Название доклада или сессии"></div>
+        <div class="field"><label>Спикер</label><select id="mgpr-spk"><option value="">— Без спикера —</option>${Object.values(EV_PEOPLE).map(p=>`<option value="${evEsc(p.handle)}">${evEsc(p.name)}</option>`).join("")}</select></div>
+        <button type="button" class="btn btn-primary btn-sm" style="height:38px" onclick="evMgmtAddProg('${evEsc(e.id)}')">+ Добавить</button>
+      </div>
+    </details>
   </section>`;
 }
 
@@ -319,32 +349,35 @@ function evRenderManageEventPage(evId, ctx) {
     <div class="row">
       <div class="small">
         ${isAdm ? `<a href="#/admin">← Админка мероприятий</a>` : `<a href="#/organizer">← Кабинет организатора</a>`}
-        · Управление: <b>${evEsc(e.title)}</b>
       </div>
-      <div class="flex">
-        <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">↗️ Страница события</a>
-        <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='orders';evSave();evGo('#/organizer')">👥 Участники</button>
-        <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='checkin';evSave();evGo('#/organizer')">📱 Check-in</button>
-        ${isAdm ? `<a class="btn btn-sm" href="#/organizer/manage/${evEsc(e.id)}">В кабинет организатора</a>` : `<a class="btn btn-sm btn-primary" href="#/admin/manage/${evEsc(e.id)}">🛡️ Открыть в админке</a>`}
+      <div class="flex" style="gap:6px">
+        <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">Страница ↗</a>
+        <details class="ev-menu">
+          <summary class="btn btn-sm">⋯ Ещё</summary>
+          <div class="ev-menu-pop">
+            <button type="button" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='orders';evSave();evGo('#/organizer')">👥 Участники и заказы</button>
+            <button type="button" onclick="EV.orgEventId='${evEsc(e.id)}';EV.orgTab='checkin';evSave();evGo('#/organizer')">📱 QR Check-in</button>
+            ${isAdm ? `<a href="#/organizer/manage/${evEsc(e.id)}">В кабинет организатора</a>` : `<a href="#/admin/manage/${evEsc(e.id)}">🛡️ Открыть в админке</a>`}
+          </div>
+        </details>
       </div>
     </div>
-    <section class="cat-hero">
-      <div style="display:grid;gap:6px">
-        <div class="chips"><span class="hero-pill">${isAdm?"Админка · Управление мероприятием":"Кабинет организатора · Редактирование"}</span><span class="hero-pill" style="background:rgba(255,255,255,.92);color:#0f172a">${stLbl}</span></div>
+    <section class="ev-page-head">
+      <div style="display:grid;gap:4px">
+        <div class="ev-meta-line"><span class="badge ${stCls}">${stLbl}</span><span>${isAdm?"Админка":"Организатор"}</span><span>·</span><span>Билеты: <b>${sold}/${quota}</b></span><span>·</span><b class="num">${evFmtRub(rev)}</b></div>
         <h1>${evEsc(e.title)}</h1>
-        <p>${evEsc(e.dateLabel)} · ${evEsc(e.city)} · Билетов: <b>${sold} / ${quota}</b> · Выручка: <b>${evFmtRub(rev)}</b> · Пакетов: <b>${(e.packages||[]).length}</b></p>
       </div>
-      <select class="inp-uni" style="width:auto;max-width:280px;color:#0f172a" onchange="evGo('#/${isAdm?"admin":"organizer"}/manage/'+this.value)">
-        ${EV.events.map(x => `<option value="${evEsc(x.id)}" ${x.id===e.id?"selected":""}>${evEsc(x.title.slice(0,40))}</option>`).join("")}
+      <select class="inp-uni" style="width:auto;max-width:260px;height:36px;font-size:12.5px" onchange="evGo('#/${isAdm?"admin":"organizer"}/manage/'+this.value)">
+        ${EV.events.map(x => `<option value="${evEsc(x.id)}" ${x.id===e.id?"selected":""}>${evEsc(x.title.slice(0,36))}</option>`).join("")}
       </select>
     </section>
     <div class="tabs">
-      <button type="button" class="tab ${sub==="general"?"active":""}" onclick="evMgmtSetSub('general')">Основное и даты</button>
+      <button type="button" class="tab ${sub==="general"?"active":""}" onclick="evMgmtSetSub('general')">Основное</button>
       <button type="button" class="tab ${sub==="tickets"?"active":""}" onclick="evMgmtSetSub('tickets')">Билеты (${e.tiers.length})</button>
       <button type="button" class="tab ${sub==="promos"?"active":""}" onclick="evMgmtSetSub('promos')">Промокоды и анкета</button>
       <button type="button" class="tab ${sub==="packages"?"active":""}" onclick="evMgmtSetSub('packages')">Пакеты (${(e.packages||[]).length})</button>
       <button type="button" class="tab ${sub==="program"?"active":""}" onclick="evMgmtSetSub('program')">Программа (${(e.program||[]).length})</button>
-      <button type="button" class="tab ${sub==="admin"?"active":""}" onclick="evMgmtSetSub('admin')">🛡️ Модерация и SEO</button>
+      <button type="button" class="tab ${sub==="admin"?"active":""}" onclick="evMgmtSetSub('admin')">Модерация и SEO</button>
     </div>
     ${body}
   </div>`;

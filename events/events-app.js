@@ -52,7 +52,7 @@ function evRenderStatusStrip(route) {
   const sh = EV.shell || "platform";
   el.className = "status-strip st-warn";
   el.innerHTML = `<div class="flex" style="gap:10px">
-    <span><b>В разработке · Модуль «Мероприятия» (ТЗ 11)</b> — локальное хранилище <code>${EV_STORE_KEY}</code></span>
+    <span style="font-size:12px"><b>Мероприятия</b> · демо</span>
     <div class="shell-tog" role="group" aria-label="Режим роли">
       <button type="button" class="${r==="GUEST"?"active":""}" onclick="evSetRole('GUEST')">Гость</button>
       <button type="button" class="${r==="AUTH"?"active":""}" onclick="evSetRole('AUTH')">Участник</button>
@@ -60,8 +60,8 @@ function evRenderStatusStrip(route) {
     </div>
   </div>
   <div class="shell-tog" role="group" aria-label="Оболочка">
-    <button type="button" class="${sh==="lk"?"active":""}" onclick="evSetShell('lk')">🏢 В личном кабинете</button>
-    <button type="button" class="${sh==="platform"?"active":""}" onclick="evSetShell('platform')">🌐 На открытой платформе</button>
+    <button type="button" class="${sh==="lk"?"active":""}" onclick="evSetShell('lk')">ЛК</button>
+    <button type="button" class="${sh==="platform"?"active":""}" onclick="evSetShell('platform')">Платформа</button>
   </div>`;
 }
 
@@ -127,4 +127,5 @@ function evRender() {
 }
 
 window.addEventListener("hashchange", () => { evRender(); window.scrollTo(0, 0); });
+document.addEventListener("click", e => { document.querySelectorAll("details.ev-menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 evRender();

@@ -34,68 +34,78 @@ function evResetFilters() {
   evSave(); evRender();
 }
 
+function evActiveFiltersList() {
+  const f = EV.filters, out = [];
+  if (f.family !== "ALL") out.push([evFam(f.family).short, "evSetFilter('family','ALL');EV.filters.type='ALL';evSave();evRender()"]);
+  if (f.type !== "ALL") out.push([evType(f.type).name.split("(")[0].trim(), "evSetFilter('type','ALL')"]);
+  if (f.audience !== "ALL") out.push([f.audience, "evSetFilter('audience','ALL')"]);
+  if (f.forWhom !== "ALL") out.push([evForWhomName(f.forWhom), "evSetFilter('forWhom','ALL')"]);
+  if (f.month !== "ALL") out.push([(EV_MONTHS_2027.find(m=>m.key===f.month)||{name:f.month}).name, "evSetFilter('month','ALL')"]);
+  if (f.format !== "ALL") out.push([f.format, "evSetFilter('format','ALL')"]);
+  if (f.rec !== "ALL") out.push([evRec(f.rec).badge, "evSetFilter('rec','ALL')"]);
+  if (f.onlyPkg) out.push(["С пакетами", "evSetFilter('onlyPkg',false)"]);
+  if (f.onlyRso) out.push(["★ Условия РСО", "evSetFilter('onlyRso',false)"]);
+  return out;
+}
+
 function evRenderFiltersSidebar(isCal) {
   const f = EV.filters;
   const pubEv = EV.events.filter(e => e.status === "APPROVED");
   const forWhomOpts = evGetForWhomList();
   const typeOpts = f.family === "ALL" ? EV_TYPES : EV_TYPES.filter(t => t.family === f.family);
+  const moreCnt = [f.type !== "ALL", f.forWhom !== "ALL", f.format !== "ALL", f.rec !== "ALL", f.onlyPkg, f.onlyRso].filter(Boolean).length;
   return `<aside class="flt-side">
-    <div class="row"><b style="font-size:14px">Фильтры</b><button type="button" class="btn btn-sm" onclick="evResetFilters()">Сбросить</button></div>
+    <div class="row"><b style="font-size:14px">Фильтры</b>${evActiveFiltersList().length || f.q ? `<button type="button" class="btn btn-sm" onclick="evResetFilters()">Сбросить</button>` : ""}</div>
     <div class="flt-sec">
-      <label class="flt-lbl">Поиск</label>
-      <input type="text" placeholder="Форум, забег, город, организатор…" value="${evEsc(f.q)}" oninput="EV.filters.q=this.value;evSave();evRenderListOnly(${!!isCal})">
+      <input type="text" placeholder="Поиск: форум, город, организатор…" value="${evEsc(f.q)}" oninput="EV.filters.q=this.value;evSave();evRenderListOnly(${!!isCal})">
     </div>
     <div class="flt-sec">
-      <div class="flt-lbl">1. Тип мероприятия</div>
+      <div class="flt-lbl">Направление</div>
       <select onchange="evSetFilter('family',this.value);EV.filters.type='ALL';evSave();evRender()">
         <option value="ALL">Все направления (${pubEv.length})</option>
         ${EV_FAMILIES.map(fam => `<option value="${fam.code}" ${f.family===fam.code?"selected":""}>${evEsc(fam.name)}</option>`).join("")}
       </select>
-      <select onchange="evSetFilter('type',this.value)">
-        <option value="ALL">Любой тип события</option>
-        ${typeOpts.map(t => `<option value="${t.code}" ${f.type===t.code?"selected":""}>${evEsc(t.name)}</option>`).join("")}
-      </select>
     </div>
     <div class="flt-sec">
-      <div class="flt-lbl">2. Аудитория</div>
-      <select onchange="evSetFilter('audience',this.value)">
-        <option value="ALL">Любая (B2B и B2C)</option>
-        <option value="B2B" ${f.audience==="B2B"?"selected":""}>B2B · Деловой и индустриальный</option>
-        <option value="B2C" ${f.audience==="B2C"?"selected":""}>B2C · Спортсмены и зрители</option>
-      </select>
-      <select onchange="evSetFilter('forWhom',this.value)">
-        <option value="ALL">Для кого (все роли РСО)</option>
-        ${forWhomOpts.map(w => `<option value="${w.code}" ${f.forWhom===w.code?"selected":""}>${evEsc(w.name)}</option>`).join("")}
-      </select>
-    </div>
-    <div class="flt-sec">
-      <div class="flt-lbl">3. Период и формат</div>
+      <div class="flt-lbl">Месяц</div>
       <select onchange="evSetFilter('month',this.value)">
         <option value="ALL">Весь 2027 год</option>
         ${EV_MONTHS_2027.map(m => `<option value="${m.key}" ${f.month===m.key?"selected":""}>${evEsc(m.name)}</option>`).join("")}
       </select>
-      <select onchange="evSetFilter('format',this.value)">
-        <option value="ALL">Любой формат</option>
-        <option value="На месте" ${f.format==="На месте"?"selected":""}>На месте (офлайн)</option>
-        <option value="Онлайн" ${f.format==="Онлайн"?"selected":""}>Онлайн</option>
-        <option value="Онлайн и на месте" ${f.format==="Онлайн и на месте"?"selected":""}>Онлайн и на месте (гибрид)</option>
-      </select>
     </div>
     <div class="flt-sec">
-      <div class="flt-lbl">4. Регулярность</div>
-      <select onchange="evSetFilter('rec',this.value)">
-        <option value="ALL">Разовые и регулярные</option>
-        ${EV_RECURRENCE.map(r => `<option value="${r.code}" ${f.rec===r.code?"selected":""}>${evEsc(r.name)}</option>`).join("")}
+      <div class="flt-lbl">Аудитория</div>
+      <select onchange="evSetFilter('audience',this.value)">
+        <option value="ALL">Любая (B2B и B2C)</option>
+        <option value="B2B" ${f.audience==="B2B"?"selected":""}>B2B · Деловая</option>
+        <option value="B2C" ${f.audience==="B2C"?"selected":""}>B2C · Спортсмены и зрители</option>
       </select>
     </div>
-    <div class="flt-sec">
-      <button type="button" class="flt-benefit-btn ${f.onlyPkg?"active":""}" style="border-color:#93c5fd;background:${f.onlyPkg?"#16337f":"#eff6ff"};color:${f.onlyPkg?"#fff":"#16337f"}" onclick="evSetFilter('onlyPkg',!EV.filters.onlyPkg)">
-        <span>💼 С пакетами спонсоров</span><span>${pubEv.filter(x=>(x.packages||[]).length).length}</span>
-      </button>
-      <button type="button" class="flt-benefit-btn ${f.onlyRso?"active":""}" onclick="evSetFilter('onlyRso',!EV.filters.onlyRso)">
-        <span>★ Условия РСО</span><span>${pubEv.filter(x=>x.rsoBenefitBadge).length}</span>
-      </button>
-    </div>
+    <details class="ev-more-flt" ${moreCnt?"open":""}>
+      <summary><span>Ещё фильтры${moreCnt?` (${moreCnt})`:""}</span></summary>
+      <div class="ev-more-flt-body">
+        <select onchange="evSetFilter('type',this.value)">
+          <option value="ALL">Любой тип события</option>
+          ${typeOpts.map(t => `<option value="${t.code}" ${f.type===t.code?"selected":""}>${evEsc(t.name)}</option>`).join("")}
+        </select>
+        <select onchange="evSetFilter('forWhom',this.value)">
+          <option value="ALL">Для кого (все роли)</option>
+          ${forWhomOpts.map(w => `<option value="${w.code}" ${f.forWhom===w.code?"selected":""}>${evEsc(w.name)}</option>`).join("")}
+        </select>
+        <select onchange="evSetFilter('format',this.value)">
+          <option value="ALL">Любой формат</option>
+          <option value="На месте" ${f.format==="На месте"?"selected":""}>Офлайн (на месте)</option>
+          <option value="Онлайн" ${f.format==="Онлайн"?"selected":""}>Онлайн</option>
+          <option value="Онлайн и на месте" ${f.format==="Онлайн и на месте"?"selected":""}>Гибрид</option>
+        </select>
+        <select onchange="evSetFilter('rec',this.value)">
+          <option value="ALL">Разовые и регулярные</option>
+          ${EV_RECURRENCE.map(r => `<option value="${r.code}" ${f.rec===r.code?"selected":""}>${evEsc(r.name)}</option>`).join("")}
+        </select>
+        <label class="msel-opt" style="padding:2px 0;font-size:12.5px"><input type="checkbox" ${f.onlyPkg?"checked":""} onchange="evSetFilter('onlyPkg',this.checked)"><span>С пакетами спонсоров (${pubEv.filter(x=>(x.packages||[]).length).length})</span></label>
+        <label class="msel-opt" style="padding:2px 0;font-size:12.5px"><input type="checkbox" ${f.onlyRso?"checked":""} onchange="evSetFilter('onlyRso',this.checked)"><span>★ Условия РСО (${pubEv.filter(x=>x.rsoBenefitBadge).length})</span></label>
+      </div>
+    </details>
   </aside>`;
 }
 
@@ -109,10 +119,10 @@ function evRenderCrossPackagesBlock() {
   return `<section class="cat-cross">
     <div class="cat-cross-head">
       <div>
-        <div class="cat-cross-kicker">Коммерческие предложения на мероприятиях</div>
-        <div class="cat-cross-title">Спонсорские пакеты, стенды и корпоративные слоты — в 1 клик</div>
+        <div class="cat-cross-kicker">Спонсорские пакеты</div>
+        <div class="cat-cross-title">Интеграции, стенды и корпоративные слоты</div>
       </div>
-      <a class="btn btn-sm" href="proto/?v=rso11#/offers">Весь каталог предложений →</a>
+      <a class="btn btn-sm" href="proto/?v=rso11#/offers">Весь каталог /offers →</a>
     </div>
     <div class="cat-cross-grid">
       ${pkgItems.slice(0, 3).map(({ e, p }) => `<a href="#/event/${evEsc(e.id)}" class="cat-cross-card" style="padding:12px 13px;gap:6px;border-top:3px solid ${p.kind==="sponsor_inventory"?"#d52b1e":"#16337f"}">
@@ -135,37 +145,30 @@ function evRenderCatalogCard(e) {
   const fam = evFam(e.family), org = evOrganizerInfo(e), rec = evRec(e.recurrence);
   const isGuest = EV.role === "GUEST";
   const minP = evMinPrice(e, !isGuest);
-  const minReg = evMinPrice(e, false);
   const pkgCnt = (e.packages || []).length;
   const priceLabel = minP === 0 ? "Бесплатно" : `от ${evFmtRub(minP)}`;
-  return `<article class="cat-card ${e.rsoBenefitBadge ? "has-rso-benefit" : ""}">
+  const benefits = [];
+  if (pkgCnt) benefits.push(`<span>💼 ${pkgCnt} ${pkgCnt===1?"пакет":"пакета"}</span>`);
+  if (e.rsoBenefitBadge) benefits.push(`<span class="is-rso">★ ${isGuest ? "Условия РСО" : evEsc(e.rsoBenefitBadge)}</span>`);
+  return `<article class="cat-card ev-card-clean ${e.rsoBenefitBadge ? "has-rso-benefit" : ""}">
     <a href="#/event/${evEsc(e.id)}" class="cat-cover" style="background:${fam.color}">
       <img src="${evEsc(e.cover)}" alt="${evEsc(e.title)}">
-      <div class="cat-cover-kind flex" style="gap:5px">
-        <span class="badge ${fam.badge}" style="background:rgba(255,255,255,.94);color:${fam.color}">${evEsc(fam.short)}</span>
-        ${e.recurrence !== "ONCE" ? `<span class="badge" style="background:rgba(15,23,42,.72);color:#fff">${evEsc(rec.badge)}</span>` : ""}
-      </div>
-      <span class="ev-date-badge ${e.datePrecision==="MONTH_TBA"?"is-tba":""}">${e.datePrecision==="MONTH_TBA"?"📅 ":""}${evEsc(e.dateLabel.split("·")[0].trim())}</span>
+      <span class="ev-date-badge ${e.datePrecision==="MONTH_TBA"?"is-tba":""}">${evEsc(e.dateLabel.split("·")[0].trim())}</span>
       <span class="cat-cover-price">${evEsc(priceLabel)}</span>
     </a>
     <div class="cat-body">
-      <div class="ev-org-line">
-        <span class="ev-org-dot" style="background:${org.color}">${evEsc(org.name.slice(0,2).toUpperCase())}</span>
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${evEsc(org.name)}</b> · ${evEsc(e.city)} · ${evEsc(e.audienceMode.replace("_","/"))}</span>
+      <div class="ev-meta-line">
+        <b style="color:${fam.color}">${evEsc(fam.short)}</b>
+        <span>·</span><span>${evEsc(e.city)}</span>
+        ${e.recurrence !== "ONCE" ? `<span>·</span><span>${evEsc(rec.badge)}</span>` : ""}
       </div>
       <a href="#/event/${evEsc(e.id)}" class="cat-title">${evEsc(e.title)}</a>
-      <div class="cat-desc">${evEsc(e.summary)}</div>
-      <div class="chips">
-        <span class="tag-soft">${evEsc(evType(e.typeCode).name.split("(")[0].trim())}</span>
-        <span class="tag-soft">${evEsc(e.workFormat)}</span>
-        ${e.ageRating ? `<span class="tag-soft">${evEsc(e.ageRating)}</span>` : ""}
-      </div>
-      ${pkgCnt ? `<div class="ev-pkg-strip"><span>💼 ${pkgCnt} комм. предл. / пакетов</span><span>от ${evFmtRub(Math.min(...e.packages.map(x=>isGuest?x.price:x.rsoPrice)))}</span></div>` : ""}
-      ${e.rsoBenefitBadge ? `<div class="rso-benefit-strip"><span>★</span><span>${isGuest ? "Спецусловия для участников РСО" : evEsc(e.rsoBenefitBadge)}</span>${!isGuest && minP < minReg ? `<b style="margin-left:auto">экономия</b>` : ""}</div>` : ""}
+      <div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${evEsc(org.name)} · ${evEsc(e.workFormat)}</div>
+      ${benefits.length ? `<div class="ev-benefit-line">${benefits.join('<span style="color:#cbd5e1">·</span>')}</div>` : ""}
     </div>
     <div class="cat-foot">
-      <span class="small">${e.datePrecision==="MONTH_TBA" ? "Лист ожидания" : `Осталось мест: <b>${evTotalQuotaLeft(e).toLocaleString("ru-RU")}</b>`}</span>
-      <a href="#/event/${evEsc(e.id)}" class="btn btn-primary btn-sm">${minP === 0 ? "Регистрация →" : "Билеты и пакеты →"}</a>
+      <span class="small">${e.datePrecision==="MONTH_TBA" ? "Лист ожидания" : `Осталось: <b>${evTotalQuotaLeft(e).toLocaleString("ru-RU")}</b>`}</span>
+      <a href="#/event/${evEsc(e.id)}" class="btn btn-sm">${minP === 0 ? "Регистрация →" : "Открыть →"}</a>
     </div>
   </article>`;
 }
@@ -179,8 +182,8 @@ function evRenderCalendarRows(list) {
     const rows = byMonth[mk];
     return `<section class="cal-month-card">
       <div class="cal-month-head">
-        <div class="cal-month-title">📅 ${evEsc(mName)} <span class="badge b-navy">${rows.length}</span></div>
-        <span class="small">Индустриальный календарь · время по Москве (МСК)</span>
+        <div class="cal-month-title">${evEsc(mName)} <span class="badge b-navy">${rows.length}</span></div>
+        <span class="small">Время МСК</span>
       </div>
       ${rows.map(e => {
         const fam = evFam(e.family), org = evOrganizerInfo(e);
@@ -191,13 +194,12 @@ function evRenderCalendarRows(list) {
             <span>${evEsc(isTba ? mName.split(" ")[0] : e.workFormat)}</span>
           </div>
           <div style="min-width:0;display:grid;gap:4px">
-            <div class="flex" style="gap:6px">
-              <span class="badge ${fam.badge}">${evEsc(evType(e.typeCode).name.split("(")[0].trim())}</span>
-              <span class="badge">${evEsc(evRec(e.recurrence).badge)}</span>
-              <span class="small">${evEsc(e.city)} · <b>${evEsc(org.name)}</b></span>
+            <div class="ev-meta-line">
+              <b style="color:${fam.color}">${evEsc(evType(e.typeCode).name.split("(")[0].trim())}</b>
+              <span>·</span><span>${evEsc(e.city)}</span><span>·</span><span>${evEsc(org.name)}</span>
+              ${e.packages.length ? `<span>·</span><span style="color:var(--navy);font-weight:600">💼 ${e.packages.length} пак.</span>` : ""}
             </div>
             <div style="font-weight:700;font-size:15px;color:var(--ink)">${evEsc(e.title)}</div>
-            <div class="small">Для кого: ${(e.forWhom||[]).slice(0,3).map(evForWhomName).join(", ")}${e.packages.length ? ` · 💼 <b>${e.packages.length} спонсор. пакет(ов)</b>` : ""}</div>
           </div>
           <div style="display:grid;gap:6px;justify-items:end">
             <b class="num" style="color:var(--navy);font-size:14px">${evFmtRub(evMinPrice(e, EV.role!=="GUEST"))}</b>
@@ -217,54 +219,50 @@ function evRenderListOnly(isCal) {
   if (cnt) cnt.textContent = String(list.length);
   if (isCal) { box.innerHTML = evRenderCalendarRows(list); return; }
   if (!list.length) { box.innerHTML = `<div class="card stack-sm" style="grid-column:1/-1"><b>Ничего не найдено</b><button type="button" class="btn btn-sm" style="width:fit-content" onclick="evResetFilters()">Сбросить фильтры</button></div>`; return; }
-  const first = list.slice(0, 2).map(evRenderCatalogCard).join("");
-  const rest = list.slice(2).map(evRenderCatalogCard).join("");
-  box.innerHTML = `${first}${evRenderCrossPackagesBlock()}${rest}`;
+  box.innerHTML = list.map(evRenderCatalogCard).join("");
 }
 
 function evRenderCatalogPage(isCal) {
   const list = evFilterList(isCal);
   const pubEv = EV.events.filter(e => e.status === "APPROVED");
   const totalPkgs = pubEv.reduce((s, e) => s + (e.packages || []).length, 0);
+  const activeFlt = evActiveFiltersList();
   const gridContent = isCal
     ? evRenderCalendarRows(list)
-    : (list.length ? `${list.slice(0,2).map(evRenderCatalogCard).join("")}${evRenderCrossPackagesBlock()}${list.slice(2).map(evRenderCatalogCard).join("")}` : `<div class="card stack-sm" style="grid-column:1/-1"><b>Мероприятия не найдены</b><button type="button" class="btn btn-sm" style="width:fit-content" onclick="evResetFilters()">Сбросить фильтры</button></div>`);
+    : (list.length ? list.map(evRenderCatalogCard).join("") : `<div class="card stack-sm" style="grid-column:1/-1"><b>Мероприятия не найдены</b><button type="button" class="btn btn-sm" style="width:fit-content" onclick="evResetFilters()">Сбросить фильтры</button></div>`);
   return `<div class="stack">
-    <section class="cat-hero">
-      <div style="display:grid;gap:8px;max-width:700px">
-        <h1>${isCal ? "Деловой календарь спортивной индустрии · 2027" : "Мероприятия, билеты и коммерческие пакеты"}</h1>
+    <section class="ev-head-slim">
+      <div>
+        <h1>${isCal ? "Деловой календарь · 2027" : "Мероприятия"}</h1>
         <p>${isCal
-          ? "Помесячное планирование форумов, конференций, выставок и встреч (включая события с уточняемой датой), чтобы не пересекать графики и заранее бронировать спонсорство."
-          : "Покупка билетов и слотов (включая B2B-счета от юрлица и QR-проход), а также спонсорские пакеты, стенды и предложения организаторов."}</p>
-        <div class="chips">
-          <span class="hero-pill">Событий: ${pubEv.length}</span>
-          <span class="hero-pill gold">💼 Коммерческих пакетов: ${totalPkgs}</span>
-          <span class="hero-pill">Серий: ${Object.keys(EV.series).length}</span>
-        </div>
+          ? `Форумы, конференции и выставки по месяцам · ${pubEv.length} событий`
+          : `Билеты, регистрация и спонсорские пакеты · ${pubEv.length} событий, ${totalPkgs} пакетов`}</p>
       </div>
-      <div style="display:grid;gap:10px;justify-items:end">
+      <div class="flex" style="gap:8px">
         <div class="ev-mode-switch" role="tablist">
-          <button type="button" class="${!isCal?"active":""}" onclick="evGo('#/catalog')">🎟 Витрина и пакеты</button>
-          <button type="button" class="${isCal?"active":""}" onclick="evGo('#/calendar')">📅 Деловой календарь</button>
+          <button type="button" class="${!isCal?"active":""}" onclick="evGo('#/catalog')">Витрина</button>
+          <button type="button" class="${isCal?"active":""}" onclick="evGo('#/calendar')">Календарь</button>
         </div>
-        <button type="button" class="btn btn-red btn-sm" onclick="EV.orgTab='create';evSave();evGo('#/organizer')">+ Добавить мероприятие</button>
+        <button type="button" class="btn btn-red btn-sm" onclick="EV.orgTab='create';evSave();evGo('#/organizer')">+ Добавить</button>
       </div>
     </section>
     <div class="cat-layout">
       ${evRenderFiltersSidebar(isCal)}
       <div class="stack-sm">
         <div class="row">
-          <div class="small">Найдено: <b id="ev-res-cnt">${list.length}</b> ${isCal ? "событий в календаре" : "мероприятий"}</div>
-          <div class="flex">
-            <select class="inp-uni" style="width:auto;height:36px;font-size:12.5px" onchange="evSetFilter('sort',this.value)">
-              <option value="date" ${EV.filters.sort==="date"?"selected":""}>Сначала ближайшие</option>
-              <option value="rso" ${EV.filters.sort==="rso"?"selected":""}>Сначала с условиями РСО</option>
-              <option value="packages" ${EV.filters.sort==="packages"?"selected":""}>Больше спонсорских пакетов</option>
-              <option value="price" ${EV.filters.sort==="price"?"selected":""}>Сначала бесплатные / дешевле</option>
-            </select>
+          <div class="flex" style="gap:8px">
+            <span class="small">Найдено: <b id="ev-res-cnt">${list.length}</b></span>
+            ${activeFlt.length ? `<div class="ev-af-chips">${activeFlt.map(([lbl, fn]) => `<span class="ev-af-chip">${evEsc(lbl)}<button type="button" aria-label="Убрать ${evEsc(lbl)}" onclick="${fn}">×</button></span>`).join("")}</div>` : ""}
           </div>
+          <select class="inp-uni" style="width:auto;height:34px;font-size:12.5px" onchange="evSetFilter('sort',this.value)">
+            <option value="date" ${EV.filters.sort==="date"?"selected":""}>Сначала ближайшие</option>
+            <option value="rso" ${EV.filters.sort==="rso"?"selected":""}>Сначала с условиями РСО</option>
+            <option value="packages" ${EV.filters.sort==="packages"?"selected":""}>Больше пакетов</option>
+            <option value="price" ${EV.filters.sort==="price"?"selected":""}>Сначала дешевле</option>
+          </select>
         </div>
         <div id="ev-list-box" class="${isCal?"":"cat-grid-2"}">${gridContent}</div>
+        ${!isCal ? evRenderCrossPackagesBlock() : ""}
       </div>
     </div>
   </div>`;

@@ -118,59 +118,70 @@ function evRenderOrganizerPage() {
       const rev = e.tiers.reduce((s, t) => s + t.sold * (t.rsoPrice ?? t.price), 0);
       const stCls = e.status === "APPROVED" ? "b-ok" : (e.status === "PENDING_REVIEW" ? "b-warn" : "b-err");
       const stLbl = e.status === "APPROVED" ? "Опубликовано" : (e.status === "PENDING_REVIEW" ? "На модерации" : "Отклонено");
-      return `<article class="card row" style="gap:14px;align-items:flex-start">
-        <img src="${evEsc(e.cover)}" alt="${evEsc(e.title)}" style="width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:0 0 128px">
-        <div style="flex:1;min-width:220px;display:grid;gap:5px">
-          <div class="flex"><span class="badge ${stCls}">${stLbl}</span><span class="badge">${evEsc(evRec(e.recurrence).badge)}</span><span class="small">${evEsc(e.dateLabel)}</span></div>
-          <a href="#/event/${evEsc(e.id)}" style="font-weight:800;font-size:15.5px;color:var(--ink)">${evEsc(e.title)}</a>
-          <div class="small">Организатор: <b>${evEsc(evOrganizerInfo(e).name)}</b> · Билетов продано: <b>${sold} / ${quota}</b> · Оценка выручки: <b class="num">${evFmtRub(rev)}</b> · Пакетов: <b>${(e.packages||[]).length}</b></div>
-          <div class="flex" style="margin-top:4px">
-            <button type="button" class="btn btn-primary btn-sm" onclick="window._evMgmtSub='general';evGo('#/organizer/manage/${evEsc(e.id)}')">✏️ Изменить / Управлять</button>
-            <a class="btn btn-sm" href="#/event/${evEsc(e.id)}">↗️ Открыть страницу</a>
-            <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('orders')">👥 Участники</button>
-            <button type="button" class="btn btn-sm" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('checkin')">📱 QR Check-in</button>
-            <button type="button" class="btn btn-sm" onclick="evCloneNextYear('${evEsc(e.id)}')">🔁 На 2028</button>
-            <a class="btn btn-sm" href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='admin'">🛡️ В админке →</a>
-          </div>
+      return `<article class="card ev-org-card">
+        <img src="${evEsc(e.cover)}" alt="${evEsc(e.title)}">
+        <div style="flex:1;min-width:220px;display:grid;gap:4px">
+          <div class="ev-meta-line"><span class="badge ${stCls}">${stLbl}</span><span>${evEsc(e.dateLabel.split("·")[0].trim())}</span><span>·</span><span>${evEsc(evOrganizerInfo(e).name)}</span></div>
+          <a href="#/event/${evEsc(e.id)}" style="font-weight:700;font-size:15px;color:var(--ink)">${evEsc(e.title)}</a>
+          <div class="small">Билеты: <b>${sold}/${quota}</b> · Выручка: <b class="num">${evFmtRub(rev)}</b>${(e.packages||[]).length ? ` · Пакеты: <b>${e.packages.length}</b>` : ""}</div>
+        </div>
+        <div class="flex" style="gap:6px;flex-wrap:nowrap">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window._evMgmtSub='general';evGo('#/organizer/manage/${evEsc(e.id)}')">Управлять</button>
+          <a class="btn btn-sm" href="#/event/${evEsc(e.id)}" title="Открыть страницу">↗</a>
+          <details class="ev-menu">
+            <summary class="btn btn-sm" aria-label="Ещё действия">⋯</summary>
+            <div class="ev-menu-pop">
+              <button type="button" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('orders')">👥 Участники и заказы</button>
+              <button type="button" onclick="EV.orgEventId='${evEsc(e.id)}';evOrgSetTab('checkin')">📱 QR Check-in</button>
+              <button type="button" onclick="evCloneNextYear('${evEsc(e.id)}')">🔁 Клонировать на 2028</button>
+              <a href="#/admin/manage/${evEsc(e.id)}" onclick="window._evMgmtSub='admin'">🛡️ Открыть в админке</a>
+            </div>
+          </details>
         </div>
       </article>`;
     }).join("")}</div>`;
   } else if (tab === "create") {
     body = `<section class="card stack-sm">
-      <h2>Новое мероприятие (мастер организатора)</h2>
-      <div class="grid-2">
-        <div class="field"><label>Название мероприятия *</label><input id="ne-title" placeholder="Например: XV Конференция спортивного маркетинга 2027"></div>
-        <div class="field"><label>От кого проводится (Организатор)</label><select id="ne-org">
-          ${Object.values(EV_ORGS).filter(o=>o.myRole).map(o=>`<option value="${o.id}">Компания: ${evEsc(o.name)} (реквизиты проверены ✓)</option>`).join("")}
-          <option value="PERSON">Частное лицо: Александр Соколов (НПД)</option>
-        </select></div>
-        <div class="field"><label>1. Семейство</label><select id="ne-fam">${EV_FAMILIES.map(f=>`<option value="${f.code}">${evEsc(f.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>Тип события</label><select id="ne-type">${EV_TYPES.map(t=>`<option value="${t.code}">${evEsc(t.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>2. Аудитория</label><select id="ne-aud"><option value="B2B">B2B · Деловая</option><option value="B2C">B2C · Массовая / зрители</option><option value="B2B_B2C">B2B + B2C (смешанная)</option></select></div>
-        <div class="field"><label>4. Регулярность</label><select id="ne-rec">${EV_RECURRENCE.map(r=>`<option value="${r.code}">${evEsc(r.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>3. Точность даты</label><select id="ne-prec"><option value="EXACT">Точная дата</option><option value="MONTH_TBA">Только месяц (дата уточняется — для календаря)</option></select></div>
-        <div class="field"><label>Месяц в календаре</label><select id="ne-month">${EV_MONTHS_2027.map(m=>`<option value="${m.key}">${evEsc(m.name)}</option>`).join("")}</select></div>
-        <div class="field"><label>Дата начала</label><input id="ne-date" type="date" value="2027-09-18"></div>
-        <div class="field"><label>Формат (WorkFormat)</label><select id="ne-fmt"><option>На месте</option><option>Онлайн</option><option>Онлайн и на месте</option></select></div>
-        <div class="field"><label>Город</label><input id="ne-city" value="Москва"></div>
-        <div class="field"><label>Площадка / адрес</label><input id="ne-addr" placeholder="Конгресс-центр или ссылка на эфир"></div>
-      </div>
-      <div class="field"><label>Описание мероприятия</label><textarea id="ne-sum" placeholder="Ключевые темы, программа, выгоды для участников и спонсоров…"></textarea></div>
-      <div class="card-soft stack-sm">
-        <b style="font-size:13px">🎟 Первый тариф билета (Timepad-ядро)</b>
-        <div class="grid-3">
-          <div class="field"><label>Название тарифа</label><input id="ne-tier" value="Стандарт"></div>
-          <div class="field"><label>Цена, ₽ (0 = бесплатно)</label><input id="ne-price" type="number" value="5000"></div>
-          <div class="field"><label>Квота мест</label><input id="ne-quota" type="number" value="200"></div>
+      <h2>Новое мероприятие</h2>
+      <details class="ev-fold" open>
+        <summary>1. Основное и первый тариф (обязательно)</summary>
+        <div class="ev-fold-body">
+          <div class="grid-2">
+            <div class="field"><label>Название мероприятия *</label><input id="ne-title" placeholder="Например: XV Конференция спортивного маркетинга 2027"></div>
+            <div class="field"><label>Организатор</label><select id="ne-org">
+              ${Object.values(EV_ORGS).filter(o=>o.myRole).map(o=>`<option value="${o.id}">Компания: ${evEsc(o.name)}</option>`).join("")}
+              <option value="PERSON">Частное лицо: Александр Соколов (НПД)</option>
+            </select></div>
+            <div class="field"><label>Направление</label><select id="ne-fam">${EV_FAMILIES.map(f=>`<option value="${f.code}">${evEsc(f.name)}</option>`).join("")}</select></div>
+            <div class="field"><label>Тип события</label><select id="ne-type">${EV_TYPES.map(t=>`<option value="${t.code}">${evEsc(t.name)}</option>`).join("")}</select></div>
+            <div class="field"><label>Месяц</label><select id="ne-month">${EV_MONTHS_2027.map(m=>`<option value="${m.key}">${evEsc(m.name)}</option>`).join("")}</select></div>
+            <div class="field"><label>Дата начала</label><input id="ne-date" type="date" value="2027-09-18"></div>
+            <div class="field"><label>Формат</label><select id="ne-fmt"><option>На месте</option><option>Онлайн</option><option>Онлайн и на месте</option></select></div>
+            <div class="field"><label>Город</label><input id="ne-city" value="Москва"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Первый тариф</label><input id="ne-tier" value="Стандарт"></div>
+            <div class="field"><label>Цена, ₽ (0 = бесплатно)</label><input id="ne-price" type="number" value="5000"></div>
+            <div class="field"><label>Квота мест</label><input id="ne-quota" type="number" value="200"></div>
+          </div>
         </div>
-      </div>
-      <div class="card-soft stack-sm">
-        <b style="font-size:13px">💼 Коммерческое предложение / спонсорский пакет (необязательно)</b>
-        <div class="grid-2">
-          <div class="field"><label>Название пакета для брендов</label><input id="ne-pkg-title" placeholder="Например: Партнёр сессии + стенд 6 м²"></div>
-          <div class="field"><label>Стоимость пакета, ₽</label><input id="ne-pkg-price" type="number" value="350000"></div>
+      </details>
+      <details class="ev-fold">
+        <summary>2. Дополнительно: аудитория, описание, спонсорский пакет</summary>
+        <div class="ev-fold-body">
+          <div class="grid-2">
+            <div class="field"><label>Аудитория</label><select id="ne-aud"><option value="B2B">B2B · Деловая</option><option value="B2C">B2C · Массовая / зрители</option><option value="B2B_B2C">B2B + B2C</option></select></div>
+            <div class="field"><label>Регулярность</label><select id="ne-rec">${EV_RECURRENCE.map(r=>`<option value="${r.code}">${evEsc(r.name)}</option>`).join("")}</select></div>
+            <div class="field"><label>Точность даты</label><select id="ne-prec"><option value="EXACT">Точная дата</option><option value="MONTH_TBA">Только месяц (TBA)</option></select></div>
+            <div class="field"><label>Площадка / адрес</label><input id="ne-addr" placeholder="Конгресс-центр или ссылка"></div>
+          </div>
+          <div class="field"><label>Описание</label><textarea id="ne-sum" placeholder="Ключевые темы, программа, выгоды…"></textarea></div>
+          <div class="grid-2">
+            <div class="field"><label>Спонсорский пакет (необязательно)</label><input id="ne-pkg-title" placeholder="Партнёр сессии + стенд 6 м²"></div>
+            <div class="field"><label>Стоимость пакета, ₽</label><input id="ne-pkg-price" type="number" value="350000"></div>
+          </div>
         </div>
-      </div>
+      </details>
       <div class="flex"><button type="button" class="btn btn-primary" onclick="evCreateNewEvent()">Отправить на модерацию</button><button type="button" class="btn" onclick="evOrgSetTab('list')">Отмена</button></div>
     </section>`;
   } else if (tab === "orders") {
@@ -242,16 +253,16 @@ function evRenderOrganizerPage() {
   }
 
   return `<div class="stack">
-    <section class="cat-hero">
-      <div><h1>Кабинет организатора мероприятий</h1><p>Создание событий, билеты и промокоды, B2B-счета, премодерация заявок, QR Check-in и продажа спонсорских пакетов.</p></div>
-      <button type="button" class="btn btn-red btn-sm" onclick="evOrgSetTab('create')">+ Создать мероприятие</button>
+    <section class="ev-page-head">
+      <div><h1>Кабинет организатора</h1><p>События, заказы, проверка QR-билетов и выручка.</p></div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="evOrgSetTab('create')">+ Создать мероприятие</button>
     </section>
     <div class="tabs">
-      <button type="button" class="tab ${tab==="list"?"active":""}" onclick="evOrgSetTab('list')">Мои мероприятия (${EV.events.length})</button>
-      <button type="button" class="tab ${tab==="create"?"active":""}" onclick="evOrgSetTab('create')">+ Создать / Мастер</button>
-      <button type="button" class="tab ${tab==="orders"?"active":""}" onclick="evOrgSetTab('orders')">Заказы и заявки (${EV.orders.length})${waitCnt?` <span class="badge b-warn">${waitCnt}</span>`:""}</button>
-      <button type="button" class="tab ${tab==="checkin"?"active":""}" onclick="evOrgSetTab('checkin')">📱 QR Check-in</button>
-      <button type="button" class="tab ${tab==="finance"?"active":""}" onclick="evOrgSetTab('finance')">Выручка и виджет</button>
+      <button type="button" class="tab ${tab==="list"?"active":""}" onclick="evOrgSetTab('list')">События (${EV.events.length})</button>
+      <button type="button" class="tab ${tab==="create"?"active":""}" onclick="evOrgSetTab('create')">+ Новое</button>
+      <button type="button" class="tab ${tab==="orders"?"active":""}" onclick="evOrgSetTab('orders')">Заказы (${EV.orders.length})${waitCnt?` <span class="badge b-warn">${waitCnt}</span>`:""}</button>
+      <button type="button" class="tab ${tab==="checkin"?"active":""}" onclick="evOrgSetTab('checkin')">QR Check-in</button>
+      <button type="button" class="tab ${tab==="finance"?"active":""}" onclick="evOrgSetTab('finance')">Финансы</button>
     </div>
     ${body}
   </div>`;
