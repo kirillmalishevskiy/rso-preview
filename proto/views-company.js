@@ -218,9 +218,12 @@ function renderCompanyPage(idRaw) {
           })() : `<div class="notice">Опубликованных предложений пока нет. ${canManage?`<a href="lk/index.html?tab=offers"><b>Добавить первое предложение →</b></a>`:""}</div>`}
         </section>` : ""}
 
-        ${orgReqs.length ? `<section id="sec-co-reqs" class="card stack-sm">
+        ${orgReqs.length ? (() => {
+          const lim = S.coReqsLimit || 3;
+          const visReqs = orgReqs.slice(0, lim);
+          return `<section id="sec-co-reqs" class="card stack-sm">
           <div class="row"><h2>Открытые запросы и задачи (${orgReqs.length})</h2><a class="btn btn-sm" href="#/requests">Все запросы рынка ↗</a></div>
-          ${orgReqs.map(r => {
+          ${visReqs.map(r => {
             const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
             return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)">
               <div style="flex:1;min-width:0;display:grid;gap:4px">
@@ -230,7 +233,9 @@ function renderCompanyPage(idRaw) {
               </div>
             </a>`;
           }).join("")}
-        </section>` : ""}
+          ${orgReqs.length > visReqs.length ? `<button type="button" class="btn btn-sm" onclick="S.coReqsLimit=(S.coReqsLimit||3)+4;render()">Показать ещё (${orgReqs.length - visReqs.length})</button>` : ""}
+        </section>`;
+        })() : ""}
 
         ${(o.cases || []).length ? (() => {
           const cases = o.cases || [];
@@ -253,10 +258,10 @@ function renderCompanyPage(idRaw) {
         })() : ""}
 
         ${((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? `<section id="sec-co-media" class="card stack-sm">
-          <h2>Документы и медиа</h2>
-          ${(o.gallery || []).length ? `<div class="gallery-grid">${o.gallery.map(g => g.img
-            ? `<div class="gallery-tile" style="position:relative;padding:0;overflow:hidden;background:#0f172a"><img src="${esc(g.img)}" alt="${esc(g.title)}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(15,23,42,.82));color:#fff;font-size:12px;font-weight:600;text-align:left">${esc(g.title)}</span></div>`
-            : `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>` : ""}
+          <div class="row"><h2>Документы и медиа</h2>${(o.gallery || []).length ? `<button type="button" class="btn btn-sm" onclick="openCompanyGalleryModal(${o.id})">Смотреть все фото (${o.gallery.length})</button>` : ""}</div>
+          ${(o.gallery || []).length ? `<div class="gallery-grid">${o.gallery.slice(0, 4).map(g => g.img
+            ? `<div class="gallery-tile" style="position:relative;padding:0;overflow:hidden;background:#0f172a;cursor:pointer" onclick="openCompanyGalleryModal(${o.id})"><img src="${esc(g.img)}" alt="${esc(g.title)}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(15,23,42,.82));color:#fff;font-size:12px;font-weight:600;text-align:left">${esc(g.title)}</span></div>`
+            : `<div class="gallery-tile" style="background:${g.palette};cursor:pointer" onclick="openCompanyGalleryModal(${o.id})">${esc(g.title)}</div>`).join("")}</div>` : ""}
           ${(o.presentations || []).map(p => `<div class="file-row"><div class="flex" style="min-width:0"><span class="badge b-info">${esc(RSO_RULES.fileExtBadge(p.name))}</span><b style="word-break:break-word">${esc(p.name)}</b><span class="small">${esc(p.size)}</span></div><button type="button" class="btn btn-sm" onclick="toast('Демо-режим: на стенде файл выдаётся по защищённой временной ссылке')">Скачать</button></div>`).join("")}
           ${(o.videos || []).map(v => `<div class="file-row"><div class="flex" style="min-width:0">${socBrandSvg(v.url)}<b style="word-break:break-word">${esc(v.title)}</b></div><a class="btn btn-sm" href="${esc(RSO_RULES.safeHref(v.url))}" target="_blank" rel="noopener">Смотреть ↗</a></div>`).join("")}
         </section>` : ""}
@@ -266,16 +271,21 @@ function renderCompanyPage(idRaw) {
           ${o.events.map(e => `<div class="ev-card" style="cursor:pointer" onclick="openCompanyEventModal(${o.id},'${esc(e.id)}')"><div class="ev-date">${esc(e.day)}<span>${esc(e.mon)}</span></div><div style="flex:1;min-width:0"><b>${esc(e.title)}</b><div class="small">${esc(e.city)} · ${esc(e.year)} · ${esc(e.role)}</div></div><span class="btn btn-sm">Подробнее</span></div>`).join("")}
         </section>` : ""}
 
-        ${(o.news || []).length ? `<section id="sec-co-news" class="card stack-sm">
+        ${(o.news || []).length ? (() => {
+          const lim = S.coNewsLimit || 3;
+          const visNews = o.news.slice(0, lim);
+          return `<section id="sec-co-news" class="card stack-sm">
           <h2>Новости компании (${o.news.length})</h2>
-          ${o.news.map(n => `<article class="card-soft" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+          ${visNews.map(n => `<article class="card-soft" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
             ${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.title)}" style="width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:0 0 168px;border:1px solid var(--line)">` : ""}
             <div style="flex:1;min-width:200px;display:grid;gap:4px">
               <div class="row"><b>${esc(n.title)}</b><span class="small">${esc(n.date)}</span></div>
               <div style="font-size:13.2px;color:#334155;line-height:1.45">${esc(n.text)}</div>
             </div>
           </article>`).join("")}
-        </section>` : ""}
+          ${o.news.length > visNews.length ? `<button type="button" class="btn btn-sm" onclick="S.coNewsLimit=(S.coNewsLimit||3)+4;render()">Показать ещё (${o.news.length - visNews.length})</button>` : ""}
+        </section>`;
+        })() : ""}
 
         <section id="sec-co-legal" class="card stack-sm">
           <h2>Об организации</h2>
@@ -426,6 +436,18 @@ function openCompanyCaseModal(orgId, idx) {
       <div style="font-size:14px;color:#1e293b;line-height:1.55">${esc(c.desc || "")}</div>
       ${c.result ? `<div class="card-soft" style="padding:10px 12px"><div class="small muted">Результат</div><b style="color:var(--navy)">${esc(c.result)}</b></div>` : ""}
     </div>
+    <div class="flex"><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>
+  `);
+}
+
+function openCompanyGalleryModal(orgId) {
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
+  const gal = (o && o.gallery) || [];
+  if (!gal.length) return;
+  openM(`Фотографии: ${o.name} (${gal.length})`, `
+    <div class="gallery-grid" style="max-height:65vh;overflow:auto">${gal.map(g => g.img
+      ? `<div class="gallery-tile" style="position:relative;padding:0;overflow:hidden;background:#0f172a"><img src="${esc(g.img)}" alt="${esc(g.title)}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(180deg,transparent,rgba(15,23,42,.82));color:#fff;font-size:12px;font-weight:600;text-align:left">${esc(g.title)}</span></div>`
+      : `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>
     <div class="flex"><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>
   `);
 }
