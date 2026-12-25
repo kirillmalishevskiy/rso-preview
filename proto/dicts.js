@@ -176,16 +176,18 @@ const _d04Names = (d) => _D04 ? _D04.byDict(d).map(x => x.name) : [];
 const _d04OfferFormats = () => {
   const out = {};
   if (!_D04) return out;
-  for (const k of _D04.byDict("OfferKind")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
+  for (const k of _D04.byDict("PublicationType")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
   return out;
 };
 const _d04KindMeta = {
   expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
   sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Помощь и партнёрство", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
-  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  investment_deal:{lbl:"Финансирование и инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
-  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
+  project_initiative:{lbl:"Партнёрство и благотворительность", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  goods:{lbl:"Товары", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  service_product:{lbl:"Услуги и аренда", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  funding:{lbl:"Финансирование", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  investment_deal:{lbl:"Инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  franchise:{lbl:"Франшизы", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 
 const DICTS = {

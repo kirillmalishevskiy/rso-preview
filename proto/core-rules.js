@@ -47,7 +47,7 @@
       badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)"
     },
     project_initiative: {
-      lbl: "Помощь и партнёрство", short: "Помощь и партнёрство", cta: "Обсудить участие",
+      lbl: "Партнёрство и благотворительность", short: "Партнёрство и благотворительность", cta: "Обсудить участие",
       highlights: ["Цель и ожидаемый результат", "Вклад сторон", "Сроки и этапы"],
       badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)"
     },
@@ -68,14 +68,13 @@
     }
   };
 
-  const REQ_TYPE_COPY = {
-    procurement_rfq: { lbl: "Товары и услуги", fieldsHint: "Количество, сроки и условия поставки или выполнения работ", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)" },
-    sponsorship_brief: { lbl: "Реклама и спонсорство", fieldsHint: "Аудитория, права, период размещения и ожидаемый охват", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)" },
-    grant_call: { lbl: "Помощь и партнёрство", fieldsHint: "Кому нужна помощь, какой вклад требуется и в какие сроки", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)" },
-    job_vacancy: { lbl: "Специалисты", fieldsHint: "Задачи, квалификация, занятость и вознаграждение", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)" },
-    investor_mandate: { lbl: "Финансирование и инвестиции", fieldsHint: "Сумма, срок, условия возврата или участия в капитале", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" },
-    franchise_search: { lbl: "Франшиза", fieldsHint: "Город, число точек, стартовый бюджет и необходимая поддержка", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" }
-};
+  for(const t of RSO_D04.byDict("PublicationType")){
+    const copy=OFFER_KIND_COPY[t.code] ||= {...OFFER_KIND_COPY[t.code==="goods"?"service_product":"investment_deal"]};
+    copy.lbl=copy.short=t.name;
+    if(t.code==="funding")copy.cta="Уточнить условия";
+  }
+  const REQ_TYPE_COPY=Object.fromEntries(RSO_D04.byDict("PublicationType").map(t=>[t.code,{...OFFER_KIND_COPY[t.code],fieldsHint:t.prompt}]));
+
 
   function getTodayMskIso() { return RSO_TODAY_MSK; }
   function parseIsoDateMskEnd(d) {

@@ -4,7 +4,7 @@
   const names = (d) => R ? R.byDict(d).map(x => x.name) : [];
   const formatsMap = {};
   if (R) {
-    for (const k of R.byDict("OfferKind")) {
+    for (const k of R.byDict("PublicationType")) {
       formatsMap[k.code] = R.formatsFor(k.code).map(x => x.name);
     }
   }
@@ -12,27 +12,23 @@
     expert_offer: { badge: "b-info", color: "#2563eb", tint: "#eff6ff", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
     sponsor_inventory: { badge: "b-err", color: "#e31e24", tint: "#fef2f2", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
     project_initiative: { badge: "b-ok", color: "#059669", tint: "#ecfdf5", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
+    goods: { badge: "b-info", color: "#12367c", tint: "#eef2ff", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
     service_product: { badge: "b-info", color: "#12367c", tint: "#eef2ff", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
+    funding: { badge: "b-warn", color: "#b45309", tint: "#fffbeb", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
     investment_deal: { badge: "b-warn", color: "#b45309", tint: "#fffbeb", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
     franchise: { badge: "b-info", color: "#7c3aed", tint: "#f5f3ff", svg: "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/><path d='M10 6.5h4M17.5 10v4'/>" }
   };
   const KIND_META = {};
   if (R) {
-    for (const k of R.byDict("OfferKind")) {
+    for (const k of R.byDict("PublicationType")) {
       KIND_META[k.code] = { lbl: k.name, owners: k.owners, ...(KIND_STYLE[k.code] || KIND_STYLE.service_product) };
     }
   }
-  const REQ_STYLE = {
-    procurement_rfq: { badge: "b-info", color: "#12367c", tint: "#eef2ff", svg: "<path d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/><rect x='9' y='3' width='6' height='4' rx='1'/><path d='M9 12h6M9 16h4'/>" },
-    sponsorship_brief: { badge: "b-err", color: "#e31e24", tint: "#fef2f2", svg: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/>" },
-    grant_call: { badge: "b-ok", color: "#059669", tint: "#ecfdf5", svg: "<path d='M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9l3-6Z'/>" },
-    job_vacancy: { badge: "b-warn", color: "#b45309", tint: "#fffbeb", svg: "<circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-6 8-6s6.5 2 8 6'/>" },
-    investor_mandate: { badge: "b-info", color: "#7c3aed", tint: "#f5f3ff", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" }
-  };
+  const REQ_STYLE=KIND_STYLE;
   const REQ_TYPES = {};
   if (R) {
-    for (const t of R.byDict("RequestType")) {
-      REQ_TYPES[t.code] = { lbl: t.name, ...(REQ_STYLE[t.code] || REQ_STYLE.procurement_rfq) };
+    for (const t of R.byDict("PublicationType")) {
+      REQ_TYPES[t.code] = { lbl: t.name, ...(REQ_STYLE[t.code] || REQ_STYLE.service_product) };
     }
   }
   window.RSO_OFFER_CFG = {
@@ -47,7 +43,7 @@
       return m ? `до ${m[3]}.${m[2]}.${m[1]}` : String(d);
     },
     USER_KINDS: ["expert_offer", "sponsor_inventory", "project_initiative"],
-    ORG_KINDS: ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"],
+    ORG_KINDS: RSO_D04.byDict("PublicationType").map(t=>t.code),
     KIND_META,
     FORMATS: formatsMap,
     AUDIENCES: [
@@ -67,10 +63,10 @@
       { id: "o6", ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", offerFormatCode: "expert_offer_workshop", format: "Мастер-класс или тренинг", title: "Закрытый воркшоп по продажам абонементов (архивный)", desc: "Старая программа прошлого сезона — пользователь сам удалил предложение.", price: "от 60 000 ₽", workFormatCode: "online", workFormat: "Онлайн", geo: "", deadline: "2026-12-01", kpiText: "", kpis: [], categoryCodes: ["education"], specializationCodes: ["sales"], sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: [], audienceCodes: ["venue"], brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], status: "DELETED", createdAt: "01.11.2026", rejectReason: "", deletedAt: "18.12.2026" }
     ],
     DEFAULT_REQUESTS: [
-      { id: "r1", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", reqType: "procurement_rfq", subjectCode: "service_product_service", title: "Подрядчик на модернизацию LED-бортов (240 пог. м)", desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28.", budget: "до 6 500 000 ₽", deadline: "2027-01-20", executionDeadline: "2027-06-01", workFormatCode: "offline", workFormat: "На месте", geo: "Москва", respondentTypeCode: "org", respondentType: "Только представитель компании", responsesCnt: 4, categoryCodes: ["scoreboards"], specializationCodes: [], sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"], media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ" }], photos: [] }, status: "APPROVED", createdAt: "21.12.2026", rejectReason: "", deletedAt: "" },
-      { id: "r2", ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", reqType: "job_vacancy", subjectCode: "expert_offer_project", title: "Ищу PR-директора / спикера по спонсорству на проект", desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году.", budget: "по договорённости", deadline: "2027-01-15", executionDeadline: "2027-03-01", workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Москва", respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь", responsesCnt: 0, categoryCodes: ["marketing"], specializationCodes: ["pr", "fund"], sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional"], media: { files: [], photos: [] }, status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: "" },
-      { id: "r3", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", reqType: "sponsorship_brief", subjectCode: "sponsor_inventory_activation", title: "Ищем пилотные клубы для совместного спецпроекта с брендами", desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии.", budget: "софинансирование до 500 000 ₽", deadline: "2027-02-01", executionDeadline: "2027-09-01", workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", respondentTypeCode: "org", respondentType: "Только представитель компании", responsesCnt: 2, categoryCodes: ["marketing"], specializationCodes: [], sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"], media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ" }], photos: [] }, status: "APPROVED", createdAt: "22.12.2026", rejectReason: "", deletedAt: "" },
-      { id: "r4", ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", reqType: "grant_call", subjectCode: "project_initiative_volunteer", title: "Волонтёрский корпус на зимний кубок (закрыт)", desc: "Набор успешно завершён, выбраны 40 координаторов.", budget: "бартер", deadline: "2026-11-01", executionDeadline: "2026-11-15", workFormatCode: "offline", workFormat: "На месте", geo: "Москва", respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь", responsesCnt: 11, categoryCodes: ["staff"], specializationCodes: [], sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"], media: { files: [], photos: [] }, status: "COMPLETED", createdAt: "10.10.2026", rejectReason: "", deletedAt: "" }
+      { id: "r1", ownerType: "ORG", ownerOrgId: 101, ownerOrgName: "Арена Про", reqType: "service_product", subjectCode: "service_product_service", title: "Подрядчик на модернизацию LED-бортов (240 пог. м)", desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28.", budget: "до 6 500 000 ₽", deadline: "2027-01-20", executionDeadline: "2027-06-01", workFormatCode: "offline", workFormat: "На месте", geo: "Москва", respondentTypeCode: "org", respondentType: "Только представитель компании", responsesCnt: 4, categoryCodes: ["scoreboards"], specializationCodes: [], sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"], media: { files: [{ name: "ТЗ_LED_борта_АренаПро.pdf", size: "3.2 МБ" }], photos: [] }, status: "APPROVED", createdAt: "21.12.2026", rejectReason: "", deletedAt: "" },
+      { id: "r2", ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", reqType: "expert_offer", subjectCode: "expert_offer_project", title: "Ищу PR-директора / спикера по спонсорству на проект", desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году.", budget: "по договорённости", deadline: "2027-01-15", executionDeadline: "2027-03-01", workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Москва", respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь", responsesCnt: 0, categoryCodes: ["marketing"], specializationCodes: ["pr", "fund"], sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["professional"], media: { files: [], photos: [] }, status: "PENDING_REVIEW", createdAt: "23.12.2026", rejectReason: "", deletedAt: "" },
+      { id: "r3", ownerType: "ORG", ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", reqType: "sponsor_inventory", subjectCode: "sponsor_inventory_activation", title: "Ищем пилотные клубы для совместного спецпроекта с брендами", desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии.", budget: "софинансирование до 500 000 ₽", deadline: "2027-02-01", executionDeadline: "2027-09-01", workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", respondentTypeCode: "org", respondentType: "Только представитель компании", responsesCnt: 2, categoryCodes: ["marketing"], specializationCodes: [], sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "youth"], media: { files: [{ name: "Бриф_пилот_СпортТех.pdf", size: "1.4 МБ" }], photos: [] }, status: "APPROVED", createdAt: "22.12.2026", rejectReason: "", deletedAt: "" },
+      { id: "r4", ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", reqType: "project_initiative", subjectCode: "project_initiative_volunteer", title: "Волонтёрский корпус на зимний кубок (закрыт)", desc: "Набор успешно завершён, выбраны 40 координаторов.", budget: "бартер", deadline: "2026-11-01", executionDeadline: "2026-11-15", workFormatCode: "offline", workFormat: "На месте", geo: "Москва", respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь", responsesCnt: 11, categoryCodes: ["staff"], specializationCodes: [], sportScope: "UNSPECIFIED", sportCodes: [], directionCodes: ["mass"], media: { files: [], photos: [] }, status: "COMPLETED", createdAt: "10.10.2026", rejectReason: "", deletedAt: "" }
     ]
   };
 })();

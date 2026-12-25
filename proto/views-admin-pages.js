@@ -79,7 +79,7 @@ function renderAdminModeration() {
       }).join("")}</div>` : `<div class="notice notice-ok">Очередь предложений пуста.</div>`}
 
       ${pendReqs.length ? `<div class="stack-sm"><h3>Запросы и тендеры (${pendReqs.length})</h3>${pendReqs.map(r => {
-        const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+        const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
         return `<div class="offer-card is-pending" style="border-left-color:${rm.color}">
           <div class="row">
             <div class="flex"><span class="badge ${r.ownerType==="ORG"?"b-navy":""}">${r.ownerType==="ORG"?esc(r.ownerOrgName):"Личное"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${offerStatusBadge(r.status)}<span class="small">версия ${r.version||1} · приём ${esc(RSO_RULES.fmtDeadline(r.deadline))}</span></div>

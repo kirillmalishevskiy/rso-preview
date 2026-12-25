@@ -255,9 +255,9 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso9"></script>
-<script src="../feedback.js?v=rso9"></script>
-<script src="../state.js?v=rso9" data-cabinet></script>
+<script src="../reference-data.js?v=rso10"></script>
+<script src="../feedback.js?v=rso10"></script>
+<script src="../state.js?v=rso10" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -447,16 +447,18 @@ const _d04Names = (d) => _D04 ? _D04.byDict(d).map(x => x.name) : [];
 const _d04OfferFormats = () => {
   const out = {};
   if (!_D04) return out;
-  for (const k of _D04.byDict("OfferKind")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
+  for (const k of _D04.byDict("PublicationType")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
   return out;
 };
 const _d04KindMeta = {
   expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
   sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Помощь и партнёрство", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
-  service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  investment_deal:{lbl:"Финансирование и инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
-  franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
+  project_initiative:{lbl:"Партнёрство и благотворительность", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  goods:{lbl:"Товары", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  service_product:{lbl:"Услуги и аренда", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
+  funding:{lbl:"Финансирование", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  investment_deal:{lbl:"Инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  franchise:{lbl:"Франшизы", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 
 const DICTS = {
@@ -490,7 +492,7 @@ function makeState() {
     regStep: 0,
     regDraft: { fn:"", ln:"", email:"", phone:"", pass:"", rules:false, pdConsent:false, digest:false, code:"", occ:"", about:"", city:"Москва", region:"г. Москва", niches:[], specs:[], sports:[], vis:"AUTH" },
     addOrgStep: 1,
-    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
+    addOrgDraft: { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", specs:[], niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"", confirmAuth:false },
     fillOrgId: null,
     fillOrgStep: 1,
     orgTab: "main",
@@ -531,7 +533,7 @@ function makeState() {
     },
     orgs: [
       {
-        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
+        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form:"LEGAL", country:"Россия",
         orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
         categoryCodes:["venues","marketing"], niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
         directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
@@ -559,7 +561,7 @@ function makeState() {
         team:[{name:"Алексей Соколов",role:"OWNER",jobTitle:"Генеральный директор"},{name:"Елена Орлова",role:"ADMIN",jobTitle:"Операционный директор"}]
       },
       {
-        id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
+        id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", specializationCodes:["dev","data"], specs:["Разработка ПО","Анализ данных и автоматизация"], form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
         categoryCodes:["tech"], niches:["Программы и цифровые платформы"],
         directionCodes:["professional","youth"], directions:["Профессиональный спорт и спорт высших достижений","Детско-юношеский спорт, включая школьный"],
@@ -581,7 +583,7 @@ function makeState() {
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
       },
       {
-        id:103, name:"МедиаСтарт", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
+        id:103, name:"СпортМедиа Плюс", legalName:"ООО «СпортМедиа Плюс»", specializationCodes:["video","brand"], specs:["Фото- и видеопроизводство","Маркетинг и продвижение бренда"], form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
         categoryCodes:["media"], niches:["Медиаконтент и трансляции"],
         directionCodes:["mass"], directions:["Массовый и любительский спорт"],
@@ -620,7 +622,7 @@ function makeState() {
       }
     ],
     invites: [
-      {id:"inv1",orgId:103,orgName:"МедиаСтарт (Компания В)",jobTitle:"Продюсер спецпроектов",role:"ADMIN",expires:"06.01.2027",status:"PENDING"}
+      {id:"inv1",orgId:103,orgName:"СпортМедиа Плюс (Компания В)",jobTitle:"Продюсер спецпроектов",role:"ADMIN",expires:"06.01.2027",status:"PENDING"}
     ],
     accessRequests: [
       {id:"ar1",orgName:"ИП Крылов (Спорт-Свет)",inn:"500100732259",jobTitle:"Коммерческий директор",msg:"Представляю интересы по закупкам света.",date:"21.12.2026",status:"PENDING"}
@@ -881,6 +883,19 @@ function toggleMpItem(it) {
   else return toast(`Можно выбрать не более ${p.max}`);
   updateMultiPickerList();
 }
+function saveOrgSkills(o){
+  try{
+    const data=loadState();
+    const list=data.companies||[];
+    const existing=list.find(c=>Number(c.id)===Number(o.id)&&c.name===o.name);
+    const fields={specs:[...(o.specs||[])],specializationCodes:[...(o.specializationCodes||[])]};
+    if(existing)Object.assign(existing,fields);
+    const saved=JSON.parse(localStorage.getItem("rso.company.skills.v10")||"{}");
+    saved[String(o.id)]=Object.assign({name:o.name},fields);
+    if(existing)localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    localStorage.setItem("rso.company.skills.v10",JSON.stringify(saved));return true;
+  }catch(e){toast("Не удалось сохранить специализации компании");return false}
+}
 function applyMp() {
   const p = window._mp, obj = getTargetObj(p.target);
   const uniq = [...new Set(p.sel)];
@@ -904,6 +919,7 @@ function applyMp() {
   if (p.field === "directions" && window.RSO_D04) {
     obj.directionCodes = uniq.map(n => window.RSO_D04.codeOf("SportDirection", n)).filter(Boolean);
   }
+  if (p.field==="specs" && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
   if (p.target === "user" && typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
   closeModal(); render(); toast("Сохранено");
 }
@@ -913,7 +929,7 @@ function openNichesPicker(target) {
 }
 function openSpecsPicker(target) {
   if (target === "activeOrg" || target === "addOrg" || target === "fillOrg") {
-    return toast("У компании нет специализаций — они указываются только у человека.");
+    return openMultiPicker(target,"specs","Специализации компании",DICTS.specGroups,5,"Какие работы выполняет компания? Выберите до пяти. Выбор сотрудников хранится отдельно.");
   }
   openMultiPicker(target, "specs", "Профессиональные специализации", DICTS.specGroups, 5,
     "Выберите до 5 специализаций, соответствующих вашему опыту.");
@@ -944,9 +960,9 @@ function openInterestOrgTypesPicker() {
 }
 function openInterestOfferFormatsPicker() {
   const R = window.RSO_D04; if (!R) return;
-  const kindOrder = ["service_product", "sponsor_inventory", "expert_offer", "project_initiative", "investment_deal", "franchise"];
+  const kindOrder = RSO_D04.byDict("PublicationType").map(t=>t.code);
   const groups = kindOrder.map(k => {
-    const kindName = R.nameOf("OfferKind", k);
+    const kindName = R.nameOf("PublicationType", k);
     const items = R.formatsFor(k);
     return { group: kindName, items: items.map(x => x.name), entries: items.map(x => ({ val: x.code, lbl: x.name })) };
   }).filter(g => g.entries.length);
@@ -1075,7 +1091,7 @@ function renderProfileMain(u) {
         <div class="card stack-sm" style="padding:12px 14px;margin-bottom:10px;background:#fff">
           <b>Какие предложения вам интересны?</b>
           <div class="chips" style="gap:6px">
-            ${(window.RSO_D04 ? RSO_D04.byDict("OfferKind") : []).map(it => {
+            ${(window.RSO_D04 ? RSO_D04.byDict("PublicationType") : []).map(it => {
               const on = (u.interestOfferKindCodes || []).includes(it.code);
               return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
             }).join("")}
@@ -1355,7 +1371,9 @@ function renderCompList(myOrgs) {
       <div class="flex" style="justify-content:center;margin-top:6px"><button type="button" class="btn btn-primary" onclick="startAddCompany()">Найти по ИНН / Создать компанию</button></div>
     </div>`;
   }
-  return `<div class="stack">${myOrgs.map(o => {
+  const options=[...new Set(myOrgs.flatMap(o=>o.specs||[]))];
+  const chosen=options.includes(S.companySpec)?S.companySpec:"";
+  return `<div class="stack">${options.length?`<label>Специализация компании <select onchange="S.companySpec=this.value;render()"><option value="">Все специализации</option>${options.map(n=>`<option ${chosen===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}${myOrgs.filter(o=>!chosen||(o.specs||[]).includes(chosen)).map(o => {
     const pct = calcOrgPct(o);
     const leadGrp = S.groups.find(g => g.kind==="HOLDING_ORG" && g.leadOrgId===o.id);
     const parents = S.groups.filter(g => g.members.some(m=>m.orgId===o.id && m.status==="CONFIRMED"));
@@ -1532,6 +1550,7 @@ function renderOrgMain(o, canEdit) {
       </div>
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Деятельность компании</h3>
+        ${pickBlock("Специализации компании","до 5",o.specs||[],"openSpecsPicker('activeOrg')")}
         ${pickBlock("Товары и услуги","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
         ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
         ${pickBlock("Направления спорта","(необязательно, до 7)",o.directions||[],"openDirectionsPicker('activeOrg')")}
@@ -1722,6 +1741,7 @@ function renderOrgPublicPage() {
         <div><b>${esc(o.shortSummary||"")}</b></div>
         <div>${esc(o.desc||"—")}</div>
         ${(o.niches||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Товары и услуги</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>`:""}
+        ${(o.specs||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Специализации компании</div>${chipSummary(o.specs||[],"Не указаны",6)}</div>`:""}
         ${(o.sports||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>`:""}
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>
       </div>
@@ -1771,6 +1791,7 @@ function renderAddCompanyWizard() {
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
         <div class="field"><label>Тип организации *</label><select onchange="S.addOrgDraft.orgType=this.value;render()"><option value="" disabled ${!d.orgType?"selected":""}>Выберите тип</option>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="field"><label>Товары и услуги · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
+        <div class="field"><label>Специализации компании · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openSpecsPicker('addOrg')">${(d.specs&&d.specs.length)?esc(d.specs.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
         <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openCityPicker('addOrg')">${esc(d.city)} (${esc(d.region)}) · Изменить</button></div>
@@ -1904,7 +1925,7 @@ function saveOrgMain(id) {
   o.name=nm; o.legalName=lg; o.orgType=ot;
   o.orgTypeCode = window.RSO_D04 ? window.RSO_D04.codeOf("OrgType", ot) : "";
 
-  delete o.specs; delete o.specializationCodes;
+  o.specializationCodes=(o.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean);
   o.age=$("og-age").value; o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
   o.foundedYear=($("og-year")?($("og-year").value||"").trim():o.foundedYear);
@@ -2184,6 +2205,7 @@ function submitNewCompany() {
   S.orgs.push({
     id, name:d.name.trim(), legalName:d.legal.trim(), form:d.form, country:d.country==="RU"?"Россия":d.country, orgType:d.orgType,
     orgTypeCode:(window.RSO_D04?RSO_D04.codeOf("OrgType",d.orgType):""),
+    specs:[...(d.specs||[])], specializationCodes:(d.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean),
     categoryCodes:(d.niches||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("Category",n):"").filter(Boolean), niches:[...(d.niches||[])],
     directionCodes:(d.directions||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("SportDirection",n):"").filter(Boolean), directions:[...(d.directions||[])],
     sportScope:(d.sports||[]).includes("Все виды спорта")?"ALL":((d.sports||[]).length?"SELECTED":"UNSPECIFIED"), sportCodes:(d.sports||[]).map(n=>RSO_D04.codeOf("Sport",n)).filter(Boolean), sports:[...(d.sports||[])], city:d.city, region:d.region,
@@ -2196,7 +2218,8 @@ function submitNewCompany() {
     projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
-  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
+  saveOrgSkills(S.orgs.find(x=>x.id===id));
+  S.addOrgDraft = { form:"LEGAL", country:"RU", inn:"", kpp:"", ogrn:"", name:"", legal:"", orgType:"", specs:[], niches:[], directions:[], sportScope:"UNSPECIFIED", city:"Москва", region:"г. Москва", leadsEmail:"", pubEmail:"", pubPhone:"", shortSummary:"", desc:"", sports:[], groupId:"", pdf:"" };
   S.compTab="list"; S.page="companies"; render(); toast("Компания создана со статусом «На модерации»");
 }
 function openCreateGroupModal() {
@@ -2264,6 +2287,13 @@ S = makeState();
 const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes"];
 try {
   const existing=loadState();
+  const savedSkills=JSON.parse(localStorage.getItem("rso.company.skills.v10")||"{}");
+  for(const org of S.orgs){
+    const stored=savedSkills[String(org.id)];
+    const fromSite=(existing.companies||[]).find(c=>Number(c.id)===Number(org.id)&&c.name===org.name);
+    const match=stored?.name===org.name?stored:fromSite;
+    if(Array.isArray(match?.specializationCodes)){org.specializationCodes=[...match.specializationCodes];org.specs=org.specializationCodes.map(k=>RSO_D04.nameOf("Specialization",k))}
+  }
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
     for (const key of sharedProfileFields) if (existing.user[key]!==undefined) S.user[key]=existing.user[key];
     S.user.directions=(S.user.directionCodes||[]).map(c=>RSO_D04.nameOf("SportDirection",c));
@@ -2281,10 +2311,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso9"></script>
-<script src="offers-data.js?v=rso9"></script>
-<script src="offers-addon.js?v=rso9"></script>
-<script src="requests-addon.js?v=rso9"></script>
-<script src="org-addon.js?v=rso9"></script>
+<script src="../core-rules.js?v=rso10"></script>
+<script src="offers-data.js?v=rso10"></script>
+<script src="offers-addon.js?v=rso10"></script>
+<script src="requests-addon.js?v=rso10"></script>
+<script src="org-addon.js?v=rso10"></script>
 </body>
 </html>

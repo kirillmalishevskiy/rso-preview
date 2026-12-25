@@ -122,7 +122,7 @@ function renderOfferDetail(id) {
         ${relatedReqs.length ? `<section class="card stack-sm">
           <div class="row"><h2>Открытые запросы по теме</h2><a class="btn btn-sm" href="#/requests">Все запросы →</a></div>
           <div class="cat-cross-list">${relatedReqs.map(x => {
-            const xrc = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+            const xrc = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
             const cust = S.pvRole === "GUEST" && !x.showCustomerToGuests ? "Заказчик скрыт" : (x.ownerType === "ORG" ? x.ownerOrgName : "Личный запрос");
             return `<a href="#/requests/${esc(x.id)}" class="cat-cross-row" style="border-left-color:${xrc.color}">
               <div class="cat-cross-row-body">
@@ -216,7 +216,7 @@ function renderRequestDetail(id) {
     return `<div class="card stack-sm"><h2>Запрос недоступен</h2><div class="small">Запрос скрыт, удалён или адрес указан неверно.</div><div><a class="btn btn-primary btn-sm" href="#/requests">← К списку запросов</a></div></div>`;
   }
   document.title = `${r.title} — запрос · РСО`;
-  const rc = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+  const rc = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
   const m = r.media || {}, files = Array.isArray(m.files) ? m.files : (m.docName ? [{ name: m.docName, size: m.docSize || "PDF" }] : []);
   const photos = Array.isArray(m.photos) ? m.photos : [];
   const expired = RSO_RULES.isDateExpired(r.deadline);
@@ -284,7 +284,7 @@ function renderRequestDetail(id) {
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
           ${r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет запроса</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
           ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-          ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='job_vacancy'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${r.reqType === "expert_offer" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='expert_offer'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 

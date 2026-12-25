@@ -115,7 +115,9 @@
       ? `<div class="flex" style="gap:6px;flex-wrap:wrap">${pubOffers.map(x=>`<span class="badge b-ok">${esc(x.title)}</span>`).join("")}</div>`
       : `<div class="small">Опубликованных предложений пока нет — блок «Что предлагаем» на публичной странице сформируется автоматически после публикации предложения.</div>`;
     return `<div class="card stack">
-      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
+      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Укажите, что умеет делать компания и что она предлагает клиентам.</div></div>
+      ${row("Специализации компании","Какие работы выполняет компания? До пяти направлений.",o.specs||[],"openSpecsPicker('activeOrg')")}
+      ${row("Специализации компании","Какие работы выполняет компания? До пяти направлений.",o.specs||[],"openSpecsPicker('activeOrg')")}
       ${row("Товары и услуги", "Что производите, поставляете или делаете для клиентов? До пяти позиций по желанию.", o.niches, "openNichesPicker('activeOrg')")}
       ${row("Для кого", "Кто ваши клиенты?", o.audience || [], "openOrgAudiencePicker()")}
       ${row("Виды спорта", "Какие виды спорта вы обслуживаете?", o.sports, "openSportsPicker('activeOrg')")}
@@ -459,7 +461,7 @@
       <div class="grid-main">
         <div class="stack">
           <div class="card stack-sm"><h2>Предложения (${list.length})</h2>${list.length?`<div class="off-list">${list.map(x=>{const km=C.KIND_META[x.kind]||C.KIND_META.service_product;return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="off-price">${esc(x.price)}</span></div><div style="font-weight:700">${esc(x.title)}</div><div class="small">${esc(x.desc)}</div></div></div>`;}).join("")}</div>`:`<div class="small">Опубликованных предложений пока нет.</div>`}</div>
-          <div class="card stack-sm"><h2>О компании</h2><p style="margin:0;font-size:13.8px">${esc(o.desc)}</p><div class="flex" style="gap:5px">${(o.niches||[]).concat(o.sports||[]).map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
+          <div class="card stack-sm"><h2>О компании</h2><p style="margin:0;font-size:13.8px">${esc(o.desc)}</p><div class="flex" style="gap:5px">${(o.niches||[]).concat(o.specs||[],o.sports||[]).map(x=>`<span class="badge b-info">${esc(x)}</span>`).join("")}</div></div>
           <div class="card stack-sm"><h2>Портфолио</h2>${cases.map(c=>`<div class="card-soft"><b>${esc(c.title)}</b><div class="small">${esc(c.desc)}</div></div>`).join("")}<div class="flex" style="gap:6px">${o.presentations.map(p=>`<span class="badge b-info">PDF · ${esc(p.name)}</span>`).join("")}${o.videos.map(v=>`<span class="badge">Видео · ${esc(v.title)}</span>`).join("")}</div></div>
           <div class="card stack-sm"><h2>Мероприятия (${o.orgEvents.length})</h2>${o.orgEvents.map(e=>`<div class="card-soft row"><b>${esc(e.title)}</b><span class="small">${esc(e.date)} · ${esc(e.role)}</span></div>`).join("")}</div>
         </div>

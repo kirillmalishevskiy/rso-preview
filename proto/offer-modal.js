@@ -21,7 +21,7 @@ function openOfferModal(editId, fromAdmin) {
   const showSpecs = k === "expert_offer";
   const showRestr = k === "sponsor_inventory" || k === "expert_offer";
   const kinds = (existing && existing.ownerType === "ORG")
-    ? ["service_product", "sponsor_inventory", "project_initiative", "expert_offer", "investment_deal", "franchise"]
+    ? RSO_D04.byDict("PublicationType").map(t=>t.code)
     : ["expert_offer", "sponsor_inventory", "project_initiative"];
 
   openM(existing ? "Редактировать предложение" : "Новое предложение", `
@@ -29,15 +29,15 @@ function openOfferModal(editId, fromAdmin) {
     <div class="grid-2">
       <div class="field"><label>Что вы предлагаете?</label>
         <select id="mo-kind" onchange="updateOfferModalD04()">
-          ${R.typeOptions("OfferKind",kinds,k)}
+          ${R.typeOptions("PublicationType",kinds,k)}
         </select>
       </div>
-      <div class="field"><label><span id="mo-field">${esc(R.getItem("OfferKind",k).field)}</span></label>
-        <select id="mo-fmt" onchange="$('mo-help').textContent=RSO_D04.getItem('OfferFormat',this.value)?.desc||RSO_D04.getItem('OfferKind',$('mo-kind').value).desc"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
+      <div class="field"><label><span id="mo-field">${esc(R.getItem("PublicationType",k).field)}</span></label>
+        <select id="mo-fmt" onchange="$('mo-help').textContent=RSO_D04.getItem('OfferFormat',this.value)?.desc||RSO_D04.getItem('PublicationType',$('mo-kind').value).desc"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("PublicationType",k).offerLabel)}</small>
       </div>
     </div>
-    <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("OfferKind",k).example)}"></div>
-    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="${esc(R.getItem("OfferKind",k).prompt)}">${esc(existing ? existing.desc : "")}</textarea></div>
+    <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("PublicationType",k).example)}"></div>
+    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="${esc(R.getItem("PublicationType",k).prompt)}">${esc(existing ? existing.desc : "")}</textarea></div>
     <div class="grid-2">
       <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
@@ -95,10 +95,10 @@ function updateOfferModalD04() {
       : R.formatsFor(k).map(it => `<option value="${esc(it.code)}">${esc(it.name)}</option>`).join("");
   }
   $("mo-fmt").prepend(new Option("Выберите вариант","",false,true));
-  $("mo-title").placeholder=R.getItem("OfferKind",k).example;
-  $("mo-desc").placeholder=R.getItem("OfferKind",k).prompt;
-  $("mo-field").textContent=R.getItem("OfferKind",k).field;
-  $("mo-help").textContent=R.getItem("OfferKind",k).desc;
+  $("mo-title").placeholder=R.getItem("PublicationType",k).example;
+  $("mo-desc").placeholder=R.getItem("PublicationType",k).prompt;
+  $("mo-field").textContent=R.getItem("PublicationType",k).field;
+  $("mo-help").textContent=R.getItem("PublicationType",k).offerLabel;
   $("mo-specs-wrap").style.display = k === "expert_offer" ? "grid" : "none";
   $("mo-restr-wrap").style.display = (k === "sponsor_inventory" || k === "expert_offer") ? "grid" : "none";
 }
@@ -155,7 +155,7 @@ function saveOfferModal(targetStatus) {
 function openRejectOfferModal(id) {
   const o = S.user.offers.find(x => x.id === id); if (!o) return;
   openM("Отклонить предложение", `
-    <div class="card-soft"><b>${esc(o.title)}</b><div class="small">${esc((window.RSO_D04 ? RSO_D04.nameOf("OfferKind", o.kind) : o.kind))} · ${esc(o.format)}</div></div>
+    <div class="card-soft"><b>${esc(o.title)}</b><div class="small">${esc((window.RSO_D04 ? RSO_D04.nameOf("PublicationType", o.kind) : o.kind))} · ${esc(o.format)}</div></div>
     <div class="field"><label>Причина отклонения (увидит пользователь в ЛК)*</label>
       <textarea id="rej-reason" placeholder="Например: уточните условия или уберите внешние ссылки на оплату…"></textarea>
     </div>

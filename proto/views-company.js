@@ -175,6 +175,7 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
+          ${(o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации компании</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
           ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
@@ -206,7 +207,7 @@ function renderCompanyPage(idRaw) {
         ${orgReqs.length ? `<section id="sec-co-reqs" class="card stack-sm">
           <div class="row"><h2>Открытые запросы и задачи (${orgReqs.length})</h2><a class="btn btn-sm" href="#/requests">Все запросы рынка ↗</a></div>
           ${orgReqs.map(r => {
-            const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.procurement_rfq;
+            const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
             return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)">
               <div style="flex:1;min-width:0;display:grid;gap:4px">
                 <div class="row"><div class="flex"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num">${esc(r.budget)}</b></div>

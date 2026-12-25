@@ -91,7 +91,7 @@
         <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkReqOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkReqFilter='${f==="DELETED"?"APPROVED":"DELETED"}';render()">Удалённые (${cnt(r=>r.status==="DELETED")})</button></div>
       </div>
       ${list.length ? `<div class="off-list">${list.map(r => {
-        const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq;
+        const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.service_product;
         const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN";
         const nm = normReqMedia(r.media);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":rm.color}">
@@ -119,7 +119,7 @@
 
   window.openLkReqViewModal = function (id) {
     const r = getReqs().find(x => x.id === id); if (!r) return;
-    const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.procurement_rfq, isOrg = r.ownerType === "ORG", nm = normReqMedia(r.media);
+    const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.service_product, isOrg = r.ownerType === "ORG", nm = normReqMedia(r.media);
     openM(r.title, `<div class="stack">
       <div class="flex" style="gap:8px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? `Компания · ${esc(r.ownerOrgName)}` : "Личный запрос"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${stBadge(r.status)}</div>
       <div style="font-size:14px;line-height:1.5;color:#1e293b">${esc(r.desc || "")}</div>
@@ -148,7 +148,7 @@
       id: id || null, tab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
-      reqType: ex ? ex.reqType : "procurement_rfq",
+      reqType: ex ? ex.reqType : "goods", needsTypeReview:!!ex?.needsTypeReview,
       subjectCode: ex ? (ex.subjectCode || "") : "",
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
       budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
@@ -220,13 +220,14 @@
         ${d.ownerType === "ORG" && orgs.length ? `<select id="lkr-org" style="flex:1;min-width:180px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
       </div>
       <div class="grid-2" style="gap:10px">
-        <div class="field"><label>Что вы ищете?</label><select id="lkr-type" onchange="const draft=window._lkReqDraft;if((draft.subjectCode||draft.specs.length)&&!confirm('Смена типа сбросит выбор предмета и специализаций. Продолжить?')){this.value=draft.reqType;return}syncLkReqDraft();window._lkReqDraft.subjectCode='';if(this.value!=='job_vacancy')window._lkReqDraft.specs=[];renderLkReqModal()">${RSO_D04.typeOptions("RequestType",REQ_KIND_LIST,d.reqType)}</select><small>${esc(RSO_D04.getItem("RequestType",d.reqType)?.desc||"")}</small></div>
+        ${d.needsTypeReview?'<div class="notice">В старом запросе не указан предмет. Проверьте тип и уточните предмет перед публикацией.</div>':""}
+        <div class="field"><label>Что вы ищете?</label><select id="lkr-type" onchange="const draft=window._lkReqDraft;if((draft.subjectCode||draft.specs.length)&&!confirm('Смена типа сбросит выбор предмета и специализаций. Продолжить?')){this.value=draft.reqType;return}syncLkReqDraft();window._lkReqDraft.subjectCode='';if(this.value!=='expert_offer')window._lkReqDraft.specs=[];renderLkReqModal()">${RSO_D04.typeOptions("PublicationType",REQ_KIND_LIST,d.reqType,"request")}</select><small>${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestLabel||"")}</small></div>
         ${window.RSO_D04 ? `<div class="field"><label>Что именно? (по желанию)</label><select id="lkr-subj" onchange="syncLkReqDraft();renderLkReqModal()"><option value="">Не указано</option>${RSO_D04.subjectMenu(d.reqType).map(entry => entry.kind === "group"
           ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.code)}" ${d.subjectCode===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
           : `<option value="${esc(entry.item.code)}" ${d.subjectCode===entry.item.code?"selected":""}>${esc(entry.item.name)}</option>`).join("")}</select><small>${esc(RSO_D04.getItem("OfferFormat",d.subjectCode)?.desc||"")}</small></div>` : `<div></div>`}
       </div>
-      <div class="field"><label>Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("RequestType",d.reqType)?.example||"")}"></div>
-      <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="3" placeholder="${esc(RSO_D04.getItem("RequestType",d.reqType)?.prompt||"")}">${esc(d.desc)}</textarea></div>
+      <div class="field"><label>Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestExample||"")}"></div>
+      <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="3" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.prompt||"")}">${esc(d.desc)}</textarea></div>
       <div class="grid-3" style="gap:10px">
         <div class="field"><label>${RSO_D04.requestTerms(d)}</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="${RSO_D04.requestTerms(d)==="Объём помощи"?"Укажите необходимый вклад":"до 500 000 ₽"}"></div>
         <div class="field"><label>Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
@@ -249,7 +250,7 @@
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Что нужно получить или заказать?</div>
           <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
         </div>
-        ${d.reqType === "job_vacancy" ? `<div class="field"><label>Специализации (до 3)</label>
+        ${d.reqType === "expert_offer" ? `<div class="field"><label>Специализации (до 3)</label>
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Какого специалиста ищете (роль / функция).</div>
           <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.specs.length ? d.specs.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.specs;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${d.specs.length ? "+ Ещё" : "Выбрать"}</button></div>
         </div>` : ""}
@@ -309,7 +310,8 @@
     const rSportScope = rsArr.includes("Все виды спорта") ? "ALL" : (rsArr.length ? "SELECTED" : "UNSPECIFIED");
     const rSportCodes = rSportScope === "SELECTED" ? rsArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const rDirCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
-    const payload = { sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: RSO_D04.validSubject(d.reqType,d.subjectCode) ? d.subjectCode : "", respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("AccessRule", d.respondentType) || "any") : "any", showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specializationCodes:d.reqType==="job_vacancy"?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], specs: d.reqType === "job_vacancy" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
+    if(st!=="DRAFT"&&d.needsTypeReview&&!RSO_D04.validSubject(d.reqType,d.subjectCode)){setLkReqTab("main");return toast("Уточните предмет старого запроса")}
+    const payload = { needsTypeReview:d.needsTypeReview&&!RSO_D04.validSubject(d.reqType,d.subjectCode), sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: RSO_D04.validSubject(d.reqType,d.subjectCode) ? d.subjectCode : "", respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("AccessRule", d.respondentType) || "any") : "any", showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specializationCodes:d.reqType==="expert_offer"?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], specs: d.reqType === "expert_offer" ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
     updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "r" + Date.now(), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-24", responsesCnt: 0, ...payload }); }, d.id ? "Изменение запроса" : "Создание запроса", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
   };

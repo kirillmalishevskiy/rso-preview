@@ -161,7 +161,7 @@ function adminTabRequests(reqs) {
     <div class="row"><h3>Запросы пользователя и его компаний (${reqs.filter(r=>r.status!=="DELETED").length})</h3><a class="btn btn-sm" href="#/requests">Открыть каталог запросов ↗</a></div>
     <div class="chips">${[["ACTIVE","Активные"],["PENDING_REVIEW","На проверке"],["COMPLETED","Завершённые"],["DELETED","Удалённые"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${f===k?"active":""}" onclick="S.adminReqFilter='${k}';render()">${l}</button>`).join("")}</div>
     ${list.length ? list.map(r => {
-      const rm = (typeof CAT_REQ_META !== "undefined" && CAT_REQ_META[r.reqType]) || { lbl: "Закупка", badge: "b-navy", color: "#16337f" };
+      const rm = (typeof CAT_REQ_META !== "undefined" && CAT_REQ_META[r.reqType]) || { lbl: "Запрос", badge: "b-navy", color: "#16337f" };
       const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED";
       return `<div class="offer-card" style="border-left-color:${isDel?"#cbd5e1":rm.color};${isDel?"opacity:.72;background:#f8fafc":""}">
         <div class="row">

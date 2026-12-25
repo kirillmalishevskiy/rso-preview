@@ -1,20 +1,16 @@
 // Audit-grade catalogs #/offers and #/requests (real numeric price sorting, orgId filter, <a href> cards, 38px controls, pagination)
 const CAT_OFFER_META = {
-  service_product: { lbl: "Товары и услуги", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
+  goods: { lbl:"Товары", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
+  service_product: { lbl: "Услуги и аренда", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
   sponsor_inventory: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
   expert_offer: { lbl: "Специалисты", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
-  project_initiative: { lbl: "Помощь и партнёрство", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
-  investment_deal: { lbl: "Финансирование и инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
-  franchise: { lbl: "Франшиза", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/><path d='M10 6.5h4M17.5 10v4'/>" }
+  project_initiative: { lbl: "Партнёрство и благотворительность", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
+  funding: { lbl:"Финансирование", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
+  investment_deal: { lbl: "Инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
+  franchise: { lbl: "Франшизы", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/><path d='M10 6.5h4M17.5 10v4'/>" }
 };
-const CAT_REQ_META = {
-  procurement_rfq: { lbl: "Товары и услуги", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<path d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/><rect x='9' y='3' width='6' height='4' rx='1'/><path d='M9 12h6M9 16h4'/>" },
-  sponsorship_brief: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/>" },
-  grant_call: { lbl: "Помощь и партнёрство", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9l3-6Z'/>" },
-  job_vacancy: { lbl: "Специалисты", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-6 8-6s6.5 2 8 6'/>" },
-  investor_mandate: { lbl: "Финансирование и инвестиции", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
-  franchise_search: { lbl: "Франшиза", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" }
-};
+for(const item of RSO_D04.byDict("PublicationType"))CAT_OFFER_META[item.code].lbl=item.name;
+const CAT_REQ_META = CAT_OFFER_META;
 const requestAmount=r=>RSO_D04.requestTerms(r)==="Объём помощи"?-1:(parseNumPrice(r.budget)??-1);
 const parseNumPrice = s => { const v = RSO_RULES.parseStructuredPrice(s); return v === null ? null : v; };
 const matchAny = (arr, sel) => !sel.length || sel.some(x => (arr || []).includes(x));
@@ -50,8 +46,8 @@ function activeChipsHtml(list) {
 function getCatalogRequests() {
   return (Array.isArray(S.user.requests) ? S.user.requests : []).filter(r => r.status === "APPROVED" || r.status === "COMPLETED");
 }
-const OFFER_TO_REQ_PAIR = Object.fromEntries(RSO_D04.byDict("OfferKind").map(x=>[x.code,x.requestCode]));
-const REQ_TO_OFFER_PAIR = Object.fromEntries(RSO_D04.byDict("RequestType").map(x=>[x.code,x.offerKind]));
+const OFFER_TO_REQ_PAIR = Object.fromEntries(RSO_D04.byDict("PublicationType").map(x=>[x.code,x.code]));
+const REQ_TO_OFFER_PAIR = Object.fromEntries(RSO_D04.byDict("PublicationType").map(x=>[x.code,x.code]));
 function pickRelatedRequests(kind, selInd, selSport, limit) {
   const pair = OFFER_TO_REQ_PAIR[kind] || "";
   const pool = getCatalogRequests().filter(r => r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && (!pair || r.reqType===pair) && (!S.catOfferSubj || r.subjectCode===S.catOfferSubj));
@@ -94,7 +90,7 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
   if (view === "list") {
     return `<section class="cat-cross is-req">${head}
       <div class="cat-cross-list">${items.map(r => {
-        const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.procurement_rfq;
+        const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.service_product;
         const m = r.media || {};
         const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
         const custLbl = isGuest && !r.showCustomerToGuests ? "Заказчик скрыт" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный запрос");
@@ -114,7 +110,7 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
   }
   return `<section class="cat-cross is-req">${head}
     <div class="cat-cross-grid ${items.length===2?"cols-2":items.length===1?"cols-1":""}">${items.map(r => {
-      const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.procurement_rfq;
+      const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.service_product;
       const m = r.media || {};
       const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
       const custLbl = isGuest && !r.showCustomerToGuests ? "Заказчик скрыт" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный");
@@ -382,7 +378,7 @@ function renderRequestsCatalog() {
   const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
-  if (f!=="ALL" && f!=="job_vacancy") S.catReqSpec=[];
+  if (f!=="ALL" && f!=="expert_offer") S.catReqSpec=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catReqSubj)) S.catReqSubj="";
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
@@ -464,7 +460,7 @@ function renderRequestsCatalog() {
           <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
             ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
-            ${(f==="ALL" || f==="job_vacancy") ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
             ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catReqWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
@@ -495,7 +491,7 @@ function renderRequestsCatalog() {
           const crossBlock = renderInlineOffersBlock(view, f, selInd, selSport);
           const insAt = Math.min(2, shown.length);
           const renderItem = (r) => {
-            const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.procurement_rfq, isOrg = r.ownerType === "ORG", m = r.media || {};
+            const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.service_product, isOrg = r.ownerType === "ORG", m = r.media || {};
             const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
             if (view === "grid") {
               return `<a href="#/requests/${esc(r.id)}" class="cat-card" style="color:var(--ink);border-top:4px solid ${rm.color};${r.status==="COMPLETED"?"opacity:.88":""}">

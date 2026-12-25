@@ -7,7 +7,7 @@ const SCHEMA_VERSION = 11;
 function defaultCompanies() {
   return [
     {
-      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", form: "LEGAL",
+      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form: "LEGAL",
       orgTypeCode: "venue", orgType: "Оператор спортивного объекта", inn: "7701234567", kpp: "770101001", ogrn: "1187746001234",
       okved: "93.11", okvedName: "Деятельность спортивных объектов",
       foundedYear: "2018", regDate: "2018-04-12", headcount: 112, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
@@ -67,7 +67,7 @@ function defaultCompanies() {
       ]
     },
     {
-      id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", form: "LEGAL",
+      id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", specializationCodes:["dev","data"], specs:["Разработка ПО","Анализ данных и автоматизация"], form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
       okved: "62.01", okvedName: "Разработка компьютерного программного обеспечения",
       foundedYear: "2021", regDate: "2021-12-24", headcount: 28, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
@@ -116,7 +116,7 @@ function defaultCompanies() {
       ]
     },
     {
-      id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", form: "LEGAL",
+      id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", specializationCodes:["video","brand"], specs:["Фото- и видеопроизводство","Маркетинг и продвижение бренда"], form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
       okved: "73.11", okvedName: "Деятельность рекламных агентств",
       foundedYear: "2019", regDate: "2019-03-10", headcount: 34, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
@@ -143,7 +143,7 @@ function defaultCompanies() {
       team: [{ userId: 4083, name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Управляющий партнёр", role: "OWNER", showPublicly: true, isPrimary: false, active: true }]
     },
     {
-      id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", form: "LEGAL",
+      id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", specializationCodes:["architect","engineer"], specs:["Проектирование зданий и сооружений","Строительная инженерия"], form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
       okved: "41.20", okvedName: "Строительство жилых и нежилых зданий",
       foundedYear: "2016", regDate: "2016-06-01", headcount: 85, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
@@ -402,7 +402,7 @@ function defaultRequests() {
   return [
     {
       id: "r1", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про",
-      reqType: "procurement_rfq",
+      reqType: "service_product",
       title: "Подрядчик на модернизацию LED-бортов (240 пог. м)",
       desc: "Демонтаж старых модулей, поставка и пусконаладка влагозащищённых LED-экранов под хоккейный сезон 2027/28. Требуется гарантия не менее 36 месяцев и выездное сервисное обслуживание в Москве.",
       criteria: "Цена (40%), подтверждённые кейсы на ледовых аренах (35%), срок поставки и гарантия (25%).",
@@ -422,7 +422,7 @@ function defaultRequests() {
     },
     {
       id: "r2", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "",
-      reqType: "job_vacancy", subjectCode: "expert_offer_project",
+      reqType: "expert_offer", subjectCode: "expert_offer_project",
       title: "PR-директор / спикер по спонсорству на серию форумов",
       desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году. Проектная занятость 4 месяца с возможностью продления.",
       criteria: "Опыт переговоров с федеральными брендами, портфолио публикаций.",
@@ -441,7 +441,7 @@ function defaultRequests() {
     },
     {
       id: "r3", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор",
-      reqType: "sponsorship_brief", subjectCode: "sponsor_inventory_activation",
+      reqType: "sponsor_inventory", subjectCode: "sponsor_inventory_activation",
       title: "Пилотные клубы для совместного спецпроекта с брендами",
       desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии с последующим освещением результатов.",
       criteria: "Наличие молодёжной или основной команды, готовность публиковать обезличенную статистику.",
@@ -459,7 +459,7 @@ function defaultRequests() {
     },
     {
       id: "r4", version: 1, ownerType: "USER", ownerUserId: 4085, ownerOrgId: null, ownerOrgName: "",
-      reqType: "grant_call", subjectCode: "project_initiative_volunteer",
+      reqType: "project_initiative", subjectCode: "project_initiative_volunteer",
       title: "Волонтёрский корпус на зимний кубок (приём закрыт)",
       desc: "Набор координаторов площадок и пресс-зоны на зимний кубок в Сочи завершён.",
       criteria: "Опыт работы на спортивных мероприятиях от 1 года.",
@@ -477,7 +477,7 @@ function defaultRequests() {
     },
     {
       id: "r5", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
-      reqType: "job_vacancy", subjectCode: "expert_offer_advisory",
+      reqType: "expert_offer", subjectCode: "expert_offer_advisory",
       title: "Консультант по упаковке спонсорских пакетов на сезон 2027/28",
       desc: "Ищем профильного эксперта для аудита коммерческого инвентаря региональной хоккейной лиги и защиты стратегии перед брендами.",
       criteria: "Подтверждённые сделки со спонсорами в спорте от 5 млн ₽, готовность к 2 очным сессиям.",
@@ -495,7 +495,7 @@ function defaultRequests() {
     },
     {
       id: "r6", version: 1, ownerType: "ORG", ownerUserId: 4086, ownerOrgId: 104, ownerOrgName: "АренаСтрой Групп",
-      reqType: "procurement_rfq", subjectCode: "service_product_goods",
+      reqType: "goods", subjectCode: "service_product_goods",
       title: "Поставка и монтаж мультимедийного табло для ледового ФОКа",
       desc: "Требуется поставка светодиодного табло 6×3 м с пультом судейства и интеграцией в систему хронометража в Казани.",
       criteria: "Наличие сертификатов безопасности, срок поставки не более 45 дней, гарантия от 24 мес.",
@@ -825,22 +825,12 @@ function migrateLegacyToD04(saved, sourceKey) {
 
     copy.companies.forEach(c => {
 
-      if (Array.isArray(c.specs) && c.specs.length) {
-
-        c.legacySpecsArchived = [...c.specs];
-
-        report.review.push({ ctx: "company:" + c.id + ".specs", dict: "Specialization", from: c.specs.join(", "), reason: "В D04 у компании нет специализаций — архивировано для ручной сверки" });
-
-        delete c.specs;
-
-      }
-
-      delete c.specializationCodes;
-
-      if (Array.isArray(c.specializationCodes)) {
-        c.legacySpecializations = c.specializationCodes;
-        delete c.specializationCodes;
-      }
+      const codes=[...new Set([...(c.specializationCodes||[]),...(c.specs||[])].map(n=>R.codeOf("Specialization",n)))];
+      if(codes.includes("")||codes.length>5){
+        c.legacySpecializations=[...(c.specializationCodes||[]),...(c.specs||[])];
+        report.review.push({ctx:"company:"+c.id+".specs",dict:"Specialization",reason:"Проверить специализации компании"});
+        c.specializationCodes=[];c.specs=[];
+      }else{c.specializationCodes=codes;c.specs=codes.map(k=>R.nameOf("Specialization",k))}
       if (!Array.isArray(c.categoryCodes)) {
 
         const rawCategories = [c.niche,...(c.niches||[]),...(c.segments||[])].filter(Boolean);

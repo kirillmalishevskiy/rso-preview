@@ -391,7 +391,7 @@
     if (d.tab === "main") {
       body = `<div class="stack">
         <div class="row" style="gap:10px"><div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkDraftOwner('USER')">Личное</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkDraftOwner('ORG')">От компании</button>${!orgs.length?`<span class="small">Нет активной компании</span>`:""}</div>${d.ownerType === "ORG" && orgs.length ? `<select id="lko-org" style="flex:1;min-width:180px" onchange="syncLkDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}</div>
-        <div class="grid-2"><div class="field"><label>Что вы предлагаете?</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${RSO_D04.typeOptions("OfferKind",al,d.kind)}</select></div><div class="field"><label>${esc(RSO_D04.getItem("OfferKind",d.kind).field)}</label><select id="lko-fmt" onchange="onLkFmtChange()"><option value="">Выберите вариант</option>${(()=>{
+        <div class="grid-2"><div class="field"><label>Что вы предлагаете?</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${RSO_D04.typeOptions("PublicationType",al,d.kind)}</select></div><div class="field"><label>${esc(RSO_D04.getItem("PublicationType",d.kind).field)}</label><select id="lko-fmt" onchange="onLkFmtChange()"><option value="">Выберите вариант</option>${(()=>{
           if (d.kind === "service_product" && window.RSO_D04) {
             return RSO_D04.serviceSubjectMenu().map(entry => entry.kind === "group"
               ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
@@ -400,9 +400,9 @@
           }
           return (window.RSO_D04 ? RSO_D04.formatsFor(d.kind) : []).map(it => `<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("");
         })()}</select></div></div>
-        <div class="small" id="lko-kind-help">${esc(RSO_D04.getItem("OfferFormat",d.offerFormatCode)?.desc||RSO_D04.getItem("OfferKind",d.kind).desc)}</div>
-        <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("OfferKind",d.kind).example)}"></div>
-        <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="${esc(RSO_D04.getItem("OfferKind",d.kind).prompt)}">${esc(d.desc)}</textarea></div>
+        <div class="small" id="lko-kind-help">${esc(RSO_D04.getItem("OfferFormat",d.offerFormatCode)?.desc||RSO_D04.getItem("PublicationType",d.kind).offerLabel)}</div>
+        <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).example)}"></div>
+        <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).prompt)}">${esc(d.desc)}</textarea></div>
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>
         <div class="grid-2">
           <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
