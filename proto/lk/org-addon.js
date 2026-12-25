@@ -115,8 +115,7 @@
       ? `<div class="flex" style="gap:6px;flex-wrap:wrap">${pubOffers.map(x=>`<span class="badge b-ok">${esc(x.title)}</span>`).join("")}</div>`
       : `<div class="small">Опубликованных предложений пока нет — блок «Что предлагаем» на публичной странице сформируется автоматически после публикации предложения.</div>`;
     return `<div class="card stack">
-      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Укажите, что умеет делать компания и что она предлагает клиентам.</div></div>
-      ${row("Специализации компании","Какие работы выполняет компания? До пяти направлений.",o.specs||[],"openSpecsPicker('activeOrg')")}
+      <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Укажите, какие товары и услуги предлагает компания клиентам.</div></div>
       ${o.orgType===RSO_D04.nameOf("OrgType","venue")?row("Типы спортивных объектов","Какими объектами управляет компания? До пяти типов.",o.venueTypes||[],"openVenuePicker('activeOrg')"):""}
       ${row("Товары и услуги", "Что производите, поставляете или делаете для клиентов? До пяти позиций по желанию.", o.niches, "openNichesPicker('activeOrg')")}
       ${row("Для кого", "Кто ваши клиенты?", o.audience || [], "openOrgAudiencePicker()")}

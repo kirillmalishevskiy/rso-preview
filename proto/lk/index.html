@@ -550,7 +550,7 @@ function makeState() {
     },
     orgs: [
       {
-        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form:"LEGAL", country:"Россия",
+        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], form:"LEGAL", country:"Россия",
         orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
         categoryCodes:["venues","marketing"], niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
         directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
@@ -578,7 +578,7 @@ function makeState() {
         team:[{name:"Алексей Соколов",role:"OWNER",jobTitle:"Генеральный директор"},{name:"Елена Орлова",role:"ADMIN",jobTitle:"Операционный директор"}]
       },
       {
-        id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", specializationCodes:["dev","data"], specs:["Разработка ПО","Анализ данных и автоматизация"], form:"LEGAL", country:"Россия",
+        id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
         categoryCodes:["tech"], niches:["Программы и цифровые платформы"],
         directionCodes:["professional","youth"], directions:["Профессиональный спорт и спорт высших достижений","Детско-юношеский спорт, включая школьный"],
@@ -600,7 +600,7 @@ function makeState() {
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
       },
       {
-        id:103, name:"СпортМедиа Плюс", legalName:"ООО «СпортМедиа Плюс»", specializationCodes:["video","brand"], specs:["Фото- и видеопроизводство","Маркетинг и продвижение бренда"], form:"LEGAL", country:"Россия",
+        id:103, name:"СпортМедиа Плюс", legalName:"ООО «СпортМедиа Плюс»", form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
         categoryCodes:["media"], niches:["Медиаконтент и трансляции"],
         directionCodes:["mass"], directions:["Массовый и любительский спорт"],
@@ -925,7 +925,7 @@ function saveOrgSkills(o){
     const data=loadState();
     const list=data.companies||[];
     const existing=list.find(c=>Number(c.id)===Number(o.id));
-    const fields={orgType:o.orgType,orgTypeCode:o.orgTypeCode,venueTypes:o.orgTypeCode==="venue"?[...(o.venueTypes||[])]:[],venueTypeCodes:o.orgTypeCode==="venue"?[...(o.venueTypeCodes||[])]:[],specs:[...(o.specs||[])],specializationCodes:[...(o.specializationCodes||[])]};
+    const fields={orgType:o.orgType,orgTypeCode:o.orgTypeCode,venueTypes:o.orgTypeCode==="venue"?[...(o.venueTypes||[])]:[],venueTypeCodes:o.orgTypeCode==="venue"?[...(o.venueTypeCodes||[])]:[]};
     if(existing){
       Object.assign(existing,{...fields,name:o.name,legalName:o.legalName});
       localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
@@ -965,7 +965,7 @@ function applyMp() {
     obj.directionCodes = uniq.map(n => window.RSO_D04.codeOf("SportDirection", n)).filter(Boolean);
   }
   if(p.field==="venueTypes")obj.venueTypeCodes=uniq.map(n=>RSO_D04.codeOf("VenueType",n)).filter(Boolean);
-  if (["specs","venueTypes"].includes(p.field) && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
+  if (p.field === "venueTypes" && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
   if (p.target === "user" && typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
   closeModal(); render(); toast("Сохранено");
 }
@@ -977,9 +977,6 @@ function openVenuePicker(target){
   openMultiPicker(target,"venueTypes","Типы спортивных объектов",_d04Groups("VenueType"),5,"Выберите до пяти типов объектов под управлением компании.");
 }
 function openSpecsPicker(target) {
-  if (target === "activeOrg" || target === "addOrg" || target === "fillOrg") {
-    return openMultiPicker(target,"specs","Специализации компании",DICTS.specGroups,5,"Какие работы выполняет компания? Выберите до пяти. Выбор сотрудников хранится отдельно.");
-  }
   openMultiPicker(target, "specs", "Профессиональные специализации", DICTS.specGroups, 5,
     "Выберите до 5 специализаций, соответствующих вашему опыту.");
 }
@@ -1611,7 +1608,6 @@ function renderOrgMain(o, canEdit) {
       </div>
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Деятельность компании</h3>
-        ${pickBlock("Специализации компании","до 5",o.specs||[],"openSpecsPicker('activeOrg')")}
         ${o.orgType===RSO_D04.nameOf("OrgType","venue")?`${pickBlock("Типы спортивных объектов","до 5",o.venueTypes||[],"openVenuePicker('activeOrg')")}`:""}
         ${pickBlock("Товары и услуги","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
         ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
@@ -1803,7 +1799,6 @@ function renderOrgPublicPage() {
         <div><b>${esc(o.shortSummary||"")}</b></div>
         <div>${esc(o.desc||"—")}</div>
         ${(o.niches||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Товары и услуги</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>`:""}
-        ${(o.specs||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Специализации компании</div>${chipSummary(o.specs||[],"Не указаны",6)}</div>`:""}
         ${o.orgType===RSO_D04.nameOf("OrgType","venue")?`${(o.venueTypes||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Типы спортивных объектов</div>${chipSummary(o.venueTypes||[],"Не указаны",6)}</div>`:""}`:""}
         ${(o.sports||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>`:""}
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>
@@ -1854,7 +1849,6 @@ function renderAddCompanyWizard() {
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
         <div class="field"><label>Тип организации *</label><select onchange="S.addOrgDraft.orgType=this.value;render()"><option value="" disabled ${!d.orgType?"selected":""}>Выберите тип</option>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="field"><label>Товары и услуги · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
-        <div class="field"><label>Специализации компании · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openSpecsPicker('addOrg')">${(d.specs&&d.specs.length)?esc(d.specs.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
         ${d.orgType===RSO_D04.nameOf("OrgType","venue")?`<div class="field"><label>Типы спортивных объектов · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openVenuePicker('addOrg')">${(d.venueTypes&&d.venueTypes.length)?esc(d.venueTypes.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>`:""}
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>

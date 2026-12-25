@@ -7,7 +7,7 @@ const SCHEMA_VERSION = 11;
 function defaultCompanies() {
   return [
     {
-      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], specializationCodes:["facility","event"], specs:["Управление объектом или клубом","Организация мероприятий"], form: "LEGAL",
+      id: 101, slug: "arena-pro", name: "Арена Про", legalName: "ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], form: "LEGAL",
       orgTypeCode: "venue", orgType: "Оператор спортивного объекта", inn: "7701234567", kpp: "770101001", ogrn: "1187746001234",
       okved: "93.11", okvedName: "Деятельность спортивных объектов",
       foundedYear: "2018", regDate: "2018-04-12", headcount: 112, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",
@@ -67,7 +67,7 @@ function defaultCompanies() {
       ]
     },
     {
-      id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", specializationCodes:["dev","data"], specs:["Разработка ПО","Анализ данных и автоматизация"], form: "LEGAL",
+      id: 102, slug: "sporttech-sensor", name: "СпортТех Сенсор", legalName: "ООО «СпортТех Сенсор»", form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7804567890", kpp: "780401001", ogrn: "1217800099123",
       okved: "62.01", okvedName: "Разработка компьютерного программного обеспечения",
       foundedYear: "2021", regDate: "2021-12-24", headcount: 28, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
@@ -116,7 +116,7 @@ function defaultCompanies() {
       ]
     },
     {
-      id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", specializationCodes:["video","brand"], specs:["Фото- и видеопроизводство","Маркетинг и продвижение бренда"], form: "LEGAL",
+      id: 103, slug: "sportmedia-plus", name: "СпортМедиа Плюс", legalName: "ООО «СпортМедиа Плюс»", form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "7709876543", kpp: "770901001", ogrn: "1197746005555",
       okved: "73.11", okvedName: "Деятельность рекламных агентств",
       foundedYear: "2019", regDate: "2019-03-10", headcount: 34, ageCode: "mature", age: "5 лет и более", sizeCode: "s2", size: "11–50",
@@ -143,7 +143,7 @@ function defaultCompanies() {
       team: [{ userId: 4083, name: "Дарья Крылова", handle: "d_krylova", jobTitle: "Управляющий партнёр", role: "OWNER", showPublicly: true, isPrimary: false, active: true }]
     },
     {
-      id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", specializationCodes:["architect","engineer"], specs:["Проектирование зданий и сооружений","Строительная инженерия"], form: "LEGAL",
+      id: 104, slug: "arenastroy-group", name: "АренаСтрой Групп", legalName: "ООО «АренаСтрой Групп»", form: "LEGAL",
       orgTypeCode: "agency", orgType: "Компания, оказывающая услуги", inn: "1655123456", kpp: "165501001", ogrn: "1161690007777",
       okved: "41.20", okvedName: "Строительство жилых и нежилых зданий",
       foundedYear: "2016", regDate: "2016-06-01", headcount: 85, ageCode: "mature", age: "5 лет и более", sizeCode: "s3", size: "51–200",

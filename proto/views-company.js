@@ -179,7 +179,6 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          ${(o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации компании</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
           ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${((o.orgTypeCode==="venue" && (o.venueTypes||[]).length) || (o.audience||[]).length || (o.sports||[]).length || (o.directionCodes||[]).length) ? `<details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Показать ещё (типы объектов, аудитория, виды и направления спорта)</summary><div class="stack-sm" style="margin-top:8px">
             ${o.orgTypeCode==="venue" && (o.venueTypes||[]).length ? `<div class="fact-row"><span class="muted">Типы спортивных объектов</span><div class="chips" style="justify-content:flex-end">${o.venueTypes.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
