@@ -1,0 +1,75 @@
+/* RSO Events Module styles (extends ../proto/styles.css) */
+.ev-mode-switch{display:inline-flex;background:rgba(255,255,255,.15);padding:4px;border-radius:12px;gap:4px;flex-wrap:wrap;border:1px solid rgba(255,255,255,.22)}
+.ev-mode-switch button{border:0;background:transparent;color:#fff;padding:6px 13px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ev-mode-switch button.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(15,23,42,.18)}
+
+.cat-cover .ev-date-badge{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(255,255,255,.95);color:var(--ink);padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(15,23,42,.16)}
+.ev-date-badge.is-tba{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.ev-pkg-strip{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:8px;background:#eef3fc;border:1px solid #dbeafe;color:var(--navy);font-size:11.8px;font-weight:600}
+.ev-org-line{display:flex;align-items:center;gap:7px;font-size:12px;color:#475569;min-width:0}
+.ev-org-dot{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:10px;flex:0 0 22px}
+
+/* Monthly Business Calendar view */
+.cal-month-grid{display:grid;gap:16px}
+.cal-month-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);display:grid;gap:12px}
+.cal-month-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
+.cal-month-title{font-size:16px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.cal-ev-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .12s,box-shadow .12s,background .12s}
+.cal-ev-row:hover{border-color:#93c5fd;background:#fafcff;box-shadow:0 6px 16px rgba(15,23,42,.06)}
+.cal-ev-row.fam-sport{border-left-color:#047857}
+.cal-ev-row.fam-education{border-left-color:#2563eb}
+.cal-ev-row.fam-festival{border-left-color:#d52b1e}
+.cal-ev-datebox{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;text-align:center;line-height:1.25}
+.cal-ev-datebox b{display:block;font-size:13.5px;color:var(--navy)}
+.cal-ev-datebox span{font-size:11px;color:#64748b}
+.cal-ev-datebox.is-tba{background:#fffbeb;border-color:#fde68a}
+.cal-ev-datebox.is-tba b{color:#b45309}
+
+/* Event Detail Hero, Series Edition Switcher & Sticky Ticket Widget */
+.ev-hero-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.ev-hero-banner{position:relative;aspect-ratio:21/8;min-height:210px;max-height:310px;width:100%;overflow:hidden;background:linear-gradient(125deg,#0d2158,#16337f 60%,#2563eb)}
+.ev-hero-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.18) 0%,rgba(15,23,42,.78) 100%)}
+.ev-hero-over{position:absolute;inset:0;z-index:2;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.ev-hero-over h1{margin:0;font-size:clamp(20px,2.5vw,28px);line-height:1.18;text-shadow:0 2px 10px rgba(0,0,0,.28)}
+.ev-series-bar{background:#f8fafc;border-top:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ev-ed-pills{display:inline-flex;gap:5px;flex-wrap:wrap}
+.ev-ed-pill{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.ev-ed-pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* Timepad Ticket Box */
+.tkt-box{position:sticky;top:64px;border:2px solid var(--navy);border-radius:16px;background:#fff;padding:16px;display:grid;gap:12px;box-shadow:0 10px 28px rgba(22,51,127,.10)}
+.tkt-tier{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:grid;gap:6px;transition:border-color .12s,background .12s}
+.tkt-tier.has-qty{border-color:var(--navy);background:#f5f8ff}
+.tkt-tier.is-hidden-unlocked{border-color:#10b981;background:#ecfdf5}
+.tkt-qty{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:999px;background:#fff;overflow:hidden}
+.tkt-qty button{border:0;background:transparent;width:28px;height:28px;font-weight:800;font-size:15px;cursor:pointer;color:var(--navy)}
+.tkt-qty button:hover:not(:disabled){background:#f1f5f9}
+.tkt-qty span{min-width:26px;text-align:center;font-weight:700;font-size:13px}
+
+/* Commercial Package Cards & Program Timeline */
+.pkg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pkg-card{border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.pkg-card.is-sponsor{border-top-color:var(--red)}
+.pkg-card.is-rso{border-color:#f59e0b;border-top:4px solid #d97706}
+.prog-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9}
+.prog-row:last-child{border-bottom:0}
+.prog-time{font-weight:800;font-size:13px;color:var(--navy);font-variant-numeric:tabular-nums}
+
+/* QR Ticket Card & Check-in Terminal */
+.qr-pass{border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:16px;background:#fff;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:16px;align-items:center;box-shadow:var(--shadow)}
+.qr-pass.is-refunded{opacity:.62;border-left-color:#94a3b8}
+.qr-svg-box{width:126px;height:126px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;margin:0 auto}
+.checkin-scan-box{background:linear-gradient(135deg,#0d2158,#16337f);color:#fff;border-radius:16px;padding:18px;display:grid;gap:12px}
+.checkin-scan-box code{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.tz-doc{line-height:1.6;font-size:13.8px;color:#1e293b}
+.tz-doc h1{font-size:22px;color:var(--navy);margin:0 0 10px}
+.tz-doc h2{font-size:17px;color:var(--ink);margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.tz-doc h3{font-size:14.5px;color:#1e3a8a;margin:14px 0 6px}
+.tz-doc ul,.tz-doc ol{margin:6px 0 10px;padding-left:20px}
+
+@media(max-width:860px){
+  .cal-ev-row{grid-template-columns:1fr;gap:8px}
+  .pkg-grid,.qr-pass{grid-template-columns:1fr}
+  .tkt-box{position:static}
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>РСО · Мероприятия — Витрина, Деловой календарь, Timepad-регистрация и Админка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto/styles.css?v=rso11">
+<link rel="stylesheet" href="events/events.css?v=rso11">
+</head>
+<body>
+<header class="proto-bar">
+  <div class="pb-left">
+    <a class="pb-hub" href="index.html?v=rso11">← Хаб прототипов</a>
+    <span class="pb-brand"><span class="pb-dot">РСО</span> Мероприятия</span>
+  </div>
+  <nav class="pb-nav" id="ev-pb-nav">
+    <button type="button" data-evnav="catalog" onclick="evGo('#/catalog')">Витрина</button>
+    <button type="button" data-evnav="calendar" onclick="evGo('#/calendar')">Календарь</button>
+    <button type="button" data-evnav="detail" onclick="evGo('#/event/ev-sportbiz-2027')">Событие</button>
+    <button type="button" data-evnav="my-tickets" onclick="evGo('#/my-tickets')">Билеты <span class="pb-cnt" id="ev-cnt-tkt">0</span></button>
+    <button type="button" data-evnav="organizer" onclick="evGo('#/organizer')">Организатор</button>
+    <button type="button" data-evnav="admin" onclick="evGo('#/admin')">Админка <span class="pb-cnt red" id="ev-cnt-mod">0</span></button>
+    <button type="button" data-evnav="tz" onclick="evGo('#/tz')">ТЗ 11</button>
+  </nav>
+  <div class="pb-right">
+    <a class="pb-hub" href="proto/?v=rso11#/offers" title="Единый прототип РСО">Платформа ↗</a>
+    <button type="button" class="pb-reset" onclick="evResetDemo()">Сбросить демо</button>
+  </div>
+</header>
+
+<div id="ev-status-strip" class="status-strip"></div>
+<main id="ev-app" class="app"></main>
+
+<footer class="proto-legal-foot">
+  <span>© РСО · Модуль «Мероприятия» (Timepad-ядро + коммерческие пакеты РСО · ТЗ 11)</span>
+  <span class="proto-legal-links">
+    <a href="index.html?v=rso11">Хаб прототипов</a>
+    <a href="proto/?v=rso11#/offers">Каталог предложений</a>
+    <a href="proto/?v=rso11#/companies/101">Профиль компании</a>
+    <a href="proto/?v=rso11#/people/a_sokolov">Профиль эксперта</a>
+    <a href="https://rusport.org/terms" target="_blank" rel="noopener">Пользовательское соглашение</a>
+    <a href="https://rusport.org/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a>
+  </span>
+</footer>
+
+<div class="modal-bg" id="ev-modal-bg" onclick="if(event.target===this)evCloseM()">
+  <div class="modal" id="ev-modal"></div>
+</div>
+<div class="toast" id="ev-toast"></div>
+
+<script src="proto/reference-data.js?v=rso11"></script>
+<script src="events/events-data.js?v=rso11"></script>
+<script src="events/events-catalog.js?v=rso11"></script>
+<script src="events/events-detail.js?v=rso11"></script>
+<script src="events/events-organizer.js?v=rso11"></script>
+<script src="events/events-admin.js?v=rso11"></script>
+<script src="events/events-app.js?v=rso11"></script>
+</body>
+</html>
