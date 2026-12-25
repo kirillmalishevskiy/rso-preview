@@ -52,10 +52,27 @@ function openCityPicker() {
 function renderCityList() {
   const q = (window._cityQ || "").trim().toLowerCase();
   const list = DICTS.cities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)).slice(0, 40);
-  $("cp-list").innerHTML = list.map(c => `
+  const customBtn = `<button type="button" class="btn" style="justify-content:space-between;border-style:dashed" onclick="openCustomCityForm()"><span>Другое · указать свой город и регион</span><span class="small">Вручную</span></button>`;
+  $("cp-list").innerHTML = (list.map(c => `
     <button type="button" class="btn" style="justify-content:space-between" onclick="pickCityUnified('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')">
       <span>${geoInlineHtml(c.country, c.city, c.region, {sm:true})}</span><span class="small">${esc(c.country)}</span>
-    </button>`).join("") || `<div class="notice">Ничего не найдено</div>`;
+    </button>`).join("") || `<div class="notice">Город не найден в списке.</div>`) + customBtn;
+}
+function openCustomCityForm() {
+  const q = (window._cityQ || "").trim();
+  const curCountry = S.user.country || "Россия";
+  openM("Указать город и регион", `
+    <div class="field"><label>Город *</label><input id="cc-city" value="${esc(q)}" placeholder="Например, Альметьевск"></div>
+    <div class="field"><label>Регион / область *</label><input id="cc-region" value="${esc(S.user.region||"")}" placeholder="Например, Республика Татарстан"></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="saveCustomCity()">Сохранить</button><button type="button" class="btn" onclick="openCityPicker()">Назад</button></div>
+  `);
+  setTimeout(() => { const el = $("cc-city"); if (el) el.focus(); }, 20);
+}
+function saveCustomCity() {
+  const city = ($("cc-city")?.value || "").trim();
+  const region = ($("cc-region")?.value || "").trim();
+  if (!city || !region) { toast("Укажите город и регион"); return; }
+  pickCityUnified(city, region, S.user.country || "Россия");
 }
 function pickCityUnified(city, region, country) {
   S.user.city = city; S.user.region = region; S.user.country = country || "Россия";

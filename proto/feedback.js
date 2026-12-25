@@ -82,7 +82,8 @@
     if(el.disabled)continue;
     if(el.tagName==="SELECT"){
      if(!el.dataset.prevVal)el.dataset.prevVal=el.value;
-     if(!el.querySelector('option[value="__OTHER__"]')){
+     const hasExistingOther=[...el.options].some(o=>o.value==="__OTHER__"||o.value==="OTHER"||o.value==="other"||/^Друг(ой|ая|ое|ие)\b/i.test((o.textContent||"").trim()));
+     if(!hasExistingOther){
       const opt=document.createElement("option");
       opt.value="__OTHER__";opt.textContent="Другое · предложить вариант…";
       el.appendChild(opt);

@@ -1106,7 +1106,17 @@ function renderProfileMain(u) {
 <details id="lk-private-interests" class="rso-extra" ${window._interestsOpen?"open":""} ontoggle="if(this.isConnected)window._interestsOpen=this.open"><summary>Профессиональные интересы · только для вас</summary>
 
         <div class="card stack-sm" style="padding:12px 14px;margin-bottom:10px;background:#fff">
-          <b>Какие предложения вам интересны?</b>
+          <b>1. Я ищу</b>
+          <div class="chips" style="gap:6px">
+            ${[["clients","Клиенты и заказы"],["suppliers","Поставщики и подрядчики"],["partners","Партнёры и спонсоры"],["talent","Специалисты и команда"],["capital","Инвестиции и финансирование"],["info","Информация и события"]].map(([k,l]) => {
+              const on = (u.interestIntents || []).includes(k);
+              return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="S.user.interestIntents=S.user.interestIntents||[];const i=S.user.interestIntents.indexOf('${k}');if(i>=0)S.user.interestIntents.splice(i,1);else S.user.interestIntents.push('${k}');saveState();render()" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(l)}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="card stack-sm" style="padding:12px 14px;background:#fff">
+          <b>2. Какие темы и компании интересны</b>
           <div class="chips" style="gap:6px">
             ${(window.RSO_D04 ? RSO_D04.byDict("PublicationType") : []).map(it => {
               const on = (u.interestOfferKindCodes || []).includes(it.code);
@@ -1114,10 +1124,6 @@ function renderProfileMain(u) {
             }).join("")}
           </div>
           ${pickBlock("Товары и услуги","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
-        </div>
-
-        <div class="card stack-sm" style="padding:12px 14px;background:#fff">
-          <b>С кем хотите работать?</b>
           ${pickBlock("Типы организаций","до 5", (u.interestOrgTypeCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("OrgType",c):c),"openInterestOrgTypesPicker()")}
         </div>
       </details>
