@@ -251,7 +251,7 @@ body.embed-mode .shell{padding-top:12px}
     <button type="button" class="snav-btn" id="snav-companies" onclick="goPage('companies')"><span>Мои компании</span><span class="badge num" id="sb-orgs">0</span></button>
     <button type="button" class="snav-btn" id="snav-offers" onclick="goProfileTab('offers')"><span>Мои предложения</span><span class="badge b-warn num" id="sb-offers">0</span></button>
     <button type="button" class="snav-btn" id="snav-requests" onclick="goProfileTab('requests')"><span>Мои запросы</span><span class="badge num" id="sb-requests">0</span></button>
-    <a class="snav-btn" id="snav-auctions" href="../../auction.html?v=rso11#/mine"><span>Мои аукционы</span><span class="badge b-info">RSO-10</span></a>
+    <button type="button" class="snav-btn" id="snav-applications" onclick="goProfileTab('applications')"><span>Мои заявки</span><span class="badge b-info num" id="sb-applications">0</span></button>
     <div class="snav-lbl">Отдельные сценарии</div>
     <button type="button" class="snav-btn" id="snav-add_company" onclick="startAddCompany()"><span>+ Добавить компанию</span></button>
     <button type="button" class="snav-btn" id="snav-register" onclick="startRegister()"><span>Регистрация и вход</span></button>
@@ -1048,10 +1048,11 @@ function renderProfilePage() {
   else if (S.profileTab === "security") body = renderProfileSecurity(u);
   else if (S.profileTab === "offers") body = window.renderProfileOffers ? window.renderProfileOffers() : "";
   else if (S.profileTab === "requests") body = window.renderProfileRequests ? window.renderProfileRequests() : "";
+  else if (S.profileTab === "applications") body = window.renderProfileApplications ? window.renderProfileApplications() : "";
   else body = renderProfileMain(u);
 
-  const isListTab = S.profileTab === "offers" || S.profileTab === "requests";
-  const pageTitle = S.profileTab === "offers" ? "Мои <span>предложения</span>" : S.profileTab === "requests" ? "Мои <span>запросы</span>" : "Личные <span>данные</span>";
+  const isListTab = S.profileTab === "offers" || S.profileTab === "requests" || S.profileTab === "applications";
+  const pageTitle = S.profileTab === "offers" ? "Мои <span>предложения</span>" : S.profileTab === "requests" ? "Мои <span>запросы</span>" : S.profileTab === "applications" ? "Мои <span>заявки</span>" : "Личные <span>данные</span>";
   const progressCard = isListTab ? "" : `
   <div class="card stack-sm" style="padding:14px 16px">
     <div class="row">
@@ -2329,13 +2330,15 @@ function render() {
   const ta = $("top-av");
   if (ta) ta.innerHTML = S.user.avatarData ? `<img src="${esc(S.user.avatarData)}" alt="">` : esc(initials(S.user));
   ["profile","companies","add_company","register","full_profile"].forEach(k => {
-    const active = k==="profile" ? (S.page==="profile" && S.profileTab!=="offers" && S.profileTab!=="requests") : (S.page===k || (k==="companies" && (S.page==="org_card" || S.page==="org_public" || S.page==="fill_org")));
+    const active = k==="profile" ? (S.page==="profile" && S.profileTab!=="offers" && S.profileTab!=="requests" && S.profileTab!=="applications") : (S.page===k || (k==="companies" && (S.page==="org_card" || S.page==="org_public" || S.page==="fill_org")));
     const el = $("snav-"+k); if (el) el.classList.toggle("active", active);
   });
   const so = $("snav-offers"); if (so) so.classList.toggle("active", S.page==="profile" && S.profileTab==="offers");
   const sr = $("snav-requests"); if (sr) sr.classList.toggle("active", S.page==="profile" && S.profileTab==="requests");
+  const sa = $("snav-applications"); if (sa) sa.classList.toggle("active", S.page==="profile" && S.profileTab==="applications");
   if (window._origUpdateSb) window._origUpdateSb();
   if (window._origUpdateSbReq) window._origUpdateSbReq();
+  if (window._origUpdateSbApps) window._origUpdateSbApps();
   const urls = {profile:`id.rusport.org/profile?tab=${S.profileTab}`,companies:`id.rusport.org/companies?tab=${S.compTab}`,add_company:"id.rusport.org/companies/new",fill_org:`b2b.rusport.org/org/${S.fillOrgId}/setup`,org_card:`b2b.rusport.org/org/${S.activeOrgId}?tab=${S.orgTab}`,org_public:`b2b.rusport.org/companies/${S.activeOrgId}`,register:"id.rusport.org/register",full_profile:`rusport.org/people/${S.user.handle}`};
   $("top-url").textContent = urls[S.page] || "id.rusport.org";
   const app = $("app");
@@ -2385,6 +2388,7 @@ render();
 <script src="offers-data.js?v=rso11"></script>
 <script src="offers-addon.js?v=rso11"></script>
 <script src="requests-addon.js?v=rso11"></script>
+<script src="applications-addon.js?v=rso11"></script>
 <script src="org-addon.js?v=rso11"></script>
 </body>
 </html>

@@ -200,6 +200,95 @@ h3{margin:0;font-size:15px;letter-spacing:-.01em}
 .comment-item:last-child{border-bottom:0;padding-bottom:0}
 .comment-item.hidden-cmt{background:#fef2f2;border-radius:10px;padding:10px 12px;border:1px dashed #fca5a5}
 
+/* Compact Lot Catalog (Grid & List toggle) */
+.lot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lot-list{display:grid;gap:10px}
+.lot-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .14s,box-shadow .14s,border-color .14s}
+.lot-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#cbd5e1}
+.lot-media{position:relative;height:152px;background:#e9edf5;overflow:hidden;cursor:pointer}
+.lot-media svg,.lot-media img{width:100%;height:100%;object-fit:cover;display:block}
+.lot-list-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:196px minmax(0,1fr) 200px;gap:14px;align-items:center;box-shadow:var(--shadow)}
+.lot-list-card:hover{border-color:#cbd5e1;box-shadow:var(--shadow-lg)}
+.lot-list-media{position:relative;height:122px;border-radius:10px;overflow:hidden;cursor:pointer;background:#e9edf5}
+.lot-list-media svg,.lot-list-media img{width:100%;height:100%;object-fit:cover;display:block}
+.lot-list-side{display:grid;gap:6px;text-align:right;justify-items:end;border-left:1px solid var(--line);padding-left:14px}
+
+.lot-badges-tl{position:absolute;top:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap;z-index:2}
+.lot-impact-bl{position:absolute;bottom:8px;left:8px;background:rgba(13,33,88,.88);color:#fff;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;backdrop-filter:blur(4px);z-index:2}
+.watch-btn{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#475569;display:grid;place-items:center;cursor:pointer;font-size:15px;box-shadow:0 2px 8px rgba(15,23,42,.18);z-index:3}
+.watch-btn:hover,.watch-btn.on{color:var(--red);background:#fff}
+.lot-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.lot-meta{font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lot-title{margin:0;font-size:15px;font-weight:800;line-height:1.28;letter-spacing:-.015em;cursor:pointer}
+.lot-title:hover{color:var(--navy)}
+.lot-fund{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--navy);background:#eef2fb;border-radius:8px;padding:3px 8px;font-weight:600;width:fit-content}
+.lot-price-box{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.lot-price-lbl{font-size:11px;color:var(--muted);font-weight:600}
+.lot-price{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+.lot-timer{font-size:11.5px;font-weight:700;color:#334155;background:#f1f5f9;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.lot-timer.urgent{background:#fee2e2;color:#b91c1c}
+.lot-timer.ok{background:var(--ok-bg);color:var(--ok)}
+
+/* Compact Lot Detail Header (Media side-by-side with title & key facts) */
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.52fr) 370px;gap:16px;align-items:start}
+.detail-grid>*{min-width:0}
+.lot-hero-compact{display:grid;grid-template-columns:288px minmax(0,1fr);gap:16px;align-items:start}
+.gallery-compact{display:grid;gap:6px;min-width:0}
+.gallery-main{height:186px;border-radius:12px;overflow:hidden;background:#e9edf5;position:relative;border:1px solid var(--line)}
+.gallery-main svg,.gallery-main img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.gthumb{width:64px;height:42px;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:pointer;flex:0 0 auto;background:#f1f5f9;padding:0;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#334155}
+.gthumb.active{border-color:var(--navy)}
+.gthumb svg,.gthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lot-head-info{display:grid;gap:8px;min-width:0}
+.lot-head-info h1{font-size:clamp(19px,2vw,23px);line-height:1.22}
+.spec-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.spec-cell{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.spec-cell b{display:block;font-size:12.5px;margin-top:1px}
+
+/* Roles strip: Organizer / Supplier / Fund */
+.roles-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.entity-card{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#f8fafc;min-width:0}
+.entity-ava{width:38px;height:38px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}
+.entity-ava.fund{background:linear-gradient(135deg,#047857,#0f766e)}
+.entity-ava.org{background:linear-gradient(135deg,var(--navy-deep),var(--navy-2))}
+
+.bid-panel{position:sticky;top:64px;display:grid;gap:12px}
+.bid-price-lg{font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--navy-deep)}
+.quick-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.split-bar{height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex}
+.split-seg-partner{background:#f59e0b}
+.split-seg-fund{background:var(--ok)}
+.split-seg-rso{background:var(--navy)}
+.bid-tape{display:grid;gap:5px;max-height:220px;overflow-y:auto}
+.bid-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#f8fafc;border:1px solid var(--line);font-size:12px}
+.bid-row.top{background:#eff6ff;border-color:#93c5fd}
+.bid-row.removed{opacity:.5;text-decoration:line-through}
+.comment-item{border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:4px}
+.comment-item:last-child{border-bottom:0;padding-bottom:0}
+.comment-item.hidden-cmt{background:#fef2f2;border-radius:9px;padding:9px 11px;border:1px dashed #fca5a5}
+.view-tog{display:inline-flex;background:#f1f5f9;border-radius:9px;padding:2px;gap:2px;border:1px solid var(--line)}
+.view-tog button{border:0;background:transparent;padding:4px 10px;border-radius:7px;font-size:12px;font-weight:600;color:#475569;cursor:pointer}
+.view-tog button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+
+/* Applications unified card accents */
+.app-row{border-left:4px solid var(--navy)}
+.app-row.k-auction{border-left-color:var(--red)}
+.app-row.k-response{border-left-color:var(--navy)}
+.app-row.k-inquiry{border-left-color:#0f766e}
+.app-row.k-urgent{box-shadow:0 0 0 1px #fecaca, var(--shadow);background:#fffafa}
+@media(max-width:1100px){
+  .lot-hero-compact{grid-template-columns:240px minmax(0,1fr)}
+  .lot-list-card{grid-template-columns:160px minmax(0,1fr) 170px}
+  .roles-strip{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .lot-hero-compact{grid-template-columns:1fr}
+  .gallery-main{height:190px}
+  .lot-list-card{grid-template-columns:1fr}
+  .lot-list-side{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:10px;text-align:left;justify-items:start}
+}
+
 /* Notices, Forms, Tables */
 .notice{border-radius:12px;padding:10px 13px;font-size:13px;border:1px solid var(--info-bd);background:var(--info-bg);color:#1e3a8a;line-height:1.45}
 .notice-ok{border-color:var(--ok-bd);background:var(--ok-bg);color:#065f46}
@@ -372,10 +461,13 @@ const FUNDS_DB = [
 ];
 
 const USER_PROFILE = {
-  id:'me', name:'Алексей Соколов', shortName:'Алексей С.', handle:'a_sokolov',
+  id:'me', numericId:4082, name:'Алексей Соколов', shortName:'Алексей С.', handle:'a_sokolov',
   email:'a.sokolov@sportstroy.ru', phone:'+7 (916) 555-01-42',
-  companies:[{ id:'101', name:'ООО «СпортСтрой Плюс»', inn:'7704123456', role:'OWNER' }]
+  companies:[
+    { id:'101', name:'ООО «СпортСтрой Плюс»', inn:'7704123456', role:'OWNER', modStatus:'APPROVED', suspended:false, deleted:false }
+  ]
 };
+const ORGANIZER_NAME = 'Русское спортивное общество (РСО)';
 
 const STATE_LABELS = {
   live:'Идут торги', soon:'Скоро', draft:'Черновик', wait:'Ждёт оплаты',
@@ -387,8 +479,9 @@ function makeInitialState(){
   return {
     now, role:1, monthIdx:1, showCountersMode:'auto', defaultStep:10000, payHours:72,
     watch:['1','2','4'], notif:{ outbid:true, ending:true, win:true, delivery:true, chTg:true, chEmail:true, chInApp:true },
-    lkScope:'personal', lkTab:'action', adminSub:'lots', adminFilter:'all', finMonth:'Все',
-    pubTab:'live', pubType:'Все', pubSport:'Все', pubFund:'Все', pubSort:'ending', pubQ:'',
+    lkScope:'personal', lkTab:'active', appTab:'active', appKind:'all', appScope:'all',
+    adminSub:'lots', adminFilter:'all', finMonth:'Все',
+    pubTab:'live', pubView:'grid', pubType:'Все', pubSport:'Все', pubFund:'Все', pubSort:'ending', pubQ:'',
     audit:[
       { at:'25.12 12:15', who:'Мария В. (РСО)', act:'Запланирован лот #6 «Экскурсия в раздевалку клуба» на ПН 28.12' },
       { at:'24.12 18:40', who:'Бухгалтерия РСО', act:'Подтверждён перевод 144 000 ₽ в БФ «Спорт для Жизни» (акт №А-12/01)' }
@@ -629,28 +722,47 @@ function fmtLeft(target){
   return { txt:`${h} ч ${m} м`, urgent:true };
 }
 
+function getEligibleBidModes(x){
+  if(S.role===0) return { modes:[], blocked:'Войдите в аккаунт РСО, чтобы сделать ставку.' };
+  const supNorm = String(x.supplier||'').toLowerCase();
+  const activeOrgs = (USER_PROFILE.companies||[]).filter(c=>!c.deleted && !c.suspended && c.modStatus==='APPROVED' && ['OWNER','ADMIN','MANAGER'].includes(c.role));
+  const modes = [
+    { value:'user', label:`От себя — ${USER_PROFILE.shortName}`, sub:'Имя и первая буква фамилии видны на витрине' },
+    { value:'anon', label:'Анонимно', sub:'На витрине «Аноним», организатор РСО видит реальные данные' }
+  ];
+  activeOrgs.forEach(c=>{
+    const isSupplierCo = supNorm && supNorm.includes(c.name.toLowerCase());
+    if(!isSupplierCo){
+      modes.push({ value:`company:${c.id}`, company:c, label:`От компании — ${c.name}`, sub:`Роль: ${c.role} · название компании видно в ленте ставок` });
+    }
+  });
+  return { modes, blocked:'' };
+}
+
 function lotArt(x, idx=0){
   if(x.photo && idx===0) return `<img src="${esc(x.photo)}" alt="${esc(x.name)}">`;
   const [c1,c2,c3] = x.palette || ['#0d2158','#16337f','#d52b1e'];
-  const shift = idx===1 ? 'transform="scale(1.18) translate(-38,-22)"' : '';
-  const icon = x.artKind==='jersey'
-    ? `<path d="M196 58l-80 48 32 54 28-16v118h148V144l28 16 32-54-80-48q-54 52-108 0Z" fill="#fff" opacity=".95"/><rect x="176" y="188" width="148" height="12" fill="${c3}"/><text x="250" y="170" text-anchor="middle" fill="${c1}" font-size="68" font-weight="900">07</text>`
+  const tag = x.type===TYPE_PERSON ? 'ВСТРЕЧА' : 'АРТЕФАКТ';
+  const glyph = x.artKind==='jersey'
+    ? `<path d="M56 18l-28 16 11 19 10-6v41h52V47l10 6 11-19-28-16q-19 18-38 0Z" fill="rgba(255,255,255,.92)"/><rect x="49" y="64" width="52" height="5" fill="${c3}"/><text x="75" y="57" text-anchor="middle" fill="${c1}" font-size="22" font-weight="900">07</text>`
     : x.artKind==='rink'
-    ? `<ellipse cx="250" cy="215" rx="195" ry="62" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.5)" stroke-width="3"/><circle cx="250" cy="112" r="34" fill="#fff" opacity=".92"/><path d="M190 218l38-64h44l38 64" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M272 178l72 34" stroke="${c3}" stroke-width="10" stroke-linecap="round"/>`
+    ? `<ellipse cx="75" cy="56" rx="46" ry="26" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/><line x1="75" y1="30" x2="75" y2="82" stroke="${c3}" stroke-width="3"/><circle cx="75" cy="56" r="10" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="3"/>`
     : x.artKind==='run'
-    ? `<circle cx="290" cy="76" r="24" fill="#fff"/><path d="M148 134l60-32 56 26 56 30 44-44M260 128l-46 60 80 22 34 62M214 188l-38 56-76 4" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+    ? `<path d="M22 72l26-26 18 14 28-30 22 18" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="30" r="6" fill="${c3}"/><line x1="22" y1="84" x2="124" y2="84" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/>`
     : x.artKind==='stadium'
-    ? `<rect x="70" y="155" width="360" height="90" rx="20" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="3"/><path d="M90 155l40-58h240l40 58" fill="rgba(255,255,255,.22)"/><circle cx="250" cy="198" r="26" fill="none" stroke="${c3}" stroke-width="5"/>`
+    ? `<rect x="24" y="48" width="102" height="32" rx="8" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/><path d="M30 48l14-20h62l14 20" fill="rgba(255,255,255,.22)"/><circle cx="75" cy="64" r="9" fill="none" stroke="${c3}" stroke-width="3"/>`
     : x.artKind==='stick'
-    ? `<path d="M125 65l175 180h90" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="348" cy="200" r="20" fill="${c3}"/>`
-    : `<circle cx="250" cy="150" r="82" fill="rgba(255,255,255,.92)"/><path d="M168 150h164M250 68v164M192 92q58 58 0 116M308 92q-58 58 0 116" stroke="${c1}" stroke-width="7" fill="none"/>`;
-  return `<svg viewBox="0 0 500 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(x.name)}">
+    ? `<path d="M40 24l42 54h34" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="102" cy="60" r="7" fill="${c3}"/>`
+    : `<circle cx="75" cy="54" r="28" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.92)" stroke-width="3"/><path d="M47 54h56M75 26v56M55 34q20 20 0 40M95 34q-20 20 0 40" stroke="rgba(255,255,255,.78)" stroke-width="2" fill="none"/>`;
+  return `<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(x.name)}">
     <defs><linearGradient id="g${x.id}_${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="500" height="312" fill="url(#g${x.id}_${idx})"/>
-    <g ${shift} opacity=".16" fill="none" stroke="#fff" stroke-width="2.5">${[0,1,2,3,4,5].map(i=>`<rect x="-120" y="${i*36-40}" rx="180" width="760" height="320"/>`).join('')}</g>
-    <g ${shift}>${icon}</g>
-    <rect x="0" y="264" width="500" height="48" fill="rgba(10,18,40,.38)"/>
-    <text x="20" y="294" fill="rgba(255,255,255,.9)" font-family="Onest,sans-serif" font-size="14" font-weight="700">${esc(x.sport)} · ${esc(x.type)} ${idx===1?'· Деталь':''}</text>
+    <rect width="420" height="200" fill="url(#g${x.id}_${idx})"/>
+    <path d="M240 -20L450 -20L450 220L180 220Z" fill="rgba(255,255,255,.06)"/>
+    <circle cx="385" cy="30" r="74" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="18"/>
+    <g transform="${idx===1?'translate(245,38) scale(1.18)':'translate(248,44) scale(1.05)'}">${glyph}</g>
+    <text x="20" y="102" fill="rgba(255,255,255,.72)" font-family="Onest,sans-serif" font-size="11" font-weight="800" letter-spacing="1.2">${esc(tag)} · ${esc(x.sport.toUpperCase())}</text>
+    <text x="20" y="128" fill="#fff" font-family="Onest,sans-serif" font-size="22" font-weight="800">РСО #${esc(x.id)}</text>
+    <text x="20" y="148" fill="rgba(255,255,255,.78)" font-family="Onest,sans-serif" font-size="11.5" font-weight="600">${esc(x.supplier)}${idx===1?' · деталь':''}</text>
   </svg>`;
 }
 
@@ -668,10 +780,17 @@ function openModal(title, bodyHtml, footHtml=''){
 function closeModal(){ if($('modal').open) $('modal').close(); }
 function toggleWatch(id, e){
   if(e) e.stopPropagation();
+  if(S.role===0){ openLoginPrompt('добавить лот в избранное'); return; }
   const i = S.watch.indexOf(id);
   if(i>=0){ S.watch.splice(i,1); toast('Убрано из избранного'); }
-  else { S.watch.push(id); toast('Добавлено в избранное — напомним до финиша'); }
+  else { S.watch.push(id); toast('Добавлено в избранное — доступно в «Мои заявки»'); }
   saveState(); render();
+}
+function openLoginPrompt(reason='участвовать в торгах'){
+  openModal('Вход в аккаунт РСО',
+    `<p style="margin:0">Чтобы ${esc(reason)}, войдите в аккаунт платформы РСО. Привязка карты и обеспечительный взнос не требуются.</p>
+     <div class="card-soft small">После входа можно делать ставки <b>от своего имени</b>, <b>анонимно</b> (видит только организатор РСО) или <b>от активной привязанной компании</b>.</div>`,
+    `<button class="btn" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="S.role=1;closeModal();toast('Демо-вход выполнен как Алексей Соколов');saveState();render()">Войти как участник (демо)</button>`);
 }
 function logAudit(act){
   const who = S.role===3 ? 'Бухгалтерия РСО' : S.role===2 ? 'Мария В. (РСО)' : USER_PROFILE.shortName;
@@ -702,8 +821,9 @@ function showHelpModal(){
 }
 function go(page, id){
   if(id) curLotId = String(id);
-  if(page==='mine' && S.role===0){ toast('Войди как «Участник», чтобы открыть ЛК'); S.role = 1; }
-  if(page==='admin' && !isManager()){ S.role = 2; toast('Переключено на роль «Менеджер РСО»'); }
+  if(page==='mine') page='applications';
+  if(page==='applications' && S.role===0){ openLoginPrompt('открыть «Мои заявки»'); return; }
+  if(page==='admin' && !isManager()){ S.role = 2; toast('Переключено на роль «Организатор / Менеджер РСО»'); }
   curPage = page; curGallery = 0;
   const h = page==='lot' ? `#/lot/${curLotId}` : page==='home' ? '#/lots' : `#/${page}`;
   if(location.hash !== h) history.replaceState({}, '', h);
@@ -712,9 +832,10 @@ function go(page, id){
 function routeFromHash(){
   const raw = (location.hash||'#/lots').replace(/^#\/?/,'').split('/');
   if(raw[0]==='lot' && raw[1]){ curLotId = raw[1]; curPage = 'lot'; }
-  else if(['lots','archive','mine','admin','rules','how','partner'].includes(raw[0])){
-    curPage = raw[0]==='lots' ? 'home' : raw[0];
+  else if(['lots','archive','mine','applications','admin','rules','how','partner'].includes(raw[0])){
+    curPage = raw[0]==='lots' ? 'home' : raw[0]==='mine' ? 'applications' : raw[0];
     if(curPage==='admin' && !isManager()) S.role = 2;
+    if(curPage==='applications' && S.role===0) S.role = 1;
   } else curPage = 'home';
   render();
 }
@@ -738,10 +859,33 @@ function impactSums(){
 
 function renderLotCard(x){
   const tb = topBid(x), left = fmtLeft(x.state==='soon'?x.start:x.end);
-  const watched = S.watch.includes(x.id);
+  const watched = S.role>0 && S.watch.includes(x.id);
   const isMeLead = S.role>0 && tb && tb.uid==='me' && x.state==='live';
   const isMeOut = S.role>0 && !isMeLead && x.state==='live' && activeBids(x).some(b=>b.uid==='me');
   const impactTxt = x.m>0 ? `Свыше ${money(x.m)} → 80% фонду` : '80% фонду · 20% РСО';
+  const ctaTxt = x.state==='paid' ? 'Итоги и история' : x.state==='soon' ? 'Подробнее' : (S.role===0 ? 'Смотреть лот' : 'Сделать ставку →');
+  if(S.pubView==='list'){
+    return `<article class="lot-list-card">
+      <div class="lot-list-media" onclick="go('lot','${x.id}')">
+        ${lotArt(x,0)}
+        <div class="lot-badges-tl"><span class="badge ${x.state==='live'?'b-live':x.state==='paid'?'b-ok':x.state==='soon'?'b-info':'b-warn'}">${STATE_LABELS[x.state]||x.state}</span></div>
+        <div class="lot-impact-bl">${impactTxt}</div>
+        ${x.state!=='paid'?`<button type="button" class="watch-btn ${watched?'on':''}" title="${S.role===0?'Войти, чтобы сохранить':'В избранное'}" onclick="toggleWatch('${x.id}',event)">${watched?'♥':'♡'}</button>`:''}
+      </div>
+      <div class="stack-sm" style="gap:5px;min-width:0">
+        <div class="flex xs"><b>${esc(x.type)} · ${esc(x.sport)}</b><span>·</span><span>Организатор: РСО</span><span>·</span><span>${pl(activeBids(x).length,['ставка','ставки','ставок'])}</span>${isMeLead?'<span class="badge b-ok">Вы лидируете</span>':''}${isMeOut?'<span class="badge b-err">Перебили!</span>':''}</div>
+        <h3 class="lot-title" onclick="go('lot','${x.id}')">${esc(x.name)}</h3>
+        <div class="xs">Предоставил: <b>${esc(x.supplier)}</b> · ${esc(x.city||'Москва')}</div>
+        <a class="lot-fund" onclick="openEntityCard('${x.id}',true)">♥ ${esc(x.fund)}</a>
+      </div>
+      <div class="lot-list-side">
+        <div class="lot-price-lbl">${x.state==='paid'?'Оплачено':tb?'Текущая ставка':'Стартовая цена'}</div>
+        <div class="lot-price num">${money(curPrice(x))}</div>
+        <div class="lot-timer num ${x.state==='paid'?'ok':left.urgent?'urgent':''}">${x.state==='soon'?'Старт '+dtMsk(x.start).slice(0,5):x.state==='paid'?'Передано фонду':left.txt}</div>
+        <button type="button" class="btn ${x.state==='live'&&S.role>0?'btn-primary':''} btn-sm" onclick="go('lot','${x.id}')">${ctaTxt}</button>
+      </div>
+    </article>`;
+  }
   return `<article class="lot-card">
     <div class="lot-media" onclick="go('lot','${x.id}')">
       ${lotArt(x,0)}
@@ -751,12 +895,12 @@ function renderLotCard(x){
         ${isMeOut?'<span class="badge b-err">Перебили!</span>':''}
       </div>
       <div class="lot-impact-bl">${impactTxt}</div>
-      ${x.state!=='paid'?`<button type="button" class="watch-btn ${watched?'on':''}" title="В избранное" aria-label="В избранное" onclick="toggleWatch('${x.id}',event)">${watched?'♥':'♡'}</button>`:''}
+      ${x.state!=='paid'?`<button type="button" class="watch-btn ${watched?'on':''}" title="${S.role===0?'Войти, чтобы сохранить':'В избранное'}" aria-label="В избранное" onclick="toggleWatch('${x.id}',event)">${watched?'♥':'♡'}</button>`:''}
     </div>
     <div class="lot-body">
-      <div class="lot-meta"><span>${esc(x.type)} · ${esc(x.sport)}</span><span>${activeBids(x).length} ст.</span></div>
+      <div class="lot-meta"><span>${esc(x.type)} · ${esc(x.sport)}</span><span>${pl(activeBids(x).length,['ставка','ставки','ставок'])}</span></div>
       <h3 class="lot-title" onclick="go('lot','${x.id}')">${esc(x.name)}</h3>
-      <div class="xs">Предоставил: <b>${esc(x.supplier)}</b></div>
+      <div class="xs">Организатор: <b>РСО</b> · Поставщик: <b>${esc(x.supplier)}</b></div>
       <a class="lot-fund" onclick="openEntityCard('${x.id}',true)">♥ ${esc(x.fund)}</a>
       <div class="lot-price-box">
         <div>
@@ -765,7 +909,7 @@ function renderLotCard(x){
         </div>
         <div class="lot-timer num ${x.state==='paid'?'ok':left.urgent?'urgent':''}">${x.state==='soon'?'Старт '+dtMsk(x.start).slice(0,5):x.state==='paid'?'Передано фонду':left.txt}</div>
       </div>
-      <button type="button" class="btn ${x.state==='live'?'btn-primary':''} btn-sm btn-block" onclick="go('lot','${x.id}')">${x.state==='live'?'Сделать ставку →':x.state==='paid'?'Смотреть итоги и историю':'Подробнее →'}</button>
+      <button type="button" class="btn ${x.state==='live'&&S.role>0?'btn-primary':''} btn-sm btn-block" onclick="go('lot','${x.id}')">${ctaTxt}</button>
     </div>
   </article>`;
 }
@@ -779,7 +923,7 @@ function renderHeroBanner(){
       <h1>Уникальные встречи со спортсменами и спортивные артефакты</h1>
       <p>80% от каждой чистой суммы направляется в проверенные спортивные фонды. Без привязки карты и обеспечительного платежа — оплата в течение 3 дней после победы.</p>
       <div class="flex" style="margin-top:14px">
-        <button class="btn btn-red btn-lg" onclick="S.pubTab='live';render();document.getElementById('catalog-sec')?.scrollIntoView({behavior:'smooth'})">Смотреть текущие лоты</button>
+        ${S.role===0 ? `<button class="btn btn-red btn-lg" onclick="openLoginPrompt('делать ставки и отслеживать лоты')">Войти и участвовать</button>` : `<button class="btn btn-red btn-lg" onclick="S.pubTab='live';render();document.getElementById('catalog-sec')?.scrollIntoView({behavior:'smooth'})">Смотреть текущие лоты</button>`}
         <button class="btn btn-lg" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff" onclick="go('how')">Как участвовать</button>
       </div>
     </div>
@@ -837,8 +981,9 @@ function renderCatalog(forceArchive=false){
   const funds = ['Все', ...new Set(S.lots.map(x=>x.fund))];
   return `<div class="stack-lg">
     ${forceArchive ? `<div class="card"><div class="row"><div><h1>Архив успешных аукционов</h1><p class="muted" style="margin:4px 0 0">Здесь навсегда сохраняются только оплаченные лоты с историей ставок и комментариями. Неразыгранные лоты снимаются с публикации.</p></div><button class="btn btn-primary" onclick="go('home')">← К активным торгам</button></div></div>` : renderHeroBanner()}
+    ${forceArchive ? '' : S.role===0 ? `<div class="notice"><b>Режим гостя:</b> вы видите все открытые торги, историю ставок (без анонимных ФИО) и обсуждения. Чтобы сделать ставку от себя, анонимно или от компании — <a style="font-weight:700;text-decoration:underline" onclick="openLoginPrompt('участвовать в торгах')">войдите в аккаунт РСО</a> (без привязки карты и залога).</div>` : ''}
     ${forceArchive ? '' : `<div class="schedule-bar">
-      <div class="flex"><span class="slot-pill"><span class="slot-day">ПН</span> 4 встречи · старт в 12:00 МСК</span><span class="slot-pill"><span class="slot-day red">ЧТ</span> 4 артефакта · старт в 12:00 МСК</span><span class="small">Длительность торгов — ровно 7 дней</span></div>
+      <div class="flex"><span class="slot-pill"><span class="slot-day">ПН</span> 4 встречи · старт в 12:00 МСК</span><span class="slot-pill"><span class="slot-day red">ЧТ</span> 4 артефакта · старт в 12:00 МСК</span><span class="small">Организатор торгов: <b>РСО</b> · длительность 7 дней</span></div>
       <a class="small" style="font-weight:700" onclick="go('partner')">Предложить лот или партнёрство →</a>
     </div>`}
     <section class="filters" id="catalog-sec">
@@ -852,10 +997,11 @@ function renderCatalog(forceArchive=false){
           <select class="sel" onchange="S.pubSport=this.value;render()">${sports.map(s=>`<option value="${esc(s)}" ${S.pubSport===s?'selected':''}>${s==='Все'?'Все виды спорта':esc(s)}</option>`).join('')}</select>
           <select class="sel" onchange="S.pubFund=this.value;render()">${funds.map(f=>`<option value="${esc(f)}" ${S.pubFund===f?'selected':''}>${f==='Все'?'Все фонды':esc(f)}</option>`).join('')}</select>
           <select class="sel" onchange="S.pubSort=this.value;render()"><option value="ending" ${S.pubSort==='ending'?'selected':''}>Скоро завершатся</option><option value="price" ${S.pubSort==='price'?'selected':''}>Сначала дорогие</option><option value="bids" ${S.pubSort==='bids'?'selected':''}>По числу ставок</option></select>
+          <div class="view-tog"><button type="button" class="${S.pubView!=='list'?'active':''}" onclick="S.pubView='grid';render()">Плитка</button><button type="button" class="${S.pubView==='list'?'active':''}" onclick="S.pubView='list';render()">Список</button></div>
         </div>
       </div>
     </section>
-    <section id="lot-grid-wrap">${items.length?`<div class="lot-grid">${items.map(renderLotCard).join('')}</div>`:`<div class="card" style="text-align:center;padding:42px 18px"><h3>По выбранным фильтрам лотов нет</h3><p class="muted">Сбрось фильтры или посмотри архив завершённых торгов.</p><button class="btn" onclick="S.pubType='Все';S.pubSport='Все';S.pubFund='Все';S.pubQ='';render()">Сбросить фильтры</button></div>`}</section>
+    <section id="lot-grid-wrap">${items.length?`<div class="${S.pubView==='list'?'lot-list':'lot-grid'}">${items.map(renderLotCard).join('')}</div>`:`<div class="card" style="text-align:center;padding:42px 18px"><h3>По выбранным фильтрам лотов нет</h3><p class="muted">Сбрось фильтры или посмотри архив завершённых торгов.</p><button class="btn" onclick="S.pubType='Все';S.pubSport='Все';S.pubFund='Все';S.pubQ='';render()">Сбросить фильтры</button></div>`}</section>
     <section class="grid-3">
       <div class="card stack-sm"><span class="badge b-navy" style="width:fit-content">01 · Без риска</span><h3>Без привязки карты и залога</h3><p class="small" style="margin:0">Для ставки достаточно аккаунта РСО. Мы доверяем участникам сообщества.</p></div>
       <div class="card stack-sm"><span class="badge b-ok" style="width:fit-content">02 · Прозрачность</span><h3>80% в фонд · 20% РСО</h3><p class="small" style="margin:0">Для дорогих лотов партнёра (например Stargift) действует согласованный минимум — всё свыше делится 80/20.</p></div>
@@ -869,7 +1015,7 @@ function renderCatalogOnly(){
   const items = S.lots.filter(x=>(curPage==='archive'?x.state==='paid':x.state===S.pubTab))
     .filter(x=>S.pubType==='Все'||x.type===S.pubType).filter(x=>S.pubSport==='Все'||x.sport===S.pubSport).filter(x=>S.pubFund==='Все'||x.fund===S.pubFund)
     .filter(x=>!q||(x.name+' '+x.supplier+' '+x.fund+' '+x.sport).toLowerCase().includes(q));
-  w.innerHTML = items.length ? `<div class="lot-grid">${items.map(renderLotCard).join('')}</div>` : `<div class="card" style="text-align:center;padding:36px">Ничего не найдено</div>`;
+  w.innerHTML = items.length ? `<div class="${S.pubView==='list'?'lot-list':'lot-grid'}">${items.map(renderLotCard).join('')}</div>` : `<div class="card" style="text-align:center;padding:36px">Ничего не найдено</div>`;
 }
 function renderInfoPage(kind){
   if(kind==='how') return `<div class="stack-lg"><div class="card"><h1>Как участвовать в аукционах РСО</h1><p class="muted">Простой маршрут из 4 шагов — от выбора лота до встречи или доставки.</p></div><div class="grid-2">
@@ -889,10 +1035,12 @@ function renderLotDetail(){
   }
   const bids = activeBids(x), tb = topBid(x), nxt = nextMinBid(x), p = curPrice(x);
   const sp = calcSplit(x, p), left = fmtLeft(x.state==='soon'?x.start:x.end);
-  const watched = S.watch.includes(x.id);
-  const isMeWin = x.offer && x.offer.uid==='me';
+  const watched = S.role>0 && S.watch.includes(x.id);
+  const isMeWin = S.role>0 && x.offer && x.offer.uid==='me';
   const isMeLead = S.role>0 && tb && tb.uid==='me' && x.state==='live';
   const isMeOut = S.role>0 && !isMeLead && x.state==='live' && bids.some(b=>b.uid==='me');
+  const elig = getEligibleBidModes(x);
+  if(S.role>0 && !elig.modes.some(m=>m.value===bidMode)) bidMode = 'user';
 
   let stateBanner = '';
   if(x.state==='paid') stateBanner = `<div class="notice notice-ok"><b>Торги завершены успешно · В архиве.</b> Победитель: <b>${esc(x.offer?.who||'Участник')}</b> · Оплачено ${money(x.paid)}. ${x.transfer?`Фонду перечислено ${money(sp.fund)} (${esc(x.transfer.num)}).`:'Перечисление фонду в плановой ежемесячной сверке.'}</div>`;
@@ -901,100 +1049,103 @@ function renderLotDetail(){
   else if(isMeLead) stateBanner = `<div class="notice notice-ok"><b>Вы лидируете!</b> Ваша ставка ${money(tb.sum)} сейчас максимальная.</div>`;
   else if(isMeOut) stateBanner = `<div class="notice notice-err"><b>Вашу ставку перебили.</b> Минимальная новая ставка: <b>${money(nxt)}</b>.</div>`;
 
-  const actionBox = x.state==='live' ? `
+  const actionBox = x.state==='live' ? (S.role===0 ? `
+    <div class="stack-sm">
+      <button type="button" class="btn btn-red btn-lg btn-block" onclick="openLoginPrompt('сделать ставку от себя, анонимно или от компании')">Войти и сделать ставку</button>
+      <div class="card-soft xs" style="display:grid;gap:4px">
+        <b>Условия для участников РСО:</b>
+        <span>• Без привязки карты и обеспечительного платежа</span>
+        <span>• После входа: ставка от себя, анонимно или от компании</span>
+        <span>• При победе — оплата за 3 дня (ссылка картой или счёт ЮЛ)</span>
+      </div>
+    </div>` : `
     <div class="stack-sm">
       <div class="quick-steps">
         ${[0,1,2].map(i=>`<button type="button" class="btn btn-sm" onclick="openBidModal('${x.id}',${nxt + i*x.d})">${money(nxt + i*x.d)}</button>`).join('')}
       </div>
       <div class="field">
-        <label>От чьего имени сделать ставку</label>
+        <label>Подпись ставки (проверено по ТЗ и правилам РСО)</label>
         <select onchange="bidMode=this.value;render()">
-          <option value="user" ${bidMode==='user'?'selected':''}>От себя — ${esc(USER_PROFILE.shortName)}</option>
-          <option value="anon" ${bidMode==='anon'?'selected':''}>Анонимно (скрыть имя на сайте)</option>
-          <option value="company" ${bidMode==='company'?'selected':''}>От компании — ${esc(USER_PROFILE.companies[0].name)}</option>
+          ${elig.modes.map(m=>`<option value="${esc(m.value)}" ${bidMode===m.value?'selected':''}>${esc(m.label)}</option>`).join('')}
         </select>
+        ${USER_PROFILE.companies.length===0?`<span class="xs">Чтобы ставить от компании, добавьте активную компанию в ЛК.</span>`:''}
       </div>
-      <button type="button" class="btn btn-red btn-lg btn-block" onclick="openBidModal('${x.id}',${nxt})">${S.role===0?'Войти и сделать ставку':`Сделать ставку от ${money(nxt)}`}</button>
-      <div class="xs" style="text-align:center">Без привязки карты и залога · шаг ${money(x.d)} · антиснайпера нет (7 дней ровно)</div>
-    </div>`
+      <button type="button" class="btn btn-red btn-lg btn-block" onclick="openBidModal('${x.id}',${nxt})">Сделать ставку от ${money(nxt)}</button>
+      <div class="xs" style="text-align:center">Без привязки карты и залога · шаг ${money(x.d)} · ровно 7 дней</div>
+    </div>`)
   : x.state==='wait' && isMeWin ? `
     <div class="stack-sm">
-      ${x.issued ? `<div class="card-soft"><b>Выставлен документ №${esc(x.docNum)}</b><div class="small">Способ: ${x.method==='invoice'?'Счёт для юрлица':'Ссылка на оплату картой (Точка Банк)'}. После оплаты статус обновится вручную менеджером.</div></div>`
+      ${x.issued ? `<div class="card-soft"><b>Выставлен документ №${esc(x.docNum)}</b><div class="small">Способ: ${x.method==='invoice'?'Счёт для юрлица':'Ссылка на оплату картой (Точка Банк)'}. Статус обновится после сверки менеджером.</div></div>`
       : `<button class="btn btn-primary btn-block" onclick="requestPayMethod('${x.id}','link')">Оплатить картой (запросить ссылку)</button>
          <button class="btn btn-block" onclick="requestPayMethod('${x.id}','invoice')">Оплатить от юрлица (запросить счёт)</button>`}
     </div>`
-  : x.state==='soon' ? `<div class="notice">Торги откроются <b>${dtMsk(x.start)}</b>. Добавь лот в избранное, чтобы не пропустить старт.</div><button class="btn btn-block" onclick="toggleWatch('${x.id}')">${watched?'♥ В избранном':'♡ Напомнить о старте'}</button>`
+  : x.state==='soon' ? `<div class="notice">Торги откроются <b>${dtMsk(x.start)}</b>. Добавьте лот в избранное, чтобы не пропустить старт.</div><button class="btn btn-block" onclick="toggleWatch('${x.id}')">${watched?'♥ В избранном':'♡ Напомнить о старте'}</button>`
   : x.state==='paid' ? `<div class="notice notice-ok">Оплаченный лот навсегда сохранён в архиве РСО.</div><button class="btn btn-primary btn-block" onclick="go('home')">Смотреть активные лоты →</button>`
   : `<button class="btn btn-block" onclick="go('admin')">Открыть сделку в админке →</button>`;
 
-  const galleryHtml = `<div>
-    <div class="gallery-main">${curGallery===2 && x.videoUrl ? `<div style="height:100%;display:grid;place-items:center;background:#0f172a;color:#fff;padding:24px;text-align:center"><div><div style="font-size:38px">▶</div><h3>Видео-презентация лота</h3><p class="small" style="color:rgba(255,255,255,.75)">Демо-заглушка встроенного видео: <code>${esc(x.videoUrl)}</code></p></div></div>` : lotArt(x, curGallery)}</div>
-    <div class="gallery-thumbs">
-      <button class="gthumb ${curGallery===0?'active':''}" onclick="curGallery=0;render()">${lotArt(x,0)}</button>
-      <button class="gthumb ${curGallery===1?'active':''}" onclick="curGallery=1;render()">${lotArt(x,1)}</button>
-      ${x.videoUrl?`<button class="gthumb ${curGallery===2?'active':''}" onclick="curGallery=2;render()">▶ Видео</button>`:''}
-    </div>
-  </div>`;
-
   const specs = x.type===TYPE_PERSON
-    ? [['Формат',x.format||'Офлайн'],['Город',x.city||'Москва'],['Длительность',x.duration||'60 мин'],['Участники',x.guests||'1 чел.']]
+    ? [['Формат',x.format||'На месте'],['Город',x.city||'Москва'],['Длительность',x.duration||'60 мин'],['Участники',x.guests||'1 чел.']]
     : [['Состояние',x.condition||'Новое'],['Подлинность',x.cert||'Проверено РСО'],['Доставка',x.delivery||'Курьер / СДЭК'],['Локация',x.city||'Москва']];
-
   const cmts = (x.comments||[]).filter(c=>!c.hidden || isManager());
-  return `<div class="stack-lg">
+
+  return `<div class="stack">
     <div class="row">
       <div class="flex small" style="min-width:0"><a onclick="go('home')">← Все аукционы</a><span>/</span><span>${esc(x.type)}</span><span>/</span><span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px">${esc(x.name)}</span></div>
       <div class="flex">
         <button class="btn btn-sm" onclick="navigator.clipboard?.writeText(location.href);toast('Ссылка скопирована')">Поделиться</button>
         <button class="btn btn-sm" onclick="toggleWatch('${x.id}')">${watched?'♥ В избранном':'♡ В избранное'}</button>
-        ${isManager()?`<button class="btn btn-sm btn-primary" onclick="go('admin');S.adminSub='lots';openLotEditor('${x.id}')">Редактировать в админке</button>`:''}
+        ${isManager()?`<button class="btn btn-sm btn-primary" onclick="go('admin');S.adminSub='lots';openLotEditor('${x.id}')">Редактировать</button>`:''}
       </div>
     </div>
     <div class="detail-grid">
-      <div class="stack-lg">
+      <div class="stack">
         <div class="card stack">
-          <div class="flex"><span class="badge ${x.state==='live'?'b-live':x.state==='paid'?'b-ok':x.state==='soon'?'b-info':'b-warn'}">${STATE_LABELS[x.state]}</span><span class="badge b-navy">${esc(x.type)} · ${esc(x.sport)}</span>${x.verified?'<span class="badge b-ok">✓ Проверен РСО</span>':''}</div>
-          <div><h1>${esc(x.name)}</h1><p class="muted" style="margin:6px 0 0">${esc(x.subtitle||'')}</p></div>
-          ${galleryHtml}
-          <p style="margin:0;font-size:15px;line-height:1.58">${esc(x.desc)}</p>
-          <div class="spec-dl">${specs.map(([k,v])=>`<div class="spec-cell"><span class="xs">${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+          <div class="lot-hero-compact">
+            <div class="gallery-compact">
+              <div class="gallery-main">${curGallery===2 && x.videoUrl ? `<div style="height:100%;display:grid;place-items:center;background:#0f172a;color:#fff;padding:16px;text-align:center"><div><div style="font-size:28px">▶</div><div class="small" style="color:rgba(255,255,255,.85)">Видео-презентация лота</div></div></div>` : lotArt(x, curGallery)}</div>
+              <div class="gallery-thumbs">
+                <button class="gthumb ${curGallery===0?'active':''}" onclick="curGallery=0;render()">${lotArt(x,0)}</button>
+                <button class="gthumb ${curGallery===1?'active':''}" onclick="curGallery=1;render()">${lotArt(x,1)}</button>
+                ${x.videoUrl?`<button class="gthumb ${curGallery===2?'active':''}" onclick="curGallery=2;render()">▶ Видео</button>`:''}
+              </div>
+            </div>
+            <div class="lot-head-info">
+              <div class="flex"><span class="badge ${x.state==='live'?'b-live':x.state==='paid'?'b-ok':x.state==='soon'?'b-info':'b-warn'}">${STATE_LABELS[x.state]}</span><span class="badge b-navy">${esc(x.type)} · ${esc(x.sport)}</span>${x.verified?'<span class="badge b-ok">✓ Проверен РСО</span>':''}</div>
+              <h1>${esc(x.name)}</h1>
+              <div class="muted" style="font-size:13px">${esc(x.subtitle||'')}</div>
+              <div class="spec-dl">${specs.map(([k,v])=>`<div class="spec-cell"><span class="xs">${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:12px;font-size:14px;line-height:1.58">${esc(x.desc)}</div>
         </div>
-        <div class="grid-2">
+        <div class="roles-strip">
+          <div class="entity-card">
+            <div class="entity-ava org">РСО</div>
+            <div class="stack-sm" style="gap:3px"><div class="xs">Организатор аукциона</div><b style="font-size:13.5px">РСО</b><div class="xs">Проводит торги, принимает оплату, передаёт средства фонду и координирует встречу/доставку.</div></div>
+          </div>
+          <div class="entity-card">
+            <div class="entity-ava">${esc((x.supplier||'П').slice(0,2).toUpperCase())}</div>
+            <div class="stack-sm" style="gap:3px"><div class="xs">Поставщик лота (B2B)</div><b style="font-size:13.5px">${esc(x.supplier)}</b><a class="xs" style="font-weight:700" onclick="openEntityCard('${x.id}',false)">Профиль на B2B ↗</a></div>
+          </div>
           <div class="entity-card">
             <div class="entity-ava fund">БФ</div>
-            <div class="stack-sm" style="flex:1">
-              <div class="xs">Фонд-получатель (B2B РСО)</div>
-              <b style="font-size:15px">${esc(x.fund)}</b>
-              <div class="small">${esc(x.mission)}</div>
-              <a class="small" style="font-weight:700" onclick="openEntityCard('${x.id}',true)">Открыть профиль фонда ↗</a>
-            </div>
-          </div>
-          <div class="entity-card">
-            <div class="entity-ava">${esc((x.supplier||'Р').slice(0,2).toUpperCase())}</div>
-            <div class="stack-sm" style="flex:1">
-              <div class="xs">Кто предоставил лот (B2B РСО)</div>
-              <b style="font-size:15px">${esc(x.supplier)}</b>
-              <div class="small">${esc(x.supplierRole||'Партнёр РСО')} · ${esc(x.terms)}</div>
-              <a class="small" style="font-weight:700" onclick="openEntityCard('${x.id}',false)">Открыть профиль партнёра ↗</a>
-            </div>
+            <div class="stack-sm" style="gap:3px"><div class="xs">Фонд-получатель (B2B)</div><b style="font-size:13.5px">${esc(x.fund)}</b><a class="xs" style="font-weight:700" onclick="openEntityCard('${x.id}',true)">Профиль фонда ↗</a></div>
           </div>
         </div>
-        <div class="card stack">
-          <div class="row"><h2>Обсуждение лота <span class="badge">${cmts.length}</span></h2><span class="small">Модерируется командой РСО</span></div>
+        <div class="card stack-sm">
+          <div class="row"><h2>Обсуждение лота <span class="badge">${cmts.length}</span></h2><span class="small">Модерируется организатором РСО</span></div>
           ${cmts.length ? cmts.map(c=>`<div class="comment-item ${c.hidden?'hidden-cmt':''}">
             <div class="row"><div class="flex"><b>${esc(c.who)}</b><span class="badge ${c.badge==='Организатор'?'b-navy':c.badge==='Победитель'?'b-ok':''}">${esc(c.badge)}</span><span class="xs">${esc(c.at)}</span></div>
             ${isManager()?`<button class="btn btn-xs" onclick="toggleCommentHide('${x.id}','${c.id}')">${c.hidden?'Вернуть':'Скрыть'}</button>`:''}</div>
             <div style="font-size:13.5px">${c.hidden?'<i>[Скрыто модератором]</i> ':''}${esc(c.text)}</div>
           </div>`).join('') : `<div class="card-soft small">Пока нет комментариев. Задайте вопрос об условиях встречи или доставки.</div>`}
           ${x.state==='paid' ? `<div class="xs">Лот в архиве — комментарии сохранены для истории, добавление новых закрыто.</div>`
-          : `<div class="flex" style="align-items:stretch">
-              <input id="cmt-inp" class="inp" style="flex:1;min-width:200px" placeholder="${S.role===0?'Войдите, чтобы написать комментарий':'Задать вопрос по лоту…'}">
-              <button class="btn btn-primary" onclick="postComment('${x.id}')">Отправить</button>
-            </div>`}
+          : S.role===0 ? `<div class="notice" style="padding:8px 12px">Чтобы задать вопрос по лоту или оставить комментарий — <a style="font-weight:700;text-decoration:underline" onclick="openLoginPrompt('задать вопрос в обсуждении лота')">войдите в аккаунт РСО</a>.</div>`
+          : `<div class="flex" style="align-items:stretch"><input id="cmt-inp" class="inp" style="flex:1;min-width:200px" placeholder="Задать вопрос по лоту…"><button class="btn btn-primary" onclick="postComment('${x.id}')">Отправить</button></div>`}
         </div>
         <div class="stack-sm">
-          <details class="acc" open><summary>Условия передачи и оплаты</summary><div class="acc-body">${esc(x.terms)} Оплата — в течение 3 дней после окончания торгов по ссылке картой или счёту на юрлицо (Точка Банк). При просрочке право выкупа переходит ко второй ставке.</div></details>
-          <details class="acc"><summary>Возврат и спорные ситуации</summary><div class="acc-body">Финальная юридическая редакция соглашения и политики возвратов находится на согласовании с юристом (старые тексты на сайте заменены будут после утверждения).</div></details>
+          <details class="acc"><summary>Условия передачи и оплаты</summary><div class="acc-body">${esc(x.terms)} Оплата — в течение 3 дней после окончания торгов по ссылке картой или счёту на юрлицо (Точка Банк). При просрочке право выкупа переходит ко второй ставке.</div></details>
+          <details class="acc"><summary>Возврат и спорные ситуации</summary><div class="acc-body">Финальная юридическая редакция соглашения и политики возвратов находится на согласовании с юристом.</div></details>
         </div>
       </div>
 
@@ -1006,8 +1157,8 @@ function renderLotDetail(){
           </div>
           <div class="bid-price-lg num">${money(p)}</div>
           <div class="row xs"><span>Старт: ${money(x.s)} · Шаг: ${money(x.d)}</span><span>${pl(bids.length,['ставка','ставки','ставок'])}</span></div>
-          <div class="card-soft stack-sm" style="gap:6px">
-            <div class="xs" style="font-weight:700;color:var(--ink)">Как распределится сумма ${money(p)}</div>
+          <div class="card-soft stack-sm" style="gap:5px">
+            <div class="xs" style="font-weight:700;color:var(--ink)">Распределение суммы ${money(p)}</div>
             <div class="split-bar">
               ${sp.m?`<div class="split-seg-partner" style="width:${(sp.m/sp.p*100).toFixed(1)}%"></div>`:''}
               <div class="split-seg-fund" style="width:${(sp.fund/sp.p*100).toFixed(1)}%"></div>
@@ -1020,7 +1171,7 @@ function renderLotDetail(){
           ${actionBox}
         </div>
         <div class="card stack-sm">
-          <div class="row"><h3>История ставок (live)</h3><span class="xs">${isManager()?'Менеджер видит ФИО':'Анонимы скрыты'}</span></div>
+          <div class="row"><h3>История ставок</h3><span class="xs">${isManager()?'Видны ФИО':'Анонимы скрыты'}</span></div>
           <div class="bid-tape">
             ${bids.length ? [...bids].reverse().map((b,i)=>{
               const label = isManager() ? `${b.real}${b.mode==='anon'?' (аноним)':b.mode==='company'?' · '+b.company:''}` : b.who;
@@ -1034,11 +1185,12 @@ function renderLotDetail(){
 }
 function openBidModal(id, preset){
   const x = getLot(id); if(!x) return;
-  if(S.role===0){ S.role = 1; toast('Демо-вход выполнен как Алексей Соколов'); }
+  if(S.role===0){ openLoginPrompt('сделать ставку'); return; }
+  const elig = getEligibleBidModes(x);
+  const sel = elig.modes.find(m=>m.value===bidMode) || elig.modes[0];
   const min = nextMinBid(x);
-  const label = bidMode==='anon'?'Аноним (на сайте скрыто, менеджер РСО видит)':bidMode==='company'?USER_PROFILE.companies[0].name:USER_PROFILE.shortName;
   openModal('Подтвердить ставку',
-    `<div class="card-soft"><b>${esc(x.name)}</b><div class="small">Фонд: ${esc(x.fund)} · Подпись: <b>${esc(label)}</b></div></div>
+    `<div class="card-soft"><b>${esc(x.name)}</b><div class="small">Организатор: РСО · Фонд: ${esc(x.fund)}<br>Подпись: <b>${esc(sel.label)}</b></div></div>
      <div class="field"><label>Сумма ставки, ₽ (минимум ${money(min)}, шаг ${money(x.d)})</label><input id="bid-sum" type="number" min="${min}" step="${x.d}" value="${Math.max(min, preset||min)}"></div>
      <div id="bid-split-preview" class="notice"></div>
      <label class="flex small" style="align-items:flex-start"><input id="bid-ok" type="checkbox" checked> <span>Обязуюсь оплатить лот в течение 3 дней при победе (ссылка картой или счёт на юрлицо). Привязка карты не требуется.</span></label>`,
@@ -1049,10 +1201,13 @@ function openBidModal(id, preset){
 function submitBid(id){
   const x = getLot(id), min = nextMinBid(x), v = Number($('bid-sum').value);
   if(!$('bid-ok').checked) return toast('Подтверди обязательство оплаты');
-  if(!v || v < min || (v - (topBid(x)?.sum||0)) % x.d !== 0 && topBid(x)) return toast(`Минимум ${money(min)}, кратно шагу ${money(x.d)}`);
-  const who = bidMode==='anon'?'Аноним':bidMode==='company'?USER_PROFILE.companies[0].name:USER_PROFILE.shortName;
-  x.bids.push({ id:'b'+Date.now(), sum:v, who, real:USER_PROFILE.name, mode:bidMode, company:bidMode==='company'?USER_PROFILE.companies[0].name:'', uid:'me', at:'только что' });
-  logAudit(`Ставка ${money(v)} (${bidMode}) по лоту #${x.id}`);
+  if(!v || v < min || (topBid(x) && (v - topBid(x).sum) % x.d !== 0)) return toast(`Минимум ${money(min)}, кратно шагу ${money(x.d)}`);
+  const isCo = bidMode.startsWith('company:');
+  const co = isCo ? USER_PROFILE.companies.find(c=>`company:${c.id}`===bidMode) : null;
+  const who = bidMode==='anon'?'Аноним':co?co.name:USER_PROFILE.shortName;
+  const modeNorm = bidMode==='anon'?'anon':co?'company':'user';
+  x.bids.push({ id:'b'+Date.now(), sum:v, who, real:USER_PROFILE.name, mode:modeNorm, company:co?co.name:'', companyOrgId:co?co.id:'', uid:'me', at:'только что' });
+  logAudit(`Ставка ${money(v)} (${modeNorm}) по лоту #${x.id}`);
   closeModal(); toast(`Ставка ${money(v)} принята — вы лидируете!`); saveState(); render();
 }
 function requestPayMethod(id, m){
@@ -1061,20 +1216,20 @@ function requestPayMethod(id, m){
     openModal('Запрос счёта для юрлица',
       `<div class="field"><label>Компания</label><input id="inv-org" value="${esc(USER_PROFILE.companies[0].name)}"></div>
        <div class="field"><label>ИНН (10 или 12 цифр)</label><input id="inv-inn" value="${esc(USER_PROFILE.companies[0].inn)}"></div>
-       <div class="small muted">Менеджер РСО вручную сформирует счёт в Точка Банке и отправит его в карточку и на email.</div>`,
+       <div class="small muted">Организатор (РСО) вручную сформирует счёт в Точка Банке и отправит его в карточку и на email.</div>`,
       `<button class="btn" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="x_reqInv('${id}')">Запросить счёт</button>`);
   } else {
-    x.method = 'link'; logAudit(`Победитель запросил ссылку оплаты по лоту #${x.id}`); toast('Запрос на ссылку отправлен менеджеру РСО'); saveState(); render();
+    x.method = 'link'; logAudit(`Победитель запросил ссылку оплаты по лоту #${x.id}`); toast('Запрос на ссылку отправлен организатору РСО'); saveState(); render();
   }
 }
 function x_reqInv(id){
   const x = getLot(id); x.method='invoice'; x.payerOrg=$('inv-org').value.trim(); x.payerInn=$('inv-inn').value.trim();
-  logAudit(`Запрошен счёт (${x.payerOrg}) по лоту #${x.id}`); closeModal(); toast('Запрос счёта отправлен менеджеру РСО'); saveState(); render();
+  logAudit(`Запрошен счёт (${x.payerOrg}) по лоту #${x.id}`); closeModal(); toast('Запрос счёта отправлен организатору РСО'); saveState(); render();
 }
 function postComment(id){
-  if(S.role===0){ S.role=1; toast('Выполнен демо-вход'); }
+  if(S.role===0){ openLoginPrompt('оставить комментарий'); return; }
   const txt = ($('cmt-inp')?.value||'').trim(); if(!txt) return;
-  getLot(id).comments.push({ id:'c'+Date.now(), who:USER_PROFILE.shortName, badge:'Участник', at:'только что', text:txt, hidden:false });
+  getLot(id).comments.push({ id:'c'+Date.now(), who:USER_PROFILE.shortName, badge:isManager()?'Организатор':'Участник', at:'только что', text:txt, hidden:false });
   $('cmt-inp').value = ''; saveState(); render(); toast('Комментарий опубликован');
 }
 function toggleCommentHide(lid, cid){
@@ -1082,62 +1237,92 @@ function toggleCommentHide(lid, cid){
   c.hidden = !c.hidden; logAudit(`${c.hidden?'Скрыт':'Возвращён'} комментарий в лоте #${lid}`); saveState(); render();
 }
 
+function readOutgoingPlatformItems(){
+  const fallbackResps = [
+    { id:'resp-3', requestId:'r3', requestTitle:'Пилотный запуск системы аналитики для детской академии', customer:'Фонд «Спорт Будущего»', ownerType:'ORG', orgName:'Арена Про', price:'софинансирование', days:'пилот 3 мес.', status:'ACTIVE', createdAt:'23.12.2026 16:40' },
+    { id:'resp-demo-2', requestId:'r2', requestTitle:'Спонсорский пакет на весенний полумарафон', customer:'Лига Беговых Стартов', ownerType:'USER', orgName:'', price:'180 000 ₽', days:'14 дней', status:'UNDER_REVIEW', createdAt:'24.12.2026 10:15' }
+  ];
+  const fallbackInqs = [
+    { id:'inq-demo-1', targetId:'o2', targetTitle:'Производство брендированной экипировки под ключ', toName:'СпортТекстиль', ownerType:'ORG', orgName:'ООО «СпортСтрой Плюс»', message:'Запросили расчёт на 120 комплектов игровой формы к февралю.', status:'OPEN', createdAt:'24.12.2026 12:05' }
+  ];
+  try{
+    const raw = localStorage.getItem('rso_unified_proto_d04_v11');
+    if(raw){
+      const d = JSON.parse(raw);
+      const myResps = (d.responses||[]).filter(r=>Number(r.authorUserId)===4082).map(r=>{
+        const req = (d.user?.requests||[]).find(q=>q.id===r.requestId);
+        return { id:r.id, requestId:r.requestId, requestTitle:req?.title||`Запрос #${r.requestId}`, customer:req?.ownerOrgName||'Заказчик РСО', ownerType:r.ownerType||'USER', orgName:r.orgName||'', price:r.price||'По договорённости', days:r.days||'', status:r.status||'ACTIVE', createdAt:r.createdAt||'—' };
+      });
+      const myInqs = (d.inquiries||[]).filter(q=>Number(q.fromUserId)===4082).map(q=>({
+        id:q.id, targetId:q.targetId, targetTitle:q.targetTitle||'Предложение', toName:q.toName||'Компания', ownerType:q.fromType||'USER', orgName:q.fromOrgName||'', message:q.message||'', status:q.status||'OPEN', createdAt:q.createdAt||'—'
+      }));
+      return { resps: myResps.length ? myResps : fallbackResps, inqs: myInqs.length ? myInqs : fallbackInqs };
+    }
+  }catch{}
+  return { resps: fallbackResps, inqs: fallbackInqs };
+}
+
 function renderLK(){
-  const myBidsLots = S.lots.filter(x=>{
+  const { resps, inqs } = readOutgoingPlatformItems();
+  const entries = [];
+
+  // 1) Auctions (bids & wins)
+  S.lots.forEach(x=>{
     const bs = activeBids(x).filter(b=>b.uid==='me');
-    if(!bs.length && !(x.offer?.uid==='me')) return false;
-    if(S.lkScope==='company') return bs.some(b=>b.mode==='company') || x.offer?.mode==='company';
-    return true;
-  });
-  const leading = myBidsLots.filter(x=>x.state==='live' && topBid(x)?.uid==='me');
-  const outbid = myBidsLots.filter(x=>x.state==='live' && topBid(x)?.uid!=='me');
-  const wonWait = myBidsLots.filter(x=>x.state==='wait' && x.offer?.uid==='me');
-  const archived = myBidsLots.filter(x=>x.state==='paid');
-  const watched = S.lots.filter(x=>S.watch.includes(x.id) && canSeeLot(x));
-
-  const tabItems = S.lkTab==='active' || S.lkTab==='action' ? [...wonWait, ...outbid, ...leading]
-    : S.lkTab==='won' ? [...wonWait, ...archived]
-    : S.lkTab==='watch' ? watched
-    : myBidsLots;
-
-  const rowCard = x => {
-    const tb = topBid(x), myMax = Math.max(0, ...activeBids(x).filter(b=>b.uid==='me').map(b=>b.sum));
+    const wonMe = x.offer?.uid==='me';
+    if(!bs.length && !wonMe) return;
+    const tb = topBid(x), myMax = Math.max(0, ...bs.map(b=>b.sum));
+    const isCo = bs.some(b=>b.mode==='company') || x.offer?.mode==='company';
+    const isWinWait = x.state==='wait' && wonMe;
     const isLead = x.state==='live' && tb?.uid==='me';
-    const isWinWait = x.state==='wait' && x.offer?.uid==='me';
-    const stBadge = isWinWait ? `<span class="badge b-warn">Оплатите за ${fmtLeft(x.until||S.now+48*HOUR).txt}</span>`
-      : isLead ? `<span class="badge b-ok">Вы лидируете</span>`
-      : x.state==='live' && myMax ? `<span class="badge b-err">Перебили!</span>`
-      : `<span class="badge ${x.state==='paid'?'b-ok':'b-info'}">${STATE_LABELS[x.state]}</span>`;
-    const stepper = isWinWait || (x.state==='paid' && x.offer?.uid==='me') ? `<div class="step-track">
-      <span class="st-dot done">Победа</span>
-      <span class="st-dot ${x.issued||x.paid?'done':'cur'}">${x.issued?'Документ выставлен':'Выбор оплаты'}</span>
-      <span class="st-dot ${x.paid?'done':x.issued?'cur':''}">${x.paid?'Оплачено':'Оплата (72ч)'}</span>
-      <span class="st-dot ${x.fulfilled?'done':x.paid?'cur':''}">${x.fulfilled?'Передано':'Встреча / доставка'}</span>
-    </div>` : '';
-    return `<div class="card stack-sm">
-      <div class="row">
-        <div class="flex" style="min-width:0;flex:1">
-          <div style="width:76px;height:52px;border-radius:10px;overflow:hidden;flex:0 0 auto;cursor:pointer" onclick="go('lot','${x.id}')">${lotArt(x,0)}</div>
-          <div style="min-width:0;flex:1">
-            <div class="flex">${stBadge}<span class="xs">${esc(x.type)} · ${esc(x.fund)}</span></div>
-            <b style="font-size:15px;cursor:pointer" onclick="go('lot','${x.id}')">${esc(x.name)}</b>
-          </div>
-        </div>
-        <div style="text-align:right">
-          <div class="xs">${myMax?`Моя ставка: ${money(myMax)}`:'Наблюдаете'}</div>
-          <div class="num" style="font-size:19px;font-weight:800">${money(curPrice(x))}</div>
-        </div>
-      </div>
-      ${stepper}
-      <div class="row">
-        <span class="xs">${x.state==='live'?'До конца: '+fmtLeft(x.end).txt:x.state==='paid'?'Оплачено '+money(x.paid):x.state==='soon'?'Старт '+dtMsk(x.start):'Менеджер РСО на связи'}</span>
-        <div class="flex">
-          ${x.state==='live' && !isLead && myMax ? `<button class="btn btn-red btn-sm" onclick="bidMode='${S.lkScope==='company'?'company':'user'}';openBidModal('${x.id}',${nextMinBid(x)})">Повысить до ${money(nextMinBid(x))}</button>` : ''}
-          ${isWinWait ? `<button class="btn btn-primary btn-sm" onclick="go('lot','${x.id}')">${x.issued?'Посмотреть документ':'Выбрать оплату →'}</button>` : `<button class="btn btn-sm" onclick="go('lot','${x.id}')">Открыть лот</button>`}
-        </div>
-      </div>
-    </div>`;
-  };
+    const isOut = x.state==='live' && !isLead && bs.length>0;
+    const done = x.state==='paid' || x.state==='off';
+    const urgent = isWinWait || isOut;
+    entries.push({
+      kind:'auction', kindLbl:'Аукцион', scope:isCo?'company':'personal', scopeLbl:isCo?'ООО «СпортСтрой Плюс»':'Лично',
+      active:!done, urgent, title:x.name, meta:`Организатор: РСО · Фонд: ${x.fund}`,
+      statusLbl: isWinWait ? `Оплатите за ${fmtLeft(x.until||S.now+48*HOUR).txt}` : isLead ? 'Вы лидируете' : isOut ? 'Вас перебили' : STATE_LABELS[x.state],
+      statusCls: isWinWait?'b-warn':isLead?'b-ok':isOut?'b-err':x.state==='paid'?'b-ok':'b-info',
+      valLbl:`Моя ставка: ${money(myMax||x.offer?.sum)}`, valMain:money(curPrice(x)),
+      foot: x.state==='live' ? `До конца: ${fmtLeft(x.end).txt}` : x.state==='paid' ? `Оплачено ${money(x.paid)}` : 'Менеджер РСО на связи',
+      cta: isWinWait ? `<button class="btn btn-primary btn-sm" onclick="go('lot','${x.id}')">${x.issued?'Посмотреть документ':'Выбрать оплату →'}</button>` : isOut ? `<button class="btn btn-red btn-sm" onclick="openBidModal('${x.id}',${nextMinBid(x)})">Повысить до ${money(nextMinBid(x))}</button>` : '',
+      open: `<button class="btn btn-sm" onclick="go('lot','${x.id}')">Открыть лот</button>`,
+      stepper: (isWinWait || (x.state==='paid' && wonMe)) ? `<div class="step-track"><span class="st-dot done">Победа</span><span class="st-dot ${x.issued||x.paid?'done':'cur'}">${x.issued?'Документ выставлен':'Выбор оплаты'}</span><span class="st-dot ${x.paid?'done':x.issued?'cur':''}">${x.paid?'Оплачено':'Оплата (72ч)'}</span><span class="st-dot ${x.fulfilled?'done':x.paid?'cur':''}">${x.fulfilled?'Передано':'Передача'}</span></div>` : ''
+    });
+  });
+
+  // 2) Outgoing responses to requests/tenders
+  resps.forEach(r=>{
+    const done = ['WITHDRAWN','REJECTED','WINNER_SELECTED','CLOSED'].includes(r.status);
+    const isCo = r.ownerType==='ORG';
+    entries.push({
+      kind:'response', kindLbl:'Отклик на запрос', scope:isCo?'company':'personal', scopeLbl:isCo?(r.orgName||'Компания'):'Лично',
+      active:!done, urgent:false, title:r.requestTitle, meta:`Заказчик: ${r.customer}${r.days?' · Срок: '+r.days:''}`,
+      statusLbl: r.status==='ACTIVE'?'На рассмотрении':r.status==='UNDER_REVIEW'?'Изучается заказчиком':r.status==='WITHDRAWN'?'Отозван':r.status,
+      statusCls: r.status==='WITHDRAWN'?'':'b-info',
+      valLbl:'Моё предложение', valMain:esc(r.price), foot:`Отправлено: ${esc(r.createdAt)}`,
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso11#/requests/${esc(r.requestId)}">Открыть запрос ↗</a>`, stepper:''
+    });
+  });
+
+  // 3) Outgoing inquiries on offers
+  inqs.forEach(q=>{
+    const done = q.status==='CLOSED';
+    const isCo = q.ownerType==='ORG';
+    entries.push({
+      kind:'inquiry', kindLbl:'Обращение', scope:isCo?'company':'personal', scopeLbl:isCo?(q.orgName||'Компания'):'Лично',
+      active:!done, urgent:false, title:q.targetTitle, meta:`Получатель: ${q.toName} · ${q.message}`,
+      statusLbl: q.status==='OPEN'?'Ожидает ответа':'Закрыто', statusCls: q.status==='OPEN'?'b-navy':'',
+      valLbl:'Исходящее', valMain:'Вопрос / КП', foot:`Отправлено: ${esc(q.createdAt)}`,
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso11#/offers/${esc(q.targetId)}">К предложению ↗</a>`, stepper:''
+    });
+  });
+
+  const watched = S.lots.filter(x=>S.watch.includes(x.id) && canSeeLot(x));
+  const scoped = entries.filter(e=>S.appScope==='all' || e.scope===S.appScope);
+  const byKind = e => S.appKind==='all' || e.kind===S.appKind;
+  const shown = S.appKind==='watch' ? [] : scoped.filter(e=>byKind(e) && (S.appTab==='active'?e.active:!e.active)).sort((a,b)=>Number(b.urgent)-Number(a.urgent));
+  const urgentCnt = scoped.filter(e=>e.active && e.urgent).length;
 
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню личного кабинета">
@@ -1146,39 +1331,47 @@ function renderLK(){
       <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=companies"><span>Мои компании</span><span class="badge">1</span></a>
       <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=offers"><span>Мои предложения</span><span class="badge">3</span></a>
       <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=requests"><span>Мои запросы</span><span class="badge">2</span></a>
-      <button class="snav-btn active" onclick="go('mine')"><span>Мои аукционы</span><span class="badge b-live">${wonWait.length+outbid.length}</span></button>
-      <div class="snav-lbl">Будущий этап v2</div>
-      <div class="xs" style="padding:4px 10px">Кабинет партнёра (создание своих лотов, кейс «ФК Факел») запланирован после запуска ручной модели.</div>
+      <button class="snav-btn active" onclick="go('applications')"><span>Мои заявки</span><span class="badge ${urgentCnt?'b-live':'b-navy'}">${scoped.filter(e=>e.active).length}</span></button>
     </aside>
-    <div class="stack-lg">
+    <div class="stack">
       <div class="card row">
         <div>
-          <div class="xs">id.rusport.org/profile/auctions · Встраивается в существующий ЛК</div>
-          <h1>Мои аукционы</h1>
+          <div class="xs">id.rusport.org/profile?tab=applications · Единый раздел всего исходящего</div>
+          <h1>Мои заявки</h1>
+          <div class="small">На одной странице: ставки в аукционах, отклики на запросы предложений и обращения по предложениям.</div>
         </div>
-        <div class="chips">
-          <button class="chip ${S.lkScope==='personal'?'active':''}" onclick="S.lkScope='personal';render()">Личные участия</button>
-          <button class="chip ${S.lkScope==='company'?'active':''}" onclick="S.lkScope='company';render()">От ООО «СпортСтрой Плюс»</button>
-        </div>
+        <div class="chips">${[['all','Все'],['personal','Лично'],['company','От компании']].map(([k,l])=>`<button class="chip ${S.appScope===k?'active':''}" onclick="S.appScope='${k}';render()">${l}</button>`).join('')}</div>
       </div>
       <div class="grid-4">
-        <div class="kpi-card"><div class="xs">Требуют действия</div><div class="kpi-val num" style="color:var(--red)">${wonWait.length+outbid.length}</div><div class="xs">${wonWait.length} оплата · ${outbid.length} перебили</div></div>
-        <div class="kpi-card"><div class="xs">Лидирую сейчас</div><div class="kpi-val num" style="color:var(--ok)">${leading.length}</div><div class="xs">Активные торги</div></div>
-        <div class="kpi-card"><div class="xs">Выигранные лоты</div><div class="kpi-val num">${wonWait.length+archived.length}</div><div class="xs">Оплата и передача</div></div>
-        <div class="kpi-card"><div class="xs">В избранном</div><div class="kpi-val num" style="color:var(--navy)">${watched.length}</div><div class="xs">С напоминанием</div></div>
+        <div class="kpi-card"><div class="xs">Требуют действия</div><div class="kpi-val num" style="color:var(--red)">${urgentCnt}</div><div class="xs">Оплата или перебили</div></div>
+        <div class="kpi-card"><div class="xs">Аукционы</div><div class="kpi-val num">${scoped.filter(e=>e.kind==='auction'&&e.active).length}</div><div class="xs">Активные участия</div></div>
+        <div class="kpi-card"><div class="xs">Отклики на запросы</div><div class="kpi-val num" style="color:var(--navy)">${scoped.filter(e=>e.kind==='response'&&e.active).length}</div><div class="xs">Исходящие КП</div></div>
+        <div class="kpi-card"><div class="xs">Избранные лоты</div><div class="kpi-val num">${watched.length}</div><div class="xs">Наблюдаете</div></div>
       </div>
       <div class="card stack-sm">
-        <div class="tabs">
-          ${[['active','Активные ставки',wonWait.length+leading.length+outbid.length],['won','Выигрыши и оплата',wonWait.length+archived.length],['watch','Избранное',watched.length],['all','История и архив',myBidsLots.length]].map(([k,l,c])=>`<button class="tab ${(S.lkTab==='action'?'active':S.lkTab)===k?'active':''}" onclick="S.lkTab='${k}';render()">${l} <span class="tab-cnt num">${c}</span></button>`).join('')}
+        <div class="row">
+          <div class="tabs" style="border:0">
+            <button class="tab ${S.appTab==='active'&&S.appKind!=='watch'?'active':''}" onclick="S.appTab='active';if(S.appKind==='watch')S.appKind='all';render()">Активные <span class="tab-cnt num">${scoped.filter(e=>e.active).length}</span></button>
+            <button class="tab ${S.appTab==='archive'&&S.appKind!=='watch'?'active':''}" onclick="S.appTab='archive';if(S.appKind==='watch')S.appKind='all';render()">Завершённые и архив <span class="tab-cnt num">${scoped.filter(e=>!e.active).length}</span></button>
+          </div>
+          <div class="chips">
+            ${[['all','Все типы'],['auction','Аукционы'],['response','Отклики'],['inquiry','Обращения'],['watch',`Избранное (${watched.length})`]].map(([k,l])=>`<button class="chip ${S.appKind===k?'active':''}" onclick="S.appKind='${k}';render()">${l}</button>`).join('')}
+          </div>
         </div>
-        <div class="stack-sm">${tabItems.length ? tabItems.map(rowCard).join('') : `<div class="card-soft small">В этой вкладке пока пусто. <a onclick="go('home')">Перейти к текущим лотам →</a></div>`}</div>
-      </div>
-      <div class="card stack-sm">
-        <div class="row"><h3>Уведомления по аукционам</h3><span class="xs">Синхронизация с настройками РСО</span></div>
-        <div class="flex">
-          ${[['outbid','Перебили ставку'],['ending','За 2 ч до конца'],['win','Победа и счёт'],['delivery','Встреча / доставка']].map(([k,l])=>`<label class="chip ${S.notif[k]?'active':''}"><input type="checkbox" ${S.notif[k]?'checked':''} onchange="S.notif['${k}']=this.checked;saveState();render()" style="display:none">${S.notif[k]?'✓ ':''}${l}</label>`).join('')}
-          <span class="xs" style="margin-left:auto">Каналы: <b>Telegram · Email · В ЛК</b></span>
-        </div>
+        ${S.appKind==='watch'
+          ? (watched.length ? `<div class="stack-sm">${watched.map(x=>`<div class="card-soft row"><div><b>${esc(x.name)}</b><div class="xs">${esc(x.fund)} · ${STATE_LABELS[x.state]} · ${money(curPrice(x))}</div></div><div class="flex"><button class="btn btn-sm" onclick="toggleWatch('${x.id}')">Убрать</button><button class="btn btn-primary btn-sm" onclick="go('lot','${x.id}')">Открыть лот</button></div></div>`).join('')}</div>` : `<div class="card-soft small">В избранном пока пусто.</div>`)
+          : (shown.length ? `<div class="stack-sm">${shown.map(e=>`<div class="card app-row k-${e.kind} ${e.urgent?'k-urgent':''} stack-sm" style="padding:13px 15px">
+              <div class="row">
+                <div style="min-width:0;flex:1">
+                  <div class="flex" style="margin-bottom:3px"><span class="badge ${e.kind==='auction'?'b-navy':e.kind==='response'?'b-info':''}">${e.kindLbl}</span><span class="badge ${e.statusCls}">${esc(e.statusLbl)}</span><span class="xs">${esc(e.scopeLbl)}</span></div>
+                  <b style="font-size:14.5px">${esc(e.title)}</b>
+                  <div class="xs" style="margin-top:2px">${esc(e.meta)}</div>
+                </div>
+                <div style="text-align:right"><div class="xs">${e.valLbl}</div><div class="num" style="font-size:17px;font-weight:800">${e.valMain}</div></div>
+              </div>
+              ${e.stepper}
+              <div class="row"><span class="xs">${e.foot}</span><div class="flex">${e.cta}${e.open}</div></div>
+            </div>`).join('')}</div>` : `<div class="card-soft small">В этом разделе пока нет исходящих заявок.</div>`)}
       </div>
     </div>
   </div>`;
@@ -1424,8 +1617,8 @@ function render(){
     strip.innerHTML = `<div class="status-strip-in">
       <div class="strip-grp">
         <span class="strip-lbl">Демо-роль:</span>
-        <select class="strip-sel" aria-label="Роль" onchange="S.role=+this.value;if(S.role===0&&curPage==='mine')curPage='home';if(S.role<2&&curPage==='admin')curPage='home';saveState();render()">
-          ${['Гость','Участник','Менеджер РСО','Бухгалтер'].map((r,i)=>`<option value="${i}" ${i===S.role?'selected':''}>${r}</option>`).join('')}
+        <select class="strip-sel" aria-label="Роль" onchange="S.role=+this.value;if(S.role===0&&curPage==='applications')curPage='home';if(S.role<2&&curPage==='admin')curPage='home';saveState();render()">
+          ${['Гость','Участник','Организатор / Менеджер РСО','Бухгалтер'].map((r,i)=>`<option value="${i}" ${i===S.role?'selected':''}>${r}</option>`).join('')}
         </select>
         <span class="strip-lbl">Период:</span>
         <select class="strip-sel" aria-label="Период" onchange="S.monthIdx=+this.value;saveState();render()">
@@ -1450,8 +1643,10 @@ function render(){
         <button class="${curPage==='how'?'active':''}" onclick="go('how')">Как участвовать</button>
         <button class="${curPage==='rules'?'active':''}" onclick="go('rules')">Правила</button>
         <button class="${curPage==='partner'?'active':''}" onclick="go('partner')">Сотрудничество</button>
-        <button class="${curPage==='mine'?'active':''}" onclick="go('mine')">Мои аукционы${actCnt?` <span class="badge b-live">${actCnt}</span>`:''}</button>
-        <button class="${curPage==='admin'?'active':''}" onclick="go('admin')">Админка · Контент</button>
+        ${S.role===0
+          ? `<button class="btn btn-primary btn-sm" onclick="openLoginPrompt('участвовать в торгах и отслеживать заявки')">Войти</button>`
+          : `<button class="${curPage==='applications'?'active':''}" onclick="go('applications')">Мои заявки${actCnt?` <span class="badge b-live">${actCnt}</span>`:''}</button>`}
+        ${isManager()?`<button class="${curPage==='admin'?'active':''}" onclick="go('admin')">Админка · Контент</button>`:''}
       </nav>
     </div>`;
   }
@@ -1459,7 +1654,7 @@ function render(){
   const app = $('app');
   if(curPage==='lot') app.innerHTML = renderLotDetail();
   else if(curPage==='archive') app.innerHTML = renderCatalog(true);
-  else if(curPage==='mine') app.innerHTML = renderLK();
+  else if(curPage==='applications') app.innerHTML = renderLK();
   else if(curPage==='admin') app.innerHTML = renderAdmin();
   else if(['how','rules','partner'].includes(curPage)) app.innerHTML = renderInfoPage(curPage);
   else app.innerHTML = renderCatalog(false);
@@ -1469,10 +1664,10 @@ function render(){
     const x = getLot(curLotId);
     if(curPage==='lot' && x && x.state==='live'){
       mob.classList.add('active');
-      mob.innerHTML = `<div><div class="xs">Текущая ставка</div><b class="num" style="font-size:18px">${money(curPrice(x))}</b></div><button class="btn btn-red" onclick="openBidModal('${x.id}',${nextMinBid(x)})">Ставка ${money(nextMinBid(x))}</button>`;
+      mob.innerHTML = `<div><div class="xs">Текущая ставка</div><b class="num" style="font-size:18px">${money(curPrice(x))}</b></div><button class="btn btn-red" onclick="${S.role===0?"openLoginPrompt('сделать ставку')":`openBidModal('${x.id}',${nextMinBid(x)})`}">${S.role===0?'Войти и ставить':'Ставка '+money(nextMinBid(x))}</button>`;
     } else mob.classList.remove('active');
   }
-  document.title = (curPage==='lot'?(getLot(curLotId)?.name||'Лот'):curPage==='admin'?'Админка · Аукцион':curPage==='mine'?'Мои аукционы':'Благотворительные аукционы') + ' · РСО';
+  document.title = (curPage==='lot'?(getLot(curLotId)?.name||'Лот'):curPage==='admin'?'Админка · Аукцион':curPage==='applications'?'Мои заявки':'Благотворительные аукционы') + ' · РСО';
 }
 
 window.addEventListener('hashchange', routeFromHash);

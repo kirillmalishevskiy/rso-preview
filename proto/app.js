@@ -87,6 +87,7 @@ function renderLkSidebar(route) {
       <a class="lk-sb-link" href="lk/index.html?tab=companies"><span>🏛️ Мои компании</span><span class="lk-sb-cnt">${myCoCnt}</span></a>
       <a class="lk-sb-link" href="lk/index.html?tab=offers"><span>⭐ Мои предложения</span><span class="lk-sb-cnt">${myOffCnt}</span></a>
       <a class="lk-sb-link" href="lk/index.html?tab=requests"><span>📨 Мои запросы</span><span class="lk-sb-cnt">${myReqCnt}</span></a>
+      <a class="lk-sb-link" href="lk/index.html?tab=applications"><span>📤 Мои заявки</span></a>
     </nav>
 
     <div class="lk-sb-grp">Управление</div>
