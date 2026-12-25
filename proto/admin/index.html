@@ -233,6 +233,7 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
     <button type="button" class="active" data-nav="admin_more" onclick="goView('overview')">Админка</button>
     <a href="../?v=rso11#/admin/settings">Справочники</a>
     <a href="../lk/index.html?v=rso11">ЛК</a>
+    <a href="../../auction.html?v=rso11#/lots">Аукционы</a>
     <a href="../?v=rso11#/offers">Предложения</a>
     <a href="../?v=rso11#/requests">Запросы</a>
     <a href="../?v=rso11#/companies/101">Компания</a>
@@ -1265,7 +1266,7 @@ function saveContentEditor(tp,id){
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
-  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso11#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso11#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
+  if(t==="auction")return `<div class="card stack"><div class="row"><div><h2 style="margin:0">Благотворительные аукционы (RSO-10 v2)</h2><div class="small muted">Справочники RSO-D04 (Sport, SportDirection, WorkFormat, OrgType=nonprofit) подключены напрямую.</div></div><div class="flex"><a class="btn btn-sm" href="../../auction.html?v=rso11#/lots">Витрина ↗</a><a class="btn btn-sm" href="../../auction.html?v=rso11#/mine">ЛК участника ↗</a><a class="btn btn-sm btn-primary" href="../../auction.html?v=rso11#/admin">Открыть отдельно ↗</a></div></div><iframe title="Управление аукционами" src="../../auction.html?v=rso11#/admin" style="border:1px solid #e2e8f0;border-radius:12px;width:100%;height:82vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;
