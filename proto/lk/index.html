@@ -859,9 +859,17 @@ function updateCityPickerList() {
 function openLkCustomCityForm() {
   const obj = getTargetObj(window._pkTarget);
   const ctry = obj.country==="RU"?"Россия":(obj.country || "Россия");
-  openM("Добавить город и регион", `<div class="stack-sm">
+  const regions = [...new Set(DICTS.cities.filter(c => c.country === ctry).map(c => c.region))].sort((a,b) => a.localeCompare(b, "ru"));
+  const regionField = regions.length
+    ? `<select id="lk-cc-region" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:13.5px;background:#fff">
+        <option value="">— Выберите регион (${esc(ctry)}) —</option>
+        ${regions.map(r => `<option value="${esc(r)}" ${obj.region===r?"selected":""}>${esc(r)}</option>`).join("")}
+      </select>`
+    : `<input id="lk-cc-region" value="${esc(obj.region||"")}" placeholder="Укажите регион / область">`;
+  openM("Другое · добавить свой город", `<div class="stack-sm">
+    <div class="small">Выберите регион из списка страны и введите название города.</div>
+    <div class="field"><label>Регион (${flagCountry(ctry, true)} ${esc(ctry)}) *</label>${regionField}</div>
     <div class="field"><label>Город *</label><input id="lk-cc-city" value="${esc((window._pkQ||"").trim())}" placeholder="Например, Альметьевск"></div>
-    <div class="field"><label>Регион / область *</label><input id="lk-cc-region" value="${esc(obj.region||"")}" placeholder="Например, Республика Татарстан"></div>
     <div class="flex"><button type="button" class="btn btn-primary" onclick="saveLkCustomCity('${esc(ctry)}')">Сохранить и выбрать</button><button type="button" class="btn" onclick="renderCityPicker()">Назад</button></div>
   </div>`);
   setTimeout(()=>{ const el=$("lk-cc-city"); if(el) el.focus(); }, 20);
@@ -1431,7 +1439,7 @@ function renderProfileMain(u) {
       </div>
 
       <div class="grid-3">
-        <div class="field"><label for="pf-country">Страна ${flagCountry(u.country||"Россия", true)}</label><select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field"><label for="pf-country">Страна ${flagCountry(u.country||"Россия", true)}</label><select id="pf-country" onchange="onCountryChange(this.value)">${DICTS.countries.map(c=>`<option ${u.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select>${u.country==="Другое"?`<input type="text" style="margin-top:6px" placeholder="Предложите страну…" value="${esc(u.customCountry||"")}" oninput="S.user.customCountry=this.value">`:""}</div>
         <div class="field"><label>Город (регион подставится сам)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start;border-radius:10px;padding:8px 11px;border-color:#cbd5e1;font-weight:500;overflow:hidden;text-overflow:ellipsis" onclick="openCityPicker('user')">${u.city?geoInlineHtml(u.country, u.city, u.region, {sm:true}):"Выбрать город…"}</button></div>
         <div class="field"><label for="pf-birth">Дата рождения</label><input type="date" id="pf-birth" value="${esc(u.birthDate||"")}"><div class="small">Не публикуется.</div></div>
       </div>
@@ -2795,6 +2803,6 @@ render();
 <script src="offers-addon.js?v=rso11"></script>
 <script src="requests-addon.js?v=rso11"></script>
 <script src="applications-addon.js?v=rso11"></script>
-<script src="org-addon.js?v=rso26"></script>
+<script src="org-addon.js?v=rso27"></script>
 </body>
 </html>

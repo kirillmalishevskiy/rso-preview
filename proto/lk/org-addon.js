@@ -102,8 +102,18 @@
         <div class="field"><label>Короткий анонс для каталога</label><input type="text" id="og-short" value="${esc(o.shortSummary||"")}" placeholder="Одна фраза о пользе компании" ${dis}></div>
         <div class="field"><label>Описание компании *</label><textarea id="og-desc" rows="4" ${dis}>${esc(o.desc||"")}</textarea></div>
         <div class="grid-2">
-          <div class="field"><label>Страна</label><select id="og-country" ${dis}>${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
-          <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" ${dis} style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500;text-align:left" onclick="openCityPicker('activeOrg')"><span>${o.city?`${esc(o.city)} · ${esc(o.region||"")}`:"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field">
+            <label>Страна ${flagCountry(o.country||"Россия", true)}</label>
+            <select id="og-country" ${dis} onchange="const x=S.orgs.find(q=>q.id===${o.id});if(x){x.country=this.value;x.city='';x.region='';render();}">${DICTS.countries.map(c=>`<option ${o.country===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+            ${o.country==="Другое"?`<input type="text" style="margin-top:6px" placeholder="Предложите страну (укажите ваш вариант)…" value="${esc(o.customCountry||"")}" ${dis} oninput="const x=S.orgs.find(q=>q.id===${o.id});if(x)x.customCountry=this.value">`:""}
+          </div>
+          <div class="field">
+            <label>Город и регион</label>
+            <button type="button" class="btn btn-sm" ${dis} style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500;text-align:left;gap:8px;overflow:hidden" onclick="openCityPicker('activeOrg')">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.city ? geoInlineHtml(o.country, o.city, o.region, {sm:true}) : "Выбрать город…"}</span>
+              <span class="small" style="flex:0 0 auto">Изменить</span>
+            </button>
+          </div>
         </div>
         ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="openDeleteOrgModal(${o.id})">Удалить компанию</button>`:""}</div>`:""}
       </div>
