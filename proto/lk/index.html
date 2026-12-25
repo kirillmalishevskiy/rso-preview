@@ -1761,7 +1761,7 @@ function renderCompList(myOrgs) {
     const roleLbl = DICTS.orgRoles[o.role] || "Сотрудник";
     return `<div class="card" style="padding:14px 16px;${o.isPrimary?"background:#f4f8ff;border:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(18,54,124,.08)":""}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-        <div class="flex" style="gap:12px;min-width:240px;flex:1;cursor:pointer" onclick="openOrgCard(${o.id})" title="Открыть настройки и деятельность компании">
+        <div class="flex" style="gap:12px;min-width:240px;flex:1;flex-wrap:nowrap;align-items:center;cursor:pointer" onclick="openOrgCard(${o.id})" title="Открыть настройки и деятельность компании">
           ${lkOrgLogoHtml(o, 44)}
           <div style="min-width:0">
             <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">

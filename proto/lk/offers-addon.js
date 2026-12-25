@@ -47,7 +47,7 @@
       .dlg-body select,.dlg-body input[type=date],.rso-edit-page select,.rso-edit-page input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;color:var(--ink);font-family:inherit;box-sizing:border-box}
       .rso-edit-page select{width:100%}
       .rso-owner-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
-      .rso-owner-seg{display:inline-flex;padding:3px;border-radius:10px;background:#e2e8f0;gap:3px}
+      .rso-owner-seg{display:inline-flex;align-self:flex-start;padding:3px;border-radius:10px;background:#e2e8f0;gap:3px}
       .rso-owner-seg button{border:0;background:transparent;color:#334155;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
       .rso-owner-seg button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.12)}
       .rso-owner-seg button:disabled{opacity:.45;cursor:not-allowed}
