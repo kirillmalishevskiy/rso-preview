@@ -368,3 +368,6 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 .req-foot-row .chips{flex:1;min-width:0}
 .req-foot-row .btn{flex:0 0 auto;white-space:nowrap}
 @media(max-width:860px){.cat-cross-grid,.cat-cross-grid.cols-2{grid-template-columns:1fr}.cat-cross-row{flex-wrap:wrap}.cat-cross-row-side{justify-items:start;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between}.req-foot-row{flex-wrap:wrap}}
+
+.offer-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.offer-grid-2{grid-template-columns:1fr}}

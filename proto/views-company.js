@@ -197,24 +197,24 @@ function renderCompanyPage(idRaw) {
           ${orgOffers.length ? (() => {
             const coFlt = S.coOfferFilter || "ALL";
             const filtered = coFlt === "ALL" ? orgOffers : orgOffers.filter(x => x.kind === coFlt);
-            const lim = S.coOffersLimit || 3;
+            const lim = S.coOffersLimit || 4;
             const vis = filtered.slice(0, lim);
             const kinds = [...new Set(orgOffers.map(x => x.kind))];
-            return `${kinds.length > 1 ? `<div class="chips" style="margin-bottom:4px">${[["ALL","Все"],...kinds.map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l])=>`<button type="button" class="chip chip-btn ${coFlt===k?"active":""}" onclick="S.coOfferFilter='${k}';render()">${esc(l)}</button>`).join("")}</div>` : ""}<div class="stack-sm">${vis.map(x => {
+            return `${kinds.length > 1 ? `<div class="chips" style="margin-bottom:4px">${[["ALL","Все"],...kinds.map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l])=>`<button type="button" class="chip chip-btn ${coFlt===k?"active":""}" onclick="S.coOfferFilter='${k}';render()">${esc(l)}</button>`).join("")}</div>` : ""}<div class="offer-grid-2">${vis.map(x => {
               const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
               const xm = x.media || {};
-              return `<div class="card-soft" style="display:flex;gap:12px;align-items:center;padding:10px 12px">
-                <a href="#/offers/${esc(x.id)}" style="width:88px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 88px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
-                  ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
+              return `<div class="card-soft" style="display:flex;gap:10px;align-items:center;padding:10px">
+                <a href="#/offers/${esc(x.id)}" style="width:72px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 72px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
+                  ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </a>
-                <div style="min-width:0;flex:1;display:grid;gap:4px">
-                  <div class="row"><span class="badge ${km.badge}" style="font-size:11px">${esc(km.short)}</span><b class="num" style="font-size:13.5px">${esc(x.price)}</b></div>
-                  <a href="#/offers/${esc(x.id)}" style="font-weight:700;font-size:14.5px;color:var(--ink)">${esc(x.title)}</a>
-                  <div class="row"><span class="small">${esc(x.geo||"Не указана")}${x.deadline?` · ${esc(RSO_RULES.fmtRuDate(x.deadline))}`:""}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>
+                <div style="min-width:0;flex:1;display:grid;gap:3px">
+                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px">${esc(x.price)}</b></div>
+                  <a href="#/offers/${esc(x.id)}" style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</a>
+                  <div class="row"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.geo||"Не указана")}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>
                 </div>
               </div>`;
-            }).join("")}${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.coOffersLimit=(S.coOffersLimit||3)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}</div>`;
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.coOffersLimit=(S.coOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}`;
           })() : `<div class="notice">Опубликованных предложений пока нет. ${canManage?`<a href="lk/index.html?tab=offers"><b>Добавить первое предложение →</b></a>`:""}</div>`}
         </section>` : ""}
 
