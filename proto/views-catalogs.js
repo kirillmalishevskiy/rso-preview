@@ -192,9 +192,19 @@ function dateSortKey(item) {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : "0000-00-00";
 }
 
+function resolveCatalogAuthor(key) {
+  if (!key) return null;
+  const k = String(key).trim().toLowerCase();
+  return [S.user, ...(S.otherUsers || [])].find(p => p && (String(p.handle || "").toLowerCase() === k || String(p.id) === k)) || null;
+}
+function clearCatalogAuthorFilter(kind) {
+  if (kind === "offers") { S.catOfferAuthor = null; if (location.hash.includes("author=")) history.replaceState(null, "", "#/offers"); }
+  else { S.catReqAuthor = null; if (location.hash.includes("author=")) history.replaceState(null, "", "#/requests"); }
+  render();
+}
 function renderOffersCatalog() {
   document.title = "Каталог предложений · РСО";
-  const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
+  const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, authorFilter = S.catOfferAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
   if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catOfferSpec=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catOfferSubj)) S.catOfferSubj="";
@@ -204,6 +214,7 @@ function renderOffersCatalog() {
   let list = base.filter(o =>
     (f === "ALL" || o.kind === f) && (ow === "ALL" || (o.ownerType || "USER") === ow) &&
     (!orgFilter || (o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(orgFilter))) &&
+    (!authorPerson || Number(o.ownerUserId || 4082) === Number(authorPerson.id)) &&
     (wf === "ALL" || (o.workFormat || "Онлайн и на месте") === wf) &&
     (geo === "ALL" || o.geo === geo) &&
     (!withMedia || (o.media && (o.media.docName || o.media.videoUrl))) &&
@@ -221,6 +232,7 @@ function renderOffersCatalog() {
 
   const shown = list.slice(0, limit);
   const ac = [];
+  if (authorPerson) ac.push([`Автор: ${fullName(authorPerson)}`, "clearCatalogAuthorFilter('offers')"]);
   if (orgFilter) { const co = getCompanyById(orgFilter); ac.push([`Компания: ${co ? co.name : orgFilter}`, "S.catOfferOrgId=null;render()"]); }
   if (f !== "ALL") ac.push([CAT_OFFER_META[f].lbl, "S.catOfferKind='ALL';render()"]);
   if (ow !== "ALL") ac.push([ow==="ORG"?"От компаний":"Личные", "S.catOfferOwner='ALL';render()"]);
@@ -239,7 +251,7 @@ function renderOffersCatalog() {
   const isGuest = role === "GUEST";
   const canUnlockRso = rb => !!(rb && rb.enabled && role !== "GUEST");
   const roleBarHtml = `<div class="row">
-      <div class="small"><code>rusport.org/offers</code></div>
+      <div class="small"><code>rusport.org/offers${authorPerson ? `?author=${esc(authorPerson.handle || authorPerson.id)}` : ""}</code></div>
       <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
         ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
           `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`
@@ -375,7 +387,7 @@ function renderRequestsCatalog() {
     return `<div class="card stack-sm"><h2>Раздел «Тендеры и запросы» временно закрыт</h2><div class="small">Витрина включается флагом запуска в настройках админки после приёмки допуска и модерации.</div></div>`;
   }
   const reqs = getCatalogRequests();
-  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
+  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", authorFilter = S.catReqAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
   if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catReqSpec=[];
@@ -383,6 +395,7 @@ function renderRequestsCatalog() {
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
     (f === "ALL" || r.reqType === f) && (ow === "ALL" || (r.ownerType || "USER") === ow) &&
+    (!authorPerson || Number(r.ownerUserId || 4082) === Number(authorPerson.id)) &&
     (st === "ALL" || r.status === st) &&
     (wf === "ALL" || (r.workFormat || "Онлайн и на месте") === wf) &&
     (geo === "ALL" || r.geo === geo) &&
@@ -399,6 +412,7 @@ function renderRequestsCatalog() {
 
   const shown = list.slice(0, limit);
   const ac = [];
+  if (authorPerson) ac.push([`Автор: ${fullName(authorPerson)}`, "clearCatalogAuthorFilter('requests')"]);
   if (f !== "ALL") ac.push([CAT_REQ_META[f].lbl, "S.catReqKind='ALL';render()"]);
   if (st !== "ALL") ac.push([st==="COMPLETED"?"Приём завершён":"Опубликовано", "S.catReqStatus='ALL';render()"]);
   if (ow !== "ALL") ac.push([ow==="ORG"?"От компаний":"Личные", "S.catReqOwner='ALL';render()"]);
@@ -414,7 +428,7 @@ function renderRequestsCatalog() {
   const role = S.pvRole || "OWNER";
   const isGuest = role === "GUEST";
   const reqRoleBar = `<div class="row">
-      <div class="small"><code>rusport.org/requests</code></div>
+      <div class="small"><code>rusport.org/requests${authorPerson ? `?author=${esc(authorPerson.handle || authorPerson.id)}` : ""}</code></div>
       <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
         ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
           `<button type="button" style="color:${role===k?"var(--navy)":"#334155"};${role===k?"background:#fff":""}" class="${role===k?"active":""}" onclick="S.pvRole='${k}';saveState();render()">${l}</button>`

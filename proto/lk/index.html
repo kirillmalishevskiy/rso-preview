@@ -1308,13 +1308,30 @@ function renderProfilePage() {
   else if (S.profileTab === "applications") body = window.renderProfileApplications ? window.renderProfileApplications() : "";
   else body = renderProfileMain(u);
 
-  const isListTab = S.profileTab === "offers" || S.profileTab === "requests" || S.profileTab === "applications";
   const pageTitle = S.profileTab === "offers" ? "Мои <span>предложения</span>" : S.profileTab === "requests" ? "Мои <span>запросы</span>" : S.profileTab === "applications" ? "Мои <span>заявки</span>" : "Личные <span>данные</span>";
+  const pageSub = S.profileTab === "offers"
+    ? "Товары, услуги, площадки и спонсорские пакеты, опубликованные вами и вашими компаниями."
+    : S.profileTab === "requests"
+      ? "Активные запросы и тендеры на поиск подрядчиков, оборудования, площадок и партнёров."
+      : S.profileTab === "applications"
+        ? "Отклики, заявки на сотрудничество и статусы обращений по вашим публикациям."
+        : "Ваш профиль, специализация, профессиональные интересы, контакты и безопасность аккаунта.";
+  const authorParam = encodeURIComponent(u.handle || u.id || "a_sokolov");
+  const platformBtn = S.profileTab === "offers"
+    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso16#/offers?author=${authorParam}">Смотреть на платформе ↗</a>`
+    : S.profileTab === "requests"
+      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso16#/requests?author=${authorParam}">Смотреть на платформе ↗</a>`
+      : S.profileTab === "applications"
+        ? ""
+        : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`;
 
   return `
   <div class="row">
-    <h1>${pageTitle}</h1>
-    ${isListTab ? "" : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`}
+    <div>
+      <h1>${pageTitle}</h1>
+      <div class="muted">${pageSub}</div>
+    </div>
+    ${platformBtn}
   </div>
   ${renderProfileProgressCard()}
   ${renderLkSectionTabs(S.profileTab)}

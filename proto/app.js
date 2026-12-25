@@ -29,19 +29,21 @@ function go(hash) {
 }
 
 function parseRoute() {
-  const h = (location.hash || "#/people/a_sokolov").replace(/^#\/?/, "");
-  const parts = h.split("/").filter(Boolean);
-  if (!parts.length) return { area: "lk", sub: "profile" };
-  if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile" };
-  if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle };
-  if (parts[0] === "offers") return parts[1] ? { area: "offer_detail", sub: parts[1] } : { area: "offers", sub: "" };
-  if (parts[0] === "requests") return parts[1] ? { area: "req_detail", sub: parts[1] } : { area: "requests", sub: "" };
-  if (parts[0] === "companies" || parts[0] === "company") return { area: "company", sub: parts[1] || "101" };
+  const rawH = (location.hash || "#/people/a_sokolov").replace(/^#\/?/, "");
+  const [pathPart, queryPart] = rawH.split("?");
+  const params = new URLSearchParams(queryPart || "");
+  const parts = pathPart.split("/").filter(Boolean);
+  if (!parts.length) return { area: "lk", sub: "profile", params };
+  if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile", params };
+  if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle, params };
+  if (parts[0] === "offers") return parts[1] ? { area: "offer_detail", sub: parts[1], params } : { area: "offers", sub: "", params };
+  if (parts[0] === "requests") return parts[1] ? { area: "req_detail", sub: parts[1], params } : { area: "requests", sub: "", params };
+  if (parts[0] === "companies" || parts[0] === "company") return { area: "company", sub: parts[1] || "101", params };
   if (parts[0] === "admin") {
-    if (parts[1] === "users") return { area: "admin_user", sub: parts[2] || "4082" };
-    return { area: "admin", sub: parts[1] || "overview" };
+    if (parts[1] === "users") return { area: "admin_user", sub: parts[2] || "4082", params };
+    return { area: "admin", sub: parts[1] || "overview", params };
   }
-  return { area: "lk", sub: "profile" };
+  return { area: "lk", sub: "profile", params };
 }
 
 function updateHeaderBadges() {
@@ -160,12 +162,14 @@ function render() {
     else html = renderAdminOverview();
   } else if (r.area === "offers") {
     setActiveNav("offers");
+    if (r.params && r.params.has("author")) S.catOfferAuthor = r.params.get("author") || null;
     html = renderOffersCatalog();
   } else if (r.area === "offer_detail") {
     setActiveNav("offers");
     html = renderOfferDetail(r.sub);
   } else if (r.area === "requests") {
     setActiveNav("requests");
+    if (r.params && r.params.has("author")) S.catReqAuthor = r.params.get("author") || null;
     html = renderRequestsCatalog();
   } else if (r.area === "req_detail") {
     setActiveNav("requests");
