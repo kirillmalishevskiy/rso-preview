@@ -334,9 +334,8 @@ function renderRequestDetail(id) {
           <h2>Откликнуться на запрос</h2>
           ${S.pvRole === "GUEST"
             ? `<div class="card-soft row"><span>Войдите в аккаунт РСО, чтобы отправить отклик и прикрепить файлы.</span><button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button></div>`
-            : elig.blockedReason
-            ? `<div class="notice notice-warn">${esc(elig.blockedReason)}</div>`
             : `<div class="stack-sm">
+                ${elig.blockedReason ? `<div class="notice notice-warn">${esc(elig.blockedReason)} (форма показана для предпросмотра от имени другой компании)</div>` : ""}
                 <div class="field"><label>Ваш отклик / предложение *</label><textarea id="rd-inline-msg" rows="3" placeholder="Опишите опыт, условия, ориентировочную стоимость и сроки…"></textarea></div>
                 <div class="row" style="flex-wrap:wrap;gap:10px">
                   <div class="field" style="flex:1;min-width:200px;margin:0"><label>Прикрепить файл (КП, презентация, смета)</label><input id="rd-inline-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
