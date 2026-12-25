@@ -204,16 +204,16 @@ function renderCompanyPage(idRaw) {
               const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
               const xm = x.media || {};
-              return `<div class="card-soft" style="display:flex;gap:10px;align-items:center;padding:10px">
-                <a href="#/offers/${esc(x.id)}" style="width:72px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 72px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
+              return `<a href="#/offers/${esc(x.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
+                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
                   ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
-                </a>
-                <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px">${esc(x.price)}</b></div>
-                  <a href="#/offers/${esc(x.id)}" style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</a>
-                  <div class="row"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.geo||"Не указана")}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(x.id)}')">${esc(km.cta)}</button></div>
                 </div>
-              </div>`;
+                <div style="min-width:0;flex:1;display:grid;gap:3px">
+                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(x.price)}</b></div>
+                  <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
+                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.desc || x.format || "")}</div>
+                </div>
+              </a>`;
             }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.coOffersLimit=(S.coOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}`;
           })() : `<div class="notice">Опубликованных предложений пока нет. ${canManage?`<a href="lk/index.html?tab=offers"><b>Добавить первое предложение →</b></a>`:""}</div>`}
         </section>` : ""}
@@ -234,7 +234,7 @@ function renderCompanyPage(idRaw) {
 
         ${(o.cases || []).length ? `<section id="sec-co-cases" class="card stack-sm">
           <h2>Кейсы и результаты</h2>
-          <div class="case-grid">${o.cases.map(c => `<div class="case-card"><div class="row" style="align-items:flex-start"><b style="font-size:14px;flex:1;min-width:0">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155">${esc(c.desc)}</div><span class="case-res">${esc(c.result)}</span></div>`).join("")}</div>
+          <div class="case-grid">${o.cases.map((c, i) => `<div class="case-card" style="cursor:pointer" onclick="openCompanyCaseModal(${o.id},${i})"><div class="row" style="align-items:flex-start"><b style="font-size:14px;flex:1;min-width:0">${esc(c.title)}</b><span class="small" style="white-space:nowrap">${esc(c.year)}</span></div><div class="small">${esc(c.client)}</div><div style="font-size:13px;color:#334155;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(c.desc)}</div><div class="row"><span class="case-res">${esc(c.result)}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div>`).join("")}</div>
         </section>` : ""}
 
         ${((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? `<section id="sec-co-media" class="card stack-sm">
@@ -396,3 +396,17 @@ function renderCompanyPage(idRaw) {
 
 const DEMO_COMPANIES_PUB = new Proxy({}, { get: (_, prop) => getCompanyById(prop), ownKeys: () => (S.companies||[]).map(c=>String(c.id)), getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 function renderCompanyPlaceholder() { return renderCompanyPage(101); }
+
+function openCompanyCaseModal(orgId, idx) {
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
+  const c = o && (o.cases || [])[idx];
+  if (!c) return;
+  openM(c.title || "Кейс", `
+    <div class="stack-sm">
+      <div class="row"><span class="badge b-navy">${esc(c.client || o.name)}</span><span class="small">${esc(c.year || "")}</span></div>
+      <div style="font-size:14px;color:#1e293b;line-height:1.55">${esc(c.desc || "")}</div>
+      ${c.result ? `<div class="card-soft" style="padding:10px 12px"><div class="small muted">Результат</div><b style="color:var(--navy)">${esc(c.result)}</b></div>` : ""}
+    </div>
+    <div class="flex"><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>
+  `);
+}

@@ -155,20 +155,14 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
           const linkedOffers = (S.user.offers || []).filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended);
-          const linkedReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && compIds.includes(Number(r.ownerOrgId)) && r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && !r.suspended);
-          const combined = [
-            ...allOffers.map(o => ({ ...o, _isReq: false })),
-            ...userReqs.map(r => ({ ...r, _isReq: true })),
-            ...linkedOffers.map(o => ({ ...o, _isReq: false })),
-            ...linkedReqs.map(r => ({ ...r, _isReq: true }))
-          ];
+          const combined = [...allOffers, ...linkedOffers];
           const filtered = S.offerFilter === "ALL" ? combined : combined.filter(o => o.kind === S.offerFilter);
           if (!combined.length && !isOwner) return "";
           const lim = S.personOffersLimit || 4;
           const vis = filtered.slice(0, lim);
           return `<section class="card stack-sm">
             <div class="row">
-              <h2>Предложения и запросы (${filtered.length})</h2>
+              <h2>Предложения и услуги (${filtered.length})</h2>
               <div class="flex">
                 ${combined.length ? `<div class="chips">${[["ALL","Все"], ...[...new Set(combined.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>` : ""}
                 ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
@@ -178,31 +172,40 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
               const m = o.media || {};
-              const baseOwner = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
-              const ownerLbl = o._isReq ? `Запрос · ${baseOwner}` : baseOwner;
-              const href = o._isReq ? `#/requests/${esc(o.id)}` : `#/offers/${esc(o.id)}`;
-              const priceLbl = o._isReq ? (o.budget || "По договорённости") : (o.price || "По договорённости");
-              return `<a href="${href}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
+              const ownerLbl = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
+              return `<a href="#/offers/${esc(o.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
                 <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
                   ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
                 <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${o._isReq?"b-warn":(o.ownerType==="ORG"?"":km.badge)}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(priceLbl)}</b></div>
+                  <div class="row"><span class="badge ${o.ownerType==="ORG"?"":km.badge}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(o.price)}</b></div>
                   <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</div>
                   <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.desc || o.format || "")}</div>
                 </div>
               </a>`;
-            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру записей нет.</div>`}
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
           </section>`;
         })()}
 
-        ${reviews.length ? `<section class="card stack-sm">
-          <div class="row">
-            <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
-            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
-          </div>
-          <div class="case-grid">${reviews.map(r => `<div class="case-card"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px">${esc(r.text)}</div></div>`).join("")}</div>
-        </section>` : ""}
+        ${(() => {
+          const compIds = pubCompanies.map(c => Number(c.id));
+          const linkedReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && compIds.includes(Number(r.ownerOrgId)) && r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && !r.suspended);
+          const allReqs = [...userReqs, ...linkedReqs];
+          if (!allReqs.length) return "";
+          return `<section class="card stack-sm">
+            <div class="row"><h2>Открытые запросы (${allReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
+            ${allReqs.map(r => {
+              const rm = RSO_RULES.REQ_TYPE_COPY[r.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
+              return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)">
+                <div style="flex:1;min-width:0;display:grid;gap:4px">
+                  <div class="row"><div class="flex"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${r.ownerType==="ORG"?`<span class="badge">${esc(r.ownerOrgName)}</span>`:""}</div><b class="offer-price num">${esc(r.budget)}</b></div>
+                  <div style="font-weight:700;font-size:15px">${esc(r.title)}</div>
+                  <div class="row"><span class="small">Приём ${esc(RSO_RULES.fmtDeadline(r.deadline))}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div>
+                </div>
+              </a>`;
+            }).join("")}
+          </section>`;
+        })()}
       </div>
 
       <aside class="col-1 stack">
@@ -224,6 +227,13 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             <span class="small" style="color:var(--navy)">→</span>
           </a>`).join("")}
         </section>` : ""}
+        ${reviews.length ? `<section class="card stack-sm">
+          <div class="row">
+            <h3>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h3>
+            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+          </div>
+          <div class="stack-sm">${reviews.map(r => `<div class="card-soft" style="padding:10px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div><div style="font-size:12.5px;margin-top:4px">${esc(r.text)}</div></div>`).join("")}</div>
+        </section>` : ""}
       </aside>
     </div>
 
@@ -240,16 +250,16 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         <div class="rec-grid-3">
           ${pool.map(p => {
             const pCo = (S.companies || []).find(c => !c.deleted && (c.team || []).some(t => Number(t.userId) === Number(p.id) && t.active !== false));
-            return `<a href="#/people/${esc(p.handle)}" class="rec-person-card">
+            return `<div class="rec-person-card">
               <div class="rec-person-head">
-                ${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}
+                <a href="#/people/${esc(p.handle)}">${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}</a>
                 <div style="min-width:0">
-                  <div style="font-weight:700;font-size:14.5px;line-height:1.25">${esc(fullName(p))}</div>
-                  ${pCo ? `<div class="small" style="margin-top:2px">${esc(pCo.name)}</div>` : ""}
+                  <a href="#/people/${esc(p.handle)}" style="font-weight:700;font-size:14.5px;line-height:1.25;color:var(--ink);display:block">${esc(fullName(p))}</a>
+                  ${pCo ? `<a href="#/companies/${pCo.id}" class="small" style="margin-top:2px;display:block;color:var(--navy)">${esc(pCo.name)}</a>` : ""}
                 </div>
               </div>
               <div class="small" style="color:#334155;line-height:1.4">${esc(p.occupation || p.city || "")}</div>
-            </a>`;
+            </div>`;
           }).join("")}
         </div>
       </section>`;
