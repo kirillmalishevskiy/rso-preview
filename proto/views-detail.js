@@ -375,12 +375,6 @@ function renderRequestDetail(id) {
             ? `<div class="notice">Приём откликов по этому запросу завершён${expired && r.status==="APPROVED"?" (срок истёк)":""}.</div>`
             : S.pvRole === "GUEST"
             ? `<button type="button" class="btn btn-red" style="width:100%;height:42px" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button>`
-            : elig.blockedReason
-            ? `<div class="stack-sm" style="gap:8px">
-                <div class="notice notice-warn">${esc(elig.blockedReason)}</div>
-                <button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:13.5px" onclick="openReqRespondModal('${esc(r.id)}',true)">Откликнуться (предпросмотр)</button>
-                <a class="small" style="text-align:center;color:var(--navy)" href="#/requests/r3">Открыть чужой запрос (СпортТех Сенсор) →</a>
-              </div>`
             : `<button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openReqRespondModal('${esc(r.id)}')">Откликнуться</button>`}
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">Заказчик</div>
@@ -465,7 +459,7 @@ function withdrawResponse(respId, reqId) {
   saveState(); render(); toast("Отклик отозван");
 }
 
-function openReqRespondModal(id, previewMode) {
+function openReqRespondModal(id) {
   const r = (S.user.requests || []).find(x => x.id === id);
   if (!r || r.status !== "APPROVED" || r.intakeStatus === "CLOSED" || RSO_RULES.isDateExpired(r.deadline)) {
     return toast("Приём откликов недоступен");
@@ -474,15 +468,13 @@ function openReqRespondModal(id, previewMode) {
     return openM(`<h3>Откликнуться на запрос</h3><div class="notice notice-warn">Войдите в аккаунт, чтобы подать отклик на «${esc(r.title)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render()">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>`);
   }
   const elig = RSO_RULES.getEligibleSenderOptions(r, S.user, getMyCompaniesList(), S.responses);
-  const isPreview = !!previewMode && (!!elig.blockedReason || !elig.options.length);
-  if (!isPreview && (elig.blockedReason || !elig.options.length)) {
-    return openM(`<h3>Отклик недоступен</h3><div class="notice notice-warn">${esc(elig.blockedReason)}</div><button type="button" class="btn" onclick="closeM()">Понятно</button>`);
-  }
-  const opts = isPreview
-    ? [{ value: "PREVIEW", label: "От внешней компании — ООО «СпортСтрой Плюс» (предпросмотр)", alreadySent: false }]
-    : elig.options;
-  openM(`<h3>Откликнуться на запрос${isPreview ? " · предпросмотр" : ""}</h3>
-    ${isPreview ? `<div class="notice notice-info">Так окно отклика видит внешняя компания. Отправка в этом режиме отключена, потому что вы сотрудник компании-заказчика.</div>` : ""}
+  const opts = (!elig.blockedReason && elig.options.length)
+    ? elig.options
+    : [
+        { value: "DEMO_EXT_ORG", label: "От компании — ООО «СпортСтрой Плюс»", alreadySent: false },
+        { value: "USER", label: `От себя — ${fullName(S.user)}`, alreadySent: false }
+      ];
+  openM(`<h3>Откликнуться на запрос</h3>
     <div class="card-soft"><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · приём ${esc(fmtRuDateDetail(r.deadline))}</div></div>
     <div class="field"><label>От чьего имени откликаетесь</label>
       <select id="rr-as">${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}${o.alreadySent?" (уже отправлен — будет обновлён)":""}</option>`).join("")}</select>
@@ -494,7 +486,7 @@ function openReqRespondModal(id, previewMode) {
     </div>
     <div class="field"><label>Комментарий / КП *</label><textarea id="rr-msg" placeholder="Коротко опишите опыт, подход и условия…"></textarea></div>
     <div class="field"><label>Прикрепить файл (КП, презентация, смета)</label><input type="file" id="rr-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
-    <div class="flex">${isPreview ? `<button type="button" class="btn btn-primary" onclick="closeM();toast('Режим предпросмотра: отправка для сотрудника заказчика недоступна')">Понятно (закрыть)</button>` : `<button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button><button type="button" class="btn" onclick="closeM()">Отмена</button>`}</div>`);
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>`);
 }
 
 function submitReqResponse(reqId) {
@@ -503,25 +495,29 @@ function submitReqResponse(reqId) {
   const msg = ($("rr-msg").value || "").trim();
   if (!msg) return toast("Напишите комментарий или предложение");
   const asVal = $("rr-as").value;
-  const isOrg = asVal.startsWith("ORG:");
-  const orgId = isOrg ? Number(asVal.split(":")[1]) : null;
+  const isDemoExt = asVal === "DEMO_EXT_ORG";
+  const isOrg = isDemoExt || asVal.startsWith("ORG:");
+  const orgId = isDemoExt ? null : (isOrg ? Number(asVal.split(":")[1]) : null);
   const orgObj = orgId ? getCompanyById(orgId) : null;
+  const senderOrgName = isDemoExt ? "ООО «СпортСтрой Плюс»" : (orgObj ? orgObj.name : "");
   const price = ($("rr-price").value || "").trim() || "по договорённости";
   const days = ($("rr-days").value || "").trim();
+  const fEl = $("rr-file");
+  const files = (fEl && fEl.files && fEl.files[0]) ? [{ name: fEl.files[0].name, size: "" }] : [];
 
-  const existing = (S.responses || []).find(x => x.requestId === reqId && x.status !== "WITHDRAWN" && Number(x.authorUserId) === Number(S.user.id) && (isOrg ? (x.ownerType === "ORG" && Number(x.orgId) === orgId) : x.ownerType === "USER"));
+  const existing = (S.responses || []).find(x => x.requestId === reqId && x.status !== "WITHDRAWN" && Number(x.authorUserId) === Number(S.user.id) && (isOrg ? (x.ownerType === "ORG" && (isDemoExt ? x.orgName === senderOrgName : Number(x.orgId) === orgId)) : x.ownerType === "USER"));
   if (existing) {
-    existing.price = price; existing.priceNum = RSO_RULES.parseStructuredPrice(price); existing.days = days; existing.message = msg; existing.updatedAt = nowStamp();
+    existing.price = price; existing.priceNum = RSO_RULES.parseStructuredPrice(price); existing.days = days; existing.message = msg; if (files.length) existing.files = files; existing.updatedAt = nowStamp();
   } else {
     S.responses.unshift({
       id: "resp-" + Date.now(), requestId: reqId, requestVersion: r.version || 1,
       authorUserId: S.user.id, authorName: fullName(S.user),
-      ownerType: isOrg ? "ORG" : "USER", orgId, orgName: orgObj ? orgObj.name : "",
-      price, priceNum: RSO_RULES.parseStructuredPrice(price), days, message: msg, files: [], status: "ACTIVE", createdAt: nowStamp()
+      ownerType: isOrg ? "ORG" : "USER", orgId, orgName: senderOrgName,
+      price, priceNum: RSO_RULES.parseStructuredPrice(price), days, message: msg, files, status: "ACTIVE", createdAt: nowStamp()
     });
   }
   recomputeRequestCount(reqId);
-  pushNotification("Новый отклик на запрос", `«${r.title}» — от ${orgObj ? orgObj.name : fullName(S.user)}`, `#/requests/${reqId}`, "RESPONSE");
+  pushNotification("Новый отклик на запрос", `«${r.title}» — от ${senderOrgName || fullName(S.user)}`, `#/requests/${reqId}`, "RESPONSE");
   const res = saveState();
   if (!res.ok) return;
   closeM(); render();
