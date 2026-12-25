@@ -86,12 +86,12 @@ function renderOfferDetail(id) {
         <section class="card stack-sm">
           <h1>${esc(o.title)}</h1>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          ${kpis.length ? `<div class="grid-3">${kpis.map(k => `<div class="card-soft" style="text-align:center"><b class="num" style="font-size:19px;color:var(--navy)">${esc(k[0])}</b><div style="font-size:12.5px;color:#1e293b;font-weight:600">${esc(k[1]||"")}</div>${k[2]?`<div class="small">${esc(k[2])}</div>`:""}</div>`).join("")}</div>` : ""}
+          ${kpis.length ? `<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${kpis.map(k => `<div class="card-soft" style="text-align:center"><b class="num" style="font-size:19px;color:var(--navy)">${esc(k[0])}</b><div style="font-size:12.5px;color:#1e293b;font-weight:600">${esc(k[1]||"")}</div>${k[2]?`<div class="small">${esc(k[2])}</div>`:""}</div>`).join("")}</div>` : ""}
         </section>
 
         ${((o.whatIncluded||[]).length || (o.whatExcluded||[]).length || o.buyerReq) ? `<section class="card stack-sm">
           <h2>Условия и состав</h2>
-          <div class="grid-2" style="align-items:start">
+          <div class="${((o.whatIncluded||[]).length && (o.whatExcluded||[]).length) ? "grid-2" : ""}" style="${((o.whatIncluded||[]).length && (o.whatExcluded||[]).length) ? "align-items:start" : "display:grid;gap:10px"}">
             ${(o.whatIncluded||[]).length ? `<div><h3 style="margin-bottom:6px;color:var(--ok)">✓ Что входит</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px">${o.whatIncluded.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
             ${(o.whatExcluded||[]).length ? `<div><h3 style="margin-bottom:6px;color:var(--muted)">— Что не входит</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;color:#475569;display:grid;gap:4px">${o.whatExcluded.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
           </div>
@@ -467,13 +467,20 @@ function openReqRespondModal(id) {
   if (S.pvRole === "GUEST") {
     return openM(`<h3>Откликнуться на запрос</h3><div class="notice notice-warn">Войдите в аккаунт, чтобы подать отклик на «${esc(r.title)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render()">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>`);
   }
-  const elig = RSO_RULES.getEligibleSenderOptions(r, S.user, getMyCompaniesList(), S.responses);
-  const opts = (!elig.blockedReason && elig.options.length)
-    ? elig.options
-    : [
-        { value: "DEMO_EXT_ORG", label: "От компании — ООО «СпортСтрой Плюс»", alreadySent: false },
-        { value: "USER", label: `От себя — ${fullName(S.user)}`, alreadySent: false }
-      ];
+  const activeRespKeys = new Set((S.responses || [])
+    .filter(x => x.requestId === r.id && x.status !== "WITHDRAWN" && Number(x.authorUserId) === Number(S.user.id))
+    .map(x => x.ownerType === "ORG" ? `ORG:${x.orgId}` : "USER"));
+  const opts = [
+    { value: "USER", label: `От себя — ${fullName(S.user)}`, alreadySent: activeRespKeys.has("USER") }
+  ];
+  getMyCompaniesList()
+    .filter(c => !c.deleted && !c.suspended && (!c.modStatus || c.modStatus === "APPROVED"))
+    .forEach(c => {
+      opts.push({ value: `ORG:${c.id}`, label: `От компании — ${c.name}`, alreadySent: activeRespKeys.has(`ORG:${c.id}`) });
+    });
+  if (opts.length === 1) {
+    opts.push({ value: "DEMO_EXT_ORG", label: "От компании — ООО «СпортСтрой Плюс»", alreadySent: false });
+  }
   openM(`<h3>Откликнуться на запрос</h3>
     <div class="card-soft"><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · приём ${esc(fmtRuDateDetail(r.deadline))}</div></div>
     <div class="field"><label>От чьего имени откликаетесь</label>
@@ -486,7 +493,7 @@ function openReqRespondModal(id) {
     </div>
     <div class="field"><label>Комментарий / КП *</label><textarea id="rr-msg" placeholder="Коротко опишите опыт, подход и условия…"></textarea></div>
     <div class="field"><label>Прикрепить файл (КП, презентация, смета)</label><input type="file" id="rr-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
-    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>`);
+    <div class="modal-actions"><button type="button" class="btn" onclick="closeM()">Отмена</button><button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button></div>`);
 }
 
 function submitReqResponse(reqId) {

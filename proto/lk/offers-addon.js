@@ -251,6 +251,11 @@
       geo: ex ? (ex.geo || "") : "",
       deadline: ex ? (ex.deadline || "") : "",
       kpiText: ex ? (ex.kpiText || "") : "",
+      kpis: ex && Array.isArray(ex.kpis) ? ex.kpis.slice(0, 4).map(k => [String(k[0] || ""), String(k[1] || "")]) : [],
+      whatIncludedText: ex && Array.isArray(ex.whatIncluded) ? ex.whatIncluded.join("\n") : "",
+      whatExcludedText: ex && Array.isArray(ex.whatExcluded) ? ex.whatExcluded.join("\n") : "",
+      buyerReq: ex ? (ex.buyerReq || "") : "",
+      designOpen: !!(ex && ((ex.kpis && ex.kpis.length) || (ex.whatIncluded && ex.whatIncluded.length) || (ex.whatExcluded && ex.whatExcluded.length) || ex.buyerReq)),
       segments: ex ? [...((ex.segments&&ex.segments.length)?ex.segments:(ex.categoryCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Category",c):c))] : [],
       specs: ex ? [...((ex.specs&&ex.specs.length)?ex.specs:(ex.specializationCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Specialization",c):c))] : [],
       sports: ex ? (ex.sportScope === "ALL" ? ["Все виды спорта"] : [...(ex.sports || (ex.sportCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Sport",c):c))]) : [],
@@ -269,6 +274,16 @@
     if (g("lko-price")) d.price = g("lko-price").value; if (g("lko-wf")) d.workFormat = g("lko-wf").value;
     if (g("lko-dl")) d.deadline = g("lko-dl").value;
     if (g("lko-kpi")) d.kpiText = g("lko-kpi").value; if (g("lko-video")) d.media.videoUrl = g("lko-video").value;
+    if (g("lko-design-det")) d.designOpen = !!g("lko-design-det").open;
+    if (Array.isArray(d.kpis)) {
+      d.kpis = d.kpis.map((k, i) => [
+        g("lko-kpi-v-" + i) ? g("lko-kpi-v-" + i).value : k[0],
+        g("lko-kpi-t-" + i) ? g("lko-kpi-t-" + i).value : k[1]
+      ]);
+    }
+    if (g("lko-incl")) d.whatIncludedText = g("lko-incl").value;
+    if (g("lko-excl")) d.whatExcludedText = g("lko-excl").value;
+    if (g("lko-breq")) d.buyerReq = g("lko-breq").value;
     if (g("lko-org")) d.ownerOrgId = Number(g("lko-org").value);
     if (g("lko-fmt")) {
       const sel = g("lko-fmt");
@@ -289,6 +304,24 @@
     }
   };
   window.setLkOfferTab = function (t) { syncLkDraft(); window._lkDraft.tab = t; renderLkOfferModal(); };
+  window.addLkKpiBlock = function () {
+    syncLkDraft();
+    const d = window._lkDraft;
+    if (!d) return;
+    d.kpis = d.kpis || [];
+    if (d.kpis.length >= 4) return toast("Максимум 4 блока");
+    d.kpis.push(["", ""]);
+    d.designOpen = true;
+    renderLkOfferModal();
+  };
+  window.removeLkKpiBlock = function (idx) {
+    syncLkDraft();
+    const d = window._lkDraft;
+    if (!d || !Array.isArray(d.kpis)) return;
+    d.kpis.splice(idx, 1);
+    d.designOpen = true;
+    renderLkOfferModal();
+  };
   window.setLkDraftOwner = function (ot) { syncLkDraft(); const d = window._lkDraft; d.ownerType = ot; const al = ot === "ORG" ? C.ORG_KINDS : C.USER_KINDS; if (!al.includes(d.kind)) { setLkDraftKind(al[0], true); return; } renderLkOfferModal(); };
   window.setLkDraftKind = function (k, skipConfirm) {
     syncLkDraft(); const d = window._lkDraft;
@@ -463,6 +496,25 @@
           </div>
         </div>
         <div class="field"><label>Результат в цифрах · по желанию</label><input type="text" id="lko-kpi" value="${esc(d.kpiText)}" placeholder="+28% выручка · 45 тыс. TG"></div>
+        <details id="lko-design-det" class="card-soft" ${d.designOpen ? "open" : ""} style="border:1px solid var(--line);padding:10px 12px">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--navy)">Оформление карточки: ключевые факты и условия (по желанию)</summary>
+          <div class="stack" style="margin-top:10px">
+            <div class="field">
+              <label>Ключевые факты / цифры (до 4 блоков)</label>
+              <div class="stack-sm" style="gap:6px">
+                ${(d.kpis || []).map((k, i) => `<div style="display:grid;grid-template-columns:130px 1fr auto;gap:6px;align-items:center">
+                  <input type="text" id="lko-kpi-v-${i}" value="${esc(k[0])}" placeholder="12 лет / +28%">
+                  <input type="text" id="lko-kpi-t-${i}" value="${esc(k[1])}" placeholder="Короткое описание">
+                  <button type="button" class="off-btn dang" title="Удалить блок" onclick="removeLkKpiBlock(${i})">×</button>
+                </div>`).join("")}
+                <div><button type="button" class="off-btn" ${(d.kpis||[]).length>=4?"disabled":""} onclick="addLkKpiBlock()">+ Добавить блок</button></div>
+              </div>
+            </div>
+            <div class="field"><label>Что входит (каждый пункт с новой строки)</label><textarea id="lko-incl" rows="3" placeholder="Интервью с руководством&#10;План роста выручки">${esc(d.whatIncludedText || "")}</textarea></div>
+            <div class="field"><label>Что не входит (по желанию, каждый пункт с новой строки)</label><textarea id="lko-excl" rows="2" placeholder="Прямые продажи&#10;Разработка сайта">${esc(d.whatExcludedText || "")}</textarea></div>
+            <div class="field"><label>Требования к заказчику (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: согласование ТЗ за 14 дней"></div>
+          </div>
+        </details>
       </div>`;
     } else {
       body = `<div class="stack"><div class="notice notice-info">После отправки предложение уйдёт <b>на проверку</b>.</div><div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span></div><span class="off-price">${esc(d.price||"по договорённости")}</span></div><div style="font-weight:700">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${(d.kind==="expert_offer"?[...d.specs,...d.segments]:[...d.segments,...d.specs]).slice(0,2).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div></div>`;
@@ -498,7 +550,11 @@
     const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const directionCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
     const rbClean = (d.rsoBenefit && d.rsoBenefit.enabled) ? { enabled: true, scope: "AUTH", badge: (d.rsoBenefit.badge || "Условия для РСО").trim(), specialPrice: (d.rsoBenefit.specialPrice || "").trim(), text: (d.rsoBenefit.text || "").trim() } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
-    const payload = { needsTypeReview: !!(d.needsTypeReview && !RSO_D04.validSubject(d.kind, d.offerFormatCode)), offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:RSO_D04.hasSpecs(d.kind)?[...d.specs]:[], specializationCodes:RSO_D04.hasSpecs(d.kind)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const kpisClean = (d.kpis || []).map(k => [String(k[0] || "").trim(), String(k[1] || "").trim()]).filter(k => k[0] || k[1]).slice(0, 4);
+    const whatIncluded = (d.whatIncludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const whatExcluded = (d.whatExcludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const buyerReq = (d.buyerReq || "").trim();
+    const payload = { needsTypeReview: !!(d.needsTypeReview && !RSO_D04.validSubject(d.kind, d.offerFormatCode)), offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:RSO_D04.hasSpecs(d.kind)?[...d.specs]:[], specializationCodes:RSO_D04.hasSpecs(d.kind)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeModal(); render(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };
