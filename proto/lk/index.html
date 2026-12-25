@@ -1310,20 +1310,10 @@ function renderLkSectionTabs(activeKey) {
   return `<div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${activeKey===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("")}</div>`;
 }
 
-function renderProfilePage() {
+function renderProfileProgressCard() {
   const u = S.user;
   const { pct, missing } = calcUserProfile(u);
-  let body = "";
-  if (S.profileTab === "contacts") body = renderProfileContacts(u);
-  else if (S.profileTab === "security") body = renderProfileSecurity(u);
-  else if (S.profileTab === "offers") body = window.renderProfileOffers ? window.renderProfileOffers() : "";
-  else if (S.profileTab === "requests") body = window.renderProfileRequests ? window.renderProfileRequests() : "";
-  else if (S.profileTab === "applications") body = window.renderProfileApplications ? window.renderProfileApplications() : "";
-  else body = renderProfileMain(u);
-
-  const isListTab = S.profileTab === "offers" || S.profileTab === "requests" || S.profileTab === "applications";
-  const pageTitle = S.profileTab === "offers" ? "Мои <span>предложения</span>" : S.profileTab === "requests" ? "Мои <span>запросы</span>" : S.profileTab === "applications" ? "Мои <span>заявки</span>" : "Личные <span>данные</span>";
-  const progressCard = isListTab ? "" : `
+  return `
   <div class="card stack-sm" style="padding:14px 16px">
     <div class="row">
       <div class="flex"><b>Заполнение профиля</b><span class="badge ${pct>=100?"b-ok":"b-info"} num">${pct}%</span></div>
@@ -1338,13 +1328,27 @@ function renderProfilePage() {
       <div class="flex" style="gap:6px">${missing.map(m=>`<button type="button" class="miss-btn" onclick="${m.act}">→ ${esc(m.lbl)} <span class="num">+${m.pts}%</span></button>`).join("")}</div>
     </div>` : `<div class="small">Все обязательные и рекомендованные поля заполнены.</div>`}
   </div>`;
+}
+
+function renderProfilePage() {
+  const u = S.user;
+  let body = "";
+  if (S.profileTab === "contacts") body = renderProfileContacts(u);
+  else if (S.profileTab === "security") body = renderProfileSecurity(u);
+  else if (S.profileTab === "offers") body = window.renderProfileOffers ? window.renderProfileOffers() : "";
+  else if (S.profileTab === "requests") body = window.renderProfileRequests ? window.renderProfileRequests() : "";
+  else if (S.profileTab === "applications") body = window.renderProfileApplications ? window.renderProfileApplications() : "";
+  else body = renderProfileMain(u);
+
+  const isListTab = S.profileTab === "offers" || S.profileTab === "requests" || S.profileTab === "applications";
+  const pageTitle = S.profileTab === "offers" ? "Мои <span>предложения</span>" : S.profileTab === "requests" ? "Мои <span>запросы</span>" : S.profileTab === "applications" ? "Мои <span>заявки</span>" : "Личные <span>данные</span>";
 
   return `
   <div class="row">
     <h1>${pageTitle}</h1>
     ${isListTab ? "" : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`}
   </div>
-  ${progressCard}
+  ${renderProfileProgressCard()}
   ${renderLkSectionTabs(S.profileTab)}
   ${body}`;
 }
@@ -1657,6 +1661,7 @@ function renderCompaniesPage() {
       <button type="button" class="btn btn-primary btn-sm" onclick="startAddCompany()">+ Добавить компанию</button>
     </div>
   </div>
+  ${renderProfileProgressCard()}
   ${renderLkSectionTabs("companies")}
   <div class="chips" style="gap:6px">${tabs.map(([k,l])=>`<button type="button" class="chip chip-btn ${S.compTab===k?"active":""}" onclick="S.compTab='${k}';render()">${l}</button>`).join("")}</div>
   ${body}`;
@@ -2586,9 +2591,9 @@ function render() {
   const app = $("app");
   if (S.page==="profile") app.innerHTML = renderProfilePage();
   else if (S.page==="companies") app.innerHTML = renderCompaniesPage();
-  else if (S.page==="add_company") app.innerHTML = renderAddCompanyWizard();
-  else if (S.page==="fill_org") app.innerHTML = renderFillOrgWizard();
-  else if (S.page==="org_card") app.innerHTML = renderOrgCardPage();
+  else if (S.page==="add_company") app.innerHTML = renderProfileProgressCard() + renderAddCompanyWizard();
+  else if (S.page==="fill_org") app.innerHTML = renderProfileProgressCard() + renderFillOrgWizard();
+  else if (S.page==="org_card") app.innerHTML = renderProfileProgressCard() + renderOrgCardPage();
   else if (S.page==="org_public") app.innerHTML = renderOrgPublicPage();
   else if (S.page==="register") app.innerHTML = renderRegisterFlow();
   else app.innerHTML = renderFullProfilePage();
