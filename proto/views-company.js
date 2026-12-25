@@ -72,14 +72,16 @@ function openWriteCompanyInquiry(orgId) {
   if (S.pvRole === "GUEST") {
     return openM("Написать компании", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить обращение в компанию «${esc(o.name)}», войдите в аккаунт.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openWriteCompanyInquiry(${orgId})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
   }
-  openM(`Обращение в компанию «${o.name}»`, `<div class="stack-sm">
-    <div class="card-soft">
-      <div class="small">От кого: <b>${esc(fullName(S.user))}</b></div>
-      <div class="small">Кому: <b>${esc(o.name)}</b> (уполномоченный представитель организации)</div>
-    </div>
-    <div class="field"><label>Тема и задача *</label><textarea id="ci-msg" placeholder="Опишите задачу, желаемые сроки и способ обратной связи…"></textarea></div>
+  const staffOpts = (o.team || []).filter(t => t && t.active !== false).map(t => {
+    const nm = t.name || fullName([S.user, ...(S.otherUsers||[])].find(u => Number(u.id) === Number(t.userId)) || {}) || `Сотрудник #${t.userId||""}`;
+    const pos = t.jobTitle || t.role || "Сотрудник";
+    return `<option value="${esc(nm)} (${esc(pos)})">${esc(nm)} — ${esc(pos)}</option>`;
+  }).join("");
+  openM(`Напишите свои вопросы к компании «${o.name}»`, `<div class="stack-sm">
+    <div class="field"><label>Кому</label><select id="ci-to"><option value="${esc(o.name)}">В компанию «${esc(o.name)}» (общий вопрос)</option>${staffOpts}</select></div>
+    <div class="field"><label>Напишите свои вопросы к компании *</label><textarea id="ci-msg" placeholder="Напишите свои вопросы к компании или выбранному сотруднику…"></textarea></div>
     <div class="small">Обращение сохраняется в переписке компании и не публикуется в общем каталоге запросов.</div>
-    <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('ci-msg').value.trim();if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'COMPANY',targetId:${o.id},targetTitle:'${esc(o.name)}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'ORG',toOrgId:${o.id},toName:'${esc(o.name)}',message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое обращение в «${esc(o.name)}»',m.slice(0,90),'#/companies/${o.id}','INQUIRY');saveState();closeM();toast('Сообщение отправлено в кабинет компании')">Отправить сообщение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('ci-msg').value.trim();const to=$('ci-to')?.value||'${esc(o.name)}';if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'COMPANY',targetId:${o.id},targetTitle:'${esc(o.name)}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'ORG',toOrgId:${o.id},toName:to,message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое обращение: '+to,m.slice(0,90),'#/companies/${o.id}','INQUIRY');saveState();closeM();toast('Сообщение отправлено: '+to)">Отправить сообщение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
 function openCompanyReviewModal(orgId) {
