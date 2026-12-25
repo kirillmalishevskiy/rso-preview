@@ -2,18 +2,20 @@
 const CAT_OFFER_META = {
   service_product: { lbl: "Товары и услуги", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
   sponsor_inventory: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
-  expert_offer: { lbl: "Консультации и выступления", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
-  project_initiative: { lbl: "Участие в проекте", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
-  investment_deal: { lbl: "Инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
+  expert_offer: { lbl: "Специалисты", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
+  project_initiative: { lbl: "Помощь и партнёрство", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
+  investment_deal: { lbl: "Финансирование и инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
   franchise: { lbl: "Франшиза", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/><path d='M10 6.5h4M17.5 10v4'/>" }
 };
 const CAT_REQ_META = {
-  procurement_rfq: { lbl: "Закупка / тендер", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<path d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/><rect x='9' y='3' width='6' height='4' rx='1'/><path d='M9 12h6M9 16h4'/>" },
-  sponsorship_brief: { lbl: "Бриф бренда", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/>" },
-  grant_call: { lbl: "Грант / конкурс", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9l3-6Z'/>" },
-  job_vacancy: { lbl: "Вакансия / эксперт", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-6 8-6s6.5 2 8 6'/>" },
-  investor_mandate: { lbl: "Инвест-запрос", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" }
+  procurement_rfq: { lbl: "Товары и услуги", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<path d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2'/><rect x='9' y='3' width='6' height='4' rx='1'/><path d='M9 12h6M9 16h4'/>" },
+  sponsorship_brief: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/>" },
+  grant_call: { lbl: "Помощь и партнёрство", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 3l3 6 6 .8-4.5 4.2 1.1 6L12 17l-5.6 3 1.1-6L3 9.8 9 9l3-6Z'/>" },
+  job_vacancy: { lbl: "Специалисты", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-6 8-6s6.5 2 8 6'/>" },
+  investor_mandate: { lbl: "Финансирование и инвестиции", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
+  franchise_search: { lbl: "Франшиза", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" }
 };
+const requestAmount=r=>RSO_D04.requestTerms(r)==="Объём помощи"?-1:(parseNumPrice(r.budget)??-1);
 const parseNumPrice = s => { const v = RSO_RULES.parseStructuredPrice(s); return v === null ? null : v; };
 const matchAny = (arr, sel) => !sel.length || sel.some(x => (arr || []).includes(x));
 function locationOptions(rows, selected) {
@@ -48,23 +50,11 @@ function activeChipsHtml(list) {
 function getCatalogRequests() {
   return (Array.isArray(S.user.requests) ? S.user.requests : []).filter(r => r.status === "APPROVED" || r.status === "COMPLETED");
 }
-const OFFER_TO_REQ_PAIR = {
-  service_product: "procurement_rfq",
-  sponsor_inventory: "sponsorship_brief",
-  project_initiative: "grant_call",
-  expert_offer: "job_vacancy",
-  investment_deal: "investor_mandate"
-};
-const REQ_TO_OFFER_PAIR = {
-  procurement_rfq: "service_product",
-  sponsorship_brief: "sponsor_inventory",
-  grant_call: "project_initiative",
-  job_vacancy: "expert_offer",
-  investor_mandate: "investment_deal"
-};
+const OFFER_TO_REQ_PAIR = Object.fromEntries(RSO_D04.byDict("OfferKind").map(x=>[x.code,x.requestCode]));
+const REQ_TO_OFFER_PAIR = Object.fromEntries(RSO_D04.byDict("RequestType").map(x=>[x.code,x.offerKind]));
 function pickRelatedRequests(kind, selInd, selSport, limit) {
   const pair = OFFER_TO_REQ_PAIR[kind] || "";
-  const pool = getCatalogRequests().filter(r => r.status === "APPROVED");
+  const pool = getCatalogRequests().filter(r => r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && (!pair || r.reqType===pair) && (!S.catOfferSubj || r.subjectCode===S.catOfferSubj));
   const sportCodes = (selSport || []).map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : n).filter(Boolean);
   return pool.map(r => {
     let score = 0;
@@ -76,7 +66,7 @@ function pickRelatedRequests(kind, selInd, selSport, limit) {
 }
 function pickRelatedOffers(reqType, selInd, selSport, limit) {
   const pair = REQ_TO_OFFER_PAIR[reqType] || "";
-  const pool = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
+  const pool = (S.user.offers || []).filter(o => (!pair || o.kind===pair) && (!S.catReqSubj || o.offerFormatCode===S.catReqSubj) && RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
   const sportCodes = (selSport || []).map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : n).filter(Boolean);
   return pool.map(o => {
     let score = 0;
@@ -93,7 +83,7 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
   const isGuest = S.pvRole === "GUEST";
   const allHref = `#/requests`;
   const pair = OFFER_TO_REQ_PAIR[kind] || "ALL";
-  const goAll = `S.catReqKind='${pair}';${(selInd||[]).length?`S.catReqInd=${JSON.stringify(selInd)};`:`S.catReqInd=[];`}`;
+  const goAll = `S.catReqKind='${pair}';S.catReqSubj=S.catOfferSubj||'';${(selInd||[]).length?`S.catReqInd=${JSON.stringify(selInd)};`:`S.catReqInd=[];`}`;
   const head = `<div class="cat-cross-head">
     <div>
       <div class="cat-cross-kicker">Открытые запросы по теме</div>
@@ -148,7 +138,7 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
   if (!items.length) return "";
   const isGuest = S.pvRole === "GUEST";
   const pair = REQ_TO_OFFER_PAIR[reqType] || "ALL";
-  const goAll = `S.catOfferKind='${pair}';${(selInd||[]).length?`S.catOfferInd=${JSON.stringify(selInd)};`:`S.catOfferInd=[];`}`;
+  const goAll = `S.catOfferKind='${pair}';S.catOfferSubj=S.catReqSubj||'';${(selInd||[]).length?`S.catOfferInd=${JSON.stringify(selInd)};`:`S.catOfferInd=[];`}`;
   const totalPub = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {})).length;
   const head = `<div class="cat-cross-head">
     <div>
@@ -211,7 +201,7 @@ function renderOffersCatalog() {
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
   if (f!=="ALL" && f!=="expert_offer") S.catOfferSpec=[];
-  if (f!=="ALL" && f!=="service_product") S.catOfferSubj="";
+  if(f!=="ALL" && !RSO_D04.validSubject(f,S.catOfferSubj)) S.catOfferSubj="";
   const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
   const audGroups = [{ group: "Типы организаций и частные лица", items: OFFER_DICTS.targetAudiences }];
   const base = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
@@ -225,8 +215,8 @@ function renderOffersCatalog() {
     matchAny(o.segments || o.niches, selInd) && matchAny(o.specs, selSpec) && matchAny(o.audience, selAud) &&
     (!selDir.length || selDir.some(n => (o.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(o, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
-    (!selSubj || (o.kind === "service_product" && o.offerFormatCode === selSubj)) &&
-    (!q || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
+    (!selSubj || o.offerFormatCode === selSubj) &&
+    (!q || RSO_D04.subjectMatches(o.offerFormatCode,q) || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
   );
   if (sort === "cheap") list = [...list].sort((a,b) => (parseNumPrice(a.price) ?? Number.MAX_SAFE_INTEGER) - (parseNumPrice(b.price) ?? Number.MAX_SAFE_INTEGER));
   else if (sort === "exp") list = [...list].sort((a,b) => (parseNumPrice(b.price) ?? -1) - (parseNumPrice(a.price) ?? -1));
@@ -266,7 +256,7 @@ function renderOffersCatalog() {
     <section class="cat-hero">
       <div>
         <h1>Каталог предложений <span style="opacity:.7;font-size:18px">(${base.length})</span></h1>
-        <p>Товары и услуги, реклама, совместные проекты, консультации, инвестиции и франшизы от проверенных участников и компаний РСО.</p>
+        <p>Что предлагают участники РСО — товары, услуги, работу специалистов, рекламу, помощь, инвестиции и франшизы.</p>
       </div>
       <div class="flex">${isGuest
         ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
@@ -304,10 +294,10 @@ function renderOffersCatalog() {
         <details class="flt-more" ${(selSpec.length||selAud.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withMedia)?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSpec.length,selAud.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,geo!=="ALL"?1:0,withMedia?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
-            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("os", "Специализации эксперта", "catOfferSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || f==="expert_offer") ? renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
             ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
-            ${window.RSO_D04 && (f==="ALL" || f==="service_product") ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">Любой товар или услуга</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
+            ${window.RSO_D04 ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">Любой предмет</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catOfferWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
             <select onchange="S.catOfferGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(base,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withMedia?"checked":""} onchange="S.catOfferMedia=this.checked;render()"> С презентацией или видео</span></label>
@@ -393,7 +383,7 @@ function renderRequestsCatalog() {
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
   if (f!=="ALL" && f!=="job_vacancy") S.catReqSpec=[];
-  if (f!=="ALL" && f!=="procurement_rfq") S.catReqSubj="";
+  if(f!=="ALL" && !RSO_D04.validSubject(f,S.catReqSubj)) S.catReqSubj="";
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
     (f === "ALL" || r.reqType === f) && (ow === "ALL" || (r.ownerType || "USER") === ow) &&
@@ -403,12 +393,12 @@ function renderRequestsCatalog() {
     matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
     (!selDir.length || selDir.some(n => (r.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(r, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
-    (!selSubj || (r.reqType === "procurement_rfq" && r.subjectCode === selSubj)) &&
+    (!selSubj || r.subjectCode === selSubj) &&
     (!withDoc || (r.media && ((Array.isArray(r.media.files) && r.media.files.length) || r.media.docName))) &&
-    (!q || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
+    (!q || RSO_D04.subjectMatches(r.subjectCode,q) || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
   );
   if (sort === "resp") list = [...list].sort((a,b) => (b.responsesCnt||0) - (a.responsesCnt||0));
-  else if (sort === "budget") list = [...list].sort((a,b) => (parseNumPrice(b.budget) ?? -1) - (parseNumPrice(a.budget) ?? -1));
+  else if (sort === "budget") list = [...list].sort((a,b) => requestAmount(b) - requestAmount(a));
   else list = [...list].sort((a,b) => dateSortKey(b).localeCompare(dateSortKey(a)) || String(b.id).localeCompare(String(a.id)));
 
   const shown = list.slice(0, limit);
@@ -441,7 +431,7 @@ function renderRequestsCatalog() {
     <section class="cat-hero" style="background:linear-gradient(125deg,#0d2158 0%,#16337f 66%,#047857 100%)">
       <div>
         <h1>Тендеры и запросы <span style="opacity:.7;font-size:18px">(${reqs.length})</span></h1>
-        <p>Закупки, брифы брендов, гранты, вакансии и инвестиционные запросы участников РСО.</p>
+        <p>Что ищут участники РСО — от поставщика формы и тренера до партнёра турнира и финансирования.</p>
       </div>
       <div class="flex">${isGuest
         ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
@@ -459,7 +449,7 @@ function renderRequestsCatalog() {
           <div class="chips">${[["ALL","Все"],["APPROVED","Опубликовано"],["COMPLETED","Завершено"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${st===k?"active":""}" onclick="S.catReqStatus='${k}';render()">${l}</button>`).join("")}</div>
         </div>
         <div class="flt-sec">
-          <div class="flt-lbl">Тип задачи</div>
+          <div class="flt-lbl">Что вы ищете?</div>
           <div class="flt-checks">
             <label class="flt-chk" onclick="S.catReqKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${reqs.length}</span></label>
             ${Object.entries(CAT_REQ_META).map(([k,m])=>`<label class="flt-chk" onclick="S.catReqKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${reqs.filter(x=>x.reqType===k).length}</span></label>`).join("")}
@@ -474,9 +464,9 @@ function renderRequestsCatalog() {
           <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
             ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
-            ${(f==="ALL" || f==="job_vacancy") ? renderMultiSelect("rs", "Специализации (вакансии)", "catReqSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || f==="job_vacancy") ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
-            ${window.RSO_D04 && (f==="ALL" || f==="procurement_rfq") ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет закупки</option>${RSO_D04.serviceSubjectMenu().map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
+            ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">Любой предмет</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catReqWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withDoc?"checked":""} onchange="S.catReqDoc=this.checked;render()"> Только с файлами ТЗ</span></label>
             <div class="chips">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>

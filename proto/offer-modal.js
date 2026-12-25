@@ -29,7 +29,7 @@ function openOfferModal(editId, fromAdmin) {
     <div class="grid-2">
       <div class="field"><label>Что вы предлагаете?</label>
         <select id="mo-kind" onchange="updateOfferModalD04()">
-          ${kinds.map(code => `<option value="${code}" ${k===code?"selected":""}>${esc(R ? R.nameOf("OfferKind", code) : code)}</option>`).join("")}
+          ${R.typeOptions("OfferKind",kinds,k)}
         </select>
       </div>
       <div class="field"><label><span id="mo-field">${esc(R.getItem("OfferKind",k).field)}</span></label>
@@ -46,7 +46,7 @@ function openOfferModal(editId, fromAdmin) {
     <div class="field"><label>Товары и услуги (необязательно, до 5)</label>${refOther("Category")}
       <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
-    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации эксперта (до 3)</label>${refOther("Specialization")}
+    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (до 3)</label>${refOther("Specialization")}
       <div class="chips">${(R?R.byDict("Specialization"):[]).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
     </div>
     <div class="field"><label>Направления спорта (необязательно, до 7)</label>${refOther("SportDirection")}
@@ -108,7 +108,7 @@ function saveOfferModal(targetStatus) {
   const title = $("mo-title").value.trim(), desc = $("mo-desc").value.trim();
   if (!title || !desc) return toast("Заполните название и описание");
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
-  if(targetStatus!=="DRAFT" && R.getItem("OfferFormat",fmtCode)?.group!==k)return toast("Выберите формат предложения");
+  if(targetStatus!=="DRAFT" && R.getItem("OfferFormat",fmtCode)?.group!==k)return toast("Уточните предмет предложения");
   const catCodes = [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value);
   if (catCodes.length > 5) return toast("Товары и услуги: можно выбрать не более 5 значений.");
   const specCodes = k === "expert_offer" ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];

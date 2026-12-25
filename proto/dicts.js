@@ -180,11 +180,11 @@ const _d04OfferFormats = () => {
   return out;
 };
 const _d04KindMeta = {
-  expert_offer:{lbl:"Консультации и выступления", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
+  expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
   sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Участие в проекте", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  project_initiative:{lbl:"Помощь и партнёрство", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
   service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  investment_deal:{lbl:"Финансирование и инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
   franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 

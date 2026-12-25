@@ -49,7 +49,7 @@ function renderOfferDetail(id) {
     .sort((a, b) => Number(b.kind === o.kind) - Number(a.kind === o.kind) || Number(b.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId) - Number(a.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId))
     .slice(0, 3);
   const relatedReqs = (S.user.requests || [])
-    .filter(x => x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline))
+    .filter(x => x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && OFFER_TO_REQ_PAIR[o.kind]===x.reqType && (!o.offerFormatCode || !x.subjectCode || x.subjectCode===o.offerFormatCode))
     .sort((a, b) => {
       const aMatch = (a.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
       const bMatch = (b.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
@@ -170,7 +170,7 @@ function renderOfferDetail(id) {
               <div style="font-size:12.5px;color:#451a03;line-height:1.45">${esc(rb.text || rb.badge)}</div>
             </div>`;
           })()}
-          <button type="button" ${o.status!=="APPROVED"?"disabled":""} class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(kc.cta)}</button>
+          <button type="button" ${o.status!=="APPROVED"?"disabled":""} class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(o.offerFormatCode==="sponsor_inventory_funding"?"Обсудить спонсорство":kc.cta)}</button>
           <div class="small" style="text-align:center">Создаёт личное обращение автору, без публикации в каталоге запросов.</div>
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">${isOrg ? "Компания-поставщик" : "Автор предложения"}</div>
@@ -180,7 +180,7 @@ function renderOfferDetail(id) {
             <div class="fact-row"><span class="muted">Формат работы</span><b>${esc(o.workFormat || "Онлайн и на месте")}</b></div>
             <div class="fact-row"><span class="muted">География</span><b>${esc(o.geo || "Не указана")}</b></div>
             <div class="fact-row"><span class="muted">Тип</span><span>${esc(kc.lbl)}</span></div>
-            <div class="fact-row"><span class="muted">Формат</span><span>${esc(o.format)}</span></div>
+            <div class="fact-row"><span class="muted">Предмет предложения</span><span>${esc(o.format)}</span></div>
             <div class="fact-row"><span class="muted">Опубликовано</span><span>${esc(RSO_RULES.fmtRuDate(o.publishedAt || o.createdAt))}</span></div>
           </div>
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Предложение «${esc(o.title)}»','rusport.org/offers/${esc(o.id)}')">Сообщить об ошибке</button>
@@ -282,7 +282,7 @@ function renderRequestDetail(id) {
         <section class="card stack-sm">
           <h2>Условия отклика</h2>
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
-          ${r.reqType === "procurement_rfq" && r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет закупки</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
+          ${r.subjectCode ? `<div class="fact-row"><span class="muted">Предмет запроса</span><b>${esc(window.RSO_D04?RSO_D04.nameOf("OfferFormat",r.subjectCode):r.subjectCode)}</b></div>` : ""}
           ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${r.reqType === "job_vacancy" && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='job_vacancy'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
@@ -331,7 +331,7 @@ function renderRequestDetail(id) {
 
       <aside class="col-1 stack">
         <section class="card stack-sm">
-          <div class="small" style="font-weight:700;text-transform:uppercase">Бюджет задачи</div>
+          <div class="small" style="font-weight:700;text-transform:uppercase">${RSO_D04.requestTerms(r)}</div>
           <div class="det-price">${esc(r.budget || "По договорённости")}</div>
           ${r.budgetUnit ? `<div class="small" style="margin-top:-6px">${esc(r.budgetUnit)}</div>` : ""}
           ${!isGuest ? `<div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>` : `<div class="small">Отклики и детали доступны после входа</div>`}

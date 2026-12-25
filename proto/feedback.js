@@ -1,6 +1,6 @@
 // Suggestions are separate from the controlled codes stored in a profile.
 (() => {
- const labels={OrgType:"Тип организации",Category:"Товары и услуги",Specialization:"Специализация",Sport:"Вид спорта",SportDirection:"Направление спорта",Country:"Страна",OfferFormat:"Формат предложения",OfferKind:"Тип предложения",RequestType:"Тип запроса",BrandRestriction:"Ограничения брендов",CompanyAge:"Возраст организации",CompanySize:"Численность",WorkFormat:"Формат работы",AccessRule:"Правило доступа",UserTag:"Пометка о человеке",OrgTag:"Пометка об организации"};
+ const labels={OrgType:"Тип организации",Category:"Товары и услуги",Specialization:"Специализация",Sport:"Вид спорта",SportDirection:"Направление спорта",Country:"Страна",OfferFormat:"Предмет запроса или предложения",OfferKind:"Тип предложения",RequestType:"Тип запроса",BrandRestriction:"Ограничения брендов",CompanyAge:"Возраст организации",CompanySize:"Численность",WorkFormat:"Формат работы",AccessRule:"Правило доступа",UserTag:"Пометка о человеке",OrgTag:"Пометка об организации"};
  const fields={niches:"Category",segments:"Category",specs:"Specialization",sports:"Sport",directions:"SportDirection",audience:"OrgType",interestCategoryCodes:"Category",interestOrgTypeCodes:"OrgType",interestOfferFormatCodes:"OfferFormat",restrictions:"BrandRestriction",geo:"Country"};
  const prefix="rso.suggestions.v1.";
  const keyOf=k=>fields[k]||k;

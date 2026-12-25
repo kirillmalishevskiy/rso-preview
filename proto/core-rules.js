@@ -47,17 +47,17 @@
       badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)"
     },
     project_initiative: {
-      lbl: "Участие в проекте", short: "Участие в проекте", cta: "Обсудить участие",
+      lbl: "Помощь и партнёрство", short: "Помощь и партнёрство", cta: "Обсудить участие",
       highlights: ["Цель и ожидаемый результат", "Вклад сторон", "Сроки и этапы"],
       badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)"
     },
     expert_offer: {
-      lbl: "Консультации и выступления", short: "Консультации и выступления", cta: "Обсудить формат работы",
+      lbl: "Специалисты", short: "Специалисты", cta: "Обсудить формат работы",
       highlights: ["Тема и результат работы", "Длительность и формат", "Подтверждение опыта"],
       badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)"
     },
     investment_deal: {
-      lbl: "Инвестиционное предложение", short: "Инвестиции", cta: "Запросить материалы",
+      lbl: "Финансирование и инвестиции", short: "Финансирование и инвестиции", cta: "Запросить материалы",
       highlights: ["Стадия проекта", "Объём и форма участия", "Доступ к презентации"],
       badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)"
     },
@@ -69,12 +69,13 @@
   };
 
   const REQ_TYPE_COPY = {
-    procurement_rfq: { lbl: "Закупка или тендер", fieldsHint: "Объём, критерии выбора, условия поставки", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)" },
-    sponsorship_brief: { lbl: "Бриф бренда", fieldsHint: "Цель кампании, аудитория, измеримый результат", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)" },
-    grant_call: { lbl: "Грант или конкурс", fieldsHint: "Условия допуска, этапы отбора, состав заявки", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)" },
-    job_vacancy: { lbl: "Вакансия или поиск эксперта", fieldsHint: "Роль, занятость, вознаграждение", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)" },
-    investor_mandate: { lbl: "Поиск проектов для инвестирования", fieldsHint: "Назначение средств, стадия, формат участия", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" }
-  };
+    procurement_rfq: { lbl: "Товары и услуги", fieldsHint: "Количество, сроки и условия поставки или выполнения работ", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)" },
+    sponsorship_brief: { lbl: "Реклама и спонсорство", fieldsHint: "Аудитория, права, период размещения и ожидаемый охват", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)" },
+    grant_call: { lbl: "Помощь и партнёрство", fieldsHint: "Кому нужна помощь, какой вклад требуется и в какие сроки", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)" },
+    job_vacancy: { lbl: "Специалисты", fieldsHint: "Задачи, квалификация, занятость и вознаграждение", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)" },
+    investor_mandate: { lbl: "Финансирование и инвестиции", fieldsHint: "Сумма, срок, условия возврата или участия в капитале", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" },
+    franchise_search: { lbl: "Франшиза", fieldsHint: "Город, число точек, стартовый бюджет и необходимая поддержка", badge: "b-info", color: "#6d28d9", grad: "linear-gradient(135deg,#4c1d95,#8b5cf6)" }
+};
 
   function getTodayMskIso() { return RSO_TODAY_MSK; }
   function parseIsoDateMskEnd(d) {

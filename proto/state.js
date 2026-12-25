@@ -290,7 +290,7 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-12", publishedAt: "2026-12-12", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "Партнёрство в социальной программе",
+      id: "o3", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", format: "Совместный проект",
       title: "Школьная программа «Открытый лёд» — поиск партнёров",
       desc: "Социальная инициатива для 6 региональных спортшкол: ищем бренды и фонды на экипировку и мастер-классы с тренерами.",
       whatIncluded: ["Отчётность по расходованию средств", "Фото- и видеоотчёт из всех 6 школ", "Упоминание партнёра в релизах"],
@@ -367,7 +367,7 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-20", publishedAt: "2026-12-20", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o9", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "franchise", offerFormatCode: "franchise_regional", format: "Региональная франшиза",
+      id: "o9", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор", kind: "franchise", offerFormatCode: "franchise_regional", format: "Сеть точек на территории",
       title: "Партнёрское представительство технологий контроля нагрузки в регионе",
       desc: "Эксклюзивные права на поставку и сопровождение систем телеметрии для спортшкол и клубов вашего региона с готовой методикой продаж.",
       whatIncluded: ["Эксклюзив на закреплённый регион", "Обучение инженера и менеджера продаж", "Маркетинговые материалы и демо-комплект"],
@@ -409,7 +409,7 @@ function defaultRequests() {
       budget: "до 6 500 000 ₽", budgetMax: 6500000, budgetUnit: "с НДС, под ключ",
       deadline: "2027-01-20", executionDeadline: "2027-06-15",
       workFormat: "На месте", geo: "Москва", mode: "На месте · Москва",
-      subjectCode: "service_product_equipment",
+      subjectCode: "service_product_service",
       respondentTypeCode: "org", respondentType: "Только представитель компании",
       workFormatCode: "offline", geoScopeCode: "city",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
@@ -422,7 +422,7 @@ function defaultRequests() {
     },
     {
       id: "r2", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "",
-      reqType: "job_vacancy",
+      reqType: "job_vacancy", subjectCode: "expert_offer_project",
       title: "PR-директор / спикер по спонсорству на серию форумов",
       desc: "Нужен специалист с кейсами в спортивном спонсорстве на запуск серии региональных форумов в 2027 году. Проектная занятость 4 месяца с возможностью продления.",
       criteria: "Опыт переговоров с федеральными брендами, портфолио публикаций.",
@@ -441,7 +441,7 @@ function defaultRequests() {
     },
     {
       id: "r3", version: 1, ownerType: "ORG", ownerUserId: 4084, ownerOrgId: 102, ownerOrgName: "СпортТех Сенсор",
-      reqType: "sponsorship_brief",
+      reqType: "sponsorship_brief", subjectCode: "sponsor_inventory_activation",
       title: "Пилотные клубы для совместного спецпроекта с брендами",
       desc: "Открыты к коллаборациям с 3–5 профессиональными клубами и академиями для кейсов телеметрии с последующим освещением результатов.",
       criteria: "Наличие молодёжной или основной команды, готовность публиковать обезличенную статистику.",
@@ -459,7 +459,7 @@ function defaultRequests() {
     },
     {
       id: "r4", version: 1, ownerType: "USER", ownerUserId: 4085, ownerOrgId: null, ownerOrgName: "",
-      reqType: "grant_call",
+      reqType: "grant_call", subjectCode: "project_initiative_volunteer",
       title: "Волонтёрский корпус на зимний кубок (приём закрыт)",
       desc: "Набор координаторов площадок и пресс-зоны на зимний кубок в Сочи завершён.",
       criteria: "Опыт работы на спортивных мероприятиях от 1 года.",
@@ -477,7 +477,7 @@ function defaultRequests() {
     },
     {
       id: "r5", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
-      reqType: "job_vacancy",
+      reqType: "job_vacancy", subjectCode: "expert_offer_advisory",
       title: "Консультант по упаковке спонсорских пакетов на сезон 2027/28",
       desc: "Ищем профильного эксперта для аудита коммерческого инвентаря региональной хоккейной лиги и защиты стратегии перед брендами.",
       criteria: "Подтверждённые сделки со спонсорами в спорте от 5 млн ₽, готовность к 2 очным сессиям.",

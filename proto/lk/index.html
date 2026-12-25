@@ -255,9 +255,9 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso8"></script>
-<script src="../feedback.js?v=rso8"></script>
-<script src="../state.js?v=rso8" data-cabinet></script>
+<script src="../reference-data.js?v=rso9"></script>
+<script src="../feedback.js?v=rso9"></script>
+<script src="../state.js?v=rso9" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -451,11 +451,11 @@ const _d04OfferFormats = () => {
   return out;
 };
 const _d04KindMeta = {
-  expert_offer:{lbl:"Консультации и выступления", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
+  expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
   sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Участие в проекте", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
+  project_initiative:{lbl:"Помощь и партнёрство", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
   service_product:{lbl:"Товары и услуги", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  investment_deal:{lbl:"Инвестиционное предложение", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
+  investment_deal:{lbl:"Финансирование и инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
   franchise:{lbl:"Франшиза", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
 };
 
@@ -947,10 +947,10 @@ function openInterestOfferFormatsPicker() {
   const kindOrder = ["service_product", "sponsor_inventory", "expert_offer", "project_initiative", "investment_deal", "franchise"];
   const groups = kindOrder.map(k => {
     const kindName = R.nameOf("OfferKind", k);
-    const items = R.formatsForKind(k);
+    const items = R.formatsFor(k);
     return { group: kindName, items: items.map(x => x.name), entries: items.map(x => ({ val: x.code, lbl: x.name })) };
   }).filter(g => g.entries.length);
-  window._mp = { target:"user", field:"interestOfferFormatCodes", title:"Услуги и форматы предложений", groups, max:5, sourceNote:"Выбор из существующего справочника форматов предложений и услуг (0–5). Видно только вам.", q:"", sel:[...(S.user.interestOfferFormatCodes||[])] };
+  window._mp = { target:"user", field:"interestOfferFormatCodes", title:"Предметы запросов и предложений", groups, max:5, sourceNote:"До пяти предметов из общего списка. Видно только вам.", q:"", sel:[...(S.user.interestOfferFormatCodes||[])] };
   renderMultiPicker();
 }
 function toggleInterestOfferKind(code) {
@@ -2281,10 +2281,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso8"></script>
-<script src="offers-data.js?v=rso8"></script>
-<script src="offers-addon.js?v=rso8"></script>
-<script src="requests-addon.js?v=rso8"></script>
-<script src="org-addon.js?v=rso8"></script>
+<script src="../core-rules.js?v=rso9"></script>
+<script src="offers-data.js?v=rso9"></script>
+<script src="offers-addon.js?v=rso9"></script>
+<script src="requests-addon.js?v=rso9"></script>
+<script src="org-addon.js?v=rso9"></script>
 </body>
 </html>
