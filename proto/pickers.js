@@ -67,7 +67,7 @@ function openMultiPicker(field, title, groups, maxCount) {
   openM(title, `
     <div class="row"><input id="mp-q" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="Поиск…" oninput="window._mp.q=this.value;renderMpList()">
       <span class="badge b-navy num" id="mp-cnt">${window._mp.sel.length} / ${maxCount}</span></div>
-    ${refOther(field)}<div id="mp-list" style="max-height:320px;overflow:auto;display:grid;gap:10px"></div>
+    <div id="mp-list" style="max-height:320px;overflow:auto;display:grid;gap:10px"></div>${refOther(field)}
     <div class="flex"><button class="btn btn-primary" onclick="applyMpUnified()">Сохранить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
   renderMpList();
   setTimeout(() => { const el = $("mp-q"); if (el) el.focus(); }, 20);

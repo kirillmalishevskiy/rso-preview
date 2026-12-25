@@ -334,7 +334,7 @@ function renderOffersCatalog() {
                   <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
                   <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
                   ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
-                  <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+                  <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
             }
@@ -346,11 +346,11 @@ function renderOffersCatalog() {
                 <span class="cat-cover-price">${esc(o.price)}</span>
               </div>
               <div class="cat-body">
-                <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span>${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div>
+                <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span></div>
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
                 ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
-                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${m.docName?`<span class="badge">${esc(RSO_RULES.fileExtBadge(m.docName))}</span>`:""}${m.videoUrl?`<span class="badge">Видео</span>`:""}</div>
+                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
               </div>
               <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
             </a>`;
@@ -500,7 +500,7 @@ function renderRequestsCatalog() {
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
                   <div class="cat-desc">${esc(r.desc||"")}</div>
-                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">ТЗ: ${docCnt}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?[...(r.specs||[]),...(r.segments||[])]:(r.segments||[])).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
                 </div>
                 <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </a>`;
@@ -510,7 +510,7 @@ function renderRequestsCatalog() {
                 <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
                 <div class="small" style="color:#475569;line-height:1.45">${esc(r.desc||"")}</div>
-                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${docCnt?`<span class="badge">Файлов ТЗ: ${docCnt}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?[...(r.specs||[]),...(r.segments||[])]:(r.segments||[])).slice(0,2).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </div>
             </a>`;
           };

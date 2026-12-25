@@ -148,7 +148,7 @@
       ${list.length ? `<div class="off-list">${list.map(o => {
         const km = C.KIND_META[o.kind] || C.KIND_META.expert_offer;
         const isOrg = o.ownerType === "ORG", isDel = o.status === "DELETED", isHid = o.status === "HIDDEN";
-        const seg1 = (o.kind==="expert_offer" ? [...(o.specs || []).slice(0, 1), ...(o.segments || []).slice(0, 1)] : [...(o.segments || []).slice(0, 1), ...(o.specs || []).slice(0, 1)]).map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
+        const seg1 = (o.kind==="expert_offer" ? (o.specs || []).slice(0, 1) : (o.segments || []).slice(0, 1)).map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
         const extra = Math.max(0, (o.segments||[]).length + (o.specs||[]).length - 2);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":km.color}">
           ${thumbHtml(o, km, `onclick="openLkOfferModal('${esc(o.id)}')"`)}
@@ -167,7 +167,7 @@
             <button type="button" class="off-title-btn" title="Редактировать предложение" onclick="openLkOfferModal('${esc(o.id)}')">${esc(o.title)}</button>
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
-            <div class="off-meta" style="margin-top:2px">${o.rsoBenefit && o.rsoBenefit.enabled ? `<span class="off-tag" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;font-weight:700">★ ${esc(o.rsoBenefit.badge||"Условия РСО")}</span>` : ""}${seg1}${extra?`<span class="small">+${extra}</span>`:""}${mediaTags(o)}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
+            <div class="off-meta" style="margin-top:2px">${seg1}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
             <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(o, false)}</div>
           </div>
         </div>`;
@@ -345,7 +345,7 @@
     }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`;
     openM(p.title, `<div class="stack">
       <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
-      ${refOther(p.field)}<div class="pick-list-box">${listHtml}</div>
+      <div class="pick-list-box">${listHtml}${refOther(p.field)}</div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);

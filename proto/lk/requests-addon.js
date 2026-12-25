@@ -106,8 +106,6 @@
             <div class="off-meta" style="margin-top:2px">
               <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
               ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
-              ${nm.files.length ? `<span class="off-tag">Файлы: ${nm.files.length}</span>` : ""}
-              ${nm.photos.length ? `<span class="off-tag">Фото: ${nm.photos.length}</span>` : ""}
               ${r.mode ? `<span class="small">${esc(r.mode)}</span>` : ""}
             </div>
             <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(r, false)}</div>

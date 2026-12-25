@@ -20,7 +20,7 @@ const DICT_GROUPS = [
 ];
 
 const DICT_ORDER = [
-  "OrgType", "VenueType", "Category", "Specialization", "Sport", "SportDirection", "geo", "CompanySize", "CompanyAge",
+  "OrgType", "Specialization", "SportDirection", "Category", "VenueType", "Sport", "geo", "CompanySize", "CompanyAge",
   "PublicationType", "BrandRestriction", "AccessRule", "WorkFormat",
   "UserTag", "OrgTag"
 ];
@@ -97,6 +97,23 @@ function renderDictPassport(cur) {
   </div>`;
 }
 
+function openPubTypeOptionsModal(code) {
+  const pt = window.RSO_D04 && RSO_D04.getItem("PublicationType", code);
+  if (!pt) return;
+  const opts = pt.options || [];
+  openM(`${pt.name} · варианты условий (${opts.length})`, `
+    <div class="stack-sm">
+      <div class="card-soft small"><b>Запрос:</b> ${esc(pt.requestLabel)}<br><b>Предложение:</b> ${esc(pt.offerLabel)}<br><b>Поле:</b> ${esc(pt.field)}</div>
+      <div class="stack-sm" style="max-height:52vh;overflow:auto">
+        ${opts.map((o, i) => `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:10px">
+          <div class="row"><b>${i+1}. ${esc(o.name)}</b><code>${esc(o.code)}</code></div>
+          ${o.desc ? `<div class="small" style="margin-top:3px">${esc(o.desc)}</div>` : ""}
+        </div>`).join("")}
+      </div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-primary btn-sm" onclick="closeM()">Закрыть</button></div>
+    </div>`);
+}
+
 function renderAdminSettings() {
   document.title = "Настройки · Справочники · РСО";
   const st = getAdminDictsStore();
@@ -113,7 +130,7 @@ function renderAdminSettings() {
     const fCountries = DICTS.countries.filter(c => !q || c.toLowerCase().includes(q));
     const fCities = DICTS.cities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
     bodyHtml = `<div class="stack-sm">
-      ${renderDictPassport(cur)}${refOther(cur.key)}
+      ${renderDictPassport(cur)}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <input type="text" class="inp-uni" style="max-width:340px" placeholder="Поиск страны, города или региона…" value="${esc(st.q||"")}" oninput="getAdminDictsStore().q=this.value;render()">
         <span class="small">${esc(cur.subMeta)}</span>
@@ -141,9 +158,9 @@ function renderAdminSettings() {
     const buildRowHtml = (r, num) => {
       const keyVal = r.name + (r.code && r.code !== "custom" ? " [" + r.code + "]" : "");
       const off = !isReadonly && disabledSet.has(keyVal);
-      return `<tr style="${off?"opacity:.55":""}">
+      return `<tr style="${off?"opacity:.55;":""}${cur.key==="PublicationType"?"cursor:pointer":""}" ${cur.key==="PublicationType"?`onclick="openPubTypeOptionsModal('${esc(r.code)}')"`:""}>
         <td class="small" style="color:#64748b">${num}</td>
-        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}<br><b>${esc(r.field)}</b> · ${r.options.map(x=>esc(x.name)).join(" · ")}`:esc(r.desc)}</div>` : ""}</td>
+        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}<br><b>${esc(r.field)}</b> · ${r.options.length} вар. <span style="color:var(--navy);font-weight:600">(нажмите, чтобы открыть)</span>`:esc(r.desc)}</div>` : ""}</td>
         ${useSectionHeaders ? "" : `<td><span class="tag-soft">${esc(r.group)}</span></td>`}
         <td class="small"><code>${esc(r.code || "—")}</code></td>
         <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
@@ -171,7 +188,7 @@ function renderAdminSettings() {
       tbodyHtml = rows.map((r, idx) => buildRowHtml(r, idx + 1)).join("");
     }
     bodyHtml = `<div class="stack-sm">
-      ${renderDictPassport(cur)}${refOther(cur.key)}
+      ${renderDictPassport(cur)}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div class="flex" style="flex:1;gap:8px;min-width:0;flex-wrap:wrap">
           <input type="text" class="inp-uni" style="max-width:300px" placeholder="Поиск по справочнику…" value="${esc(st.q||"")}" oninput="getAdminDictsStore().q=this.value;render()">

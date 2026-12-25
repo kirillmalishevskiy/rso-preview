@@ -82,6 +82,7 @@ function openOfferModal(editId, fromAdmin) {
 
 function updateOfferModalD04() {
   const k = $("mo-kind").value, R = window.RSO_D04;
+  if (!k || k === "__OTHER__") return;
   if (R) {
     const dropCond = !!$("mo-fmt").value;
     const dropSpecs = !!document.querySelector('[name="mo-spec"]:checked') && !RSO_D04.hasSpecs(k);

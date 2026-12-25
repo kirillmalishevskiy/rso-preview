@@ -7,7 +7,7 @@
  const normalize=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("ru").replaceAll("ё","е");
  function button(k){
   k=keyOf(k);
-  return labels[k]?'<button type="button" data-other="'+k+'" style="cursor:pointer;display:block;max-width:100%;font:inherit;font-size:13px;color:#183e95;background:#f2f6ff;border:1px solid #cddaf7;border-radius:9px;padding:7px 11px;margin:6px 0;text-align:left">Другое · предложить вариант</button>':"";
+  return labels[k]?'<button type="button" data-other="'+k+'" style="cursor:pointer;display:block;width:100%;font:inherit;font-size:12.5px;color:#183e95;background:#f2f6ff;border:1px dashed #93c5fd;border-radius:9px;padding:7px 11px;margin:8px 0 0;text-align:center;font-weight:600">+ Другое · предложить свой вариант</button>':"";
  }
  function panel(title){
   const d=document.createElement("dialog");
@@ -79,8 +79,28 @@
  function attach(){
   for(const [q,k] of Object.entries(targets)){
    for(const el of document.querySelectorAll(q)){
-    if(el.disabled||el.nextElementSibling?.dataset.other===k)continue;
-    el.insertAdjacentHTML("afterend",button(k));
+    if(el.disabled)continue;
+    if(el.tagName==="SELECT"){
+     if(!el.dataset.prevVal)el.dataset.prevVal=el.value;
+     if(!el.querySelector('option[value="__OTHER__"]')){
+      const opt=document.createElement("option");
+      opt.value="__OTHER__";opt.textContent="Другое · предложить вариант…";
+      el.appendChild(opt);
+     }
+     if(!el.dataset.otherBound){
+      el.dataset.otherBound="1";
+      el.addEventListener("focus",()=>{if(el.value!=="__OTHER__")el.dataset.prevVal=el.value;});
+      el.addEventListener("change",e=>{
+       if(el.value==="__OTHER__"){
+        e.stopImmediatePropagation();
+        el.value=el.dataset.prevVal||"";
+        suggest(k);
+       }else{
+        el.dataset.prevVal=el.value;
+       }
+      },true);
+     }
+    }
    }
   }
  }

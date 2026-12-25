@@ -1390,7 +1390,7 @@ function readRefs(root){return [...root.querySelectorAll('input:checked')].map(e
 function refChecks(key,value,max,id,field=''){
  const opts=RSO_D04.byDict(key).map(i=>i.name);
  if(key==='Sport')opts.unshift('Все виды спорта');
- return `<details id="${id}" data-field="${field}"><summary>${esc(value||"Не выбрано")}</summary><div style="max-height:215px;overflow:auto;padding:8px">${opts.map(n=>`<label style="display:flex;gap:8px;padding:5px"><input style="width:auto" type="checkbox" value="${esc(n)}" ${value.split(key==='SportDirection'?' · ':', ').includes(n)?'checked':''} onchange="toggleRef(this,${max})">${esc(n)}</label>`).join('')}</div></details>`;
+ return `<details id="${id}" data-field="${field}"><summary>${esc(value||"Не выбрано")}</summary><div style="max-height:215px;overflow:auto;padding:8px">${opts.map(n=>`<label style="display:flex;gap:8px;padding:5px"><input style="width:auto" type="checkbox" value="${esc(n)}" ${value.split(key==='SportDirection'?' · ':', ').includes(n)?'checked':''} onchange="toggleRef(this,${max})">${esc(n)}</label>`).join('')}${typeof refOther==="function"?refOther(key):""}</div></details>`;
 }
 function toggleRef(el,max){
  const root=el.closest("details"), all=[...root.querySelectorAll("input")];
@@ -1537,16 +1537,16 @@ const AUDIT_DEMO=[
 ];
 const REF_TABS=[
   ["orgtypes","Типы организаций"],
-  ["cats","Товары и услуги"],
   ["specs","Специализации"],
-  ["sports","Виды спорта"],
   ["directions","Направления спорта"],
+  ["cats","Товары и услуги"],
+  ["venue_types","Типы спортивных объектов"],
+  ["sports","Виды спорта"],
   ["countries","Страны"],
   ["cities","Города"],
   ["comp_size","Размер компании"],
   ["comp_age","Срок работы"],
   ["offer_kind","Типы запросов и предложений"],
-  ["venue_types","Типы спортивных объектов"],
   ["brand_restr","Ограничения брендов"],
   ["resp_type","Правила доступа"],
   ["work_fmt","Формат работы"],
@@ -1643,7 +1643,7 @@ const DICT_META={
   comp_size:{lbl:"Размер компании (CompanySize)",grpLbl:"Диапазон",note:"5 непересекающихся интервалов численности сотрудников. Текущий масштаб команды."},
   comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
   specs:{lbl:"Специализации",grpLbl:"Раздел",note:"До пяти у компании и человека, до трёх в публикации о специалистах. Заполняются независимо."},
-  offer_kind:{lbl:"Типы запросов и предложений (PublicationType)",grpLbl:"Группа",note:"Восемь общих типов и 34 варианта условий внутри них с примерами для каждой стороны."},
+  offer_kind:{lbl:"Типы запросов и предложений (PublicationType)",grpLbl:"Группа",note:"Восемь общих типов и 38 вариантов условий внутри них. Нажмите на тип, чтобы открыть список вариантов."},
   venue_types:{lbl:"Типы спортивных объектов (VenueType)",grpLbl:"Группа",note:"Оператор выбирает до пяти типов объектов."},
   brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и предложений экспертов."},
   resp_type:{lbl:"Правила доступа (AccessRule · системный)",grpLbl:"Условия участия",note:"Кто может выполнить действие? Правило учитывает вход в аккаунт, полномочия в компании и подтверждение эксперта. Сейчас его выбирают при создании запроса."},
@@ -1699,15 +1699,23 @@ function renderDictsTabBody(rt){
     ${isSysRo?`<span class="badge">Только просмотр · редактирование через разработку</span>`:`<button class="btn btn-primary" onclick="openDictRowModal('${rt}',-1)">+ Добавить строку</button>`}
   </div>
   <div class="tbl-wrap" style="max-height:58vh;overflow:auto"><table><thead><tr><th>№</th><th>Название</th>${hasGrp?`<th>${m.grpLbl}</th>`:""}<th>Примечание / статус</th><th>Действия</th></tr></thead><tbody>
-    ${rows.map((r,n)=>`<tr>
+    ${rows.map((r,n)=>`<tr ${rt==="offer_kind"?`style="cursor:pointer" onclick="openAdminPubTypeModal('${esc(r.code)}')"`:""}>
       <td class="small muted">${n+1}</td>
-      <td><b>${esc(r.name)}</b>${r.options&&r.options.length?`<div class="small muted" style="margin-top:3px;line-height:1.35"><b>Запрос:</b> ${esc(r.requestLabel)}<br><b>Предложение:</b> ${esc(r.offerLabel)}<br><b>${esc(r.field)}:</b> ${r.options.map(o=>`${esc(o.name)} <code>${esc(o.code)}</code>`).join(" · ")}</div>`:""}</td>
+      <td><b>${esc(r.name)}</b>${r.options&&r.options.length?`<div class="small muted" style="margin-top:3px;line-height:1.35"><b>Запрос:</b> ${esc(r.requestLabel)}<br><b>Предложение:</b> ${esc(r.offerLabel)}<br><b>${esc(r.field)}:</b> ${r.options.length} вар. <span style="color:var(--navy);font-weight:600">(открыть →)</span></div>`:""}</td>
       ${hasGrp?`<td class="small nowrap"><span class="mod-type">${esc(r.grp||"—")}</span></td>`:""}
       <td class="small">${esc(rt==="offer_kind"?(r.code||""):(r.meta||""))}${r.st?` <span class="delta ${r.st==="Сохранить"||r.st==="Оставить"?"up":r.st==="В коде"?"":"warn"}">${esc(r.st)}</span>`:""}</td>
       <td class="nowrap">${isSysRo?`<span class="small muted">Системный</span>`:`<div class="flex nowrap" style="gap:4px"><button class="btn btn-xs btn-outline" onclick="openDictRowModal('${rt}',${r.i})">Изменить</button><button class="btn btn-xs btn-rej" onclick="delDictRow('${rt}',${r.i})">Удалить</button></div>`}</td>
     </tr>`).join("")}
   </tbody></table></div>
   <div class="small muted">Показано: <b>${rows.length}</b> из ${arr.length}</div>`;
+}
+function openAdminPubTypeModal(code){
+  const pt=_R4&&_R4.getItem("PublicationType",code);if(!pt)return;
+  const opts=pt.options||[];
+  openM(`${pt.name} (${opts.length})`,`${pt.field} · ${pt.group}`,`
+    <div class="small muted" style="margin-bottom:8px"><b>Запрос:</b> ${esc(pt.requestLabel)}<br><b>Предложение:</b> ${esc(pt.offerLabel)}</div>
+    <div class="stack" style="max-height:52vh;overflow:auto;gap:8px">${opts.map((o,i)=>`<div style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><div class="spread"><b>${i+1}. ${esc(o.name)}</b><code>${esc(o.code)}</code></div>${o.desc?`<div class="small muted" style="margin-top:3px">${esc(o.desc)}</div>`:""}</div>`).join("")}</div>
+    <div class="flex" style="margin-top:10px"><button class="btn btn-primary" onclick="$('modal').close()">Закрыть</button></div>`);
 }
 function renderSettingsPage(){
   const t=S.settingsTab==="widgets"?"refs":(S.settingsTab||"refs");
