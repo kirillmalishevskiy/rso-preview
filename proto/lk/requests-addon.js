@@ -177,8 +177,6 @@
     if (g("lkr-show-guest")) d.showCustomerToGuests = !!g("lkr-show-guest").checked;
     if (g("lkr-ref")) d.media.refUrl = g("lkr-ref").value;
     if (g("lkr-org")) d.ownerOrgId = Number(g("lkr-org").value);
-    if (g("lkr-type")) d.reqType = g("lkr-type").value;
-    if (g("lkr-subj")) d.subjectCode = g("lkr-subj").value;
   };
   window.setLkReqTab = function (t) {
     syncLkReqDraft();
@@ -191,7 +189,34 @@
     const d = window._lkReqDraft; if (!d) return;
     setLkReqTab(d.tab === "pub" ? (d.prevTab || "main") : "pub");
   };
-  window.setLkReqOwner = function (ot) { syncLkReqDraft(); window._lkReqDraft.ownerType = ot; renderLkReqModal(); };
+  window.setLkReqOwner = function (ot) {
+    syncLkReqDraft();
+    const d = window._lkReqDraft, orgs = getUserOrgs();
+    if (ot === "ORG" && !orgs.length) return toast("Сначала добавьте компанию в разделе «Мои компании»");
+    d.ownerType = ot;
+    if (ot === "ORG" && !d.ownerOrgId && orgs[0]) d.ownerOrgId = orgs[0].id;
+    renderLkReqModal();
+  };
+  window.pickLkReqType = function (k) {
+    syncLkReqDraft();
+    const draft = window._lkReqDraft; if (!draft || k === draft.reqType) return;
+    const dc = !!draft.subjectCode;
+    const ds = (draft.specs || []).length > 0 && !RSO_D04.hasSpecs(k);
+    if ((dc || ds) && !confirm("При смене типа будут сброшены: " + [dc && "выбранные условия", ds && "специализации"].filter(Boolean).join(", ") + ". Остальные поля сохранятся. Продолжить?")) return;
+    draft.reqType = k;
+    draft.subjectCode = "";
+    if (!RSO_D04.hasSpecs(k)) draft.specs = [];
+    renderLkReqModal();
+  };
+  window.pickLkReqCond = function (code) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
+    d.subjectCode = (d.subjectCode === code) ? "" : code;
+    renderLkReqModal();
+  };
+  window.setLkReqWorkFormat = function (wf) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
+    d.workFormat = wf; renderLkReqModal();
+  };
   window.pickLkReqPhotos = function (inp) {
     const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
     const curFiles = window._lkReqDraft.media.files.length, curPhotos = window._lkReqDraft.media.photos.length;
@@ -236,41 +261,50 @@
     const tabOrder = tabs.map(t => t[0]);
     const curTab = d.tab === "more" ? "media" : d.tab;
     const curIdx = tabOrder.indexOf(curTab);
-    const pick = (lbl, hint, field, arr, title, groupsExpr, max) => `<div class="field"><label>${lbl}</label><div class="small" style="color:#64748b;margin:-1px 0 3px">${hint}</div><div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${(arr||[]).length ? arr.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.${field};a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','${field}','${title}',${groupsExpr},${max})">${(arr||[]).length ? "+ Ещё" : "Выбрать"}</button></div></div>`;
+    const pick = (lbl, hint, field, arr, title, groupsExpr, max) => `<div class="field"><label>${lbl}</label><div class="small" style="color:#64748b;margin:-1px 0 3px">${hint}</div><div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${(arr||[]).length ? arr.map((x, idx)=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();window._lkReqDraft.${field}.splice(${idx},1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','${field}','${title}',${groupsExpr},${max})">${(arr||[]).length ? "+ Ещё" : "Выбрать"}</button></div></div>`;
     let body = "";
     if (curTab === "main") {
       body = `<div class="stack">
-        <div class="row" style="gap:10px">
-          <div class="flex" style="gap:6px"><button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkReqOwner('USER')">От себя</button><button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkReqOwner('ORG')">От компании</button>${!orgs.length?`<span class="small">Нет активной компании</span>`:""}</div>
-          ${d.ownerType === "ORG" && orgs.length ? `<select id="lkr-org" style="flex:1;min-width:200px" onchange="syncLkReqDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
+        ${rsoRenderOwnerBar({
+          isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lkr-org",
+          userLbl: "От себя", orgLbl: "От компании",
+          onUser: "setLkReqOwner('USER')", onOrg: "setLkReqOwner('ORG')", onOrgChange: "syncLkReqDraft()",
+          hint: "В запросах доступны все 8 типов — как от себя, так и от компании."
+        })}
+        <div class="field"><label>Что вы ищете? * <span class="small" style="font-weight:400;color:#64748b">(все 8 типов из справочника PublicationType)</span></label>
+          ${rsoRenderTypeGrid("request", d.reqType, d.ownerType, "pickLkReqType", orgs.length > 0)}
         </div>
-        <div class="grid-2" style="gap:12px">
-          <div class="field"><label>Что вы ищете? *</label><select id="lkr-type" onchange="const draft=window._lkReqDraft;const dc=!!draft.subjectCode;const ds=(draft.specs||[]).length>0&&!RSO_D04.hasSpecs(this.value);if((dc||ds)&&!confirm('При смене типа будут сброшены: '+[dc&&'выбранные условия',ds&&'специализации'].filter(Boolean).join(', ')+'. Остальные поля сохранятся. Продолжить?')){this.value=draft.reqType;return}syncLkReqDraft();window._lkReqDraft.subjectCode='';if(!RSO_D04.hasSpecs(this.value))window._lkReqDraft.specs=[];renderLkReqModal()">${RSO_D04.typeOptions("PublicationType",REQ_KIND_LIST,d.reqType,"request")}</select><small>${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestLabel||"")}</small></div>
-          ${window.RSO_D04 ? `<div class="field"><label>${esc(RSO_D04.conditionLabel(d.reqType))} (по желанию)</label><select id="lkr-subj" onchange="syncLkReqDraft();renderLkReqModal()"><option value="">Не указано</option>${RSO_D04.subjectMenu(d.reqType).map(entry => entry.kind === "group"
-            ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.code)}" ${d.subjectCode===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
-            : `<option value="${esc(entry.item.code)}" ${d.subjectCode===entry.item.code?"selected":""}>${esc(entry.item.name)}</option>`).join("")}</select><small>${esc(RSO_D04.condition(d.subjectCode)?.desc||"")}</small></div>` : `<div></div>`}
-        </div>
+        ${rsoRenderCondPicker(d.reqType, d.subjectCode, false, "pickLkReqCond", "setLkReqTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.reqType))}
         ${d.needsTypeReview?'<div class="notice">В старом запросе требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
-        <div class="field"><label>Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestExample||"")}"></div>
-        <div class="field"><label>Требования / задача *</label><textarea id="lkr-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.prompt||"")}">${esc(d.desc)}</textarea></div>
+        <div class="field"><label for="lkr-title">Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestExample||"")}"></div>
+        <div class="field">
+          <label for="lkr-desc">Требования / задача *</label>
+          <textarea id="lkr-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.prompt||"")}" oninput="const el=document.getElementById('lkr-desc-cnt');if(el)el.textContent=this.value.length+' зн.'">${esc(d.desc)}</textarea>
+          <div id="lkr-desc-cnt" class="small">${(d.desc||"").length} зн.</div>
+        </div>
       </div>`;
     } else if (curTab === "cat") {
+      const catPick = pick("🛠️ Товары и услуги (до 5)", "Конкретная предметная область из справочника 48 категорий (форма, табло, стройка, маркетинг и др.).", "segments", d.segments, "Товары и услуги", "DICTS.categoryGroups", 5);
+      const specPick = RSO_D04.hasSpecs(d.reqType)
+        ? pick("🧭 Специализации (до 3)", "Какие профессиональные функции и навыки нужны?", "specs", d.specs, "Специализации", "DICTS.specGroups", 3)
+        : `<div class="card-soft small" style="padding:12px">🧭 Специализации заполняются только для типов «Специалисты», «Услуги и аренда» и «Партнёрство и благотворительность».</div>`;
       body = `<div class="grid-2" style="gap:14px;align-items:start">
-        ${pick("🛠️ Товары и услуги (до 5)", "Что нужно получить или заказать?", "segments", d.segments, "Товары и услуги", "DICTS.categoryGroups", 5)}
-        ${RSO_D04.hasSpecs(d.reqType) ? pick("🧭 Специализации (до 3)", "Какие навыки нужны для задачи?", "specs", d.specs, "Специализации", "DICTS.specGroups", 3) : `<div class="card-soft small" style="padding:12px">Специализации заполняются только для поиска специалистов и экспертов.</div>`}
+        ${d.reqType === "expert_offer" ? specPick + catPick : catPick + specPick}
         ${pick("⚽ Виды спорта (до 15)", "Или отметьте «Все виды спорта».", "sports", d.sports, "Виды спорта", "DICTS.sportGroups", 15)}
-        ${pick("🎯 Для какой аудитории (0–7)", "Направления спорта.", "directions", d.directions, "Направления спорта", "DICTS.directionGroups", 7)}
+        ${pick("🎯 Для какой аудитории (0–7)", "Направления спорта (детско-юношеский, массовый, корпоративный и др.).", "directions", d.directions, "Направления спорта", "DICTS.directionGroups", 7)}
       </div>`;
     } else if (curTab === "terms") {
       body = `<div class="stack">
         <div class="grid-3" style="gap:12px">
-          <div class="field"><label>${RSO_D04.requestTerms(d)}</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="${RSO_D04.requestTerms(d)==="Объём помощи"?"Укажите необходимый вклад":"до 500 000 ₽"}"></div>
-          <div class="field"><label>Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
-          <div class="field"><label>Срок исполнения</label><input type="date" id="lkr-exec-dl" value="${esc(d.executionDeadline||"")}"></div>
+          <div class="field"><label for="lkr-budget">${RSO_D04.requestTerms(d)}</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="${RSO_D04.requestTerms(d)==="Объём помощи"?"Укажите необходимый вклад":"до 500 000 ₽"}"></div>
+          <div class="field"><label for="lkr-deadline">Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
+          <div class="field"><label for="lkr-exec-dl">Срок исполнения</label><input type="date" id="lkr-exec-dl" value="${esc(d.executionDeadline||"")}"></div>
         </div>
         <div class="grid-2" style="gap:12px">
-          <div class="field"><label>Формат работы</label><select id="lkr-wf" onchange="syncLkReqDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-          <div class="field"><label>Где нужно выполнить задачу?</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field"><label>Формат работы</label>
+            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${C.WORK_FORMATS.map(x => `<button type="button" class="rso-cond-chip ${d.workFormat===x?"active":""}" onclick="setLkReqWorkFormat('${esc(x)}')">${d.workFormat===x?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+          </div>
+          <div class="field"><label>Где нужно выполнить задачу?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
         <div class="card-soft stack-sm" style="padding:14px">
           <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
@@ -305,7 +339,7 @@
         </div></div>`;
     }
     const isPreview = curTab === "pub";
-    return `<div class="stack">
+    return `<div class="stack rso-edit-page">
       <div class="row">
         <div class="flex" style="gap:10px;min-width:0">
           <button type="button" class="btn btn-sm" onclick="closeLkReqEditPage()">← Мои запросы</button>
@@ -314,11 +348,11 @@
         </div>
         <div class="flex" style="gap:6px">
           <button type="button" class="btn btn-sm ${isPreview?"btn-primary":""}" onclick="toggleLkReqPreview()">${isPreview?"← Вернуться к форме":"👁 Предпросмотр"}</button>
-          ${d.id ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso29#/requests/${esc(d.id)}" target="_blank" rel="noopener">Открыть на сайте ↗</a>` : ""}
+          ${d.id ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso30#/requests/${esc(d.id)}" target="_blank" rel="noopener">Открыть на сайте ↗</a>` : ""}
         </div>
       </div>
       ${isPreview ? "" : `<div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${curTab===k?"active":""}" onclick="setLkReqTab('${k}')">${l}</button>`).join("")}</div>`}
-      <div class="card stack">${body}
+      <div class="card stack rso-edit-card">${body}
         <div class="row" style="padding-top:12px;border-top:1px solid var(--line)">
           <div class="flex" style="gap:6px">
             ${!isPreview && curIdx > 0 ? `<button type="button" class="btn btn-sm" onclick="setLkReqTab('${tabOrder[curIdx-1]}')">← Назад</button>` : ""}

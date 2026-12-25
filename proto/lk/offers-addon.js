@@ -39,11 +39,42 @@
       .off-upload-lbl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
       .off-upload-lbl:hover{background:#eef3fc}
       .off-upload-lbl input{display:none}
-      .dlg-body .field input,.dlg-body .field select,.dlg-body .field textarea{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;width:100%;box-sizing:border-box}
-      .dlg-body .field textarea{height:auto;min-height:80px;padding:9px 11px;line-height:1.45}
-      .dlg-body .field input:focus,.dlg-body .field select:focus,.dlg-body .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
-      .dlg-body select,.dlg-body input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}}
+      .dlg-body .field input,.dlg-body .field select,.dlg-body .field textarea,
+      .rso-edit-page .field input,.rso-edit-page .field select,.rso-edit-page .field textarea{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;width:100%;box-sizing:border-box;color:var(--ink);font-family:inherit}
+      .dlg-body .field textarea,.rso-edit-page .field textarea{height:auto;min-height:92px;padding:9px 11px;line-height:1.45;resize:vertical}
+      .dlg-body .field input:focus,.dlg-body .field select:focus,.dlg-body .field textarea:focus,
+      .rso-edit-page .field input:focus,.rso-edit-page .field select:focus,.rso-edit-page .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
+      .dlg-body select,.dlg-body input[type=date],.rso-edit-page select,.rso-edit-page input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;color:var(--ink);font-family:inherit;box-sizing:border-box}
+      .rso-edit-page select{width:100%}
+      .rso-owner-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+      .rso-owner-seg{display:inline-flex;padding:3px;border-radius:10px;background:#e2e8f0;gap:3px}
+      .rso-owner-seg button{border:0;background:transparent;color:#334155;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
+      .rso-owner-seg button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+      .rso-owner-seg button:disabled{opacity:.45;cursor:not-allowed}
+      .rso-owner-org{flex:1;min-width:220px;max-width:360px}
+      .rso-type-groups{display:grid;gap:10px}
+      .rso-type-grp-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+      .rso-type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+      .rso-type-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;cursor:pointer;font-family:inherit;transition:all .12s;min-width:0}
+      .rso-type-card:hover{border-color:#94a3b8;background:#f8fafc}
+      .rso-type-card.active{border-color:var(--navy);background:#eef3fc;box-shadow:0 0 0 2px rgba(22,51,127,.14)}
+      .rso-type-card.is-org-only{background:#f8fafc;border-style:dashed;opacity:.82}
+      .rso-type-card.is-org-only:hover{opacity:1;border-color:var(--navy);background:#f1f5f9}
+      .rso-type-head{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+      .rso-type-name{font-size:13px;font-weight:700;color:#0f172a;line-height:1.25}
+      .rso-type-card.active .rso-type-name{color:var(--navy)}
+      .rso-type-sub{font-size:11.5px;color:#64748b;line-height:1.3}
+      .rso-type-lock{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;flex-shrink:0}
+      .rso-cond-box{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;display:grid;gap:8px}
+      .rso-cond-grp{font-size:11px;font-weight:700;color:#64748b;margin:2px 0 4px}
+      .rso-cond-chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;cursor:pointer;font-family:inherit;transition:all .12s}
+      .rso-cond-chip:hover{border-color:#94a3b8;background:#f1f5f9}
+      .rso-cond-chip.active{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+      .rso-geo-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box}
+      .rso-geo-btn:hover{border-color:#94a3b8;background:#f8fafc}
+      .rso-edit-card{padding:20px;gap:16px}
+      .rso-step-nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}.rso-type-grid{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
   }
@@ -298,9 +329,9 @@
     if (g("lko-fmt")) {
       const sel = g("lko-fmt");
       d.format = sel.value;
-      const opt = sel.options[sel.selectedIndex];
+      const opt = sel.options && sel.options[sel.selectedIndex];
       if (opt && opt.dataset && opt.dataset.code) d.offerFormatCode = opt.dataset.code;
-      else if (window.RSO_D04) d.offerFormatCode = RSO_D04.conditionCode( sel.value);
+      else if (window.RSO_D04) d.offerFormatCode = RSO_D04.conditionCode(sel.value);
     }
     if (!d.rsoBenefit) d.rsoBenefit = { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" };
     if (g("lko-rb-en")) d.rsoBenefit.enabled = !!g("lko-rb-en").checked;
@@ -342,10 +373,26 @@
     d.designOpen = true;
     renderLkOfferModal();
   };
-  window.setLkDraftOwner = function (ot) { syncLkDraft(); const d = window._lkDraft; d.ownerType = ot; const al = ot === "ORG" ? C.ORG_KINDS : C.USER_KINDS; if (!al.includes(d.kind)) { setLkDraftKind(al[0], true); return; } renderLkOfferModal(); };
-  window.setLkDraftKind = function (k, skipConfirm) {
-    syncLkDraft(); const d = window._lkDraft;
-    if (k === d.kind) return;
+  window.setLkDraftOwner = function (ot) {
+    syncLkDraft();
+    const d = window._lkDraft, orgs = getUserOrgs();
+    if (ot === "ORG" && !orgs.length) return toast("Сначала добавьте компанию в разделе «Мои компании»");
+    d.ownerType = ot;
+    if (ot === "ORG" && !d.ownerOrgId && orgs[0]) d.ownerOrgId = orgs[0].id;
+    const al = ot === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
+    if (!al.includes(d.kind)) { setLkDraftKind(al[0], true); toast("Выбран личный тип. Для остальных 5 типов переключитесь на «От компании»"); return; }
+    renderLkOfferModal();
+  };
+  window.setLkDraftKind = function (k, skipConfirm, autoOrg) {
+    syncLkDraft(); const d = window._lkDraft, orgs = getUserOrgs();
+    if (autoOrg && d.ownerType === "USER" && !C.USER_KINDS.includes(k)) {
+      if (!orgs.length) return toast("Этот тип доступен только от компании — добавьте её в «Мои компании»");
+      d.ownerType = "ORG";
+      if (!d.ownerOrgId && orgs[0]) d.ownerOrgId = orgs[0].id;
+      const orgObj = orgs.find(o => o.id === d.ownerOrgId);
+      toast(`Доступно от компании — переключили на «${orgObj ? orgObj.name : "компанию"}»`);
+    }
+    if (k === d.kind) { renderLkOfferModal(); return; }
     const dropCond = !!d.offerFormatCode;
     const dropSpecs = Array.isArray(d.specs) && d.specs.length > 0 && !RSO_D04.hasSpecs(k);
     const dropRestr = (d.brandPolicy !== "UNSPECIFIED" || (Array.isArray(d.restrictions) && d.restrictions.length > 0)) && k !== "sponsor_inventory" && k !== "expert_offer";
@@ -360,6 +407,76 @@
     if (!RSO_D04.hasSpecs(k)) d.specs = [];
     if (k !== "sponsor_inventory" && k !== "expert_offer") { d.brandPolicy = "UNSPECIFIED"; d.restrictions = []; }
     renderLkOfferModal();
+  };
+  window.pickLkOfferType = function (k) { setLkDraftKind(k, false, true); };
+  window.pickLkOfferCond = function (code) {
+    syncLkDraft(); const d = window._lkDraft; if (!d) return;
+    d.offerFormatCode = code;
+    d.format = window.RSO_D04 ? RSO_D04.conditionName(code) : code;
+    renderLkOfferModal();
+  };
+  window.setLkOfferWorkFormat = function (wf) {
+    syncLkDraft(); const d = window._lkDraft; if (!d) return;
+    d.workFormat = wf; renderLkOfferModal();
+  };
+  window.rsoRenderOwnerBar = function (opts) {
+    const { isOrg, orgs, ownerOrgId, selectId, userLbl, orgLbl, onUser, onOrg, onOrgChange, hint } = opts;
+    return `<div class="rso-owner-bar">
+      <div class="field" style="gap:5px">
+        <label>От кого публикуете</label>
+        <div class="rso-owner-seg" role="tablist">
+          <button type="button" class="${!isOrg?"active":""}" onclick="${onUser}">${esc(userLbl)}</button>
+          <button type="button" class="${isOrg?"active":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="${onOrg}">${esc(orgLbl)}</button>
+        </div>
+        ${hint ? `<div class="small" style="color:#64748b">${hint}</div>` : ""}
+      </div>
+      ${isOrg && orgs.length ? `<div class="field rso-owner-org"><label for="${selectId}">Компания</label><select id="${selectId}" onchange="${onOrgChange}">${orgs.map(o => `<option value="${o.id}" ${o.id===ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select></div>` : ""}
+    </div>`;
+  };
+  window.rsoRenderTypeGrid = function (side, selectedCode, ownerType, onClickFn, hasOrgs) {
+    const R = window.RSO_D04; if (!R) return "";
+    const groups = new Map();
+    for (const x of R.byDict("PublicationType")) {
+      if (!groups.has(x.group)) groups.set(x.group, []);
+      groups.get(x.group).push(x);
+    }
+    return `<div class="rso-type-groups">${[...groups].map(([grp, items]) => `<div>
+      <div class="rso-type-grp-lbl">${esc(grp)}</div>
+      <div class="rso-type-grid">${items.map(it => {
+        const act = it.code === selectedCode;
+        const orgOnly = side === "offer" && ownerType === "USER" && !C.USER_KINDS.includes(it.code);
+        const sub = side === "offer" ? it.offerLabel : it.requestLabel;
+        const lock = orgOnly ? `<span class="rso-type-lock">${hasOrgs ? "От компании" : "Нужна компания"}</span>` : "";
+        return `<button type="button" class="rso-type-card ${act?"active":""} ${orgOnly?"is-org-only":""}" onclick="${onClickFn}('${it.code}')">
+          <div class="rso-type-head"><span class="rso-type-name">${act?"✓ ":""}${esc(it.name)}</span>${lock}</div>
+          <div class="rso-type-sub">${esc(sub)}</div>
+        </button>`;
+      }).join("")}</div>
+    </div>`).join("")}</div>`;
+  };
+  window.rsoRenderCondPicker = function (typeCode, selectedCode, required, onPickFn, catJumpTab, catLen, specJumpHas) {
+    const R = window.RSO_D04; if (!R) return "";
+    const pt = R.getItem("PublicationType", typeCode);
+    const menu = R.subjectMenu(typeCode);
+    const curObj = selectedCode ? R.condition(selectedCode) : null;
+    const renderBtn = it => {
+      const on = it.code === selectedCode;
+      return `<button type="button" class="rso-cond-chip ${on?"active":""}" title="${esc(it.desc||"")}" onclick="${onPickFn}('${it.code}')">${on?"✓ ":""}${esc(it.name)}</button>`;
+    };
+    const body = menu.some(e => e.kind === "group")
+      ? menu.map(e => `<div><div class="rso-cond-grp">${esc(e.label)}</div><div class="flex" style="gap:6px;flex-wrap:wrap">${e.items.map(renderBtn).join("")}</div></div>`).join("")
+      : `<div class="flex" style="gap:6px;flex-wrap:wrap">${menu.map(e => renderBtn(e.item)).join("")}</div>`;
+    const extraTip = typeCode === "service_product" || typeCode === "goods"
+      ? `Конкретную категорию (табло, форма, строительство, маркетинг и др. из справочника 48 позиций) выберите на вкладке <button type="button" class="pick-link" style="padding:0" onclick="${catJumpTab}">«2. Категории»${catLen?` (${catLen})`:""} →</button>.`
+      : specJumpHas
+        ? `Конкретную специальность (справочник 43 специализации) выберите на вкладке <button type="button" class="pick-link" style="padding:0" onclick="${catJumpTab}">«2. Категории» →</button>.`
+        : "";
+    return `<div class="rso-cond-box">
+      <div class="row" style="gap:8px"><b style="font-size:13px;color:#0f172a">${esc(pt ? pt.field : "Формат / условия")} ${required ? "*" : `<span style="font-weight:400;color:#64748b">(необязательно — повторный клик снимает)</span>`}</b></div>
+      ${body}
+      ${curObj && curObj.desc ? `<div class="small" style="color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px">${esc(curObj.desc)}</div>` : ""}
+      ${extraTip ? `<div class="small" style="color:#64748b">${extraTip}</div>` : ""}
+    </div>`;
   };
   window.onLkFmtChange = function () {
     syncLkDraft();
@@ -464,47 +581,44 @@
 
     if (curTab === "main") {
       body = `<div class="stack">
-        <div class="row" style="gap:10px">
-          <div class="flex" style="gap:6px">
-            <button type="button" class="chip ${d.ownerType==="USER"?"sel":""}" onclick="setLkDraftOwner('USER')">Личное</button>
-            <button type="button" class="chip ${d.ownerType==="ORG"?"sel":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="setLkDraftOwner('ORG')">От компании</button>
-            ${!orgs.length?`<span class="small">Нет активной компании</span>`:""}
-          </div>
-          ${d.ownerType === "ORG" && orgs.length ? `<select id="lko-org" style="flex:1;min-width:200px" onchange="syncLkDraft()">${orgs.map(o => `<option value="${o.id}" ${o.id===d.ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select>` : ""}
+        ${rsoRenderOwnerBar({
+          isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lko-org",
+          userLbl: "Личное", orgLbl: "От компании",
+          onUser: "setLkDraftOwner('USER')", onOrg: "setLkDraftOwner('ORG')", onOrgChange: "syncLkDraft()",
+          hint: d.ownerType === "USER" ? "Лично доступны 3 типа. Остальные 5 — при публикации от компании." : "От компании доступны все 8 типов предложений."
+        })}
+        <div class="field"><label>Что вы предлагаете? * <span class="small" style="font-weight:400;color:#64748b">(все 8 типов из справочника PublicationType)</span></label>
+          ${rsoRenderTypeGrid("offer", d.kind, d.ownerType, "pickLkOfferType", orgs.length > 0)}
         </div>
-        <div class="grid-2">
-          <div class="field"><label>Что вы предлагаете? *</label><select id="lko-kind" onchange="setLkDraftKind(this.value)">${RSO_D04.typeOptions("PublicationType",al,d.kind)}</select></div>
-          <div class="field"><label>${esc(RSO_D04.getItem("PublicationType",d.kind).field)} *</label><select id="lko-fmt" onchange="onLkFmtChange()"><option value="">Выберите вариант</option>${(()=>{
-            if (d.kind === "service_product" && window.RSO_D04) {
-              return RSO_D04.serviceSubjectMenu().map(entry => entry.kind === "group"
-                ? `<optgroup label="${esc(entry.label)}">${entry.items.map(it=>`<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`
-                : `<option value="${esc(entry.item.name)}" data-code="${esc(entry.item.code)}" ${(d.offerFormatCode===entry.item.code||d.format===entry.item.name)?"selected":""}>${esc(entry.item.name)}</option>`
-              ).join("");
-            }
-            return (window.RSO_D04 ? RSO_D04.formatsFor(d.kind) : []).map(it => `<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("");
-          })()}</select></div>
-        </div>
+        ${rsoRenderCondPicker(d.kind, d.offerFormatCode, true, "pickLkOfferCond", "setLkOfferTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.kind))}
         ${d.needsTypeReview?'<div class="notice">В старом предложении требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
-        <div class="small" style="color:#64748b;margin-top:-6px">${esc(RSO_D04.condition(d.offerFormatCode)?.desc||RSO_D04.getItem("PublicationType",d.kind).offerLabel)}</div>
-        <div class="field"><label>Заголовок предложения *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).example)}"></div>
-        <div class="field"><label>Описание предложения *</label><textarea id="lko-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).prompt)}">${esc(d.desc)}</textarea></div>
+        <div class="field"><label for="lko-title">Заголовок предложения *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).example)}"></div>
+        <div class="field">
+          <label for="lko-desc">Описание предложения *</label>
+          <textarea id="lko-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).prompt)}" oninput="const el=document.getElementById('lko-desc-cnt');if(el)el.textContent=this.value.length+' зн.'">${esc(d.desc)}</textarea>
+          <div id="lko-desc-cnt" class="small">${(d.desc||"").length} зн.</div>
+        </div>
       </div>`;
     } else if (curTab === "cat") {
+      const catPick = renderSelPickRow("_lkDraft","renderLkOfferModal","segments","🛠️ Товары и услуги (до 5)","Конкретная предметная область из справочника 48 категорий (форма, табло, стройка, маркетинг и др.).","Не выбрано","Товары и услуги","DICTS.categoryGroups",5,d.segments);
+      const specPick = RSO_D04.hasSpecs(d.kind)
+        ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","🧭 Специализации (до 3)","Какие профессиональные функции и навыки предлагаете?","Не выбрано","Специализации","DICTS.specGroups",3,d.specs)
+        : `<div class="card-soft small" style="padding:12px">🧭 Специализации заполняются только для типов «Специалисты», «Услуги и аренда» и «Партнёрство и благотворительность».</div>`;
       body = `<div class="stack">
         <div class="grid-2" style="gap:14px;align-items:start">
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","🛠️ Товары и услуги","Что именно предлагаете? До пяти позиций.","Не выбрано","Товары и услуги","DICTS.categoryGroups",5,d.segments)}
-          ${RSO_D04.hasSpecs(d.kind) ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","🧭 Специализации","Какие навыки предлагаете? До трёх специализаций.","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : `<div class="card-soft small" style="padding:12px">Специализации заполняются только для услуг специалистов и экспертов.</div>`}
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","⚽ Виды спорта","До 15 или «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","🎯 Для какой аудитории","Направления спорта (0–7).","Не выбрано","Направления спорта","DICTS.directionGroups",7,d.directions||[])}
+          ${d.kind === "expert_offer" ? specPick + catPick : catPick + specPick}
+          ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","⚽ Виды спорта (до 15)","Выберите до 15 видов спорта или отметьте «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
+          ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","🎯 Для какой аудитории (0–7)","Направления спорта (детско-юношеский, массовый, корпоративный и др.).","Не выбрано","Направления спорта","DICTS.directionGroups",7,d.directions||[])}
         </div>
         <div class="grid-2" style="gap:14px;align-items:start">
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","🏢 Кому подходит предложение","Типы организаций или частные лица.","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",RSO_D04.limits.Offer.audienceCodes,d.audience)}
-          ${showRestr ? `<div class="field"><label>Ограничения по брендам</label>
+          ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","🏢 Кому подходит предложение","Типы организаций из единого справочника или «Частные лица».","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",RSO_D04.limits.Offer.audienceCodes,d.audience)}
+          ${showRestr ? `<div class="field"><label for="lko-bpol">Ограничения по брендам</label>
             <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()">
               <option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option>
               <option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option>
               <option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option>
             </select>
+            <div class="small">Доступно для рекламы/спонсорства и специалистов.</div>
           </div>` : `<div></div>`}
         </div>
         ${showRestr && d.brandPolicy === "EXCLUDE" ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Исключаемые категории брендов","Выберите от 1 до 5 категорий.","Не выбрано","Исключаемые категории","window._rsoRestrGroups",5,d.restrictions) : ""}
@@ -512,14 +626,16 @@
     } else if (curTab === "price") {
       body = `<div class="stack">
         <div class="grid-2">
-          <div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер / по договорённости"><div class="small">Числовое значение автоматически используется в сортировке и фильтрах каталога.</div></div>
-          <div class="field"><label>Срок действия предложения</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"><div class="small">Оставьте пустым, если предложение бессрочное.</div></div>
+          <div class="field"><label for="lko-price">Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер / по договорённости"><div class="small">Числовое значение автоматически используется в сортировке и фильтрах каталога.</div></div>
+          <div class="field"><label for="lko-dl">Срок действия предложения</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"><div class="small">Оставьте пустым, если предложение бессрочное.</div></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Формат работы</label><select id="lko-wf" onchange="syncLkDraft()">${C.WORK_FORMATS.map(x=>`<option ${d.workFormat===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
-          <div class="field"><label>Где вы работаете?</label><button type="button" class="btn btn-sm" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field"><label>Формат работы</label>
+            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${C.WORK_FORMATS.map(x => `<button type="button" class="rso-cond-chip ${d.workFormat===x?"active":""}" onclick="setLkOfferWorkFormat('${esc(x)}')">${d.workFormat===x?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+          </div>
+          <div class="field"><label>Где вы работаете?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
-        <div class="field"><label>Требования к заказчику (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: согласование ТЗ за 14 дней, предоплата 30%"></div>
+        <div class="field"><label for="lko-breq">Требования к заказчику (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: согласование ТЗ за 14 дней, предоплата 30%"></div>
       </div>`;
     } else if (curTab === "benefit") {
       const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
@@ -591,7 +707,7 @@
     }
 
     const isPreview = curTab === "pub";
-    return `<div class="stack">
+    return `<div class="stack rso-edit-page">
       <div class="row">
         <div class="flex" style="gap:10px;min-width:0">
           <button type="button" class="btn btn-sm" onclick="closeLkOfferEditPage()">← Мои предложения</button>
@@ -602,11 +718,11 @@
         </div>
         <div class="flex" style="gap:6px">
           <button type="button" class="btn btn-sm ${isPreview?"btn-primary":""}" onclick="toggleLkOfferPreview()">${isPreview?"← Вернуться к форме":"👁 Предпросмотр"}</button>
-          ${d.id ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso29#/offers/${esc(d.id)}" target="_blank" rel="noopener">Открыть на сайте ↗</a>` : ""}
+          ${d.id ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso30#/offers/${esc(d.id)}" target="_blank" rel="noopener">Открыть на сайте ↗</a>` : ""}
         </div>
       </div>
       ${isPreview ? "" : `<div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab ${curTab===k?"active":""}" onclick="setLkOfferTab('${k}')">${l}</button>`).join("")}</div>`}
-      <div class="card stack">${body}
+      <div class="card stack rso-edit-card">${body}
         <div class="row" style="padding-top:12px;border-top:1px solid var(--line)">
           <div class="flex" style="gap:6px">
             ${!isPreview && curIdx > 0 ? `<button type="button" class="btn btn-sm" onclick="setLkOfferTab('${tabOrder[curIdx-1]}')">← Назад</button>` : ""}

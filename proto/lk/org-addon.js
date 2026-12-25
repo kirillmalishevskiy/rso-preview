@@ -233,7 +233,14 @@
   window.openOrgOfferModal = function (orgId) {
     if (typeof window.openLkOfferModal === "function") {
       window.openLkOfferModal(null);
-      if (window._lkDraft) { window._lkDraft.ownerType = "ORG"; window._lkDraft.ownerOrgId = orgId; window._lkDraft.kind = "service_product"; window._lkDraft.format = C.FORMATS.service_product[0]; window.renderLkOfferModal(); }
+      if (window._lkDraft) {
+        window._lkDraft.ownerType = "ORG";
+        window._lkDraft.ownerOrgId = orgId;
+        window._lkDraft.kind = "service_product";
+        window._lkDraft.offerFormatCode = "service_product_service";
+        window._lkDraft.format = window.RSO_D04 ? RSO_D04.conditionName("service_product_service") : (C.FORMATS.service_product[0] || "");
+        window.renderLkOfferModal();
+      }
     }
   };
 
