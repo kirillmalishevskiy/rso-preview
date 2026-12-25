@@ -1098,31 +1098,39 @@ function renderInterestBlocksSection(u) {
   const R = window.RSO_D04, blocks = u.interestBlocks || {}, activeKey = window._intActiveKey;
   const nm = (dict, code) => R ? R.nameOf(dict, code) : code;
   const optLbl = (list, code) => (list.find(x => x[0] === code) || [code, code])[1];
+  const intPick = (title, hint, arr, act) => `
+    <div class="pick-group" style="margin-top:4px">
+      <div class="pick-head">
+        <div><b style="color:#0f172a">${title}</b> <span class="small">${hint}</span></div>
+        <button type="button" class="pick-link" onclick="${act}">${arr.length ? "Изменить ›" : "+ Выбрать"}</button>
+      </div>
+      ${chipSummary(arr, "Не выбраны", 12)}
+    </div>`;
   const renderEditor = () => {
     const def = INTEREST_DEFS.find(x => x.key === activeKey); if (!def) return "";
     const d = getInterestBlockDraft(activeKey);
-    const chipToggle = (field, opts, lbl) => `<div class="field"><label>${lbl}</label><div class="chips" style="gap:6px">${opts.map(([c,n]) => {
+    const chipToggle = (field, opts, lbl) => `<div class="field"><label style="color:#0f172a">${lbl}</label><div class="chips" style="gap:6px">${opts.map(([c,n]) => {
       const on = (d[field] || []).includes(c);
-      return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestDraftOpt('${field}','${c}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(n)}</button>`;
+      return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestDraftOpt('${field}','${c}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#f8fafc;color:#0f172a;border-color:#cbd5e1"}">${on?"✓ ":""}${esc(n)}</button>`;
     }).join("")}</div></div>`;
     const parts = [];
     if (def.fields.includes("partnerKinds")) parts.push(chipToggle("partnerKinds", PARTNER_KIND_OPTS, "Формат сотрудничества"));
     if (def.fields.includes("fundingFormats")) parts.push(chipToggle("fundingFormats", FUNDING_FORMAT_OPTS, "Формат финансирования"));
-    if (def.fields.includes("categories")) parts.push(pickBlock("Отрасли / товары и услуги", "до 5", (d.categoryCodes||[]).map(c => nm("Category", c)), "openInterestBlockPicker('Category','categoryCodes','Отрасли / товары и услуги',5)"));
-    if (def.fields.includes("orgTypes")) parts.push(pickBlock(activeKey==="funding"?"От каких организаций":"Типы организаций", "до 5", (d.orgTypeCodes||[]).map(c => nm("OrgType", c)), "openInterestBlockPicker('OrgType','orgTypeCodes','Типы организаций',5)"));
-    if (def.fields.includes("specs")) parts.push(pickBlock(activeKey==="job_search"?"Мои специализации / роли":"Какие специалисты нужны", "до 5", (d.specCodes||[]).map(c => nm("Specialization", c)), "openInterestBlockPicker('Specialization','specCodes','Специализации',5)"));
-    if (def.fields.includes("sports")) parts.push(pickBlock("Виды спорта (по желанию)", "до 10", (d.sportCodes||[]).map(c => nm("Sport", c)), "openInterestBlockPicker('Sport','sportCodes','Виды спорта',10)"));
-    if (def.fields.includes("openToWork")) parts.push(`<label class="flex small" style="gap:8px;cursor:pointer;margin-top:2px"><input type="checkbox" ${d.openToWork?"checked":""} onchange="window._intDraft.openToWork=this.checked;render()"><span><b>Показывать статус «Открыт к работе» в публичном профиле</b> (для матчинга со SportHunter)</span></label>`);
-    return `<div class="card stack-sm" style="padding:14px 16px;background:#f8fafc;border:1.5px solid #16337f">
-      <div class="row"><div><b>${esc(def.label)}</b><div class="small muted">${esc(def.hint)}</div></div><button type="button" class="btn btn-sm" onclick="openInterestBlock('${def.key}')">Закрыть</button></div>
+    if (def.fields.includes("categories")) parts.push(intPick("Отрасли / товары и услуги", "до 5", (d.categoryCodes||[]).map(c => nm("Category", c)), "openInterestBlockPicker('Category','categoryCodes','Отрасли / товары и услуги',5)"));
+    if (def.fields.includes("orgTypes")) parts.push(intPick(activeKey==="funding"?"От каких организаций":"Типы организаций", "до 5", (d.orgTypeCodes||[]).map(c => nm("OrgType", c)), "openInterestBlockPicker('OrgType','orgTypeCodes','Типы организаций',5)"));
+    if (def.fields.includes("specs")) parts.push(intPick(activeKey==="job_search"?"Мои специализации / роли":"Какие специалисты нужны", "до 5", (d.specCodes||[]).map(c => nm("Specialization", c)), "openInterestBlockPicker('Specialization','specCodes','Специализации',5)"));
+    if (def.fields.includes("sports")) parts.push(intPick("Виды спорта (по желанию)", "до 10", (d.sportCodes||[]).map(c => nm("Sport", c)), "openInterestBlockPicker('Sport','sportCodes','Виды спорта',10)"));
+    if (def.fields.includes("openToWork")) parts.push(`<label class="flex small" style="gap:8px;cursor:pointer;margin-top:4px;color:#0f172a"><input type="checkbox" ${d.openToWork?"checked":""} onchange="window._intDraft.openToWork=this.checked;render()"><span><b>Показывать статус «Открыт к работе» в публичном профиле</b> (SportHunter)</span></label>`);
+    return `<div class="card stack-sm" style="padding:14px;background:#fff;color:#0f172a;border:0;border-radius:12px">
+      <div class="row"><div><b style="color:#0f172a">${esc(def.label)}</b><div class="small" style="color:#475569">${esc(def.hint)}</div></div><button type="button" class="btn btn-sm" onclick="openInterestBlock('${def.key}')">✕</button></div>
       ${parts.join("")}
-      <div class="flex" style="gap:8px;margin-top:4px"><button type="button" class="btn btn-sm btn-primary" onclick="saveInterestBlock()">Сохранить блок</button>${blocks[def.key]?`<button type="button" class="btn btn-sm" onclick="removeInterestBlock('${def.key}')">Удалить блок</button>`:""}</div>
+      <div class="flex" style="gap:8px;margin-top:6px"><button type="button" class="btn btn-sm btn-primary" onclick="saveInterestBlock()">Сохранить блок</button>${blocks[def.key]?`<button type="button" class="btn btn-sm" onclick="removeInterestBlock('${def.key}')">Удалить</button>`:""}</div>
     </div>`;
   };
   const savedCards = INTEREST_DEFS.filter(def => blocks[def.key] && def.key !== activeKey).map(def => {
     const b = blocks[def.key];
     const tags = [
-      ...(def.key==="job_search" && u.openToWork ? ["В публичном профиле: Открыт к работе (SportHunter)"] : []),
+      ...(def.key==="job_search" && u.openToWork ? ["Публично: Открыт к работе (SportHunter)"] : []),
       ...(b.partnerKinds||[]).map(c => optLbl(PARTNER_KIND_OPTS, c)),
       ...(b.fundingFormats||[]).map(c => optLbl(FUNDING_FORMAT_OPTS, c)),
       ...(b.categoryCodes||[]).map(c => nm("Category", c)),
@@ -1130,20 +1138,24 @@ function renderInterestBlocksSection(u) {
       ...(b.specCodes||[]).map(c => nm("Specialization", c)),
       ...(b.sportCodes||[]).map(c => nm("Sport", c)),
     ];
-    return `<div class="card-soft row" style="padding:10px 12px;align-items:flex-start;gap:10px">
-      <div style="min-width:0;flex:1"><b>✓ ${esc(def.label)}</b><div class="chips" style="gap:5px;margin-top:6px">${tags.length?tags.map(t=>`<span class="badge">${esc(t)}</span>`).join(""):`<span class="small muted">Без уточнений — интерес зафиксирован</span>`}</div></div>
-      <div class="flex" style="gap:6px;flex-shrink:0"><button type="button" class="btn btn-sm" onclick="openInterestBlock('${def.key}')">Изменить</button><button type="button" class="btn btn-sm" onclick="removeInterestBlock('${def.key}')">✕</button></div>
+    return `<div style="padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.96);color:#0f172a;display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div style="min-width:0;flex:1"><b style="font-size:13.5px;color:#0f172a">✓ ${esc(def.label)}</b><div class="chips" style="gap:4px;margin-top:5px">${tags.length?tags.map(t=>`<span class="badge" style="background:#eff6ff;color:#1d4ed8">${esc(t)}</span>`).join(""):`<span class="small" style="color:#64748b">Интерес зафиксирован</span>`}</div></div>
+      <div class="flex" style="gap:4px;flex-shrink:0"><button type="button" class="btn btn-sm" style="padding:4px 8px" onclick="openInterestBlock('${def.key}')">✎</button><button type="button" class="btn btn-sm" style="padding:4px 8px" onclick="removeInterestBlock('${def.key}')">✕</button></div>
     </div>`;
   }).join("");
-  return `<div id="lk-private-interests" class="card stack-sm" style="padding:14px 16px;background:#fff;border:1px solid #dbe4f3">
-    <div class="row"><div><b>Профессиональные интересы · Я ищу</b><div class="small muted">Видно только вам. Выберите направление — ниже откроются уточнения. Можно добавить несколько блоков.</div></div></div>
+  return `<div id="lk-private-interests" class="card stack-sm" style="padding:16px;background:linear-gradient(155deg,#16337f 0%,#1e40af 100%);color:#fff;border:0;box-shadow:0 10px 26px rgba(22,51,127,.22)">
+    <div><h3 style="margin:0;color:#fff;font-size:16.5px">Профессиональные интересы · Я ищу</h3><div class="small" style="color:rgba(255,255,255,.82);margin-top:3px">Видно только вам. Выберите направление — ниже откроются уточнения.</div></div>
     <div class="chips" style="gap:6px">${INTEREST_DEFS.map(def => {
       const saved = !!blocks[def.key], open = activeKey === def.key;
-      const st = open ? "background:#16337f;color:#fff;border-color:#16337f" : saved ? "background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700" : "background:#fff";
-      return `<button type="button" class="chip chip-btn ${open?"active":""}" onclick="openInterestBlock('${def.key}')" style="${st}">${saved?"✓ ":""}${esc(def.label)}</button>`;
+      const st = open
+        ? "background:#fff;color:#16337f;border-color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)"
+        : saved
+          ? "background:#dcfce7;color:#065f46;border-color:#86efac;font-weight:700"
+          : "background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32);font-weight:600";
+      return `<button type="button" class="chip chip-btn ${open?"active":""}" onclick="openInterestBlock('${def.key}')" style="${st};cursor:pointer">${saved?"✓ ":""}${esc(def.label)}</button>`;
     }).join("")}</div>
     ${renderEditor()}
-    ${savedCards ? `<div class="stack-sm" style="gap:8px;margin-top:4px">${savedCards}</div>` : ""}
+    ${savedCards ? `<div class="stack-sm" style="gap:7px;margin-top:2px">${savedCards}</div>` : ""}
   </div>`;
 }
 function syncLkInterestsToUnified(saveProfile=false) {
@@ -1260,17 +1272,18 @@ function renderProfileMain(u) {
         ${pickBlock("Направления спорта","необязательно, до 7",u.directions||[],"openDirectionsPicker('user')")}
       </div>
 
-${renderInterestBlocksSection(u)}
-
       <div class="flex"><button type="button" class="btn btn-primary" onclick="saveProfileMain()">Сохранить изменения</button></div>
     </div>
 
-    <div class="card stack-sm">
-      <div class="row"><h3>Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
-      <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
-      <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"Одобрен":"На проверке"}</span></div>
-      <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"Подтверждён":"Не подтверждён"}</span></div>
-      <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.regPhone?"b-ok":"b-warn"}">${u.regPhone?"Заполнен":"Не указан"}</span></div>
+    <div class="stack">
+      ${renderInterestBlocksSection(u)}
+      <div class="card stack-sm">
+        <div class="row"><h3>Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
+        <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
+        <div class="status-item"><span class="small">Каталог пользователей</span><span class="badge ${u.catalogVerified?"b-ok":"b-warn"}">${u.catalogVerified?"Одобрен":"На проверке"}</span></div>
+        <div class="status-item"><span class="small">Email</span><span class="badge ${u.emailVerified?"b-ok":"b-warn"}">${u.emailVerified?"Подтверждён":"Не подтверждён"}</span></div>
+        <div class="status-item"><span class="small">Телефон</span><span class="badge ${u.regPhone?"b-ok":"b-warn"}">${u.regPhone?"Заполнен":"Не указан"}</span></div>
+      </div>
     </div>
   </div>`;
 }
