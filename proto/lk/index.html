@@ -1017,69 +1017,91 @@ function openDirectionsPicker(target) {
 }
 const INTEREST_DEFS = [
   { key:"clients", label:"Клиенты и заказы", hint:"Укажите параметры — выберите подсказки по профилю или откройте справочник.", fields:["orgTypes","directions","categories","sports"] },
-  { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или услуги вам нужны?", fields:["categories","sports"] },
-  { key:"partners", label:"Сотрудничество и партнёры", hint:"С кем и в каком формате хотите сотрудничать?", fields:["partnerKinds","orgTypes","categories"] },
-  { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования и от каких организаций вам интересен?", fields:["fundingFormats","orgTypes"] },
-  { key:"talent", label:"Специалисты и команда", hint:"Какие специалисты вам нужны в команду или на проект?", fields:["specs"] },
+  { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или подрядчики вам нужны.", fields:["categories","directions","sports"] },
+  { key:"partners", label:"Сотрудничество и партнёры", hint:"В каком формате и с кем хотите запускать совместные проекты.", fields:["partnerKinds","orgTypes","categories","sports"] },
+  { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования и от каких организаций вам интересен.", fields:["fundingFormats","orgTypes","categories"] },
+  { key:"talent", label:"Специалисты и команда", hint:"Кого вы ищете в штат или на проект.", fields:["specs","directions","sports"] },
   { key:"job_search", label:"Работа и проекты", hint:"Ищу работу или проектную занятость (с перспективой матчинга со SportHunter).", fields:["specs","orgTypes","sports","openToWork"] },
-  { key:"events_info", label:"Информация и мероприятия", hint:"Какие темы, новости и мероприятия по видам спорта вам интересны?", fields:["categories","sports"] },
+  { key:"events_info", label:"Информация и мероприятия", hint:"Какие темы, новости, форумы и события вам интересны.", fields:["categories","directions","sports"] },
 ];
 const DIR_SHORT_LABEL = {
   professional:"Профессиональный", mass:"Массовый и любительский", youth:"Детско-юношеский",
   student:"Студенческий", senior:"Старшее поколение", corporate:"Корпоративный", adaptive:"Адаптивный"
 };
 const CLIENT_SPEC_GROUPS = [
-  { specs:["fund","bizdev","sales","brand","pr","agent"], orgs:["corporation","league","club","federation","media_org"], dirs:["professional","mass","corporate"], cats:["sponsorship","marketing","events","media","betting"] },
-  { specs:["lead","pm","strategy","office","accounting","fin","invest","legal","hr","buy"], orgs:["federation","league","club","venue","corporation"], dirs:["professional","mass","corporate"], cats:["consult","capital","finance","law","staff"] },
-  { specs:["facility","architect","engineer","ops"], orgs:["venue","gov_body","gov_institution","fitness","school_academy"], dirs:["mass","youth","professional","corporate"], cats:["venues","design","build","maintenance","surfaces","machines"] },
-  { specs:["dev","data","product","analysis"], orgs:["league","club","federation","venue","fitness"], dirs:["professional","mass","corporate"], cats:["tech","tracking","tickets","automation","scoreboards"] },
-  { specs:["event","travel","logistics","guard"], orgs:["federation","league","corporation","gov_body","venue"], dirs:["mass","corporate","professional","youth"], cats:["events","sport","travel","transport","security"] },
-  { specs:["coach","teach","sportlead","scout","research","athlete","ref"], orgs:["school_academy","club","federation","education_org","fitness"], dirs:["youth","professional","mass","student"], cats:["training","education","retraining","inventory","apparel"] },
-  { specs:["med","rehab","diet","mental"], orgs:["club","federation","school_academy","fitness","venue"], dirs:["professional","youth","mass","adaptive"], cats:["health","nutrition","medical","med_eq","psych"] },
-  { specs:["production"], orgs:["club","school_academy","federation","league","trade"], dirs:["mass","youth","professional","corporate"], cats:["apparel","inventory","merch","awards","machines"] },
-  { specs:["editor","design","video"], orgs:["league","club","federation","corporation","media_org"], dirs:["professional","mass","corporate"], cats:["media","marketing","sponsorship","events"] },
+  { specs:["fund","bizdev","sales","brand","pr","agent"], orgs:["corporation","league","club","federation","media_org"], dirs:["professional","mass","corporate"], cats:["sponsorship","marketing","events","media","betting"], hire:["sales","brand","pr","event"] },
+  { specs:["lead","pm","strategy","office","accounting","fin","invest","legal","hr","buy"], orgs:["federation","league","club","venue","corporation"], dirs:["professional","mass","corporate"], cats:["consult","capital","finance","law","staff"], hire:["pm","fund","brand","legal"] },
+  { specs:["facility","architect","engineer","ops"], orgs:["venue","gov_body","gov_institution","fitness","school_academy"], dirs:["mass","youth","professional","corporate"], cats:["venues","design","build","maintenance","surfaces","machines"], hire:["ops","engineer","facility","event"] },
+  { specs:["dev","data","product","analysis"], orgs:["league","club","federation","venue","fitness"], dirs:["professional","mass","corporate"], cats:["tech","tracking","tickets","automation","scoreboards"], hire:["dev","data","product","design"] },
+  { specs:["event","travel","logistics","guard"], orgs:["federation","league","corporation","gov_body","venue"], dirs:["mass","corporate","professional","youth"], cats:["events","sport","travel","transport","security"], hire:["event","logistics","pr","video"] },
+  { specs:["coach","teach","sportlead","scout","research","athlete","ref"], orgs:["school_academy","club","federation","education_org","fitness"], dirs:["youth","professional","mass","student"], cats:["training","education","retraining","inventory","apparel"], hire:["coach","med","rehab","analysis"] },
+  { specs:["med","rehab","diet","mental"], orgs:["club","federation","school_academy","fitness","venue"], dirs:["professional","youth","mass","adaptive"], cats:["health","nutrition","medical","med_eq","psych"], hire:["med","rehab","diet","mental"] },
+  { specs:["production"], orgs:["club","school_academy","federation","league","trade"], dirs:["mass","youth","professional","corporate"], cats:["apparel","inventory","merch","awards","machines"], hire:["production","sales","design","logistics"] },
+  { specs:["editor","design","video"], orgs:["league","club","federation","corporation","media_org"], dirs:["professional","mass","corporate"], cats:["media","marketing","sponsorship","events"], hire:["video","design","editor","pr"] },
 ];
-function getSmartClientSuggestions(u) {
+function getSmartBlockSuggestions(u, blockKey) {
   const R = window.RSO_D04;
-  if (!R || !u) return { orgTypeCodes:[], directionCodes:[], categoryCodes:[], sportCodes:[], basis:[] };
+  if (!R || !u) return { orgTypeCodes:[], directionCodes:[], categoryCodes:[], sportCodes:[], specCodes:[] };
   const uniq = (arr, max) => [...new Set(arr.filter(Boolean))].slice(0, max);
-  const specCodes = uniq([
-    ...(u.specs || []).map(n => R.codeOf("Specialization", n)),
-    ...(u.specializationCodes || [])
-  ], 10);
-  const userDirs = uniq([
-    ...(u.directions || []).map(n => R.codeOf("SportDirection", n)),
-    ...(u.directionCodes || [])
-  ], 7);
-  const userSports = uniq([
-    ...(u.sports || []).map(n => R.codeOf("Sport", n)),
-    ...(u.sportCodes || [])
-  ], 10);
-  const primOrg = (S.orgs || []).find(o => o.role && o.isPrimary) || (S.orgs || []).find(o => o.role);
-  const orgs = [], dirs = [...userDirs], cats = [], basis = [];
-  specCodes.slice(0, 2).forEach(c => basis.push(R.nameOf("Specialization", c)));
+  const specCodes = uniq([...(u.specs||[]).map(n=>R.codeOf("Specialization",n)), ...(u.specializationCodes||[])], 10);
+  const userDirs = uniq([...(u.directions||[]).map(n=>R.codeOf("SportDirection",n)), ...(u.directionCodes||[])], 7);
+  const userSports = uniq([...(u.sports||[]).map(n=>R.codeOf("Sport",n)), ...(u.sportCodes||[])], 10);
+  const primOrg = (S.orgs||[]).find(o=>o.role && o.isPrimary) || (S.orgs||[]).find(o=>o.role);
+  const orgs = [], dirs = [...userDirs], cats = [], hire = [];
   for (const sc of specCodes) {
     const g = CLIENT_SPEC_GROUPS.find(x => x.specs.includes(sc));
-    if (g) { orgs.push(...g.orgs); dirs.push(...g.dirs); cats.push(...g.cats); }
+    if (g) { orgs.push(...g.orgs); dirs.push(...g.dirs); cats.push(...g.cats); hire.push(...g.hire); }
   }
-  if (primOrg && primOrg.orgTypeCode === "venue") {
-    orgs.push("league","club","corporation","school_academy");
-    cats.push("venues","events","sponsorship");
-    basis.push(primOrg.name);
-  } else if (primOrg && (primOrg.categoryCodes || []).length) {
-    cats.push(...primOrg.categoryCodes);
-    basis.push(primOrg.name);
-  }
-  if (!orgs.length) orgs.push("club","league","federation","corporation");
-  if (!dirs.length) dirs.push("mass","professional","youth","corporate");
-  if (!cats.length) cats.push("events","marketing","sponsorship","tech");
   const sportsSug = userSports.length ? userSports : ["football","icehockey","basketball"];
+  if (blockKey === "funding") {
+    return {
+      orgTypeCodes: uniq(["corporation","gov_body","gov_institution","nonprofit","association"], 4),
+      directionCodes: uniq(dirs.length ? dirs : ["mass","youth","professional","corporate"], 4),
+      categoryCodes: uniq(["capital","build","events","tech","venues"], 4),
+      sportCodes: uniq(sportsSug, 4),
+      specCodes: []
+    };
+  }
+  if (blockKey === "goods_services") {
+    const buyCats = primOrg && primOrg.orgTypeCode === "venue"
+      ? ["automation","maintenance","machines","events","tickets"]
+      : primOrg && ["club","school_academy"].includes(primOrg.orgTypeCode)
+        ? ["apparel","inventory","training","awards","travel"]
+        : ["tech","marketing","events","inventory","consult"];
+    return {
+      orgTypeCodes: uniq(orgs.length ? orgs : ["agency","manufacturer","it_company","trade"], 4),
+      directionCodes: uniq(dirs.length ? dirs : ["mass","professional","youth","corporate"], 4),
+      categoryCodes: uniq(buyCats, 4),
+      sportCodes: uniq(sportsSug, 4),
+      specCodes: []
+    };
+  }
+  if (blockKey === "job_search") {
+    return {
+      orgTypeCodes: uniq(orgs.length ? orgs : ["club","league","federation","venue"], 4),
+      directionCodes: uniq(dirs.length ? dirs : ["professional","mass","corporate"], 4),
+      categoryCodes: uniq(cats, 4),
+      sportCodes: uniq(sportsSug, 4),
+      specCodes: uniq([...specCodes, "bizdev","pm","lead","event"], 4)
+    };
+  }
+  if (blockKey === "talent") {
+    return {
+      orgTypeCodes: [],
+      directionCodes: uniq(dirs.length ? dirs : ["professional","mass","youth","corporate"], 4),
+      categoryCodes: [],
+      sportCodes: uniq(sportsSug, 4),
+      specCodes: uniq([...hire, "fund","event","brand","dev"], 4)
+    };
+  }
+  if (primOrg && primOrg.orgTypeCode === "venue") { orgs.push("league","club","corporation","school_academy"); cats.push("venues","events","sponsorship"); }
+  else if (primOrg && (primOrg.categoryCodes||[]).length) cats.push(...primOrg.categoryCodes);
   return {
-    orgTypeCodes: uniq(orgs, 4),
-    directionCodes: uniq(dirs, 4),
-    categoryCodes: uniq(cats, 4),
+    orgTypeCodes: uniq(orgs.length ? orgs : ["club","league","federation","corporation"], 4),
+    directionCodes: uniq(dirs.length ? dirs : ["mass","professional","youth","corporate"], 4),
+    categoryCodes: uniq(cats.length ? cats : ["events","marketing","sponsorship","tech"], 4),
     sportCodes: uniq(sportsSug, 4),
-    basis: uniq(basis, 3)
+    specCodes: uniq(specCodes, 4)
   };
 }
 function toggleSmartClientChip(field, code, max) {
@@ -1188,10 +1210,10 @@ function renderInterestBlocksSection(u) {
   const nm = (dict, code) => R ? R.nameOf(dict, code) : code;
   const chipLbl = (dict, code) => dict === "SportDirection" ? (DIR_SHORT_LABEL[code] || nm(dict, code)) : nm(dict, code);
   const optLbl = (list, code) => (list.find(x => x[0] === code) || [code, code])[1];
-  const compactClientRow = (title, dict, field, cur, sugCodes, max, pickerTitle) => {
+  const pillBase = "font-size:11px;line-height:1.25;padding:2px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;border:1px solid";
+  const compactRow = (title, dict, field, cur, sugCodes, max, pickerTitle) => {
     const selected = cur || [];
     const extras = (sugCodes || []).filter(c => !selected.includes(c)).slice(0, Math.max(1, 4 - selected.length));
-    const pillBase = "font-size:11px;line-height:1.25;padding:2px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;border:1px solid";
     const selHtml = selected.map(c => `<button type="button" title="${esc(nm(dict,c))} (нажмите, чтобы убрать)" onclick="toggleSmartClientChip('${field}','${c}',${max})" style="${pillBase};background:#16337f;color:#fff;border-color:#16337f;font-weight:600">✓ ${esc(chipLbl(dict,c))}</button>`).join("");
     const sugHtml = extras.map(c => `<button type="button" title="${esc(nm(dict,c))}" onclick="toggleSmartClientChip('${field}','${c}',${max})" style="${pillBase};background:#f1f5f9;color:#1e293b;border-color:#cbd5e1;font-weight:500">${esc(chipLbl(dict,c))}</button>`).join("");
     const moreBtn = `<button type="button" onclick="openInterestBlockPicker('${dict}','${field}','${pickerTitle}',${max})" style="${pillBase};background:#fff;color:#1d4ed8;border:1px dashed #93c5fd;font-weight:600">+ выбрать ещё</button>`;
@@ -1200,39 +1222,37 @@ function renderInterestBlocksSection(u) {
       <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${selHtml}${sugHtml}${moreBtn}</div>
     </div>`;
   };
-  const intPick = (title, hint, arr, act) => `
-    <div class="pick-group" style="margin-top:2px;padding:7px 0">
-      <div class="pick-head" style="margin-bottom:5px">
-        <div style="min-width:0"><b style="color:#0f172a;font-size:12.5px">${title}</b> <span class="small">${hint}</span></div>
-        <button type="button" class="pick-link" onclick="${act}">${arr.length ? "Изменить ›" : "+ Выбрать"}</button>
-      </div>
-      ${chipSummary(arr, "Не выбраны", 12)}
-    </div>`;
+  const compactFixedRow = (title, field, opts, cur) => `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9">
+    <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px">${title}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${opts.map(([c,n]) => {
+      const on = (cur || []).includes(c);
+      return `<button type="button" onclick="toggleInterestDraftOpt('${field}','${c}')" style="${pillBase};${on?"background:#16337f;color:#fff;border-color:#16337f;font-weight:600":"background:#f1f5f9;color:#1e293b;border-color:#cbd5e1;font-weight:500"}">${on?"✓ ":""}${esc(n)}</button>`;
+    }).join("")}</div>
+  </div>`;
+  const FIELD_LABELS = {
+    clients: { orgTypes:"Из каких организаций", directions:"Для какой аудитории", categories:"Из каких отраслей", sports:"Из каких видов спорта" },
+    goods_services: { categories:"Какие товары и услуги ищу", directions:"Для какой аудитории", sports:"По каким видам спорта" },
+    partners: { partnerKinds:"В каком формате", orgTypes:"С какими организациями", categories:"В каких отраслях", sports:"По каким видам спорта" },
+    funding: { fundingFormats:"Какой формат финансирования", orgTypes:"От каких организаций", categories:"На какие направления" },
+    talent: { specs:"Какие специалисты нужны", directions:"Для какой аудитории", sports:"По каким видам спорта" },
+    job_search: { specs:"На какие роли и задачи", orgTypes:"В каких организациях", sports:"В каких видах спорта" },
+    events_info: { categories:"Какие темы интересны", directions:"Для какой аудитории", sports:"По каким видам спорта" },
+  };
   const renderEditor = () => {
     const def = INTEREST_DEFS.find(x => x.key === activeKey); if (!def) return "";
     const d = getInterestBlockDraft(activeKey);
-    const isClients = activeKey === "clients";
-    const sug = isClients ? getSmartClientSuggestions(u) : null;
-    const chipToggle = (field, opts, lbl) => `<div class="field"><label style="color:#0f172a">${lbl}</label><div class="chips" style="gap:5px">${opts.map(([c,n]) => {
-      const on = (d[field] || []).includes(c);
-      return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestDraftOpt('${field}','${c}')" style="font-size:11.5px;padding:3px 8px;${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#f8fafc;color:#0f172a;border-color:#cbd5e1"}">${on?"✓ ":""}${esc(n)}</button>`;
-    }).join("")}</div></div>`;
+    const sug = getSmartBlockSuggestions(u, activeKey);
+    const lbl = FIELD_LABELS[activeKey] || {};
     const parts = [];
     for (const f of def.fields) {
-      if (f === "partnerKinds") parts.push(chipToggle("partnerKinds", PARTNER_KIND_OPTS, "Формат сотрудничества"));
-      else if (f === "fundingFormats") parts.push(chipToggle("fundingFormats", FUNDING_FORMAT_OPTS, "Формат финансирования"));
-      else if (f === "orgTypes") parts.push(isClients
-        ? compactClientRow("Из каких организаций", "OrgType", "orgTypeCodes", d.orgTypeCodes, sug.orgTypeCodes, 5, "Типы организаций")
-        : intPick(activeKey==="funding"?"От каких организаций":"Типы организаций", "до 5", (d.orgTypeCodes||[]).map(c => nm("OrgType", c)), "openInterestBlockPicker('OrgType','orgTypeCodes','Типы организаций',5)"));
-      else if (f === "directions") parts.push(compactClientRow("Направление спорта", "SportDirection", "directionCodes", d.directionCodes, sug.directionCodes, 7, "Направления спорта"));
-      else if (f === "categories") parts.push(isClients
-        ? compactClientRow("Из каких отраслей", "Category", "categoryCodes", d.categoryCodes, sug.categoryCodes, 5, "Отрасли и направления бизнеса")
-        : intPick("Отрасли / товары и услуги", "до 5", (d.categoryCodes||[]).map(c => nm("Category", c)), "openInterestBlockPicker('Category','categoryCodes','Отрасли / товары и услуги',5)"));
-      else if (f === "specs") parts.push(intPick(activeKey==="job_search"?"Мои специализации / роли":"Какие специалисты нужны", "до 5", (d.specCodes||[]).map(c => nm("Specialization", c)), "openInterestBlockPicker('Specialization','specCodes','Специализации',5)"));
-      else if (f === "sports") parts.push(isClients
-        ? compactClientRow("Из каких видов спорта", "Sport", "sportCodes", d.sportCodes, sug.sportCodes, 10, "Виды спорта")
-        : intPick("Виды спорта (по желанию)", "до 10", (d.sportCodes||[]).map(c => nm("Sport", c)), "openInterestBlockPicker('Sport','sportCodes','Виды спорта',10)"));
-      else if (f === "openToWork") parts.push(`<label class="flex small" style="gap:8px;cursor:pointer;margin-top:4px;color:#0f172a"><input type="checkbox" ${d.openToWork?"checked":""} onchange="window._intDraft.openToWork=this.checked;render()"><span><b>Показывать статус «Открыт к работе» в публичном профиле</b> (SportHunter)</span></label>`);
+      if (f === "partnerKinds") parts.push(compactFixedRow(lbl.partnerKinds || "В каком формате", "partnerKinds", PARTNER_KIND_OPTS, d.partnerKinds));
+      else if (f === "fundingFormats") parts.push(compactFixedRow(lbl.fundingFormats || "Какой формат финансирования", "fundingFormats", FUNDING_FORMAT_OPTS, d.fundingFormats));
+      else if (f === "orgTypes") parts.push(compactRow(lbl.orgTypes || "Из каких организаций", "OrgType", "orgTypeCodes", d.orgTypeCodes, sug.orgTypeCodes, 5, "Типы организаций"));
+      else if (f === "directions") parts.push(compactRow(lbl.directions || "Для какой аудитории", "SportDirection", "directionCodes", d.directionCodes, sug.directionCodes, 7, "Для какой аудитории"));
+      else if (f === "categories") parts.push(compactRow(lbl.categories || "Из каких отраслей", "Category", "categoryCodes", d.categoryCodes, sug.categoryCodes, 5, "Отрасли, товары и услуги"));
+      else if (f === "specs") parts.push(compactRow(lbl.specs || "Какие специалисты нужны", "Specialization", "specCodes", d.specCodes, sug.specCodes, 5, "Специализации"));
+      else if (f === "sports") parts.push(compactRow(lbl.sports || "Из каких видов спорта", "Sport", "sportCodes", d.sportCodes, sug.sportCodes, 10, "Виды спорта"));
+      else if (f === "openToWork") parts.push(`<label class="flex small" style="gap:8px;cursor:pointer;margin-top:6px;color:#0f172a;font-size:11.5px"><input type="checkbox" ${d.openToWork?"checked":""} onchange="window._intDraft.openToWork=this.checked;render()"><span><b>Показывать статус «Открыт к работе» в публичном профиле</b> (SportHunter)</span></label>`);
     }
     return `<div class="card" style="padding:12px 13px;background:#fff;color:#0f172a;border:0;border-radius:12px">
       <div style="display:flex;flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid #e2e8f0">
