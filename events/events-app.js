@@ -52,7 +52,7 @@ function evRenderStatusStrip(route) {
   const sh = EV.shell || "platform";
   el.className = "status-strip st-warn";
   el.innerHTML = `<div class="flex" style="gap:10px">
-    <span style="font-size:12px"><b>Мероприятия</b> · демо</span>
+    <span style="font-size:12px"><span class="badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">В разработке</span> <b>Мероприятия</b> · демо</span>
     <div class="shell-tog" role="group" aria-label="Режим роли">
       <button type="button" class="${r==="GUEST"?"active":""}" onclick="evSetRole('GUEST')">Гость</button>
       <button type="button" class="${r==="AUTH"?"active":""}" onclick="evSetRole('AUTH')">Участник</button>

@@ -451,7 +451,7 @@ dialog#modal::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(2px)}
 <div class="subhead" id="subhead"></div>
 <main class="wrap" id="app"></main>
 <footer class="foot"><div class="foot-in">
-  <span><b>РСО · Благотворительные аукционы</b> · Прототип RSO-10 v2 (демо-данные, хранилище браузера)</span>
+  <span><b>РСО · Благотворительные аукционы</b> · В разработке · Прототип RSO-10 v2 (демо-данные, хранилище браузера)</span>
   <span>По всем вопросам: <b>hello@rusport.org</b></span>
 </div></footer>
 <div class="mob-bid-bar" id="mob-bid-bar"></div>
@@ -1630,6 +1630,7 @@ function render(){
     const curL = getLot(curLotId);
     strip.innerHTML = `<div class="status-strip-in">
       <div class="strip-grp">
+        <span class="badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">В разработке</span>
         <span class="strip-lbl">Демо-роль:</span>
         <select class="strip-sel" aria-label="Роль" onchange="S.role=+this.value;if(S.role===0&&curPage==='applications')curPage='home';if(S.role<2&&curPage==='admin')curPage='home';saveState();render()">
           ${['Гость','Участник','Организатор / Менеджер РСО','Бухгалтер'].map((r,i)=>`<option value="${i}" ${i===S.role?'selected':''}>${r}</option>`).join('')}

@@ -106,7 +106,7 @@
     return `<div class="card stack">
       <div class="row">
         <div>
-          <h2 style="margin:0">Мои заявки и отклики</h2>
+          <div class="flex" style="gap:8px;align-items:center"><h2 style="margin:0">Мои заявки и отклики</h2><span class="badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">В разработке</span></div>
           <div class="small" style="margin-top:2px">Единый раздел всего исходящего: ставки в аукционах, отклики на запросы предложений и обращения.</div>
         </div>
         <div class="flex" style="gap:5px">

@@ -42,6 +42,7 @@ h2 span.tz-ref{font-size:11.5px;font-weight:600;text-transform:none;letter-spaci
 .b-ok{background:var(--ok-bg);color:var(--ok)}
 .b-info{background:var(--info-bg);color:var(--info)}
 .b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-dev{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
 .arrow{color:var(--navy);font-weight:700;font-size:15px}
 .code-tag{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:6px;margin-left:6px;font-weight:600}
 details{font-size:12.5px;color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
@@ -79,6 +80,7 @@ summary{cursor:pointer;font-weight:600}
     <div class="legend">
       <span class="b b-ok">Утверждено</span>
       <span class="b b-warn">На утверждении</span>
+      <span class="b b-dev">В разработке</span>
     </div>
   </section>
 
@@ -260,23 +262,23 @@ summary{cursor:pointer;font-weight:600}
     <div class="list" style="margin-bottom:16px">
       <a class="item" href="auction.html?v=rso11#/lots">
         <div class="item-main"><div class="item-title">Витрина аукционов <span class="code-tag">auction.rusport.org</span></div><div class="item-sub">Hero со счётчиками сборов, слоты ПН/ЧТ, фильтры RSO-D04 (Sport / фонд / тип), избранное</div></div>
-        <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="auction.html?v=rso11#/lot/1">
         <div class="item-main"><div class="item-title">Страница лота <span class="code-tag">#/lot/1</span></div><div class="item-sub">Галерея + видео, B2B-карточки фонда и поставщика, live-ставки (3 режима), распределение 80/20, комментарии</div></div>
-        <div class="item-right"><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="proto/lk/index.html?v=rso11&amp;tab=applications">
         <div class="item-main"><div class="item-title">Мои заявки (единый раздел в ЛК) <span class="code-tag">?tab=applications</span></div><div class="item-sub">Всё исходящее на одной странице: ставки в аукционах, отклики на запросы предложений и обращения</div></div>
-        <div class="item-right"><span class="b b-warn">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="auction.html?v=rso11#/archive">
         <div class="item-main"><div class="item-title">Архив успешных аукционов <span class="code-tag">#/archive</span></div><div class="item-sub">Только оплаченные лоты с историей торгов и комментариями (read-only)</div></div>
-        <div class="item-right"><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="auction.html?v=rso11#/admin">
         <div class="item-main"><div class="item-title">Админка · 04 · Контент → Аукцион и сделки <span class="code-tag">#/admin</span></div><div class="item-sub">Слоты ПН/ЧТ (4/день), редактор со справочниками RSO-D04, сделки 72 ч → 2-я ставка, модерация, CSV-сверка</div></div>
-        <div class="item-right"><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
     </div>
 
@@ -284,31 +286,31 @@ summary{cursor:pointer;font-weight:600}
     <div class="list">
       <a class="item" href="events.html?v=rso11#/catalog">
         <div class="item-main"><div class="item-title">Список мероприятий (витрина и пакеты) <span class="code-tag">/events</span></div><div class="item-sub">Типы, аудитория B2B/B2C, период, регулярность/серии, фильтры, спонсорские пакеты и билеты</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/calendar">
         <div class="item-main"><div class="item-title">Деловой календарь 2027 <span class="code-tag">/events/business</span></div><div class="item-sub">Помесячное планирование форумов, конференций и выставок (включая события с датой TBA)</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/event/ev-sportbiz-2027">
         <div class="item-main"><div class="item-title">Страница мероприятия <span class="code-tag">/events/:slug</span></div><div class="item-sub">Timepad-билеты, промокоды, B2B-счёт юрлицу, переключатель выпусков серии, спонсорские пакеты и программа. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='events.html?v=rso11#/event/ev-trail-run-2027'">забег</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='events.html?v=rso11#/event/ev-telemetry-workshop'">практикум</span></div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/my-tickets">
         <div class="item-main"><div class="item-title">Мои билеты и регистрации <span class="code-tag">/lk/tickets</span></div><div class="item-sub">QR-билеты, добавление в календарь (.ics), PDF-счета/УПД и возвраты с возвратом квоты</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/organizer">
         <div class="item-main"><div class="item-title">Кабинет организатора мероприятий <span class="code-tag">/org/events</span></div><div class="item-sub">Список и редактирование событий, мастер создания, клонирование на 2028 год, заказы и премодерация, QR Check-in, выручка и виджет</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/admin">
         <div class="item-main"><div class="item-title">Управление мероприятиями (админка) <span class="code-tag">/admin/events</span></div><div class="item-sub">Очередь модерации, карточка управления мероприятием, серии (SEO-хабы), справочник EventType, финансы и аудит</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
       <a class="item" href="events.html?v=rso11#/admin/manage/ev-sportbiz-2027">
         <div class="item-main"><div class="item-title">Админка конкретного мероприятия <span class="code-tag">/admin/events/:id</span></div><div class="item-sub">Полное редактирование: основное, даты/серия, билеты и квоты, промокоды и анкета, коммерческие пакеты, программа, модерация и SEO</div></div>
-        <div class="item-right"><span class="b b-info">Новое</span><span class="arrow">→</span></div>
+        <div class="item-right"><span class="b b-dev">В разработке</span><span class="arrow">→</span></div>
       </a>
     </div>
   </section>
