@@ -1331,7 +1331,7 @@ function renderFullProfilePage() {
       <div class="card stack-sm" id="fp-companies">
         <h2>Связанные компании (${myOrgs.length})</h2>
         ${myOrgs.length ? myOrgs.map(o => `<div class="card-soft row">
-          <div class="flex"><div class="logo">${esc(orgShort(o))}</div><div><b>${esc(o.name)}</b><div class="small">${esc(o.jobTitle)} · ${esc(o.city)}${o.isPrimary?" · основная":""}</div></div></div>
+          <div class="flex">${lkOrgLogoHtml(o, 40)}<div><b>${esc(o.name)}</b><div class="small">${esc(o.jobTitle)} · ${esc(o.city)}${o.isPrimary?" · основная":""}</div></div></div>
           <button type="button" class="btn btn-sm" onclick="openOrgCard(${o.id})">Открыть</button>
         </div>`).join("") : `<div class="small">Нет публично привязанных компаний.</div>`}
       </div>
@@ -1411,6 +1411,26 @@ function renderCompaniesPage() {
   ${body}`;
 }
 
+function lkOrgLogoHtml(o, size) {
+  const sz = size || 44;
+  const rad = Math.round(sz * 0.24);
+  if (o && o.logoData) {
+    return `<div style="width:${sz}px;height:${sz}px;border-radius:${rad}px;overflow:hidden;flex:0 0 ${sz}px;border:1px solid var(--line);background:#fff"><img src="${esc(o.logoData)}" alt="${esc(o.name||"")}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+  }
+  const n = Number(o && o.id);
+  const m = n === 101
+    ? { bg: "linear-gradient(135deg,#0f2c66,#2563eb)", svg: "<path d='M3 10.5C3 7.5 7 5 12 5s9 2.5 9 5.5v5c0 2-4 3.5-9 3.5s-9-1.5-9-3.5v-5Z'/><ellipse cx='12' cy='10.5' rx='9' ry='3.5'/>" }
+    : n === 102
+    ? { bg: "linear-gradient(135deg,#0f172a,#0284c7)", svg: "<path d='M2 12h4l3-7 4 14 3-7h6'/>" }
+    : n === 103
+    ? { bg: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" }
+    : n === 104
+    ? { bg: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M3 20h18M5 20V8l7-4 7 4v12M9 20v-5h6v5M9 11h.01M15 11h.01'/>" }
+    : { bg: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<rect x='4' y='4' width='16' height='16' rx='3'/><path d='M9 9h6M9 13h6M9 17h4'/>" };
+  const ico = Math.round(sz * 0.48);
+  return `<div style="width:${sz}px;height:${sz}px;border-radius:${rad}px;background:${m.bg};color:#fff;display:grid;place-items:center;flex:0 0 ${sz}px" aria-hidden="true"><svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${m.svg}</svg></div>`;
+}
+
 function renderCompList(myOrgs) {
   if (!myOrgs.length) {
     return `<div class="card stack-sm" style="text-align:center;padding:30px">
@@ -1422,33 +1442,23 @@ function renderCompList(myOrgs) {
   const options=[...new Set(myOrgs.flatMap(o=>o.specs||[]))];
   const chosen=options.includes(S.companySpec)?S.companySpec:"";
   return `<div class="stack">${options.length?`<label>Специализация компании <select onchange="S.companySpec=this.value;render()"><option value="">Все специализации</option>${options.map(n=>`<option ${chosen===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}${myOrgs.filter(o=>!chosen||(o.specs||[]).includes(chosen)).map(o => {
-    const pct = calcOrgPct(o);
-    const leadGrp = S.groups.find(g => g.kind==="HOLDING_ORG" && g.leadOrgId===o.id);
-    const parents = S.groups.filter(g => g.members.some(m=>m.orgId===o.id && m.status==="CONFIRMED"));
     const stCls = o.modStatus==="APPROVED"?"b-ok":o.modStatus==="PENDING_REVIEW"?"b-warn":"b-err";
     return `<div class="card stack-sm" style="${o.isPrimary?"background:#f4f8ff;border:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(18,54,124,.08)":""}">
       <div class="row">
         <div class="flex">
-          <div class="logo">${esc(orgShort(o))}</div>
+          ${lkOrgLogoHtml(o, 44)}
           <div>
             <div class="flex"><h2 style="font-size:17px">${esc(o.name)}</h2>${o.isPrimary?`<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Основная</span>`:""}<span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus])}</span>${o.fnsChecked?`<span class="badge b-info">ФНС ✓</span>`:""}</div>
-            <div class="small">${esc(o.orgType)}${(o.niches&&o.niches.length)?" · "+esc(o.niches.slice(0,2).join(", ")):""} · ${esc(o.city)} · ИНН <b class="num">${esc(o.inn||"—")}</b>${o.modStatus==="APPROVED"?" (открыт публично)":""}</div>
+            <div class="small">${esc(o.orgType)} · ${esc(o.jobTitle||"Должность не задана")}</div>
           </div>
         </div>
         <div class="chip-list">
           <span class="badge b-navy">${esc(DICTS.orgRoles[o.role])}</span>
-          <span class="badge">${esc(o.jobTitle||"Должность не задана")}</span>
         </div>
       </div>
-      <div class="row" style="gap:12px;padding:10px 12px;background:${o.isPrimary?"#e8f0fe":"var(--fill)"};border:1px solid ${o.isPrimary?"#bfdbfe":"var(--line)"};border-radius:10px">
-        <div style="flex:1;min-width:180px">
-          <div class="row" style="margin-bottom:4px"><span class="small">Заполнение карточки</span><b class="small num">${pct}%</b></div>
-          <div class="bar"><i style="width:${pct}%"></i></div>
-        </div>
-        <div class="flex" style="gap:8px">
-          <label class="chip ${o.showPublicly?"sel":""}" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> Показывать в моём профиле</label>
-          <button type="button" class="chip ${o.isPrimary?"sel":""}" style="${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy)":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"✓ Основная компания":"Сделать основной"}</button>
-        </div>
+      <div class="flex" style="gap:8px;justify-content:flex-start">
+        <label class="chip ${o.showPublicly?"sel":""}" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> Показывать в моём профиле</label>
+        <button type="button" class="chip ${o.isPrimary?"sel":""}" style="${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy)":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"✓ Основная компания":"Сделать основной"}</button>
       </div>
       <div class="flex" style="justify-content:space-between">
         <div class="flex">
