@@ -1308,15 +1308,25 @@ function syncLkInterestsToUnified(saveProfile=false) {
 }
 
 function renderLkSectionTabs(activeKey) {
-  const tabs = [
+  const profileTabs = [
     ["main","Мои данные"],
     ["companies",`Мои компании (${S.orgs.filter(o=>o.role).length})`],
-    ["offers","Мои предложения"],
-    ["requests","Мои запросы"],
     ["contacts","Контакты и видимость"],
     ["security","Безопасность"]
   ];
-  return `<div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${activeKey===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("")}</div>`;
+  const marketTabs = [
+    ["offers","Мои предложения"],
+    ["requests","Мои запросы"]
+  ];
+  const pHtml = profileTabs.map(([k,l])=>`<button type="button" class="tab ${activeKey===k?"active":""}" onclick="${k==="companies"?"goPage('companies')":`goProfileTab('${k}')`}">${l}</button>`).join("");
+  const mHtml = marketTabs.map(([k,l])=>{
+    const act = activeKey === k;
+    const st = act
+      ? "background:#047857;color:#fff;border-color:#047857;font-weight:700"
+      : "background:#ecfdf5;color:#065f46;border-color:#a7f3d0;font-weight:600";
+    return `<button type="button" class="tab ${act?"active":""}" style="${st}" onclick="goProfileTab('${k}')">${l}</button>`;
+  }).join("");
+  return `<div class="tabs" style="align-items:center">${pHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${mHtml}</div>`;
 }
 
 function renderProfileProgressCard() {
