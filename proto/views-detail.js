@@ -330,6 +330,33 @@ function renderRequestDetail(id) {
           ${photos.length > 1 ? `<div class="gallery-grid">${photos.slice(1).map(p=>`<div class="gallery-tile"><img src="${esc(p.data)}" alt=""></div>`).join("")}</div>` : ""}
         </section>`) : ""}
 
+        ${(!isClosed && !isCustomerViewer) ? `<section class="card stack-sm">
+          <h2>Откликнуться на запрос</h2>
+          ${S.pvRole === "GUEST"
+            ? `<div class="card-soft row"><span>Войдите в аккаунт РСО, чтобы отправить отклик и прикрепить файлы.</span><button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button></div>`
+            : elig.blockedReason
+            ? `<div class="notice notice-warn">${esc(elig.blockedReason)}</div>`
+            : `<div class="stack-sm">
+                <div class="field"><label>Ваш отклик / предложение *</label><textarea id="rd-inline-msg" rows="3" placeholder="Опишите опыт, условия, ориентировочную стоимость и сроки…"></textarea></div>
+                <div class="row" style="flex-wrap:wrap;gap:10px">
+                  <div class="field" style="flex:1;min-width:200px;margin:0"><label>Прикрепить файл (КП, презентация, смета)</label><input id="rd-inline-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
+                  <button type="button" class="btn btn-red" style="height:40px;align-self:flex-end" onclick="submitInlineReqResponse('${esc(r.id)}')">Откликнуться</button>
+                </div>
+              </div>`}
+        </section>` : ""}
+
+        ${canSeeCustomer && r.ownerType === "ORG" && r.ownerOrgId ? (() => {
+          const coReqs = (S.user.requests || []).filter(x => x.id !== r.id && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
+          if (!coReqs.length) return "";
+          return `<section class="card stack-sm">
+            <div class="row"><h2>Другие запросы компании (${coReqs.length})</h2><a class="btn btn-sm" href="#/companies/${r.ownerOrgId}">Все в профиле компании →</a></div>
+            ${coReqs.map(x => {
+              const rm = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
+              return `<a href="#/requests/${esc(x.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)"><div style="flex:1;min-width:0;display:grid;gap:4px"><div class="row"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><b class="offer-price num">${esc(x.budget)}</b></div><div style="font-weight:700;font-size:15px">${esc(x.title)}</div><div class="row"><span class="small">Приём ${esc(RSO_RULES.fmtDeadline(x.deadline))}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div></a>`;
+            }).join("")}
+          </section>`;
+        })() : ""}
+
         ${(isCustomerViewer || isAdmin) ? `<section class="card stack-sm">
           <div class="row">
             <h2>Входящие отклики (${reqResponses.length})</h2>
@@ -404,9 +431,10 @@ function renderRequestDetail(id) {
             .slice(0, 3);
           if (!otherReqs.length) return "";
           return `<section class="card stack-sm">
-            <div class="row"><h3>Другие открытые запросы</h3><a class="small" href="#/requests">Все →</a></div>
+            <div class="row"><h3>Другие запросы по теме</h3><a class="small" href="#/requests">Все →</a></div>
             ${otherReqs.map(x => `<a href="#/requests/${esc(x.id)}" class="rel-item">
               <b>${esc(x.title)}</b>
+              <div class="small" style="color:#475569">${esc(x.ownerOrgName || "Участник РСО")}</div>
               <div class="rel-meta"><span>${esc((RSO_RULES.REQ_TYPE_COPY[x.reqType]||{}).lbl||x.reqType)}</span><b style="color:var(--navy)">${esc(x.budget)}</b></div>
             </a>`).join("")}
           </section>`;
@@ -415,7 +443,6 @@ function renderRequestDetail(id) {
     </div>
     ${canSeeCustomer && r.ownerType === "ORG" && r.ownerOrgId ? (() => {
       const coOffers = (S.user.offers || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 4);
-      const coReqs = (S.user.requests || []).filter(x => x.id !== r.id && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
       return `${coOffers.length ? `<section class="card stack-sm">
         <div class="row"><h2>Предложения компании (${coOffers.length})</h2><a class="btn btn-sm" href="#/companies/${r.ownerOrgId}">Профиль компании →</a></div>
         <div class="offer-grid-2">${coOffers.map(x => {
@@ -433,13 +460,6 @@ function renderRequestDetail(id) {
             </div>
           </a>`;
         }).join("")}</div>
-      </section>` : ""}
-      ${coReqs.length ? `<section class="card stack-sm">
-        <div class="row"><h2>Другие запросы компании (${coReqs.length})</h2><a class="btn btn-sm" href="#/companies/${r.ownerOrgId}">Все в профиле компании →</a></div>
-        ${coReqs.map(x => {
-          const rm = RSO_RULES.REQ_TYPE_COPY[x.reqType] || RSO_RULES.REQ_TYPE_COPY.service_product;
-          return `<a href="#/requests/${esc(x.id)}" class="req-item" style="border-left-color:${rm.color};box-shadow:none;color:var(--ink)"><div style="flex:1;min-width:0;display:grid;gap:4px"><div class="row"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><b class="offer-price num">${esc(x.budget)}</b></div><div style="font-weight:700;font-size:15px">${esc(x.title)}</div><div class="row"><span class="small">Приём ${esc(RSO_RULES.fmtDeadline(x.deadline))}</span><span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span></div></div></a>`;
-        }).join("")}
       </section>` : ""}`;
     })() : ""}
   </div>`;
@@ -548,4 +568,16 @@ function submitReqResponse(reqId) {
   if (!res.ok) return;
   closeM(); render();
   toast(existing ? "Ваш отклик обновлён" : "Отклик принят и сохранён в «Мои отклики»");
+}
+
+function submitInlineReqResponse(reqId) {
+  const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
+  const msg = ($("rd-inline-msg")?.value || "").trim();
+  if (!msg) { toast("Напишите текст отклика"); return; }
+  const fileEl = $("rd-inline-file");
+  const files = fileEl && fileEl.files && fileEl.files[0] ? [{ name: fileEl.files[0].name }] : [];
+  S.user.responses = S.user.responses || [];
+  S.user.responses.unshift({ id: "resp-" + Date.now(), requestId: r.id, authorUserId: S.user.id, authorName: fullName(S.user), orgName: "", message: msg, files, createdAt: nowStamp() });
+  r.responsesCnt = (r.responsesCnt || 0) + 1;
+  saveState(); render(); toast("Отклик отправлен");
 }
