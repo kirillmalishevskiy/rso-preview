@@ -67,7 +67,7 @@ function openMultiPicker(field, title, groups, maxCount) {
   openM(title, `
     <div class="row"><input id="mp-q" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="Поиск…" oninput="window._mp.q=this.value;renderMpList()">
       <span class="badge b-navy num" id="mp-cnt">${window._mp.sel.length} / ${maxCount}</span></div>
-    <div id="mp-list" style="max-height:320px;overflow:auto;display:grid;gap:10px"></div>
+    ${refOther(field)}<div id="mp-list" style="max-height:320px;overflow:auto;display:grid;gap:10px"></div>
     <div class="flex"><button class="btn btn-primary" onclick="applyMpUnified()">Сохранить</button><button class="btn" onclick="closeM()">Отмена</button></div>`);
   renderMpList();
   setTimeout(() => { const el = $("mp-q"); if (el) el.focus(); }, 20);
@@ -78,7 +78,7 @@ function renderMpList() {
   $("mp-list").innerHTML = p.groups.map(({ group: g, items }) => {
     const vis = items.filter(x => !q || x.toLowerCase().includes(q) || RSO_D04.byDict("Specialization").some(i=>i.name===x && RSO_D04.matchesSearch(i,q)));
     if (!vis.length) return "";
-    return `<div><div class="small" style="font-weight:700;margin-bottom:5px">${esc(g)}</div><div class="chips">${vis.map(it => {
+    return `<div><div class="small" style="font-weight:700;margin-bottom:5px" ${window._mp.field==="directions"?"hidden":""}>${esc(g)}</div><div class="chips">${vis.map(it => {
       const on = p.sel.includes(it);
       return `<button type="button" class="chip chip-btn ${on ? "sel" : ""}" onclick="toggleMpUnified('${esc(it)}')">${on ? "✓ " : ""}${esc(it)}</button>`;
     }).join("")}</div></div>`;

@@ -255,8 +255,9 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso6"></script>
-<script src="../state.js?v=rso6" data-cabinet></script>
+<script src="../reference-data.js?v=rso7"></script>
+<script src="../feedback.js?v=rso7"></script>
+<script src="../state.js?v=rso7" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -840,7 +841,7 @@ function renderMultiPicker() {
   openM(`${p.title} (${p.sel.length}/${p.max})`, `<div class="stack-sm">
     ${p.sourceNote?`<div class="notice notice-info" style="font-size:12px">${p.sourceNote}</div>`:""}
     <input id="mp-q" type="text" placeholder="Поиск по справочнику…" value="${esc(p.q)}" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px" oninput="window._mp.q=this.value;updateMultiPickerList()">
-    <div id="mp-list" style="max-height:50vh;overflow:auto" class="stack-sm"></div>
+    ${refOther(p.field)}<div id="mp-list" style="max-height:50vh;overflow:auto" class="stack-sm"></div>
     <div class="row"><button type="button" class="btn btn-sm" onclick="window._mp.sel=[];updateMultiPickerList()">Очистить</button><div class="flex"><button type="button" class="btn btn-primary" id="mp-save" onclick="applyMp()">Сохранить (${p.sel.length})</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div></div>
   </div>`);
   updateMultiPickerList();
@@ -856,7 +857,7 @@ function updateMultiPickerList() {
     const items = groupHit ? entries : entries.filter(e => e.lbl.toLowerCase().includes(q) || e.val.toLowerCase().includes(q) || ["OrgType","SportDirection","Specialization"].some(k=>RSO_D04.byDict(k).some(x=>x.name===e.lbl&&RSO_D04.matchesSearch(x,q))));
     if (!items.length) return "";
     return `<div class="card-soft stack-sm" style="padding:10px 12px">
-      <div class="small" style="font-weight:700;color:var(--ink)">${esc(g.group)} <span class="muted">(${items.length})</span></div>
+      <div class="small" style="font-weight:700;color:var(--ink)" ${p.field==="directions"?"hidden":""}>${esc(g.group)} <span class="muted">(${items.length})</span></div>
       <div class="chip-list">${items.map(e=>`<button type="button" class="chip ${p.sel.includes(e.val)?"sel":""}" onclick="toggleMpItem('${esc(e.val)}')">${p.sel.includes(e.val)?"✓ ":""}${esc(e.lbl)}</button>`).join("")}</div>
     </div>`;
   }).join("");
@@ -2280,10 +2281,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso6"></script>
-<script src="offers-data.js?v=rso6"></script>
-<script src="offers-addon.js?v=rso6"></script>
-<script src="requests-addon.js?v=rso6"></script>
-<script src="org-addon.js?v=rso6"></script>
+<script src="../core-rules.js?v=rso7"></script>
+<script src="offers-data.js?v=rso7"></script>
+<script src="offers-addon.js?v=rso7"></script>
+<script src="requests-addon.js?v=rso7"></script>
+<script src="org-addon.js?v=rso7"></script>
 </body>
 </html>

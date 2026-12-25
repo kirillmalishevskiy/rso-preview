@@ -330,16 +330,16 @@
     const p = window._ddp; if (!p) return;
     const q = p.q.trim().toLowerCase();
     const listHtml = p.groups.map(g => {
-      const items = g.items.filter(x => !q || x.toLowerCase().includes(q));
+      const items = g.items.filter(x => !q || x.toLowerCase().includes(q)||RSO_D04.byDict("Specialization").some(i=>i.name===x&&RSO_D04.matchesSearch(i,q)));
       if (!items.length) return "";
-      return `<div><div class="small" style="font-weight:700;color:#475569;margin-bottom:5px">${esc(g.group)}</div><div class="flex" style="gap:6px">${items.map(it => {
+      return `<div><div class="small" style="font-weight:700;color:#475569;margin-bottom:5px" ${p.field==="directions"?"hidden":""}>${esc(g.group)}</div><div class="flex" style="gap:6px">${items.map(it => {
         const on = p.sel.includes(it);
         return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px;font-weight:500" onclick="toggleDraftDictItem('${esc(it)}')">${on?"✓ ":""}${esc(it)}</button>`;
       }).join("")}</div></div>`;
     }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`;
     openM(p.title, `<div class="stack">
       <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
-      <div class="pick-list-box">${listHtml}</div>
+      ${refOther(p.field)}<div class="pick-list-box">${listHtml}</div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
@@ -400,7 +400,7 @@
           }
           return (window.RSO_D04 ? RSO_D04.formatsFor(d.kind) : []).map(it => `<option value="${esc(it.name)}" data-code="${esc(it.code)}" ${(d.offerFormatCode===it.code||d.format===it.name)?"selected":""}>${esc(it.name)}</option>`).join("");
         })()}</select></div></div>
-        <div class="small" id="lko-kind-help">${esc(RSO_D04.getItem("OfferKind",d.kind).desc)}</div>
+        <div class="small" id="lko-kind-help">${esc(RSO_D04.getItem("OfferFormat",d.offerFormatCode)?.desc||RSO_D04.getItem("OfferKind",d.kind).desc)}</div>
         <div class="field"><label>Заголовок *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("OfferKind",d.kind).example)}"></div>
         <div class="field"><label>Короткий текст *</label><textarea id="lko-desc" rows="3" placeholder="${esc(RSO_D04.getItem("OfferKind",d.kind).prompt)}">${esc(d.desc)}</textarea></div>
         <div class="grid-2"><div class="field"><label>Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер"></div><div class="field"><label>Срок действия</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"></div></div>

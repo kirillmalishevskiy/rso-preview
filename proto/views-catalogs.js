@@ -34,7 +34,8 @@ function renderMultiSelect(id, label, stateKey, groups) {
       <span>${esc(label)}${sel.length ? ` (${sel.length})` : ""}</span><span class="small">${isOpen?"▲":"▾"}</span>
     </button>
     ${isOpen ? `<div class="msel-pop" style="width:248px">
-      ${groups.map(g => `<div class="msel-grp">${esc(g.group)}</div>${g.items.map(it => `<label class="msel-opt"><input type="checkbox" ${sel.includes(it)?"checked":""} onchange="toggleMselVal('${stateKey}','${esc(it)}')"><span>${esc(it)}</span></label>`).join("")}`).join("")}
+      ${refOther(({Ind:"Category",Sport:"Sport",Spec:"Specialization",Aud:"OrgType",Dir:"SportDirection"})[stateKey.replace(/^cat(Offer|Req)/,"")])}
+      ${groups.map(g => `<div class="msel-grp" ${stateKey.endsWith("Dir")?"hidden":""}>${esc(g.group)}</div>${g.items.map(it => `<label class="msel-opt"><input type="checkbox" ${sel.includes(it)?"checked":""} onchange="toggleMselVal('${stateKey}','${esc(it)}')"><span>${esc(it)}</span></label>`).join("")}`).join("")}
       <div class="msel-foot"><button type="button" class="btn btn-sm" onclick="clearMsel('${stateKey}')">Сбросить</button><button type="button" class="btn btn-sm btn-primary" onclick="window._openMsel=null;render()">Готово</button></div>
     </div>` : ""}
   </div>`;

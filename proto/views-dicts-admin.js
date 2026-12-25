@@ -115,7 +115,7 @@ function renderAdminSettings() {
     const fCountries = DICTS.countries.filter(c => !q || c.toLowerCase().includes(q));
     const fCities = DICTS.cities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
     bodyHtml = `<div class="stack-sm">
-      ${renderDictPassport(cur)}
+      ${renderDictPassport(cur)}${refOther(cur.key)}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <input type="text" class="inp-uni" style="max-width:340px" placeholder="Поиск страны, города или региона…" value="${esc(st.q||"")}" oninput="getAdminDictsStore().q=this.value;render()">
         <span class="small">${esc(cur.subMeta)}</span>
@@ -173,7 +173,7 @@ function renderAdminSettings() {
       tbodyHtml = rows.map((r, idx) => buildRowHtml(r, idx + 1)).join("");
     }
     bodyHtml = `<div class="stack-sm">
-      ${renderDictPassport(cur)}
+      ${renderDictPassport(cur)}${refOther(cur.key)}
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <div class="flex" style="flex:1;gap:8px;min-width:0;flex-wrap:wrap">
           <input type="text" class="inp-uni" style="max-width:300px" placeholder="Поиск по справочнику…" value="${esc(st.q||"")}" oninput="getAdminDictsStore().q=this.value;render()">
@@ -194,9 +194,9 @@ function renderAdminSettings() {
       <div style="flex:1;min-width:260px">
         <div class="small" style="margin-bottom:4px">📍 Раздел в админке: <b>Единая панель управления → 05 · Настройки → Справочники</b> · <code>b2b.rusport.org/admin/settings</code></div>
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
-        <div class="small">Редакция 6 · 16 справочников · 261 значение</div>
+        <div class="small">Редакция 7 · 16 справочников · 260 значений</div>
       </div>
-      <a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html">← Единая панель управления</a>
+      <button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html?v=rso7">← Единая панель управления</a>
     </div>
 
     <div class="card stack-sm">

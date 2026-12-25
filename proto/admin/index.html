@@ -221,7 +221,8 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
-<script src="../reference-data.js?v=rso6"></script>
+<script src="../reference-data.js?v=rso7"></script>
+<script src="../feedback.js?v=rso7"></script>
 <script>
 const mkAv=(bg,skin,hair,shirt)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${bg}'/><circle cx='32' cy='25' r='11' fill='${skin}'/><path d='M21 24c0-9 22-12 22 0-3-4-7-6-11-6s-8 2-11 6z' fill='${hair}'/><path d='M12 62c2-15 11-22 20-22s18 7 20 22z' fill='${shirt}'/></svg>`);
 const mkLg=(bg,fg,inner)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='${bg}'/><g fill='none' stroke='${fg}' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'>${inner}</g></svg>`);
@@ -1177,7 +1178,7 @@ const cIcoSm=t=>`<span class="c-sm ${(C_META[t]||C_META.news).cls}"><svg viewBox
 function openContentEditor(type,id){
   const it=id?CONTENT_ITEMS.find(x=>x.id===id):null;
   const tp=it?it.type:type,m=C_META[tp]||C_META.news;
-  if(tp==="auction")return location.assign("../../auction.html?v=rso6#/admin");
+  if(tp==="auction")return location.assign("../../auction.html?v=rso7#/admin");
   const locked=tp==="auction"&&it&&it.bids>0;
   let extra="";
   if(tp==="news"){
@@ -1240,7 +1241,7 @@ function saveContentEditor(tp,id){
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
-  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso6#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso6#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
+  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso7#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso7#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;
@@ -1618,7 +1619,7 @@ const DICT_META={
   comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
   specs:{lbl:"Специализации (Specialization)",grpLbl:"Раздел",note:"41 специализация в 11 разделах (0–5 в профиле, 0–3 в предложениях экспертов и вакансиях). У компании запрещены; не путать с отраслями."},
   offer_kind:{lbl:"Типы предложений (OfferKind · системный)",grpLbl:"Тип",note:"6 верхнеуровневых видов предложений. Задаёт поля формы и кнопку действия — меняется с разработкой."},
-  offer_fmt:{lbl:"Форматы предложений (OfferFormat)",grpLbl:"Тип предложения",note:"35 вариантов, распределённых по 6 типам предложений. Что именно предлагается внутри выбранного раздела."},
+  offer_fmt:{lbl:"Форматы предложений (OfferFormat)",grpLbl:"Тип предложения",note:"34 варианта, распределённых по 6 типам предложений. Что именно предлагается внутри выбранного раздела."},
   brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и предложений экспертов."},
   req_type:{lbl:"Типы запросов (RequestType · системный)",grpLbl:"Тип",note:"5 сценариев спроса — определяет поля формы запроса. Меняется с разработкой."},
   resp_type:{lbl:"Правила доступа (AccessRule · системный)",grpLbl:"Условия участия",note:"Кто может выполнить действие? Правило учитывает вход в аккаунт, полномочия в компании и подтверждение эксперта. Сейчас его выбирают при создании запроса."},

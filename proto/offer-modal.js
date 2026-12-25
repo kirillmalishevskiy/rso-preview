@@ -33,7 +33,7 @@ function openOfferModal(editId, fromAdmin) {
         </select>
       </div>
       <div class="field"><label><span id="mo-field">${esc(R.getItem("OfferKind",k).field)}</span></label>
-        <select id="mo-fmt"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
+        <select id="mo-fmt" onchange="$('mo-help').textContent=RSO_D04.getItem('OfferFormat',this.value)?.desc||RSO_D04.getItem('OfferKind',$('mo-kind').value).desc"><option value="">Выберите вариант</option>${fmtOptionsHtml(k, fmtCode)}</select><small id="mo-help">${esc(R.getItem("OfferKind",k).desc)}</small>
       </div>
     </div>
     <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("OfferKind",k).example)}"></div>
@@ -43,20 +43,20 @@ function openOfferModal(editId, fromAdmin) {
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
     </div>
     ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Отрасли, спорт и получатели · по желанию</summary>`}
-    <div class="field"><label>Отрасли (необязательно, до 5)</label>
+    <div class="field"><label>Отрасли (необязательно, до 5)</label>${refOther("Category")}
       <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
-    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации эксперта (до 3)</label>
+    <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации эксперта (до 3)</label>${refOther("Specialization")}
       <div class="chips">${(R?R.byDict("Specialization"):[]).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Направления спорта (необязательно, до 7)</label>
+    <div class="field"><label>Направления спорта (необязательно, до 7)</label>${refOther("SportDirection")}
       <div class="chips">${(R?R.byDict("SportDirection"):[]).map(dr=>`<label class="chip chip-btn"><input type="checkbox" name="mo-dir" value="${esc(dr.code)}" ${existing&&(existing.directionCodes||[]).includes(dr.code)?"checked":""}>${esc(dr.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Виды спорта (необязательно, до 15 или «Все виды спорта»)</label>
+    <div class="field"><label>Виды спорта (необязательно, до 15 или «Все виды спорта»)</label>${refOther("Sport")}
       <div class="chips"><label class="chip chip-btn"><input type="checkbox" id="mo-sp-all" ${existing&&existing.sportScope==="ALL"?"checked":""} onchange="if(this.checked)document.querySelectorAll('input[name=mo-sp]').forEach(x=>x.checked=false)">Все виды спорта</label></div>
       <div class="chips" style="max-height:110px;overflow:auto;margin-top:4px">${(R?R.byDict("Sport"):[]).map(sp=>`<label class="chip chip-btn"><input type="checkbox" name="mo-sp" value="${esc(sp.code)}" ${existing&&(existing.sportCodes||[]).includes(sp.code)?"checked":""} onchange="if(this.checked){const a=document.getElementById('mo-sp-all');if(a)a.checked=false;}">${esc(sp.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Для кого (типы организаций и частные лица)</label>
+    <div class="field"><label>Для кого (типы организаций и частные лица)</label>${refOther("OrgType")}
       <div class="chips">${[...(R?R.byDict("OrgType").filter(x=>x.code!=="other").map(x=>x.name):[]),"Частные лица"].map(nm => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(nm)}" ${aud.includes(nm)?"checked":""}>${esc(nm)}</label>`).join("")}</div>
     </div>
     ${fromAdmin?"":"</details>"}
@@ -94,7 +94,7 @@ function updateOfferModalD04() {
           : `<option value="${esc(e.item.code)}">${esc(e.item.name)}</option>`).join("")
       : R.formatsFor(k).map(it => `<option value="${esc(it.code)}">${esc(it.name)}</option>`).join("");
   }
-  $("mo-fmt").prepend(new Option("Выберите вариант","","",true));
+  $("mo-fmt").prepend(new Option("Выберите вариант","",false,true));
   $("mo-title").placeholder=R.getItem("OfferKind",k).example;
   $("mo-desc").placeholder=R.getItem("OfferKind",k).prompt;
   $("mo-field").textContent=R.getItem("OfferKind",k).field;
