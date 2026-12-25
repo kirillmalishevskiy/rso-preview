@@ -162,6 +162,7 @@ function renderCompanyPage(idRaw) {
           </div>
         </div>
         <div class="profile-hero-actions">
+          <button type="button" class="btn btn-primary" onclick="openCompanyRequestOfferModal(${o.id})">Запросить предложение</button>
           <button type="button" class="btn btn-red" onclick="openWriteCompanyInquiry(${o.id})">${isGuest ? "Войдите, чтобы написать" : "Написать компании"}</button>
         </div>
       </div>
@@ -450,4 +451,35 @@ function openCompanyGalleryModal(orgId) {
       : `<div class="gallery-tile" style="background:${g.palette}">${esc(g.title)}</div>`).join("")}</div>
     <div class="flex"><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>
   `);
+}
+
+function openCompanyRequestOfferModal(orgId) {
+  if (S.coRole === "GUEST") { toast("Войдите в аккаунт, чтобы запросить предложение"); return; }
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
+  if (!o) return;
+  const pts = window.RSO_D04 ? RSO_D04.byDict("PublicationType") : [];
+  openM(`Запросить предложение: ${o.name}`, `
+    <div class="stack-sm">
+      <div class="field"><label>Что нужно от компании *</label><textarea id="cro-text" rows="3" placeholder="Опишите задачу, объём или вопрос…"></textarea></div>
+      <details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Указать детали (тип, бюджет, срок, формат)</summary>
+        <div class="stack-sm" style="margin-top:8px">
+          <div class="field"><label>Тип задачи</label><select id="cro-kind"><option value="">Не указывать</option>${pts.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join("")}</select></div>
+          <div class="grid-2">
+            <div class="field"><label>Бюджет / ориентир</label><input id="cro-budget" placeholder="Например, до 300 000 ₽"></div>
+            <div class="field"><label>Срок</label><input id="cro-deadline" type="date"></div>
+          </div>
+          <div class="field"><label>Формат / город</label><input id="cro-geo" placeholder="Онлайн или город"></div>
+        </div>
+      </details>
+    </div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitCompanyRequestOffer(${o.id})">Отправить запрос</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  `);
+  setTimeout(() => { const el = $("cro-text"); if (el) el.focus(); }, 20);
+}
+function submitCompanyRequestOffer(orgId) {
+  const txt = ($("cro-text")?.value || "").trim();
+  if (!txt) { toast("Опишите, что нужно от компании"); return; }
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
+  closeM();
+  toast(`Запрос на предложение отправлен в «${o ? o.name : "компанию"}»`);
 }
