@@ -842,8 +842,28 @@ function updateCityPickerList() {
   const q = (window._pkQ||"").toLowerCase();
   const obj = getTargetObj(window._pkTarget);
   const ctry = obj.country==="RU"?"Россия":obj.country || "";
-  const list = DICTS.cities.filter(c => (!ctry || c.country === ctry) && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
-  el.innerHTML = list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">Город не найден. Уточните название или оставьте поле пустым.</div>`;
+  const list = [...(S.customCities||[]), ...DICTS.cities].filter(c => (!ctry || c.country === ctry) && (c.city+" "+c.region+" "+c.country).toLowerCase().includes(q));
+  const customBtn = `<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%;border-style:dashed" onclick="openLkCustomCityForm()"><span><b>Другое · добавить свой город и регион</b></span><span class="small">Вручную</span></button>`;
+  el.innerHTML = (list.map(c=>`<button type="button" class="card-soft row" style="cursor:pointer;text-align:left;width:100%" onclick="applyCity('${esc(c.city)}','${esc(c.region)}','${esc(c.country)}')"><span class="geo-chip">${flagRegion(c.region, c.country, true)}<b>${esc(c.city)}</b></span><span class="small">${flagCountry(c.country, true)} ${esc(c.region)} · ${esc(c.country)}</span></button>`).join("")||`<div class="small">Город не найден в списке.</div>`) + customBtn;
+}
+function openLkCustomCityForm() {
+  const obj = getTargetObj(window._pkTarget);
+  const ctry = obj.country==="RU"?"Россия":(obj.country || "Россия");
+  openM("Добавить город и регион", `<div class="stack-sm">
+    <div class="field"><label>Город *</label><input id="lk-cc-city" value="${esc((window._pkQ||"").trim())}" placeholder="Например, Альметьевск"></div>
+    <div class="field"><label>Регион / область *</label><input id="lk-cc-region" value="${esc(obj.region||"")}" placeholder="Например, Республика Татарстан"></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="saveLkCustomCity('${esc(ctry)}')">Сохранить и выбрать</button><button type="button" class="btn" onclick="renderCityPicker()">Назад</button></div>
+  </div>`);
+  setTimeout(()=>{ const el=$("lk-cc-city"); if(el) el.focus(); }, 20);
+}
+function saveLkCustomCity(ctry) {
+  const city = ($("lk-cc-city")?.value || "").trim();
+  const region = ($("lk-cc-region")?.value || "").trim();
+  if (!city || !region) { toast("Укажите город и регион"); return; }
+  S.customCities = S.customCities || [];
+  if (!S.customCities.some(c => c.city === city && c.region === region)) S.customCities.unshift({ city, region, country: ctry || "Россия" });
+  saveState();
+  applyCity(city, region, ctry || "Россия");
 }
 function applyCity(city, region, country) {
   const o = getTargetObj(window._pkTarget); o.city=city; o.region=region; if(country) o.country=window._pkTarget==="addOrg"&&country==="Россия"?"RU":country;
