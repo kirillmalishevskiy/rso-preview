@@ -510,6 +510,42 @@ function defaultRequests() {
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["youth", "mass"],
       media: { files: [{ name: "Спецификация_табло_ФОК.pdf", size: "2.1 МБ", access: "PUBLIC" }], photos: [] },
       status: "APPROVED", createdAt: "2026-12-24", publishedAt: "2026-12-24", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r7", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про",
+      reqType: "goods", subjectCode: "service_product_goods",
+      title: "Поставка комплекта хоккейных ворот и защитного остекления",
+      desc: "Закупка двух комплектов профессиональных хоккейных ворот и 12 секций закалённого защитного стекла для тренировочной и основной чаши арены.",
+      criteria: "Соответствие регламенту КХЛ/ВХЛ, срок поставки до 30 дней, наличие сертификатов.",
+      budget: "до 1 900 000 ₽", budgetMax: 1900000, budgetUnit: "с НДС, с доставкой",
+      deadline: "2027-02-15", executionDeadline: "2027-04-01",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Москва", mode: "На месте · Москва",
+      respondentTypeCode: "org", respondentType: "Только представитель компании",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 0,
+      categoryCodes: ["machines"], segments: ["Тренажёры и спортивное оборудование"],
+      specializationCodes: [], specs: [],
+      sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["professional"],
+      media: { files: [{ name: "Спецификация_ворота_стекло.pdf", size: "1.4 МБ", access: "PUBLIC" }], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-24", publishedAt: "2026-12-24", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r8", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про",
+      reqType: "service_product", subjectCode: "service_product_service",
+      title: "Обслуживание систем вентиляции и осушения арены на сезон 2027",
+      desc: "Регламентное ТО, диагностика и оперативный выезд инженера для поддержания микроклимата ледовой арены вместимостью 7 500 зрителей.",
+      criteria: "Опыт обслуживания ледовых арен от 3 лет, время реакции аварийной бригады до 4 часов.",
+      budget: "до 1 200 000 ₽", budgetMax: 1200000, budgetUnit: "в год с НДС",
+      deadline: "2027-02-28", executionDeadline: "2027-12-31",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Москва", mode: "На месте · Москва",
+      respondentTypeCode: "org", respondentType: "Только представитель компании",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 0,
+      categoryCodes: ["maintenance"], segments: ["Обслуживание спортобъектов"],
+      specializationCodes: [], specs: [],
+      sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["professional", "mass"],
+      media: { files: [], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
     }
   ];
 }
@@ -694,136 +730,136 @@ function hydrateState(saved) {
   return out;
 }
 
-
-
-function mapLegacyListToD04(dict, list, report, ctxLabel) {
-
-  const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
-
-  const out = [];
-
-  const arr = Array.isArray(list) ? list : [];
-
-  for (const raw of arr) {
-
-    const val = String(raw || "").trim();
-
-    if (!val) continue;
-
-    if (val === "Все виды спорта" && dict === "Sport") { out.push("ALL"); continue; }
-
-    const code = R ? R.codeOf(dict, val) : "";
-
-    if (code) {
-
-      if (!out.includes(code)) out.push(code);
-
-      report.mapped.push({ ctx: ctxLabel, dict, from: val, to: code });
-
-    } else {
-
-      report.review.push({ ctx: ctxLabel, dict, from: val, reason: "Неоднозначное или устаревшее значение — сохранено на сверку без автоподмены" });
-
-    }
-
-  }
-
-  return out;
-
-}
-
 
 
-function migrateLegacyToD04(saved, sourceKey) {
+function mapLegacyListToD04(dict, list, report, ctxLabel) {
 
-  const report = {
+  const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
 
-    sourceKey,
+  const out = [];
 
-    migratedAt: nowStamp(),
+  const arr = Array.isArray(list) ? list : [];
 
-    schemaFrom: saved.schemaVersion || 9,
+  for (const raw of arr) {
 
-    schemaTo: SCHEMA_VERSION,
+    const val = String(raw || "").trim();
 
-    mapped: [],
+    if (!val) continue;
 
-    review: [],
+    if (val === "Все виды спорта" && dict === "Sport") { out.push("ALL"); continue; }
 
-    transferred: [],
+    const code = R ? R.codeOf(dict, val) : "";
 
-    unrecognized: []
+    if (code) {
 
-  };
+      if (!out.includes(code)) out.push(code);
+
+      report.mapped.push({ ctx: ctxLabel, dict, from: val, to: code });
+
+    } else {
+
+      report.review.push({ ctx: ctxLabel, dict, from: val, reason: "Неоднозначное или устаревшее значение — сохранено на сверку без автоподмены" });
+
+    }
+
+  }
+
+  return out;
+
+}
+
+
+
+function migrateLegacyToD04(saved, sourceKey) {
+
+  const report = {
+
+    sourceKey,
+
+    migratedAt: nowStamp(),
+
+    schemaFrom: saved.schemaVersion || 9,
+
+    schemaTo: SCHEMA_VERSION,
+
+    mapped: [],
+
+    review: [],
+
+    transferred: [],
+
+    unrecognized: []
+
+  };
 
   const copy = JSON.parse(JSON.stringify(saved));
   if (window.RSO_D04) RSO_D04.normalizeRoles(copy);
 
-  copy.schemaVersion = SCHEMA_VERSION;
+  copy.schemaVersion = SCHEMA_VERSION;
 
-  if (copy.user) {
+  if (copy.user) {
 
-    // Industries optional 0-5 equal, never auto-assign primary or copy from employer
+    // Industries optional 0-5 equal, never auto-assign primary or copy from employer
 
-    if (!Array.isArray(copy.user.categoryCodes)) {
+    if (!Array.isArray(copy.user.categoryCodes)) {
 
-      copy.user.categoryCodes = mapLegacyListToD04("Category", copy.user.niches, report, "user.niches").slice(0, 5);
+      copy.user.categoryCodes = mapLegacyListToD04("Category", copy.user.niches, report, "user.niches").slice(0, 5);
 
-    }
+    }
 
-    if (!Array.isArray(copy.user.specializationCodes)) {
+    if (!Array.isArray(copy.user.specializationCodes)) {
 
-      copy.user.specializationCodes = mapLegacyListToD04("Specialization", copy.user.specs, report, "user.specs").slice(0, 5);
+      copy.user.specializationCodes = mapLegacyListToD04("Specialization", copy.user.specs, report, "user.specs").slice(0, 5);
 
-    }
+    }
 
-    // Map contextCodes -> directionCodes
+    // Map contextCodes -> directionCodes
 
-    if (!Array.isArray(copy.user.directionCodes) && Array.isArray(copy.user.contextCodes)) {
+    if (!Array.isArray(copy.user.directionCodes) && Array.isArray(copy.user.contextCodes)) {
 
-      copy.user.directionCodes = [...new Set(copy.user.contextCodes)];
+      copy.user.directionCodes = [...new Set(copy.user.contextCodes)];
 
-      report.transferred.push({ ctx: "user.contextCodes -> directionCodes", count: copy.user.directionCodes.length });
+      report.transferred.push({ ctx: "user.contextCodes -> directionCodes", count: copy.user.directionCodes.length });
 
-    }
+    }
 
-    if (!Array.isArray(copy.user.directionCodes)) copy.user.directionCodes = [];
+    if (!Array.isArray(copy.user.directionCodes)) copy.user.directionCodes = [];
 
-    // Sport scope mutual exclusion
+    // Sport scope mutual exclusion
 
-    if (!copy.user.sportScope) {
+    if (!copy.user.sportScope) {
 
-      const sCodes = mapLegacyListToD04("Sport", copy.user.sports, report, "user.sports");
+      const sCodes = mapLegacyListToD04("Sport", copy.user.sports, report, "user.sports");
 
-      if (sCodes.includes("ALL")) {
+      if (sCodes.includes("ALL")) {
 
-        copy.user.sportScope = "ALL";
+        copy.user.sportScope = "ALL";
 
-        copy.user.sportCodes = [];
+        copy.user.sportCodes = [];
 
-        if (sCodes.length > 1) report.review.push({ ctx: "user.sports", dict: "Sport", from: copy.user.sports.join(", "), reason: "Одновременно выбрано «Все виды спорта» и конкретные дисциплины — оставлен режим ALL" });
+        if (sCodes.length > 1) report.review.push({ ctx: "user.sports", dict: "Sport", from: copy.user.sports.join(", "), reason: "Одновременно выбрано «Все виды спорта» и конкретные дисциплины — оставлен режим ALL" });
 
-      } else {
+      } else {
 
-        copy.user.sportScope = sCodes.length ? "SELECTED" : "UNSPECIFIED";
+        copy.user.sportScope = sCodes.length ? "SELECTED" : "UNSPECIFIED";
 
-        copy.user.sportCodes = sCodes.slice(0, 15);
+        copy.user.sportCodes = sCodes.slice(0, 15);
 
-      }
+      }
 
-    }
+    }
 
-    // NEVER auto-fill private interests from legacy goals or categories!
+    // NEVER auto-fill private interests from legacy goals or categories!
 
-    if (!Array.isArray(copy.user.interestCategoryCodes)) copy.user.interestCategoryCodes = [];
+    if (!Array.isArray(copy.user.interestCategoryCodes)) copy.user.interestCategoryCodes = [];
 
-    if (!Array.isArray(copy.user.interestOrgTypeCodes)) copy.user.interestOrgTypeCodes = [];
+    if (!Array.isArray(copy.user.interestOrgTypeCodes)) copy.user.interestOrgTypeCodes = [];
 
-  }
+  }
 
-  if (Array.isArray(copy.companies)) {
+  if (Array.isArray(copy.companies)) {
 
-    copy.companies.forEach(c => {
+    copy.companies.forEach(c => {
 
       const codes=[...new Set([...(c.specializationCodes||[]),...(c.specs||[])].map(n=>R.codeOf("Specialization",n)))];
       if(codes.includes("")||codes.length>5){
@@ -831,7 +867,7 @@ function migrateLegacyToD04(saved, sourceKey) {
         report.review.push({ctx:"company:"+c.id+".specs",dict:"Specialization",reason:"Проверить специализации компании"});
         c.specializationCodes=[];c.specs=[];
       }else{c.specializationCodes=codes;c.specs=codes.map(k=>R.nameOf("Specialization",k))}
-      if (!Array.isArray(c.categoryCodes)) {
+      if (!Array.isArray(c.categoryCodes)) {
 
         const rawCategories = [c.niche,...(c.niches||[]),...(c.segments||[])].filter(Boolean);
         const all = [...new Set(mapLegacyListToD04("Category",rawCategories,report,"company:"+c.id+".niches"))];
@@ -840,73 +876,73 @@ function migrateLegacyToD04(saved, sourceKey) {
         c.categoryCodes = all.length>5?[]:all;
         c.niches = c.categoryCodes.map(k=>RSO_D04.nameOf("Category",k));
 
-      }
+      }
 
-      if (!c.orgTypeCode && c.orgType) {
+      if (!c.orgTypeCode && c.orgType) {
 
-        const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
+        const R = (typeof window !== "undefined" && window.RSO_D04) ? window.RSO_D04 : null;
 
-        const mapped = R ? R.codeOf("OrgType", c.orgType) : "";
+        const mapped = R ? R.codeOf("OrgType", c.orgType) : "";
 
-        if (mapped) { c.orgTypeCode = mapped; report.mapped.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, to: mapped }); }
+        if (mapped) { c.orgTypeCode = mapped; report.mapped.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, to: mapped }); }
 
-        else { report.review.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, reason: "Тип организации требует уточнения (D04)" }); }
+        else { report.review.push({ ctx: "company:" + c.id + ".orgType", dict: "OrgType", from: c.orgType, reason: "Тип организации требует уточнения (D04)" }); }
 
-      }
+      }
 
-    });
+    });
 
-  }
+  }
 
-  if (copy.user && Array.isArray(copy.user.requests)) {
+  if (copy.user && Array.isArray(copy.user.requests)) {
 
-    copy.user.requests.forEach(r => {
+    copy.user.requests.forEach(r => {
 
-      if (Array.isArray(r.audience) && r.audience.length) {
+      if (Array.isArray(r.audience) && r.audience.length) {
 
-        r.legacyAudienceArchived = [...r.audience];
+        r.legacyAudienceArchived = [...r.audience];
 
-        report.transferred.push({ ctx: "request:" + r.id + ".audience", count: r.audience.length, note: "Удалено из D04-формы запроса, сохранено в архиве" });
+        report.transferred.push({ ctx: "request:" + r.id + ".audience", count: r.audience.length, note: "Удалено из D04-формы запроса, сохранено в архиве" });
 
-        delete r.audience;
+        delete r.audience;
 
-      }
+      }
 
-      delete r.audienceCodes;
+      delete r.audienceCodes;
 
-    });
+    });
 
-  }
+  }
 
-  copy.migrationReport = report;
+  copy.migrationReport = report;
 
   return window.RSO_D04 ? RSO_D04.normalizeRoles(copy) : copy;
 
-}
-
+}
 
 
-function rollbackLegacyDemo() {
 
-  for (const k of LEGACY_KEYS) {
+function rollbackLegacyDemo() {
 
-    try {
+  for (const k of LEGACY_KEYS) {
 
-      if (localStorage.getItem(k)) {
+    try {
 
-        localStorage.removeItem(STORAGE_KEY);
+      if (localStorage.getItem(k)) {
 
-        return { ok: true, restoredFrom: k };
+        localStorage.removeItem(STORAGE_KEY);
 
-      }
+        return { ok: true, restoredFrom: k };
 
-    } catch (e) {}
+      }
 
-  }
+    } catch (e) {}
 
-  return { ok: false, msg: "Сохранённый legacy-ключ не найден." };
+  }
 
-}
+  return { ok: false, msg: "Сохранённый legacy-ключ не найден." };
+
+}
 
 
 function loadState() {

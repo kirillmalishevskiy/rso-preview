@@ -392,7 +392,11 @@ function renderRequestDetail(id) {
             : S.pvRole === "GUEST"
             ? `<button type="button" class="btn btn-red" style="width:100%;height:42px" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button>`
             : elig.blockedReason
-            ? `<div class="notice notice-warn">${esc(elig.blockedReason)}</div>`
+            ? `<div class="stack-sm" style="gap:8px">
+                <div class="notice notice-warn">${esc(elig.blockedReason)}</div>
+                <button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:13.5px" onclick="openReqRespondModal('${esc(r.id)}',true)">Откликнуться (предпросмотр)</button>
+                <a class="small" style="text-align:center;color:var(--navy)" href="#/requests/r3">Открыть чужой запрос (СпортТех Сенсор) →</a>
+              </div>`
             : `<button type="button" class="btn btn-red" style="width:100%;height:42px;font-size:14px" onclick="openReqRespondModal('${esc(r.id)}')">Откликнуться</button>`}
           <div style="border-top:1px solid var(--line);padding-top:10px">
             <div class="small" style="font-weight:700;margin-bottom:6px">Заказчик</div>
@@ -477,7 +481,7 @@ function withdrawResponse(respId, reqId) {
   saveState(); render(); toast("Отклик отозван");
 }
 
-function openReqRespondModal(id) {
+function openReqRespondModal(id, previewMode) {
   const r = (S.user.requests || []).find(x => x.id === id);
   if (!r || r.status !== "APPROVED" || r.intakeStatus === "CLOSED" || RSO_RULES.isDateExpired(r.deadline)) {
     return toast("Приём откликов недоступен");
@@ -486,13 +490,18 @@ function openReqRespondModal(id) {
     return openM(`<h3>Откликнуться на запрос</h3><div class="notice notice-warn">Войдите в аккаунт, чтобы подать отклик на «${esc(r.title)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render()">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>`);
   }
   const elig = RSO_RULES.getEligibleSenderOptions(r, S.user, getMyCompaniesList(), S.responses);
-  if (elig.blockedReason || !elig.options.length) {
+  const isPreview = !!previewMode && (!!elig.blockedReason || !elig.options.length);
+  if (!isPreview && (elig.blockedReason || !elig.options.length)) {
     return openM(`<h3>Отклик недоступен</h3><div class="notice notice-warn">${esc(elig.blockedReason)}</div><button type="button" class="btn" onclick="closeM()">Понятно</button>`);
   }
-  openM(`<h3>Откликнуться на запрос</h3>
+  const opts = isPreview
+    ? [{ value: "PREVIEW", label: "От внешней компании — ООО «СпортСтрой Плюс» (предпросмотр)", alreadySent: false }]
+    : elig.options;
+  openM(`<h3>Откликнуться на запрос${isPreview ? " · предпросмотр" : ""}</h3>
+    ${isPreview ? `<div class="notice notice-info">Так окно отклика видит внешняя компания. Отправка в этом режиме отключена, потому что вы сотрудник компании-заказчика.</div>` : ""}
     <div class="card-soft"><b>${esc(r.title)}</b><div class="small">${esc(r.budget)} · приём ${esc(fmtRuDateDetail(r.deadline))}</div></div>
     <div class="field"><label>От чьего имени откликаетесь</label>
-      <select id="rr-as">${elig.options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}${o.alreadySent?" (уже отправлен — будет обновлён)":""}</option>`).join("")}</select>
+      <select id="rr-as">${opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}${o.alreadySent?" (уже отправлен — будет обновлён)":""}</option>`).join("")}</select>
       <div class="small">Один активный отклик от одного субъекта. Запись остаётся приватной — её видит только заказчик.</div>
     </div>
     <div class="grid-2">
@@ -500,7 +509,8 @@ function openReqRespondModal(id) {
       <div class="field"><label>Срок выполнения</label><input type="text" id="rr-days" placeholder="Например: 30 дней"></div>
     </div>
     <div class="field"><label>Комментарий / КП *</label><textarea id="rr-msg" placeholder="Коротко опишите опыт, подход и условия…"></textarea></div>
-    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>`);
+    <div class="field"><label>Прикрепить файл (КП, презентация, смета)</label><input type="file" id="rr-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
+    <div class="flex">${isPreview ? `<button type="button" class="btn btn-primary" onclick="closeM();toast('Режим предпросмотра: отправка для сотрудника заказчика недоступна')">Понятно (закрыть)</button>` : `<button type="button" class="btn btn-primary" onclick="submitReqResponse('${esc(id)}')">Отправить отклик</button><button type="button" class="btn" onclick="closeM()">Отмена</button>`}</div>`);
 }
 
 function submitReqResponse(reqId) {
