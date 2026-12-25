@@ -120,10 +120,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           <div class="profile-hero-info">
             <div class="flex" style="gap:6px">
               <h1>${esc(fullName(rawU))}</h1>
-              ${(() => { const rvs = rawU.reviews || []; const avg = rvs.length ? (rvs.reduce((s,r)=>s+Number(r.score||0),0)/rvs.length).toFixed(1) : ""; return `<span class="pill-soft gold" title="Репутация по отзывам">${avg ? `★ ${avg} (${rvs.length})` : "★ Пока без отзывов"}</span>`; })()}
+              ${(() => { const rvs = rawU.reviews || []; const avg = rvs.length ? (rvs.reduce((s,r)=>s+Number(r.score||0),0)/rvs.length).toFixed(1) : ""; return `<button type="button" class="pill-soft gold" style="cursor:pointer;border:0" title="Нажмите, чтобы оценить" onclick="openPersonRateModal('${esc(rawU.handle)}')">${avg ? `★ ${avg} (${rvs.length})` : "★ Оценить"}</button>`; })()}
               ${rawU.isMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
-              ${rawU.isVerifiedExpert ? `<span class="pill-soft blue">Подтверждённый эксперт</span>` : ""}
-              ${rawU.openToOffers ? `<span class="pill-soft ok">Открыт к предложениям</span>` : ""}
             </div>
             <div class="profile-hero-sub">${esc(rawU.occupation)}</div>
             <div class="profile-hero-meta">
@@ -154,54 +152,38 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           </div></details>` : ""}
         </section>
 
-        ${allOffers.length ? `<section class="card stack-sm">
-          <div class="row">
-            <h2>Личные предложения (${shownOffers.length})</h2>
-            <div class="flex">
-              <div class="chips">${[["ALL","Все"], ...[...new Set(allOffers.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>
-              ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
-            </div>
-          </div>
-          ${shownOffers.length ? (() => { const lim = S.personOffersLimit || 4; const vis = shownOffers.slice(0, lim); return `<div class="offer-grid-2">${vis.map(o => {
-            const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
-            const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
-            const m = o.media || {};
-            return `<div class="card-soft" style="display:flex;gap:10px;align-items:center;padding:10px">
-              <a href="#/offers/${esc(o.id)}" style="width:72px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 72px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
-                ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
-              </a>
-              <div style="min-width:0;flex:1;display:grid;gap:3px">
-                <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px">${esc(o.price)}</b></div>
-                <a href="#/offers/${esc(o.id)}" style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</a>
-                <div class="row"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.format)}</span><button type="button" class="btn btn-sm btn-primary" onclick="openOfferInquiryModal('${esc(o.id)}')">${esc(km.cta)}</button></div>
-              </div>
-            </div>`;
-          }).join("")}</div>${shownOffers.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${shownOffers.length - vis.length})</button>` : ""}`; })() : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
-        </section>` : ""}
-
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
-          const linkedOffers = (S.user.offers || [])
-            .filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended)
-            .slice(0, 4);
-          if (!linkedOffers.length) return "";
+          const linkedOffers = (S.user.offers || []).filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended);
+          const combined = [...allOffers, ...linkedOffers];
+          const filtered = S.offerFilter === "ALL" ? combined : combined.filter(o => o.kind === S.offerFilter);
+          if (!combined.length && !isOwner) return "";
+          const lim = S.personOffersLimit || 4;
+          const vis = filtered.slice(0, lim);
           return `<section class="card stack-sm">
-            <div class="row"><h2>Услуги и предложения связанных компаний (${linkedOffers.length})</h2><a class="btn btn-sm" href="#/offers">Весь каталог →</a></div>
-            <div class="offer-grid-2">${linkedOffers.map(o => {
-              const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
+            <div class="row">
+              <h2>Предложения и услуги (${filtered.length})</h2>
+              <div class="flex">
+                ${combined.length ? `<div class="chips">${[["ALL","Все"], ...[...new Set(combined.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>` : ""}
+                ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
+              </div>
+            </div>
+            ${vis.length ? `<div class="offer-grid-2">${vis.map(o => {
+              const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
               const m = o.media || {};
-              return `<div class="card-soft" style="display:flex;gap:10px;align-items:center;padding:10px">
-                <a href="#/offers/${esc(o.id)}" style="width:72px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 72px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
+              const ownerLbl = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
+              return `<a href="#/offers/${esc(o.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
+                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
                   ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
-                </a>
-                <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(o.ownerOrgName)}</span><b class="num" style="font-size:13px">${esc(o.price)}</b></div>
-                  <a href="#/offers/${esc(o.id)}" style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</a>
-                  <div class="row"><span class="small">${esc(km.short)}</span><a href="#/offers/${esc(o.id)}" class="btn btn-sm btn-primary">Подробнее →</a></div>
                 </div>
-              </div>`;
-            }).join("")}</div>
+                <div style="min-width:0;flex:1;display:grid;gap:3px">
+                  <div class="row"><span class="badge ${o.ownerType==="ORG"?"":km.badge}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(o.price)}</b></div>
+                  <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</div>
+                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.desc || o.format || "")}</div>
+                </div>
+              </a>`;
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
           </section>`;
         })()}
 
@@ -242,48 +224,48 @@ function renderPersonPage(embedded = false, handleOverride = "") {
     </div>
 
     ${(() => {
-      const mode = S.personRelMode || "spec";
       const pool = [S.user, ...(S.otherUsers || [])].filter(p => {
         if (!p || p.handle === rawU.handle || p.blocked) return false;
         const pv = (p.privacy && p.privacy.profile) || "PUBLIC";
         if (pv === "HIDDEN" || (pv === "AUTH" && role === "GUEST")) return false;
         return true;
-      });
-      const mySpecs = rawU.specs || [], mySports = rawU.sports || [];
-      const scored = pool.map(p => {
-        const commonSpecs = (p.specs || []).filter(x => mySpecs.includes(x));
-        const commonSports = (p.sports || []).filter(x => mySports.includes(x));
-        const score = mode === "sport"
-          ? (commonSports.length * 10 + commonSpecs.length)
-          : (commonSpecs.length * 10 + commonSports.length);
-        const reason = mode === "sport"
-          ? (commonSports[0] ? `Общий спорт: ${commonSports[0]}` : commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : p.city || "Участник РСО")
-          : (commonSpecs[0] ? `Специализация: ${commonSpecs[0]}` : commonSports[0] ? `Общий спорт: ${commonSports[0]}` : p.city || "Участник РСО");
-        return { p, score, reason };
-      }).sort((a, b) => b.score - a.score).slice(0, 3);
-      if (!scored.length) return "";
+      }).slice(0, 3);
+      if (!pool.length) return "";
       return `<section class="card stack-sm">
-        <div class="row">
-          <h2>Другие эксперты платформы</h2>
-          <div class="chips">
-            <button type="button" class="chip chip-btn ${mode==="spec"?"active":""}" onclick="S.personRelMode='spec';render()">По специализации</button>
-            <button type="button" class="chip chip-btn ${mode==="sport"?"active":""}" onclick="S.personRelMode='sport';render()">По виду спорта</button>
-          </div>
-        </div>
+        <h2>Другие эксперты платформы</h2>
         <div class="rec-grid-3">
-          ${scored.map(({ p, reason }) => `<a href="#/people/${esc(p.handle)}" class="rec-person-card">
-            <div class="rec-person-head">
-              ${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}
-              <div style="min-width:0">
-                <div style="font-weight:700;font-size:14.5px;line-height:1.25">${esc(fullName(p))}</div>
-                <div class="small" style="margin-top:2px">${esc(p.city || "")}</div>
+          ${pool.map(p => {
+            const pCo = (S.companies || []).find(c => !c.deleted && (c.team || []).some(t => Number(t.userId) === Number(p.id) && t.active !== false));
+            return `<a href="#/people/${esc(p.handle)}" class="rec-person-card">
+              <div class="rec-person-head">
+                ${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}
+                <div style="min-width:0">
+                  <div style="font-weight:700;font-size:14.5px;line-height:1.25">${esc(fullName(p))}</div>
+                  ${pCo ? `<div class="small" style="margin-top:2px">${esc(pCo.name)}</div>` : ""}
+                </div>
               </div>
-            </div>
-            <div class="small" style="color:#334155;line-height:1.4">${esc(p.occupation)}</div>
-            <div class="row" style="margin-top:auto"><span class="rel-reason">${esc(reason)}</span><span class="small" style="color:var(--navy);font-weight:600">Профиль →</span></div>
-          </a>`).join("")}
+              <div class="small" style="color:#334155;line-height:1.4">${esc(p.occupation || p.city || "")}</div>
+            </a>`;
+          }).join("")}
         </div>
       </section>`;
     })()}
   </div>`;
+}
+function openPersonRateModal(handle) {
+  window._rateScore = 5;
+  openM("Оценить участника", `
+    <div class="field"><label>Оценка (звёзды)</label>
+      <div class="chips" id="pr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="chip chip-btn ${n===5?"active":""}" onclick="window._rateScore=${n};document.querySelectorAll('#pr-stars button').forEach((b,i)=>b.classList.toggle('active',i<${n}))">${"★".repeat(n)} (${n})</button>`).join("")}</div>
+    </div>
+    <div class="field"><label>Комментарий (необязательно)</label><textarea id="pr-text" rows="2" placeholder="Коротко о сотрудничестве…"></textarea></div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="savePersonRate('${esc(handle)}')">Сохранить оценку</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  `);
+}
+function savePersonRate(handle) {
+  const u = (S.user && S.user.handle === handle) ? S.user : (S.otherUsers || []).find(x => x.handle === handle);
+  if (!u) return closeM();
+  u.reviews = u.reviews || [];
+  u.reviews.unshift({ id: "rv_" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", score: window._rateScore || 5, text: ($("pr-text")?.value || "").trim() || "Оценка по итогам работы", date: new Date().toISOString().slice(0, 10) });
+  saveState(); closeM(); render(); toast("Оценка сохранена");
 }
