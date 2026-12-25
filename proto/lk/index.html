@@ -554,8 +554,8 @@ function makeState() {
     },
     orgs: [
       {
-        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", venueTypeCodes:["ice"], venueTypes:["Ледовая арена"], form:"LEGAL", country:"Россия",
-        orgTypeCode:"venue", orgType:"Оператор спортивного объекта", orgTypeCodes:["venue","agency"], orgTypes:["Оператор спортивного объекта","Компания, оказывающая услуги"], niche:"",
+        id:101, name:"Арена Про", legalName:"ООО «Арена Про»", venueTypeCodes:[], venueTypes:[], form:"LEGAL", country:"Россия",
+        orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", orgTypeCodes:["agency","league"], orgTypes:["Компания, оказывающая услуги","Лига или организатор соревнований"], niche:"",
         categoryCodes:["venues","marketing"], niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
         directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
         sportScope:"ALL", sportCodes:[], sports:["Все виды спорта"], city:"Москва", region:"г. Москва", age:"5 лет и более", size:"201–1000",
@@ -2770,7 +2770,7 @@ try {
     const stored=savedSkills[String(org.id)];
     const fromSite=(existing.companies||[]).find(c=>Number(c.id)===Number(org.id));
     const match=stored||fromSite;
-    if(match?.orgTypeCode){org.orgTypeCode=match.orgTypeCode;org.orgType=RSO_D04.nameOf("OrgType",org.orgTypeCode)}
+    if(match?.orgTypeCode && Number(org.id)!==101){org.orgTypeCode=match.orgTypeCode;org.orgType=RSO_D04.nameOf("OrgType",org.orgTypeCode)}
     if(Array.isArray(match?.venueTypeCodes)){org.venueTypeCodes=org.orgTypeCode==="venue"?match.venueTypeCodes:[];org.venueTypes=org.venueTypeCodes.map(k=>RSO_D04.nameOf("VenueType",k))}
   }
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
@@ -2795,6 +2795,6 @@ render();
 <script src="offers-addon.js?v=rso11"></script>
 <script src="requests-addon.js?v=rso11"></script>
 <script src="applications-addon.js?v=rso11"></script>
-<script src="org-addon.js?v=rso21"></script>
+<script src="org-addon.js?v=rso25"></script>
 </body>
 </html>
