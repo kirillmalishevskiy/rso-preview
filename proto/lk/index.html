@@ -1562,33 +1562,30 @@ function renderCompList(myOrgs) {
       <div class="flex" style="justify-content:center;margin-top:6px"><button type="button" class="btn btn-primary" onclick="startAddCompany()">Найти по ИНН / Создать компанию</button></div>
     </div>`;
   }
-  const options=[...new Set(myOrgs.flatMap(o=>o.specs||[]))];
-  const chosen=options.includes(S.companySpec)?S.companySpec:"";
-  return `<div class="stack">${options.length?`<label>Специализация компании <select onchange="S.companySpec=this.value;render()"><option value="">Все специализации</option>${options.map(n=>`<option ${chosen===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}${myOrgs.filter(o=>!chosen||(o.specs||[]).includes(chosen)).map(o => {
+  return `<div class="stack">${myOrgs.map(o => {
     const stCls = o.modStatus==="APPROVED"?"b-ok":o.modStatus==="PENDING_REVIEW"?"b-warn":"b-err";
-    return `<div class="card stack-sm" style="${o.isPrimary?"background:#f4f8ff;border:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(18,54,124,.08)":""}">
-      <div class="row">
-        <div class="flex">
+    const roleLbl = DICTS.orgRoles[o.role] || "Сотрудник";
+    return `<div class="card" style="padding:14px 16px;${o.isPrimary?"background:#f4f8ff;border:1.5px solid var(--navy);box-shadow:0 4px 14px rgba(18,54,124,.08)":""}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div class="flex" style="gap:12px;min-width:240px;flex:1">
           ${lkOrgLogoHtml(o, 44)}
-          <div>
-            <div class="flex"><h2 style="font-size:17px">${esc(o.name)}</h2>${o.isPrimary?`<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Основная</span>`:""}<span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus])}</span>${o.fnsChecked?`<span class="badge b-info">ФНС ✓</span>`:""}</div>
-            <div class="small">${esc(o.orgType)} · ${esc(o.jobTitle||"Должность не задана")}</div>
+          <div style="min-width:0">
+            <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">
+              <h2 style="font-size:16.5px;margin:0">${esc(o.name)}</h2>
+              <span class="badge b-navy">${esc(roleLbl)}</span>
+              <span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus])}</span>
+            </div>
+            <div class="small" style="margin-top:3px;color:#64748b">${esc(o.orgType)} · ${esc(o.jobTitle||"Должность не задана")}</div>
           </div>
         </div>
-        <div class="chip-list">
-          <span class="badge b-navy">${esc(DICTS.orgRoles[o.role])}</span>
-        </div>
-      </div>
-      <div class="flex" style="gap:8px;justify-content:flex-start">
-        <label class="chip ${o.showPublicly?"sel":""}" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> Показывать в моём профиле</label>
-        <button type="button" class="chip ${o.isPrimary?"sel":""}" style="${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy)":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"✓ Основная компания":"Сделать основной"}</button>
-      </div>
-      <div class="flex" style="justify-content:space-between">
-        <div class="flex">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <label class="chip ${o.showPublicly?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> В профиле</label>
+          <button type="button" class="chip ${o.isPrimary?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px;${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"★ Основная":"Сделать основной"}</button>
+          <span style="width:1px;height:20px;background:#e2e8f0;margin:0 2px" aria-hidden="true"></span>
           <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})">Править</button>
-          <button type="button" class="btn btn-sm" onclick="S.activeOrgId=${o.id};goPage('org_public')">Публичная страница ↗</button>
+          <button type="button" class="btn btn-sm" onclick="S.activeOrgId=${o.id};goPage('org_public')">Открыть ↗</button>
+          <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
         </div>
-        <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
       </div>
     </div>`;
   }).join("")}</div>`;
