@@ -28,16 +28,18 @@
     const valid = ["main", "dicts", "media", "contacts", "offers", "portfolio", "team", "events", "req"];
     if (!valid.includes(S.orgTab)) S.orgTab = "main";
     const orgOffers = getOrgOffers(o);
-    const tabs = [
+    const coreTabs = [
       ["main", "Профиль"],
       ["dicts", "Деятельность"],
       ["media", "Медиа"],
       ["contacts", "Контакты"],
-      ["offers", `Предложения (${orgOffers.length})`],
+      ["req", "Реквизиты"],
       ["portfolio", `Портфолио (${(o.cases||[]).length})`],
-      ["team", `Команда (${(o.team||[]).length})`],
-      ["events", `Мероприятия (${(o.orgEvents||[]).length})`],
-      ["req", "Реквизиты"]
+      ["team", `Команда (${(o.team||[]).length})`]
+    ];
+    const extraTabs = [
+      ["offers", `Предложения (${orgOffers.length})`],
+      ["events", `Мероприятия (${(o.orgEvents||[]).length})`]
     ];
     let body = "";
     if (S.orgTab === "dicts") body = orgTabDicts(o, canEdit);
@@ -50,11 +52,20 @@
     else if (S.orgTab === "req") body = renderOrgReq(o);
     else body = orgTabMain(o, canEdit);
 
+    const coreHtml = coreTabs.map(([k,l])=>`<button type="button" class="tab ${S.orgTab===k?"active":""}" onclick="goOrgTab('${k}')">${l}</button>`).join("");
+    const extraHtml = extraTabs.map(([k,l])=>{
+      const act = S.orgTab === k;
+      const st = act
+        ? "background:#047857;color:#fff;border-color:#047857;font-weight:700"
+        : "background:#ecfdf5;color:#065f46;border-color:#a7f3d0;font-weight:600";
+      return `<button type="button" class="tab ${act?"active":""}" style="${st}" onclick="goOrgTab('${k}')">${l}</button>`;
+    }).join("");
+
     return `<div class="row">
       <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
       <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../#/companies/${o.id}'">Смотреть на сайте ↗</button>
     </div>
-    <div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${S.orgTab===k?"active":""}" onclick="goOrgTab('${k}')">${l}</button>`).join("")}</div>
+    <div class="tabs" style="align-items:center">${coreHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${extraHtml}</div>
     ${body}`;
   };
 
