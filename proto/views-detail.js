@@ -330,20 +330,6 @@ function renderRequestDetail(id) {
           ${photos.length > 1 ? `<div class="gallery-grid">${photos.slice(1).map(p=>`<div class="gallery-tile"><img src="${esc(p.data)}" alt=""></div>`).join("")}</div>` : ""}
         </section>`) : ""}
 
-        ${(!isClosed && !isCustomerViewer) ? `<section class="card stack-sm">
-          <h2>Откликнуться на запрос</h2>
-          ${S.pvRole === "GUEST"
-            ? `<div class="card-soft row"><span>Войдите в аккаунт РСО, чтобы отправить отклик и прикрепить файлы.</span><button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти, чтобы откликнуться</button></div>`
-            : `<div class="stack-sm">
-                ${elig.blockedReason ? `<div class="notice notice-warn">${esc(elig.blockedReason)} (форма показана для предпросмотра от имени другой компании)</div>` : ""}
-                <div class="field"><label>Ваш отклик / предложение *</label><textarea id="rd-inline-msg" rows="3" placeholder="Опишите опыт, условия, ориентировочную стоимость и сроки…"></textarea></div>
-                <div class="row" style="flex-wrap:wrap;gap:10px">
-                  <div class="field" style="flex:1;min-width:200px;margin:0"><label>Прикрепить файл (КП, презентация, смета)</label><input id="rd-inline-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
-                  <button type="button" class="btn btn-red" style="height:40px;align-self:flex-end" onclick="submitInlineReqResponse('${esc(r.id)}')">Откликнуться</button>
-                </div>
-              </div>`}
-        </section>` : ""}
-
         ${canSeeCustomer && r.ownerType === "ORG" && r.ownerOrgId ? (() => {
           const coReqs = (S.user.requests || []).filter(x => x.id !== r.id && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
           if (!coReqs.length) return "";
@@ -423,21 +409,6 @@ function renderRequestDetail(id) {
           </div>
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Запрос «${esc(r.title)}»','rusport.org/requests/${esc(r.id)}')">Сообщить об ошибке</button>
         </section>
-        ${(() => {
-          const otherReqs = (S.user.requests || [])
-            .filter(x => x.id !== r.id && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline))
-            .sort((a, b) => Number(b.reqType === r.reqType) - Number(a.reqType === r.reqType))
-            .slice(0, 3);
-          if (!otherReqs.length) return "";
-          return `<section class="card stack-sm">
-            <div class="row"><h3>Другие запросы по теме</h3><a class="small" href="#/requests">Все →</a></div>
-            ${otherReqs.map(x => `<a href="#/requests/${esc(x.id)}" class="rel-item">
-              <b>${esc(x.title)}</b>
-              <div class="small" style="color:#475569">${esc(x.ownerOrgName || "Участник РСО")}</div>
-              <div class="rel-meta"><span>${esc((RSO_RULES.REQ_TYPE_COPY[x.reqType]||{}).lbl||x.reqType)}</span><b style="color:var(--navy)">${esc(x.budget)}</b></div>
-            </a>`).join("")}
-          </section>`;
-        })()}
       </aside>
     </div>
     ${canSeeCustomer && r.ownerType === "ORG" && r.ownerOrgId ? (() => {
