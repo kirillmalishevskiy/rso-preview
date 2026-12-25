@@ -42,8 +42,8 @@ function openOfferModal(editId, fromAdmin) {
       <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
     </div>
-    ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Отрасли, спорт и получатели · по желанию</summary>`}
-    <div class="field"><label>Отрасли (необязательно, до 5)</label>${refOther("Category")}
+    ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Товары, услуги, спорт и получатели · по желанию</summary>`}
+    <div class="field"><label>Товары и услуги (необязательно, до 5)</label>${refOther("Category")}
       <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
     <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации эксперта (до 3)</label>${refOther("Specialization")}
@@ -110,7 +110,7 @@ function saveOfferModal(targetStatus) {
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
   if(targetStatus!=="DRAFT" && R.getItem("OfferFormat",fmtCode)?.group!==k)return toast("Выберите формат предложения");
   const catCodes = [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value);
-  if (catCodes.length > 5) return toast("Отрасли: можно выбрать не более 5 значений.");
+  if (catCodes.length > 5) return toast("Товары и услуги: можно выбрать не более 5 значений.");
   const specCodes = k === "expert_offer" ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];
   if (specCodes.length > 3) return toast("Специализации: можно выбрать не более 3 значений.");
   const bpVal = (k === "sponsor_inventory" || k === "expert_offer") ? $("mo-bpol").value : "UNSPECIFIED";

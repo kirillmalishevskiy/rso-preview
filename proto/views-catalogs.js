@@ -297,8 +297,8 @@ function renderOffersCatalog() {
           </div>
         </div>
         <div class="flt-sec">
-          <div class="flt-lbl">Отрасли и спорт</div>
-          ${renderMultiSelect("oi", "Отрасли", "catOfferInd", DICTS.categoryGroups)}
+          <div class="flt-lbl">Предмет и спорт</div>
+          ${renderMultiSelect("oi", "Товары и услуги", "catOfferInd", DICTS.categoryGroups)}
           ${renderMultiSelect("osp", "Виды спорта", "catOfferSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
         </div>
         <details class="flt-more" ${(selSpec.length||selAud.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withMedia)?"open":""}>
@@ -466,8 +466,8 @@ function renderRequestsCatalog() {
           </div>
         </div>
         <div class="flt-sec">
-          <div class="flt-lbl">Отрасль и география</div>
-          ${renderMultiSelect("ri", "Отрасли", "catReqInd", DICTS.categoryGroups)}
+          <div class="flt-lbl">Товары, услуги и география</div>
+          ${renderMultiSelect("ri", "Товары и услуги", "catReqInd", DICTS.categoryGroups)}
           <select onchange="S.catReqGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(reqs,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
         </div>
         <details class="flt-more" ${(selSport.length||selSpec.length||selDir.length||selSubj||wf!=="ALL"||withDoc||ow!=="ALL")?"open":""}>

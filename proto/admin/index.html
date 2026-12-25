@@ -221,8 +221,8 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
-<script src="../reference-data.js?v=rso7"></script>
-<script src="../feedback.js?v=rso7"></script>
+<script src="../reference-data.js?v=rso8"></script>
+<script src="../feedback.js?v=rso8"></script>
 <script>
 const mkAv=(bg,skin,hair,shirt)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${bg}'/><circle cx='32' cy='25' r='11' fill='${skin}'/><path d='M21 24c0-9 22-12 22 0-3-4-7-6-11-6s-8 2-11 6z' fill='${hair}'/><path d='M12 62c2-15 11-22 20-22s18 7 20 22z' fill='${shirt}'/></svg>`);
 const mkLg=(bg,fg,inner)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='${bg}'/><g fill='none' stroke='${fg}' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'>${inner}</g></svg>`);
@@ -239,11 +239,11 @@ const PEOPLE=[
   {id:10,name:"Наталья Фомина",role:"Координатор турниров",city:"Новосибирск",via:"Команда «СибирьСпорт»",src:"Приглашение по почте",at:"17.12 14:15",slot:"17 дек",hour:"14:00",mail:true,prof:true,act:true,actText:"Добавила кейс «Зимний кубок»",actTime:"17.12 · 16:32",actObj:{lbl:"Открыть кейс ↗",href:"https://b2b.rusport.org/companies",path:"b2b.rusport.org/companies/sibir-sport#cases"}}
 ];
 const COMPANIES=[
-  {id:1,name:"Лёд рядом",city:"Москва",type:"Оператор спортивного объекта",niche:"Спортивная недвижимость",inn:"7701123456",by:"Максим Громов",st:"Одобрена",at:"22.12",color:"#16337f",mono:"ЛР",logo:mkLg("#16337f","#fff","<path d='M32 14v36M14 32h36M20 20l24 24M44 20L20 44'/>"),desc:"Сеть крытых ледовых площадок и аренда льда для детских школ и любительских лиг.",mail:"hello@ledryadom.example",tel:"+7 900 100-10-01"},
-  {id:2,name:"Академия «Волна»",city:"Казань",type:"Спортивная школа или секция",niche:"Подготовка спортсменов",inn:"1655000111",by:"Алина Соколова",st:"На модерации",at:"22.12",color:"#0e7490",mono:"АВ",logo:mkLg("#0e7490","#fff","<path d='M12 28c6-8 14-8 20 0s14 8 20 0M12 40c6-8 14-8 20 0s14 8 20 0'/>"),desc:"Обучаем плаванию детей и взрослых в трёх бассейнах города, проводим открытые старты.",mail:"info@volna.example",tel:"+7 900 100-10-02"},
+  {id:1,name:"Лёд рядом",city:"Москва",type:"Оператор спортивного объекта",niche:"Аренда спортивных площадок и залов",inn:"7701123456",by:"Максим Громов",st:"Одобрена",at:"22.12",color:"#16337f",mono:"ЛР",logo:mkLg("#16337f","#fff","<path d='M32 14v36M14 32h36M20 20l24 24M44 20L20 44'/>"),desc:"Сеть крытых ледовых площадок и аренда льда для детских школ и любительских лиг.",mail:"hello@ledryadom.example",tel:"+7 900 100-10-01"},
+  {id:2,name:"Академия «Волна»",city:"Казань",type:"Спортивная школа или секция",niche:"Тренировки и спортивные сборы",inn:"1655000111",by:"Алина Соколова",st:"На модерации",at:"22.12",color:"#0e7490",mono:"АВ",logo:mkLg("#0e7490","#fff","<path d='M12 28c6-8 14-8 20 0s14 8 20 0M12 40c6-8 14-8 20 0s14 8 20 0'/>"),desc:"Обучаем плаванию детей и взрослых в трёх бассейнах города, проводим открытые старты.",mail:"info@volna.example",tel:"+7 900 100-10-02"},
   {id:3,name:"БФ «Дополнительное время»",city:"Москва",type:"Некоммерческая организация",niche:"",inn:"7704556677",by:"Виктор Новиков",st:"Одобрена",at:"21.12",color:"#b91c1c",mono:"ДВ",desc:"Поддержка детского адаптивного спорта и оснащение школьных залов в регионах.",mail:"fond@dtime.example",tel:"+7 900 100-10-03"},
-  {id:4,name:"ИП Блохин Д. В.",city:"Санкт-Петербург",type:"Компания, оказывающая услуги",niche:"Спортивный маркетинг и реклама",inn:"780100112233",by:"Дмитрий Блохин",st:"Одобрена",at:"21.12",color:"#374151",mono:"ДБ",desc:"Продвижение спортивных турниров, спонсорские интеграции и медиасопровождение.",mail:"db@blokhin.example",tel:"+7 900 100-10-04"},
-  {id:5,name:"ООО «Тен.лаб»",city:"Москва",type:"Компания, оказывающая услуги",niche:"Спортивные технологии и ПО",inn:"7709887766",by:"Сергей Петров",st:"Одобрена",at:"21.12",color:"#4f46e5",mono:"ТЛ",logo:mkLg("#4f46e5","#fff","<circle cx='32' cy='32' r='16'/><path d='M19 23c7 5 19 5 26 0M19 41c7-5 19-5 26 0'/>"),desc:"Цифровые решения для бронирования кортов, расписаний и видеоразборов матчей.",mail:"team@tenlab.example",tel:"+7 900 100-10-05"}
+  {id:4,name:"ИП Блохин Д. В.",city:"Санкт-Петербург",type:"Компания, оказывающая услуги",niche:"Реклама и продвижение",inn:"780100112233",by:"Дмитрий Блохин",st:"Одобрена",at:"21.12",color:"#374151",mono:"ДБ",desc:"Продвижение спортивных турниров, спонсорские интеграции и медиасопровождение.",mail:"db@blokhin.example",tel:"+7 900 100-10-04"},
+  {id:5,name:"ООО «Тен.лаб»",city:"Москва",type:"Компания, оказывающая услуги",niche:"Программы и цифровые платформы",inn:"7709887766",by:"Сергей Петров",st:"Одобрена",at:"21.12",color:"#4f46e5",mono:"ТЛ",logo:mkLg("#4f46e5","#fff","<circle cx='32' cy='32' r='16'/><path d='M19 23c7 5 19 5 26 0M19 41c7-5 19-5 26 0'/>"),desc:"Цифровые решения для бронирования кортов, расписаний и видеоразборов матчей.",mail:"team@tenlab.example",tel:"+7 900 100-10-05"}
 ];
 const ATTENTION={
   orgs:[{t:"Академия «Волна»",k:"Новая компания (PENDING)",cid:2,at:"22.12 10:15",actUrl:"https://id.rusport.org/admin/applications",actLbl:"Решить ↗"}],
@@ -495,7 +495,7 @@ function renderAllStatsPopup(){
   const {kind,dim,title,q,sort}=ST;
   const src=kind==="orgs"?COMPANIES:PEOPLE;
   const keyFn=x=>dim==="city"?x.city:dim==="type"?x.type:dim==="niche"?x.niche:dim==="orgAge"?((ORG_EXTRA[x.id]||{}).age||"Не указан"):(USER_EXTRA[x.id]||{}).ageGrp||"Не указан";
-  const m={};src.forEach(x=>{const k=keyFn(x)||"Не указано";(m[k]=m[k]||[]).push(x.id)});
+  const m=Object.fromEntries(dim==="niche"?productGroups(src):groupIds(src,keyFn));
   const ql=(q||"").trim().toLowerCase();
   let entries=Object.entries(m).filter(([k])=>!ql||k.toLowerCase().includes(ql));
   if(sort==="name")entries.sort((a,b)=>a[0].localeCompare(b[0],"ru"));
@@ -619,7 +619,7 @@ function exportCsv(kind,onlySel){
     fn="rso_users.csv";
   }else if(kind==="orgs"){
     const src=onlySel?COMPANIES.filter(c=>S.selOrgs.includes(c.id)):COMPANIES;
-    rows=[["ID","Название","Тип","Отрасль","Город","ИНН","Статус","Проверена ФНС","Член РСО","В каталоге"]];
+    rows=[["ID","Название","Тип","Товары и услуги","Город","ИНН","Статус","Проверена ФНС","Член РСО","В каталоге"]];
     src.forEach(c=>{const ex=ORG_EXTRA[c.id]||{};rows.push([c.id,c.name,c.type,c.niche,c.city,c.inn,ex.blocked?"Заблокирована":c.st,ex.fns?"Да":"Нет",ex.rso?"Да":"Нет",(c.st==="Одобрена"&&!ex.blocked&&!ex.hiddenCat)?"Да":"Нет"])});
     fn="rso_organizations.csv";
   }else if(kind==="user"){
@@ -1178,7 +1178,7 @@ const cIcoSm=t=>`<span class="c-sm ${(C_META[t]||C_META.news).cls}"><svg viewBox
 function openContentEditor(type,id){
   const it=id?CONTENT_ITEMS.find(x=>x.id===id):null;
   const tp=it?it.type:type,m=C_META[tp]||C_META.news;
-  if(tp==="auction")return location.assign("../../auction.html?v=rso7#/admin");
+  if(tp==="auction")return location.assign("../../auction.html?v=rso8#/admin");
   const locked=tp==="auction"&&it&&it.bids>0;
   let extra="";
   if(tp==="news"){
@@ -1241,7 +1241,7 @@ function saveContentEditor(tp,id){
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
-  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso7#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso7#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
+  if(t==="auction")return `<div class="card"><h2>Благотворительные аукционы</h2><a href="../../auction.html?v=rso8#/admin">Открыть управление отдельно ↗</a><iframe title="Управление аукционами" src="../../auction.html?v=rso8#/admin" style="border:0;width:100%;height:80vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;
@@ -1383,7 +1383,7 @@ function openQuickAddOrg(){
     </div>
     <div class="kv-grid">
       <div class="field"><label><b>Тип организации</b></label><select id="qo-type"><option value="">Выберите тип</option>${RSO_D04.byDict("OrgType").map(v=>`<option>${esc(v.name)}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Отрасли · до 5</b></label>${refChecks("Category","",5,"qo-niche")}</div>
+      <div class="field"><label><b>Товары и услуги · до 5</b></label>${refChecks("Category","",5,"qo-niche")}</div>
     </div>
     <div class="kv-grid">
       <div class="field"><label><b>ИНН</b></label><input type="text" id="qo-inn" placeholder="10 или 12 цифр"></div>
@@ -1510,7 +1510,7 @@ const AUDIT_DEMO=[
 ];
 const REF_TABS=[
   ["orgtypes","Типы организаций"],
-  ["cats","Отрасли"],
+  ["cats","Товары и услуги"],
   ["specs","Специализации"],
   ["sports","Виды спорта"],
   ["directions","Направления спорта"],
@@ -1609,7 +1609,7 @@ function doDeleteTagDict(g,idx){
   $("modal").close();toast(`Тег «${old.name}» удалён`);render();
 }
 const DICT_META={
-  cats:{lbl:"Отрасли (Category)",grpLbl:"Раздел",note:"28 сегментов рынка в 8 разделах (не путать с типами организаций и специализациями человека). Необязательны, 0–5 равноправных значений."},
+  cats:{lbl:"Товары и услуги (Category)",grpLbl:"Раздел",note:"37 позиций в 9 разделах. Что компания поставляет, что предлагают или ищут. До пяти позиций по желанию."},
   countries:{lbl:"Страны (Country)",grpLbl:"Группа",note:"16 стран из D04. Для РФ включена проверка российских реквизитов."},
   cities:{lbl:"Столицы и города",grpLbl:"Страна",note:"Базовые столицы из D04; полный реестр ФИАС/DaData подключается на сервере."},
   sports:{lbl:"Виды спорта (Sport)",grpLbl:"Группа",note:"72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)."},
@@ -1617,7 +1617,7 @@ const DICT_META={
   orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"Какую роль выполняет организация? Выберите одну основную роль. Например, муниципальная спортшкола выбирает «Спортивная школа или секция»."},
   comp_size:{lbl:"Размер компании (CompanySize)",grpLbl:"Диапазон",note:"5 непересекающихся интервалов численности сотрудников. Текущий масштаб команды."},
   comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
-  specs:{lbl:"Специализации (Specialization)",grpLbl:"Раздел",note:"41 специализация в 11 разделах (0–5 в профиле, 0–3 в предложениях экспертов и вакансиях). У компании запрещены; не путать с отраслями."},
+  specs:{lbl:"Специализации (Specialization)",grpLbl:"Раздел",note:"41 специализация в 11 разделах (0–5 в профиле, 0–3 в предложениях экспертов и вакансиях). У компании запрещены; не путать с товарами и услугами."},
   offer_kind:{lbl:"Типы предложений (OfferKind · системный)",grpLbl:"Тип",note:"6 верхнеуровневых видов предложений. Задаёт поля формы и кнопку действия — меняется с разработкой."},
   offer_fmt:{lbl:"Форматы предложений (OfferFormat)",grpLbl:"Тип предложения",note:"34 варианта, распределённых по 6 типам предложений. Что именно предлагается внутри выбранного раздела."},
   brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и предложений экспертов."},
@@ -1932,7 +1932,7 @@ function openAdminEditOrg(id,tab){
       <div class="field"><label><b>Название (до 200)*</b></label><input type="text" value="${esc(d.name)}" oninput="AE.draft.name=this.value"></div>
       <div class="field"><label><b>Юридическое название (до 300)*</b></label><input type="text" value="${esc(d.legal)}" oninput="AE.draft.legal=this.value"></div>
       <div class="field"><label><b>Тип организации*</b></label><select onchange="AE.draft.type=this.value">${(window.RSO_D04?RSO_D04.byDict("OrgType"):[]).map(v=>`<option value="${esc(v.name)}" ${d.type===v.name?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
-      <div class="field"><label><b>Отрасли (необяз., до 5)</b></label>${refChecks("Category",d.niche,5,"edit-niches","niche")}</div>
+      <div class="field"><label><b>Товары и услуги (необяз., до 5)</b></label>${refChecks("Category",d.niche,5,"edit-niches","niche")}</div>
       <div class="field"><label><b>Возраст компании</b></label><select onchange="AE.draft.age=this.value"><option value="">Не указано</option>${(window.RSO_D04?RSO_D04.byDict("CompanyAge"):[]).map(v=>`<option value="${esc(v.name)}" ${d.age===v.name?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
       <div class="field"><label><b>Виды спорта</b></label>${refChecks("Sport",d.sport,30,"edit-sports","sport")}</div><div class="field"><label>Направления спорта</label>${refChecks("SportDirection",d.directions,7,"edit-dir","directions")}</div><div class="field"><label>Численность</label><select onchange="AE.draft.size=this.value"><option value="">Не указано</option>${RSO_D04.byDict("CompanySize").map(x=>`<option ${d.size===x.name?"selected":""}>${x.name}</option>`).join("")}</select></div>
     </div><div class="field"><label><b>Описание (30–10 000 знаков)*</b></label><textarea style="min-height:90px" oninput="AE.draft.desc=this.value">${esc(d.desc)}</textarea></div>`;
@@ -2031,6 +2031,9 @@ function toggleOrgCatModal(cid){
     <div class="field"><label><b>Комментарий (для журнала AuditLog)</b></label><textarea id="ocat-note" placeholder="Например: временная пауза по просьбе владельца…"></textarea></div>
     <div class="flex"><button class="btn ${hide?"btn-rej":"btn-primary"}" onclick="ORG_EXTRA[${cid}].hiddenCat=${hide};$('modal').close();toast('${hide?"Скрыта из каталога":"Показывается в каталоге"}');render()">ОК, подтвердить</button><button class="btn" onclick="$('modal').close()">Отмена</button></div>`);
 }
+function productGroups(arr){
+  return groupIds(arr.flatMap(c=>[...new Set((c.niche||"").split(", ").filter(Boolean))].map(niche=>({id:c.id,niche}))),c=>c.niche);
+}
 function groupIds(arr,fn){const m={};arr.forEach(x=>{const k=fn(x)||"Не указано";(m[k]=m[k]||[]).push(x.id)});return Object.entries(m).sort((a,b)=>b[1].length-a[1].length)}
 function barPop(label,ids,maxN,onclick){
   return `<button class="link-row" style="padding:5px 4px" onclick="${onclick}"><div style="min-width:0;flex:1"><div class="spread small"><b>${esc(label)}</b><span>${ids.length}</span></div><div class="mini-bar" style="margin-top:4px"><div class="mini-fill" style="width:${Math.max(8,Math.round(ids.length/(maxN||1)*100))}%"></div></div></div></button>`;
@@ -2091,7 +2094,7 @@ function renderDirDashOrgs(){
   const byCity=groupIds(COMPANIES,c=>c.city);
   const byType=groupIds(COMPANIES,c=>c.type);
   const byAge=groupIds(COMPANIES,c=>(ORG_EXTRA[c.id]||{}).age);
-  const byNiche=groupIds(COMPANIES,c=>c.niche);
+  const byNiche=productGroups(COMPANIES);
   const maxC=COMPANIES.length||1;
   const topTeams=[...COMPANIES].sort((a,b)=>(ORG_EXTRA[b.id].teamCnt||0)-(ORG_EXTRA[a.id].teamCnt||0)).slice(0,3);
   const topAct=[...COMPANIES].sort((a,b)=>actVal("orgs",b.id,sp)-actVal("orgs",a.id,sp)).slice(0,3);
@@ -2122,8 +2125,8 @@ function renderDirDashOrgs(){
       ${topAct.map(c=>`<button class="link-row" style="padding:5px 4px;flex-wrap:nowrap" onclick="goView('org',{orgId:${c.id}})"><span class="flex" style="flex-wrap:nowrap;min-width:0;flex:1">${compLogo(c,"sm")}<b class="top-name">${esc(c.name)}</b></span><span class="delta up nowrap" style="flex-shrink:0">${actVal("orgs",c.id,sp)}</span></button>`).join("")}
     </div>
     <div class="card stack" style="gap:6px;padding:14px">
-      <div class="spread"><b>По категориям (нишам)</b><button class="btn btn-xs btn-outline" onclick="openAllStatsPopup('orgs','niche','Все ниши · компании')">Все →</button></div>
-      ${byNiche.slice(0,3).map(([k,ids])=>barPop(k,ids,maxC,`openSlicePopup('orgs','Отрасль: ${esc(k)}',[${ids.join(",")}],{dirTab:'orgs',dirNiche:'${esc(k)}',dirFiltersOpen:true})`)).join("")}
+      <div class="spread"><b>По товарам и услугам</b><button class="btn btn-xs btn-outline" onclick="openAllStatsPopup('orgs','niche','Все товары и услуги · компании')">Все →</button></div>
+      ${byNiche.slice(0,3).map(([k,ids])=>barPop(k,ids,maxC,`openSlicePopup('orgs','Товар или услуга: ${esc(k)}',[${ids.join(",")}],{dirTab:'orgs',dirNiche:'${esc(k)}',dirFiltersOpen:true})`)).join("")}
     </div>
   </div>`;
 }
@@ -2350,7 +2353,7 @@ function renderDirPage(){
     const filterBox=S.dirFiltersOpen?`<div class="card flex" style="padding:10px 12px;background:var(--fill);border-radius:12px">
       <select onchange="setS({dirOrgCat:this.value,dirPage:1})" style="${selCls}"><option value="all" ${S.dirOrgCat==="all"?"selected":""}>В каталоге: все</option><option value="yes" ${S.dirOrgCat==="yes"?"selected":""}>В каталоге: да</option><option value="no" ${S.dirOrgCat==="no"?"selected":""}>В каталоге: нет</option></select>
       <select onchange="setS({dirCity:this.value,dirPage:1})" style="${selCls}"><option value="all">Все города</option>${cities.map(x=>`<option value="${esc(x)}" ${S.dirCity===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
-      <select onchange="setS({dirNiche:this.value,dirPage:1})" style="${selCls}"><option value="all">Все ниши</option>${niches.map(x=>`<option value="${esc(x)}" ${S.dirNiche===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+      <select onchange="setS({dirNiche:this.value,dirPage:1})" style="${selCls}"><option value="all">Все товары и услуги</option>${niches.map(x=>`<option value="${esc(x)}" ${S.dirNiche===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
       <select onchange="setS({dirType:this.value,dirPage:1})" style="${selCls}"><option value="all">Все типы</option>${types.map(x=>`<option value="${esc(x)}" ${S.dirType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
       <select onchange="setS({dirAge:this.value,dirPage:1})" style="${selCls}"><option value="all">Возраст компании</option>${ages.map(x=>`<option value="${esc(x)}" ${S.dirAge===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
       <select onchange="setS({dirSport:this.value,dirPage:1})" style="${selCls}"><option value="all">Вид спорта: все</option>${sports.map(x=>`<option value="${esc(x)}" ${S.dirSport===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
@@ -2359,13 +2362,13 @@ function renderDirPage(){
     </div>`:"";
     const pag=`<div class="spread small" style="padding-top:4px"><span>Показано ${list.length?start+1:0}–${Math.min(start+pp,list.length)} из <b>${list.length}</b></span><div class="flex"><span>Показывать:</span>${[25,50,100,1000].map(n=>`<button class="btn btn-xs ${pp===n?"btn-primary":"btn-outline"}" onclick="setS({dirPerPage:${n},dirPage:1})">${n}</button>`).join("")}<button class="btn btn-xs btn-outline" ${pg<=1?"disabled":""} onclick="setS({dirPage:${pg-1}})">←</button><span>Стр. ${pg}/${pages}</span><button class="btn btn-xs btn-outline" ${pg>=pages?"disabled":""} onclick="setS({dirPage:${pg+1}})">→</button></div></div>`;
     tbl=`<div class="flex">
-      <input id="dir-q" type="text" placeholder="Поиск: название компании, ИНН, город, ниша…" value="${esc(S.dirQ)}" onkeydown="if(event.key==='Enter')setS({dirQ:this.value,dirPage:1})" style="flex:1;min-width:220px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 13px;font-size:14px">
+      <input id="dir-q" type="text" placeholder="Поиск: название компании, ИНН, город, товар или услуга…" value="${esc(S.dirQ)}" onkeydown="if(event.key==='Enter')setS({dirQ:this.value,dirPage:1})" style="flex:1;min-width:220px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 13px;font-size:14px">
       <button class="btn btn-primary" onclick="setS({dirQ:($('dir-q')||{}).value||'',dirPage:1})">Найти</button>
       <button class="btn ${fCnt?"btn-red":"btn-outline"}" onclick="setS({dirFiltersOpen:!S.dirFiltersOpen})">Фильтры${fCnt?` (${fCnt})`:""} ${S.dirFiltersOpen?"▲":"▼"}</button>
       ${fCnt||q?`<button class="btn btn-outline" onclick="setS({dirQ:'',dirOrgSt:'all',dirOrgFlag:'all',dirCity:'all',dirNiche:'all',dirType:'all',dirSport:'all',dirAge:'all',dirTag:'all',dirOrgCat:'all',dirSort:'new',dirPage:1})">Сбросить фильтры</button>`:""}
     </div>
     ${filterBox}${bulk}
-    ${pageList.length?`<div class="tbl-wrap"><table><thead><tr><th style="width:32px"><input type="checkbox" ${allPgSel?"checked":""} title="Выбрать всё на странице" onchange="${allPgSel?`clearSelDir('orgs')`:`selectAllDir('orgs',[${pageList.map(c=>c.id).join(",")}])`}"></th><th>Компания</th><th>Тип / ниша</th><th>Город</th><th>Сотрудники</th><th>В каталоге</th><th>Акт.</th><th>Статус</th><th></th></tr></thead><tbody>
+    ${pageList.length?`<div class="tbl-wrap"><table><thead><tr><th style="width:32px"><input type="checkbox" ${allPgSel?"checked":""} title="Выбрать всё на странице" onchange="${allPgSel?`clearSelDir('orgs')`:`selectAllDir('orgs',[${pageList.map(c=>c.id).join(",")}])`}"></th><th>Компания</th><th>Тип / товары и услуги</th><th>Город</th><th>Сотрудники</th><th>В каталоге</th><th>Акт.</th><th>Статус</th><th></th></tr></thead><tbody>
       ${pageList.map(c=>{const ex=ORG_EXTRA[c.id]||{};const stCls=ex.blocked?"down":c.st==="Одобрена"?"up":c.st==="Отклонена"?"down":"warn";const stTxt=ex.blocked?"Заблокирована":c.st;const catHtml=ex.blocked?`<span class="delta down">Нет (блок)</span>`:c.st!=="Одобрена"?`<span class="delta warn">Нет (${c.st==="На модерации"?"модерация":"отклонена"})</span>`:`<button class="btn btn-xs ${ex.hiddenCat?"btn-outline":"btn-primary"}" onclick="toggleOrgCatModal(${c.id})">${ex.hiddenCat?"Нет (скрыта)":"Да"}</button>`;const fl=[ex.fns?"ФНС ✓":"",ex.rso?"РСО":""].filter(Boolean).join(" · ");const tgs=(ORG_TAGS[c.id]||[]).map(t=>`<span class="tag-chip" style="font-size:11px;padding:1px 7px">${esc(t)}</span>`).join("");
         return `<tr><td><input type="checkbox" ${S.selOrgs.includes(c.id)?"checked":""} onchange="toggleSel('orgs',${c.id},this.checked)"></td>
         <td><div class="flex" style="flex-wrap:nowrap">${compLogo(c,"sm")}<div><button style="border:0;padding:0;background:transparent;color:var(--link);font-weight:700;cursor:pointer;text-align:left" onclick="goView('org',{orgId:${c.id}})">${esc(c.name)}</button><div class="small">${esc(ex.age||"")}${fl?` · ${fl}`:""}</div>${tgs?`<div class="flex" style="gap:3px;margin-top:2px">${tgs}</div>`:""}</div></div></td>

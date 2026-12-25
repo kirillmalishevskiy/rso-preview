@@ -12,7 +12,7 @@ function renderAdminUserPage(idRaw) {
           <div class="flex"><a class="btn btn-sm" href="#/admin/directory">← База данных</a><a class="btn btn-sm btn-primary" href="#/people/${esc(u.handle)}">Публичная страница ↗</a></div>
         </div>
         <div class="fact-row"><span class="muted">О себе</span><span>${esc(u.about||"—")}</span></div>
-        <div class="fact-row"><span class="muted">Отрасли</span><span>${(u.niches||[]).join(", ")||"—"}</span></div>
+
         <div class="fact-row"><span class="muted">Специализации</span><span>${(u.specs||[]).join(", ")||"—"}</span></div>
         <div class="fact-row"><span class="muted">Дата регистрации</span><span>${esc(u.joinedAt||"—")}</span></div>
       </div>
@@ -112,7 +112,7 @@ function adminTabProfile(u) {
     <div class="fact-row"><span class="muted">Специализации (${u.specs.length})</span><span>${u.specs.map(x=>`<span class="badge b-info">${esc(x)}</span>`).join(" ")||"—"}</span></div>
     <div class="fact-row"><span class="muted">Виды спорта (${u.sports.length})</span><span>${u.sports.map(x=>`<span class="badge b-ok">${esc(x)}</span>`).join(" ")||"—"}</span></div>
     <div class="fact-row"><span class="muted">Направления спорта (${(u.directionCodes||[]).length})</span><span>${(u.directionCodes||[]).map(c=>`<span class="badge">${esc(window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c)}</span>`).join(" ")||"—"}</span></div>
-    <div class="fact-row"><span class="muted">Отрасли компаний (из связей)</span><span>${(()=>{const coInds=[...new Set((S.companies||[]).filter(c=>!c.deleted&&(c.team||[]).some(t=>Number(t.userId)===Number(u.id)&&t.active!==false&&t.showPublicly!==false)).flatMap(c=>c.niches||[]))];return coInds.map(x=>`<span class="badge">${esc(x)}</span>`).join(" ")||"—";})()}</span></div>
+    <div class="fact-row"><span class="muted">Товары и услуги компаний (из связей)</span><span>${(()=>{const coInds=[...new Set((S.companies||[]).filter(c=>!c.deleted&&(c.team||[]).some(t=>Number(t.userId)===Number(u.id)&&t.active!==false&&t.showPublicly!==false)).flatMap(c=>c.niches||[]))];return coInds.map(x=>`<span class="badge">${esc(x)}</span>`).join(" ")||"—";})()}</span></div>
   </div>`;
 }
 

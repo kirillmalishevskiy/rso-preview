@@ -17,7 +17,7 @@
   function getOrgOffers(o) {
     try {
       const raw = localStorage.getItem(C.KEY);
-      const arr = raw ? JSON.parse(raw).user.offers : C.DEFAULT_OFFERS;
+      const arr = raw ? RSO_D04.normalizeRoles(JSON.parse(raw)).user.offers : C.DEFAULT_OFFERS;
       return (arr || []).filter(x => x.ownerType === "ORG" && x.status !== "DELETED" && (x.ownerOrgId === o.id));
     } catch (e) { return []; }
   }
@@ -91,7 +91,7 @@
         <div class="status-item"><span class="small">Модерация</span><span class="badge ${stCls}">${esc(DICTS.modLabels[o.modStatus]||o.modStatus)}</span></div>
         <div class="status-item"><span class="small">ФНС</span><span class="badge ${o.fnsChecked?"b-info":""}">${o.fnsChecked?"Проверена":"Не проверена"}</span></div>
         <div class="status-item"><span class="small">Ваша роль</span><span class="badge">${o.role?esc(DICTS.orgRoles[o.role]):"Гость"}</span></div>
-        <div class="small" style="margin-top:4px">Отрасли и виды спорта вынесены во вкладку <b>«Деятельность»</b>, логотипы, галерея, презентации и видео — в <b>«Медиа»</b>.</div>
+        <div class="small" style="margin-top:4px">Товары и услуги и виды спорта вынесены во вкладку <b>«Деятельность»</b>, логотипы, галерея, презентации и видео — в <b>«Медиа»</b>.</div>
       </div>
     </div>`;
   }
@@ -116,7 +116,7 @@
       : `<div class="small">Опубликованных предложений пока нет — блок «Что предлагаем» на публичной странице сформируется автоматически после публикации предложения.</div>`;
     return `<div class="card stack">
       <div><h2 style="margin:0">Деятельность компании</h2><div class="small">Используется для поиска в каталоге компаний. Специализации указываются только у людей.</div></div>
-      ${row("Отрасли", "Выберите до пяти сегментов рынка, например юриспруденцию или страхование.", o.niches, "openNichesPicker('activeOrg')")}
+      ${row("Товары и услуги", "Что производите, поставляете или делаете для клиентов? До пяти позиций по желанию.", o.niches, "openNichesPicker('activeOrg')")}
       ${row("Для кого", "Кто ваши клиенты?", o.audience || [], "openOrgAudiencePicker()")}
       ${row("Виды спорта", "Какие виды спорта вы обслуживаете?", o.sports, "openSportsPicker('activeOrg')")}
       ${row("Направления спорта", "Например, детско-юношеский или массовый спорт.", o.directions || (o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c), "openDirectionsPicker('activeOrg')")}
@@ -355,7 +355,7 @@
     try {
       const raw = localStorage.getItem(C.KEY);
       if (raw) {
-        const data = JSON.parse(raw);
+        const data = RSO_D04.normalizeRoles(JSON.parse(raw));
         const dc = (data.companies || []).find(c => Number(c.id) === Number(orgId));
         if (dc && Array.isArray(dc.team)) {
           dc.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
@@ -365,7 +365,7 @@
         const uc = (data.user && data.user.companies || []).find(c => Number(c.id) === Number(orgId));
         if (uc) uc.orgRole = o.role;
         data.version = (data.version || 0) + 1;
-        localStorage.setItem(C.KEY, JSON.stringify(data));
+        data.productServiceVersion=8; localStorage.setItem(C.KEY, JSON.stringify(data));
       }
     } catch (e) {}
     closeModal(); render(); toast(`Владелец изменён: ${target.name}. Вы теперь Администратор.`);
@@ -404,7 +404,7 @@
     let reqCnt = 0, activeDeals = 0, hasDisputes = false;
     try {
       const raw = localStorage.getItem(C.KEY);
-      const data = raw ? JSON.parse(raw) : null;
+      const data = raw ? RSO_D04.normalizeRoles(JSON.parse(raw)) : null;
       const rArr = data ? (data.user.requests || []) : C.DEFAULT_REQUESTS;
       reqCnt = rArr.filter(r => r.ownerType === "ORG" && r.status !== "DELETED" && (r.ownerOrgId === o.id)).length;
       const sc = data && (data.companies || []).find(c => Number(c.id) === Number(o.id));
@@ -432,14 +432,14 @@
     const o = S.orgs[idx], nm = o.name; if (o.role !== "OWNER") return;
     try {
       const raw = localStorage.getItem(C.KEY);
-      const data = raw ? JSON.parse(raw) : { schemaVersion: 10, version: 1, companies: [], user: { offers: C.DEFAULT_OFFERS, requests: C.DEFAULT_REQUESTS, companies: [] } };
+      const data = raw ? RSO_D04.normalizeRoles(JSON.parse(raw)) : { schemaVersion: 10, version: 1, companies: [], user: { offers: C.DEFAULT_OFFERS, requests: C.DEFAULT_REQUESTS, companies: [] } };
       data.deletedOrgIds = [...new Set([...(data.deletedOrgIds || []), orgId])];
       if (data.companies) { const dc = data.companies.find(c => Number(c.id) === Number(orgId)); if (dc) dc.deleted = true; }
       if (data.user.companies) data.user.companies = data.user.companies.filter(c => c.id !== orgId);
       (data.user.offers || []).forEach(x => { if (x.ownerType === "ORG" && x.ownerOrgId === orgId) { x.status = "DELETED"; x.deletedAt = "24.12.2026"; } });
       (data.user.requests || []).forEach(x => { if (x.ownerType === "ORG" && x.ownerOrgId === orgId) { x.status = "DELETED"; x.deletedAt = "24.12.2026"; } });
       data.version = (data.version || 0) + 1;
-      localStorage.setItem(C.KEY, JSON.stringify(data));
+      data.productServiceVersion=8; localStorage.setItem(C.KEY, JSON.stringify(data));
     } catch (e) { return toast("Не удалось сохранить удаление"); }
     S.orgs.splice(idx, 1);
     closeModal(); S.page = "companies"; S.compTab = "list"; render();

@@ -14,7 +14,7 @@
   function saveShared(data) {
     try {
       data.schemaVersion = 11; data.version = (data.version || 0) + 1;
-      localStorage.setItem(C.KEY, JSON.stringify(data));
+      data.productServiceVersion=8; localStorage.setItem(C.KEY, JSON.stringify(data));
       return true;
     } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере."); return false; }
   }
@@ -131,7 +131,7 @@
         <span class="small">Формат / география</span><span>${esc(r.mode || "Не указано")}</span>
         <span class="small">Кто может откликнуться</span><span>${esc(r.respondentType || "Любой пользователь")}</span>
         <span class="small">Откликов</span><b>${r.responsesCnt || 0}</b>
-        <span class="small">Отрасли</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
+        <span class="small">Товары и услуги</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
         ${nm.files.length ? `<span class="small">Файлы и ТЗ</span><div class="flex" style="gap:5px">${nm.files.map(f=>`<span class="badge b-info">${esc(f.name)} · ${esc(f.size)}</span>`).join("")}</div>` : ""}
         ${nm.refUrl ? `<span class="small">Ссылка / материалы</span><a href="${esc(nm.refUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(nm.refUrl)}</a>` : ""}
         <span class="small">Дата создания</span><span>${esc(r.createdAt || "—")}${r.deletedAt ? ` · Удалено ${esc(r.deletedAt)}` : ""}</span>
@@ -244,9 +244,9 @@
         </div>
     </div>` : `<div class="grid-2" style="gap:14px;align-items:start">
       <div class="stack-sm">
-        <div class="field"><label>Отрасли (необязательно, до 5)</label>
-          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">К какому рынку относится задача (без основной).</div>
-          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Отрасли',DICTS.categoryGroups,5)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
+        <div class="field"><label>Товары и услуги (необязательно, до 5)</label>
+          <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Что нужно получить или заказать?</div>
+          <div class="pick-box"><div class="flex" style="gap:5px;min-width:0">${d.segments.length ? d.segments.map(x=>`<span class="off-chip-x">${esc(x)}<button type="button" onclick="syncLkReqDraft();const a=window._lkReqDraft.segments;a.splice(a.indexOf('${esc(x)}'),1);renderLkReqModal()">×</button></span>`).join("") : `<span class="small">Не выбрано</span>`}</div><button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${d.segments.length ? "+ Ещё" : "Выбрать"}</button></div>
         </div>
         ${d.reqType === "job_vacancy" ? `<div class="field"><label>Специализации (до 3)</label>
           <div class="small" style="color:#64748b;margin:-1px 0 3px;line-height:1.3">Какого специалиста ищете (роль / функция).</div>

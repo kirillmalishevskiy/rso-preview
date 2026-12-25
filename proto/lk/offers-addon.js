@@ -58,7 +58,7 @@
   function saveShared(data) {
     try {
       data.schemaVersion = 11; data.version = (data.version || 0) + 1;
-      localStorage.setItem(C.KEY, JSON.stringify(data));
+      data.productServiceVersion=8; localStorage.setItem(C.KEY, JSON.stringify(data));
       return true;
     } catch (e) { if (typeof toast === "function") toast("Не удалось сохранить изменения в браузере (превышен лимит хранилища)."); return false; }
   }
@@ -192,7 +192,7 @@
         <span class="small">Стоимость / условия</span><b>${esc(o.price || "по договорённости")}</b>
         <span class="small">Формат / география</span><span>${esc(o.mode || "Не указано")}</span>
         ${o.kpiText ? `<span class="small">KPI / цифры</span><span>${esc(o.kpiText)}</span>` : ""}
-        <span class="small">Отрасли</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
+        <span class="small">Товары и услуги</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
         ${o.kind==="expert_offer"?`<span class="small">Специализации</span><span>${(o.specs||[]).length ? o.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>`:""}
         <span class="small">Для кого</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>
         ${(o.kind==="sponsor_inventory"||o.kind==="expert_offer") ? `<span class="small">Ограничения брендов</span><span>${(()=>{const bp=o.brandPolicy||"UNSPECIFIED";if(bp==="UNSPECIFIED")return "Не указано";if(bp==="NONE")return "Без ограничений";return (o.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c).join(", ")||esc((o.restrictions||[]).join(", "))||"Не указано";})()}</span>` : ""}
@@ -423,7 +423,7 @@
       </div>`;
     } else if (d.tab === "seg" || d.tab === "media") {
       body = `<div class="grid-2" style="gap:10px;align-items:start">
-        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Отрасли","К какому рынку относится (0–5, необяз.).","Не выбрано","Отрасли","DICTS.categoryGroups",5,d.segments)}
+        ${renderSelPickRow("_lkDraft","renderLkOfferModal","segments","Товары и услуги","Что именно предлагаете? До пяти позиций по желанию.","Не выбрано","Товары и услуги","DICTS.categoryGroups",5,d.segments)}
         ${d.kind === "expert_offer" ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","Специализации","Чему вы можете научить или по каким вопросам консультируете? До трёх специализаций.","Не выбрано","Специализации","DICTS.specGroups",3,d.specs) : ""}
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","Виды спорта","До 15 или «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
         ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","Направления спорта","Необязательно (0–7).","Не выбрано","Направления спорта","DICTS.directionGroups",7,d.directions||[])}

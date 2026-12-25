@@ -255,9 +255,9 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso7"></script>
-<script src="../feedback.js?v=rso7"></script>
-<script src="../state.js?v=rso7" data-cabinet></script>
+<script src="../reference-data.js?v=rso8"></script>
+<script src="../feedback.js?v=rso8"></script>
+<script src="../state.js?v=rso8" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -503,7 +503,7 @@ function makeState() {
       about:"12 лет в управлении спортивными объектами, коммерциализация арен и запуск спонсорских программ.",
       country:"Россия", city:"Москва", region:"г. Москва", handle:"a_sokolov", handleChangedAt:"15.12.2026",
       rsoMember:true, catalogVerified:true, platformRole:"Участник",
-      niches:["Спортивная недвижимость","Спортивный маркетинг и реклама"],
+      niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
       categoryCodes:["venues","marketing"],
       specs:["Привлечение спонсоров и средств","Развитие партнёрств","Стратегическое консультирование"],
       specializationCodes:["fund","bizdev","strategy"],
@@ -533,7 +533,7 @@ function makeState() {
       {
         id:101, name:"Арена Про", legalName:"ООО «Арена Про»", form:"LEGAL", country:"Россия",
         orgTypeCode:"venue", orgType:"Оператор спортивного объекта", niche:"",
-        categoryCodes:["venues","marketing"], niches:["Спортивная недвижимость","Спортивный маркетинг и реклама"],
+        categoryCodes:["venues","marketing"], niches:["Аренда спортивных площадок и залов","Реклама и продвижение"],
         directionCodes:["professional","mass"], directions:["Профессиональный спорт и спорт высших достижений","Массовый и любительский спорт"],
         sportScope:"ALL", sportCodes:[], sports:["Все виды спорта"], city:"Москва", region:"г. Москва", age:"5 лет и более", size:"201–1000",
         foundedYear:"2018", logoData:"", photosCount:4, videoUrl:"",
@@ -549,8 +549,8 @@ function makeState() {
         role:"OWNER", jobTitle:"Генеральный директор", showPublicly:true, isPrimary:true,
         projectIds:[1,2], servicesCount:2, casesCount:1,
         services:[
-          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Спортивный маркетинг и реклама",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"Россия и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
-          {id:2,title:"Операционный аудит спортивного объекта",cat:"Спортивная недвижимость",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
+          {id:1,title:"Коммерциализация спонсорских пакетов",cat:"Реклама и продвижение",desc:"Упаковка инвентаря арены, поиск и ведение спонсоров под сезон.",audience:"Бренды, букмекеры, банки",geo:"Россия и СНГ",days:"30",priceFrom:"350000",priceTo:"",pdf:"",status:"Опубликована"},
+          {id:2,title:"Операционный аудит спортивного объекта",cat:"Аренда спортивных площадок и залов",desc:"Анализ загрузки, тарифов и точек роста выручки площадки.",audience:"Стадионы, ледовые арены, МФК",geo:"Москва и регионы РФ",days:"21",priceFrom:"180000",priceTo:"420000",pdf:"",status:"Опубликована"}
         ],
         cases:[
           {id:1,title:"Перезапуск коммерческой программы ледовой арены",client:"Демо-Арена",year:"2025",desc:"Обновили тарифную сетку и запустили партнёрскую витрину.",link:"",scale:"12 000 зрителей",result:"Рост небилетной выручки на 28%",source:"Внутренний отчёт",status:"Опубликован"}
@@ -561,7 +561,7 @@ function makeState() {
       {
         id:102, name:"СпортТех Сенсор", legalName:"ООО «СпортТех Сенсор»", form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
-        categoryCodes:["tech"], niches:["Спортивные технологии и ПО"],
+        categoryCodes:["tech"], niches:["Программы и цифровые платформы"],
         directionCodes:["professional","youth"], directions:["Профессиональный спорт и спорт высших достижений","Детско-юношеский спорт, включая школьный"],
         sportScope:"SELECTED", sportCodes:["football","icehockey","basketball"], sports:["Футбол","Хоккей с шайбой","Баскетбол"], city:"Санкт-Петербург", region:"г. Санкт-Петербург", age:"5 лет и более", size:"11–50",
         foundedYear:"2021", logoData:"", photosCount:0, videoUrl:"",
@@ -575,7 +575,7 @@ function makeState() {
         pdf:"", modStatus:"APPROVED", fnsChecked:true, rsoMember:false,
         role:"MANAGER", jobTitle:"Советник по развитию", showPublicly:true, isPrimary:false,
         projectIds:[2,3], servicesCount:1, casesCount:1,
-        services:[{id:1,title:"СКУД и телеметрия посещаемости",cat:"Спортивные технологии и ПО",desc:"Внедрение датчиков прохода и онлайн-аналитики загрузки кортов.",audience:"Фитнес и падел-клубы",geo:"РФ",days:"14",priceFrom:"",priceTo:"",pdf:"",status:"Опубликована"}],
+        services:[{id:1,title:"СКУД и телеметрия посещаемости",cat:"Программы и цифровые платформы",desc:"Внедрение датчиков прохода и онлайн-аналитики загрузки кортов.",audience:"Фитнес и падел-клубы",geo:"РФ",days:"14",priceFrom:"",priceTo:"",pdf:"",status:"Опубликована"}],
         cases:[{id:1,title:"14 падел-кортов с автоучётом",client:"Падел-Центр",year:"2026",desc:"Автоматический учёт слотов и загрузки.",link:"",scale:"14 кортов",result:"Сокращение простоев на 19%",source:"",status:"Черновик"}],
         orgEvents:[],
         team:[{name:"Игорь Волков",role:"OWNER",jobTitle:"Руководитель"},{name:"Алексей Соколов",role:"MANAGER",jobTitle:"Советник по развитию"}]
@@ -583,7 +583,7 @@ function makeState() {
       {
         id:103, name:"МедиаСтарт", legalName:"ООО «МедиаСтарт»", form:"LEGAL", country:"Россия",
         orgTypeCode:"agency", orgType:"Компания, оказывающая услуги", niche:"",
-        categoryCodes:["media"], niches:["Спортивные медиа и трансляции"],
+        categoryCodes:["media"], niches:["Медиаконтент и трансляции"],
         directionCodes:["mass"], directions:["Массовый и любительский спорт"],
         sportScope:"SELECTED", sportCodes:["basketball"], sports:["Баскетбол"], city:"Казань", region:"Республика Татарстан", age:"Менее 3 лет", size:"1–10",
         foundedYear:"2024", logoData:"", photosCount:0, videoUrl:"",
@@ -908,8 +908,8 @@ function applyMp() {
   closeModal(); render(); toast("Сохранено");
 }
 function openNichesPicker(target) {
-  openMultiPicker(target, "niches", "Отрасли", DICTS.categoryGroups, 5,
-    "Выберите до пяти сегментов рынка. Можно пропустить.");
+  openMultiPicker(target, "niches", "Товары и услуги", DICTS.categoryGroups, 5,
+    "Выберите до пяти товаров или услуг компании. Можно пропустить.");
 }
 function openSpecsPicker(target) {
   if (target === "activeOrg" || target === "addOrg" || target === "fillOrg") {
@@ -930,7 +930,7 @@ function openDirectionsPicker(target) {
 function openInterestCategoriesPicker() {
   const R = window.RSO_D04; if (!R) return;
   const groups = R.grouped("Category").map(g => ({ group: g.group, items: g.items.map(x => x.name), entries: g.items.map(x => ({ val: x.code, lbl: x.name })) }));
-  window._mp = { target:"user", field:"interestCategoryCodes", title:"Интересующие отрасли", groups, max:5, sourceNote:"Необязательно (0–5). Видно только вам — не влияет на заполненность, публичный профиль и опыт.", q:"", sel:[...(S.user.interestCategoryCodes||[])] };
+  window._mp = { target:"user", field:"interestCategoryCodes", title:"Интересующие товары и услуги", groups, max:5, sourceNote:"Необязательно (0–5). Видно только вам — не влияет на заполненность, публичный профиль и опыт.", q:"", sel:[...(S.user.interestCategoryCodes||[])] };
   renderMultiPicker();
 }
 function openInterestOrgTypesPicker() {
@@ -964,11 +964,11 @@ function toggleInterestOfferKind(code) {
 function syncLkInterestsToUnified(saveProfile=false) {
   try {
     const raw=localStorage.getItem(STORAGE_KEY);
-    const data=raw?JSON.parse(raw):loadState();
+    const data=raw?RSO_D04.normalizeRoles(JSON.parse(raw)):loadState();
     if(!data?.user) throw Error("profile");
     for(const k of sharedProfileFields) if(saveProfile || k.startsWith("interest")) data.user[k]=S.user[k];
     data.version=(data.version||0)+1;
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    data.productServiceVersion=8; localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
     return true;
   } catch(e) {toast("Не удалось сохранить профиль. Проверьте хранилище браузера.");return false;}
 }
@@ -1080,7 +1080,7 @@ function renderProfileMain(u) {
               return `<button type="button" class="chip chip-btn ${on?"active":""}" onclick="toggleInterestOfferKind('${esc(it.code)}')" style="${on?"background:#16337f;color:#fff;border-color:#16337f":"background:#fff"}">${on?"✓ ":""}${esc(it.name)}</button>`;
             }).join("")}
           </div>
-          ${pickBlock("Сегменты рынка","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
+          ${pickBlock("Товары и услуги","до 5", (u.interestCategoryCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("Category",c):c),"openInterestCategoriesPicker()")}
         </div>
 
         <div class="card stack-sm" style="padding:12px 14px;background:#fff">
@@ -1532,7 +1532,7 @@ function renderOrgMain(o, canEdit) {
       </div>
       <div class="card-soft">
         <h3 style="margin-bottom:4px">Деятельность компании</h3>
-        ${pickBlock("Отрасли","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
+        ${pickBlock("Товары и услуги","(необязательно, до 5 равноправных)",o.niches,"openNichesPicker('activeOrg')")}
         ${pickBlock("Виды спорта","(до 30 или «Все виды спорта»)",o.sports,"openSportsPicker('activeOrg')")}
         ${pickBlock("Направления спорта","(необязательно, до 7)",o.directions||[],"openDirectionsPicker('activeOrg')")}
       </div>
@@ -1721,7 +1721,7 @@ function renderOrgPublicPage() {
         <h2>О компании</h2>
         <div><b>${esc(o.shortSummary||"")}</b></div>
         <div>${esc(o.desc||"—")}</div>
-        ${(o.niches||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Отрасли</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>`:""}
+        ${(o.niches||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Товары и услуги</div>${chipSummary(o.niches||[o.niche],"Не указаны",6)}</div>`:""}
         ${(o.sports||[]).length?`<div class="sub-sec"><div class="sub-sec-title">Виды спорта</div>${chipSummary(o.sports||[],"Не указаны",10)}</div>`:""}
         <div class="card-soft small">Услуг: <b>${o.servicesCount||0}</b> · Кейсов: <b>${o.casesCount||0}</b> · Фото: <b>${o.photosCount||0}</b> · PDF: <b>${esc(o.pdf||"не загружена")}</b></div>
       </div>
@@ -1740,7 +1740,7 @@ function renderOrgPublicPage() {
         ${socEntries.length?`<div class="sub-sec"><div class="sub-sec-title">Соцсети</div><div class="stack-sm" style="gap:6px">${socEntries.map(([k,l,ico])=>`<div class="row"><div class="flex" style="gap:8px">${brandIcon(ico)}<span class="small"><b>${l}</b></span></div><a class="btn btn-sm" href="${esc(soc[k])}" target="_blank" rel="noopener">Открыть</a></div>`).join("")}</div></div>`:""}
         <div class="small">Email заявок и банковские реквизиты на публичной странице не показываются никогда.</div>
       </div>
-      <div class="card stack-sm"><h2>Другие компании отрасли</h2>${similar.map(s=>`<div class="card-soft row"><div><b>${esc(s.name)}</b><div class="small">${esc(s.city)}</div></div><button type="button" class="btn btn-sm" onclick="openOrgCard(${s.id})">Открыть</button></div>`).join("")}</div>
+      <div class="card stack-sm"><h2>Похожие компании</h2>${similar.map(s=>`<div class="card-soft row"><div><b>${esc(s.name)}</b><div class="small">${esc(s.city)}</div></div><button type="button" class="btn btn-sm" onclick="openOrgCard(${s.id})">Открыть</button></div>`).join("")}</div>
     </div>
   </div>`;
 }
@@ -1770,7 +1770,7 @@ function renderAddCompanyWizard() {
         <div class="field"><label>Название бренда*</label><input type="text" value="${esc(d.name)}" oninput="S.addOrgDraft.name=this.value"></div>
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
         <div class="field"><label>Тип организации *</label><select onchange="S.addOrgDraft.orgType=this.value;render()"><option value="" disabled ${!d.orgType?"selected":""}>Выберите тип</option>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-        <div class="field"><label>Отрасли · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
+        <div class="field"><label>Товары и услуги · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
         <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openCityPicker('addOrg')">${esc(d.city)} (${esc(d.region)}) · Изменить</button></div>
@@ -2281,10 +2281,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso7"></script>
-<script src="offers-data.js?v=rso7"></script>
-<script src="offers-addon.js?v=rso7"></script>
-<script src="requests-addon.js?v=rso7"></script>
-<script src="org-addon.js?v=rso7"></script>
+<script src="../core-rules.js?v=rso8"></script>
+<script src="offers-data.js?v=rso8"></script>
+<script src="offers-addon.js?v=rso8"></script>
+<script src="requests-addon.js?v=rso8"></script>
+<script src="org-addon.js?v=rso8"></script>
 </body>
 </html>
