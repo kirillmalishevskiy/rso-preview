@@ -458,17 +458,19 @@ function openCompanyRequestOfferModal(orgId) {
   const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
   if (!o) return;
   const pts = window.RSO_D04 ? RSO_D04.byDict("PublicationType") : [];
+  const allCities = [...(S.customCities||[]), ...((window.DICTS&&DICTS.cities)||[])];
   openM(`Запросить предложение: ${o.name}`, `
     <div class="stack-sm">
       <div class="field"><label>Что нужно от компании *</label><textarea id="cro-text" rows="3" placeholder="Опишите задачу, объём или вопрос…"></textarea></div>
-      <details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Указать детали (тип, бюджет, срок, формат)</summary>
+      <div class="field"><label>Прикрепить файл / спецификацию</label><input id="cro-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg"></div>
+      <details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Указать детали (тип, бюджет, срок, город)</summary>
         <div class="stack-sm" style="margin-top:8px">
           <div class="field"><label>Тип задачи</label><select id="cro-kind"><option value="">Не указывать</option>${pts.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join("")}</select></div>
           <div class="grid-2">
             <div class="field"><label>Бюджет / ориентир</label><input id="cro-budget" placeholder="Например, до 300 000 ₽"></div>
             <div class="field"><label>Срок</label><input id="cro-deadline" type="date"></div>
           </div>
-          <div class="field"><label>Формат / город</label><input id="cro-geo" placeholder="Онлайн или город"></div>
+          <div class="field"><label>Город</label><input id="cro-city" list="cro-cities" placeholder="Начните вводить город…"><datalist id="cro-cities">${allCities.map(c=>`<option value="${esc(c.city)}">${esc(c.region)}</option>`).join("")}</datalist></div>
         </div>
       </details>
     </div>
