@@ -60,14 +60,14 @@ summary{cursor:pointer;font-weight:600}
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
-    <a href="proto/admin/index.html?v=rso11">Админка</a>
-    <a href="proto/?v=rso11#/admin/settings">Справочники</a>
-    <a href="proto/lk/index.html?v=rso11">ЛК</a>
+    <a href="proto/admin/index.html?v=rso42">Админка</a>
+    <a href="proto/?v=rso42#/admin/settings">Справочники</a>
+    <a href="proto/lk/index.html?v=rso42">ЛК</a>
     <a href="auction.html?v=rso11#/lots">Аукционы</a>
-    <a href="proto/?v=rso11#/offers">Предложения</a>
-    <a href="proto/?v=rso11#/requests">Запросы</a>
-    <a href="proto/?v=rso11#/companies/101">Компания</a>
-    <a href="proto/?v=rso11#/people/a_sokolov">Пользователь</a>
+    <a href="proto/?v=rso42#/offers">Предложения</a>
+    <a href="proto/?v=rso42#/requests">Запросы</a>
+    <a href="proto/?v=rso42#/companies/101">Компания</a>
+    <a href="proto/?v=rso42#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');localStorage.removeItem('rso.company.custom.v11');localStorage.removeItem('rso.company.skills.v10');}catch(e){}location.reload()">Сбросить демо</button>
@@ -94,10 +94,10 @@ summary{cursor:pointer;font-weight:600}
         </div>
         <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso11#/admin/settings">
+      <a class="item" href="proto/?v=rso42#/admin/settings">
         <div class="item-main">
           <div class="item-title">Справочники и управление <span class="code-tag">/admin/settings</span></div>
-          <div class="item-sub">15 справочников (260 значений, D04-v12): OrgType (18, вкл. Корпорация / бренд), Category (48 в 12 блоках), SportDirection (7), Sport (72), VenueType (12), PublicationType (8 / 38 условий). Specialization (43) — только у человека</div>
+          <div class="item-sub">15 справочников (260 значений, D04-v12): Category с галочками «Товар / Услуга», PublicationType (7 в Offer / 8 в Request), AccessRule с описаниями + реестр «Роли и идентификаторы» (RSO-ROLES)</div>
         </div>
         <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
@@ -129,31 +129,31 @@ summary{cursor:pointer;font-weight:600}
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/lk/index.html?v=rso30&amp;tab=offers">
+      <a class="item" href="proto/lk/index.html?v=rso42&amp;tab=offers">
         <div class="item-main">
           <div class="item-title">Мои предложения <span class="code-tag">?tab=offers</span></div>
-          <div class="item-sub">Список публикаций с фильтрами и переходом на платформу (?author=)</div>
+          <div class="item-sub">Список публикаций с фильтрами, блокировкой правки в PENDING_REVIEW и переходом на платформу (?author=)</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/lk/index.html?v=rso30&amp;tab=offer_edit&amp;id=o1">
+      <a class="item" href="proto/lk/index.html?v=rso42&amp;tab=offer_edit&amp;id=o1">
         <div class="item-main">
-          <div class="item-title">Страница редактирования предложения (5 табов) <span class="code-tag">/offers/:id/edit</span></div>
-          <div class="item-sub">Все 8 типов по 3 группам + чипы условий, системный блок «От компании», Спецусловия РСО, Контент и файлы + Предпросмотр</div>
+          <div class="item-title">Страница редактирования предложения (4 таба) <span class="code-tag">/offers/:id/edit</span></div>
+          <div class="item-sub">7 типов (5 личных / 2 только от компании, без «Специалисты»), адаптивные поля GOOD/SERVICE, галочка «★ Спецусловия РСО» в табе 3, флаги стран + Предпросмотр</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/lk/index.html?v=rso30&amp;tab=requests">
+      <a class="item" href="proto/lk/index.html?v=rso42&amp;tab=requests">
         <div class="item-main">
           <div class="item-title">Мои запросы <span class="code-tag">?tab=requests</span></div>
-          <div class="item-sub">Список запросов с фильтрами и переходом на платформу (?author=)</div>
+          <div class="item-sub">Список запросов с фильтрами, блокировкой правки в PENDING_REVIEW и переходом на платформу (?author=)</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/lk/index.html?v=rso30&amp;tab=req_edit&amp;id=r1">
+      <a class="item" href="proto/lk/index.html?v=rso42&amp;tab=req_edit&amp;id=r1">
         <div class="item-main">
           <div class="item-title">Страница редактирования запроса (4 таба) <span class="code-tag">/requests/:id/edit</span></div>
-          <div class="item-sub">Все 8 типов по 3 группам + чипы условий, системный блок «От компании», Бюджет/сроки/доступ, Файлы и схемы + Предпросмотр</div>
+          <div class="item-sub">Все 8 типов (вкл. «Специалисты»), адаптивные поля GOOD/SERVICE, подсказки AccessRule, вкладка 4 «Файлы и спецификации» + Предпросмотр</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
@@ -163,31 +163,31 @@ summary{cursor:pointer;font-weight:600}
   <section>
     <h2><span>3. Предложения и запросы (витрины и карточки)</span><span class="tz-ref">ТЗ 05 · ТЗ 06 · ТЗ 08 · RSO-09</span></h2>
     <div class="list">
-      <a class="item" href="proto/?v=rso11#/offers">
+      <a class="item" href="proto/?v=rso42#/offers">
         <div class="item-main">
           <div class="item-title">Каталог предложений <span class="code-tag">/offers</span></div>
-          <div class="item-sub">Фильтры, сортировка по цене и дате, «Плитка / Список», обложки 16:9</div>
+          <div class="item-sub">7 типов (без «Специалисты»), адаптивные фильтры GOOD/SERVICE, сортировка по цене и дате, «Плитка / Список», обложки 16:9</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso11#/offers/o1">
+      <a class="item" href="proto/?v=rso42#/offers/o1">
         <div class="item-main">
           <div class="item-title">Карточка предложения <span class="code-tag">/offers/:id</span></div>
-          <div class="item-sub">Обложка 16:9, состав, показатели, личное обращение. Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o7'">аренда</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/offers/o9'">франшиза</span></div>
+          <div class="item-sub">Компактная обложка с плашкой заголовка, зелёная спеццена РСО, компактные «Другие предложения». Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso42#/offers/o7'">аренда</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso42#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso42#/offers/o9'">франшиза</span></div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso11#/requests">
+      <a class="item" href="proto/?v=rso42#/requests">
         <div class="item-main">
           <div class="item-title">Каталог запросов и тендеров <span class="code-tag">/requests</span></div>
-          <div class="item-sub">Единый стиль с /offers, статусы «Опубликовано / Приём завершён», «Список / Плитка», чистый вид без картинок в списке</div>
+          <div class="item-sub">8 типов (вкл. «Специалисты»), адаптивные фильтры GOOD/SERVICE, «Список / Плитка», чистый вид без картинок в списке</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso11#/requests/r1">
+      <a class="item" href="proto/?v=rso42#/requests/r1">
         <div class="item-main">
           <div class="item-title">Карточка запроса <span class="code-tag">/requests/:id</span></div>
-          <div class="item-sub">3 роли (Гость / Участник / Владелец), раздельные сроки (МСК), входящие отклики, выбор исполнителя. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/requests/r4'">Завершённый пример</span></div>
+          <div class="item-sub">3 роли (Гость / Участник / Владелец), раздельные сроки (МСК), входящие отклики, выбор исполнителя. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso42#/requests/r4'">Завершённый пример</span></div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>

@@ -686,7 +686,9 @@ function hydrateState(saved) {
       const rb = (o.rsoBenefit && o.rsoBenefit.enabled)
         ? { ...o.rsoBenefit, scope: "AUTH", badge: String(o.rsoBenefit.badge || "").replace(/членов РСО/gi, "участников РСО"), text: String(o.rsoBenefit.text || "").replace(/членов РСО/gi, "участников РСО") }
         : (b.rsoBenefit || o.rsoBenefit);
-      return { ...b, ...o, media: m, rsoBenefit: rb };
+      const merged = { ...b, ...o, media: m, rsoBenefit: rb };
+      if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.format = "Работы или услуги"; }
+      return merged;
     });
   }
   if (!out.user.avatarData && base.user.avatarData) out.user.avatarData = base.user.avatarData;

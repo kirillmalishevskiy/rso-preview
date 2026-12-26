@@ -35,7 +35,8 @@ function renderOfferDetail(id) {
   const o = (S.user.offers || []).find(x => x.id === id);
   const roleMap = getUserOrgRolesMap();
   if (!o || !RSO_RULES.canViewOffer(o, S.pvRole, S.user.id, roleMap)) {
-    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, срок её действия истёк, либо она была удалена.</div><div><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a></div></div>`;
+    const canReset = !o || o.status === "DELETED" || o.status === "HIDDEN" || RSO_RULES.isDateExpired(o.deadline);
+    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, на модерации, срок её действия истёк, либо она была удалена.${o && o.status==="PENDING_REVIEW" ? " Если вы автор или модератор, переключите режим просмотра выше на «Владелец»." : ""}</div><div class="flex" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a>${canReset?`<button type="button" class="btn btn-sm" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');}catch(e){}location.hash='#/offers/o1';location.reload()">Сбросить демо и открыть o1</button>`:""}</div></div>`;
   }
   document.title = `${o.title} — предложение · РСО`;
   const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
@@ -206,22 +207,22 @@ function renderOfferDetail(id) {
 
         ${related.length ? `<section class="card stack-sm">
           <div class="row"><h3>Другие предложения по теме</h3><a class="small" href="#/offers" onclick="S.catOfferKind='${esc(o.kind)}'">Все →</a></div>
-          ${related.map(r => {
+          <div style="display:grid;gap:8px">${related.map(r => {
             const rm = r.media || {};
             const rkc = RSO_RULES.OFFER_KIND_COPY[r.kind] || {};
             const rRb = (r.rsoBenefit && r.rsoBenefit.enabled && S.pvRole !== "GUEST" && r.rsoBenefit.specialPrice) ? r.rsoBenefit.specialPrice : "";
-            return `<a href="#/offers/${esc(r.id)}" class="rel-item" style="padding:0;overflow:hidden">
-              <div style="width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:${rm.photo?"#0f172a":(rkc.grad||"#16337f")}">
+            const pTxt = rRb || ((r.price && String(r.price).trim()) || "Без цены");
+            return `<a href="#/offers/${esc(r.id)}" class="rel-item" style="display:flex;gap:10px;align-items:flex-start;padding:8px">
+              <div style="width:92px;height:62px;flex:0 0 92px;border-radius:8px;overflow:hidden;position:relative;background:${rm.photo?"#0f172a":(rkc.grad||"#16337f")}">
                 ${rm.photo ? `<img src="${esc(String(rm.photo).replace(/^\.\.\/img\//,"img/"))}" alt="${esc(r.title)}" style="width:100%;height:100%;object-fit:cover;display:block">` : ""}
-                <span class="badge" style="position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(rkc.short||r.kind)}</span>
-                <span style="position:absolute;right:8px;bottom:8px;background:${rRb?"#047857":"rgba(15,23,42,.82)"};color:#fff;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800">${esc(rRb||((r.price&&String(r.price).trim())||"Без цены"))}</span>
               </div>
-              <div style="padding:8px 10px;display:grid;gap:3px">
-                <b>${esc(r.title)}</b>
-                <div class="rel-meta"><span>${esc(r.geo||"Не указана")}</span>${r.rsoBenefit&&r.rsoBenefit.enabled?`<span style="color:#b45309;font-weight:700">★ ${S.pvRole!=="GUEST"?esc(r.rsoBenefit.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>
+              <div style="min-width:0;flex:1;display:grid;gap:2px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span class="small" style="color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(rkc.short||r.kind)}</span>${r.rsoBenefit&&r.rsoBenefit.enabled?`<span style="font-size:10.5px;color:#b45309;font-weight:700;white-space:nowrap">★ РСО</span>`:""}</div>
+                <b style="font-size:12.5px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.title)}</b>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:1px"><span style="font-size:12px;font-weight:800;color:${rRb?"#047857":"var(--navy)"};white-space:nowrap">${esc(pTxt)}</span><span class="small" style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.geo||"Не указана")}</span></div>
               </div>
             </a>`;
-          }).join("")}
+          }).join("")}</div>
         </section>` : ""}
       </aside>
     </div>
