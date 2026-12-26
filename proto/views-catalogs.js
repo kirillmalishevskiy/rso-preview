@@ -228,7 +228,7 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
   const head = `<div class="cat-cross-head">
     <div>
       <div class="cat-cross-kicker">Предложения по теме</div>
-      <div class="cat-cross-title">Готовые решения от участников и компаний РСО</div>
+      <div class="cat-cross-title">Готовые решения от пользователей и компаний РСО</div>
     </div>
     <a class="btn btn-sm" href="#/offers" onclick="${esc(goAll)}">Все предложения (${totalPub}) →</a>
   </div>`;

@@ -291,7 +291,7 @@ function renderAdminSettings() {
         ${DICT_GROUPS.map(g => `<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
           <div style="min-width:195px;font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.03em;padding-top:6px">${esc(g.label)}</div>
           <div class="chips" style="gap:6px;flex:1">
-            ${defs.filter(d => d.group === g.id).map(d => `<button type="button" class="chip chip-btn ${d.key===cur.key?"active":""}" onclick="const s=getAdminDictsStore();s.tab='${d.key}';s.q='';s.grp='ALL';render()">${d.mode==="system"?"🔒 ":""}${esc(d.title)} <span style="opacity:.7;margin-left:3px">${d.count}</span></button>`).join("")}
+            ${defs.filter(d => d.group === g.id).map(d => `<button type="button" class="chip chip-btn ${!isRolesView && d.key===cur.key?"active":""}" onclick="const s=getAdminDictsStore();s.tab='${d.key}';s.q='';s.grp='ALL';render()">${d.mode==="system"?"🔒 ":""}${esc(d.title)} <span style="opacity:.7;margin-left:3px">${d.count}</span></button>`).join("")}
           </div>
         </div>`).join("")}
       </div>
