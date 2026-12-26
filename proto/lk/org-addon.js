@@ -68,7 +68,10 @@
 
     return `<div class="row">
       <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../?v=rso60#/companies/${o.id}'">Смотреть на сайте ↗</button>
+      <div class="flex">
+        ${o.modStatus==="APPROVED" ? `<button type="button" class="btn btn-sm" onclick="window._reqCompanyId=${o.id};window._lkReqOwner='ORG';window._lkReqFilter='ALL';goProfileTab('requests')">Запросы компании</button>` : ""}
+        <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../?v=rso61#/companies/${o.id}'">Смотреть на сайте ↗</button>
+      </div>
     </div>
     <div class="tabs" style="align-items:center">${coreHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${extraHtml}</div>
     ${modBanner}
@@ -76,7 +79,7 @@
   };
   window.withdrawOrgModeration = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o || o.role !== "OWNER" || o.modStatus !== "PENDING_REVIEW") return;
-    o.modStatus = "DRAFT"; render(); toast("Заявка отозвана в черновик — можно редактировать");
+    o.modStatus = "DRAFT"; saveOrgSkills(o); render(); toast("Заявка отозвана в черновик — можно редактировать");
   };
 
   function orgTabMain(o, canEdit) {
@@ -88,7 +91,7 @@
     return `<div class="grid-main">
       <div class="card stack">
         <div class="flex" style="gap:14px">
-          <button type="button" class="avatar-btn" style="border-radius:16px" onclick="openOrgLogoModal(${o.id})"><div class="logo xl">${o.logoData?`<img src="${esc(o.logoData)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:esc(orgShort(o))}</div><span class="avatar-cap">📷</span></button>
+          <button type="button" class="avatar-btn" ${dis} style="border-radius:16px" onclick="openOrgLogoModal(${o.id})"><div class="logo xl">${o.logoData?`<img src="${esc(o.logoData)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">`:esc(orgShort(o))}</div><span class="avatar-cap">📷</span></button>
           <div class="stack-sm" style="gap:4px">
             <h2 style="font-size:20px">${esc(o.name)}</h2>
             <div class="small">${esc(o.legalName)} · ИНН <b class="num">${esc(o.inn||"—")}</b></div>
@@ -100,8 +103,8 @@
           </div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Название бренда *</label><input type="text" id="og-name" value="${esc(o.name)}" ${dis}></div>
-          <div class="field"><label>Официальное название *</label><input type="text" id="og-legal" value="${esc(o.legalName)}" ${dis}></div>
+          <div class="field"><label>Название бренда *</label><input type="text" id="og-name" maxlength="200" value="${esc(o.name)}" ${dis}></div>
+          <div class="field"><label>Официальное название *</label><input type="text" id="og-legal" maxlength="300" value="${esc(o.legalName)}" ${dis}></div>
           <div class="field"><label>Размер компании</label><select id="og-size" ${dis}>${DICTS.sizes.map(t=>`<option ${o.size===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>
           <div class="field">
             <label>Год основания ${ageLbl?`<span class="badge" style="margin-left:6px;font-weight:500">${esc(ageLbl)}</span>`:""}</label>
@@ -109,8 +112,8 @@
             <div class="small">Возраст компании для фильтров каталога считается автоматически.</div>
           </div>
         </div>
-        <div class="field"><label>Короткий анонс для каталога</label><input type="text" id="og-short" value="${esc(o.shortSummary||"")}" placeholder="Одна фраза о пользе компании" ${dis}></div>
-        <div class="field"><label>Описание компании *</label><textarea id="og-desc" rows="4" ${dis}>${esc(o.desc||"")}</textarea></div>
+        <div class="field"><label>Короткий анонс для каталога</label><input type="text" id="og-short" maxlength="200" value="${esc(o.shortSummary||"")}" placeholder="Одна фраза о пользе компании" ${dis}></div>
+        <div class="field"><label>Описание компании *</label><textarea id="og-desc" maxlength="10000" rows="4" ${dis}>${esc(o.desc||"")}</textarea></div>
         <div class="grid-2">
           <div class="field">
             <label>Страна ${flagCountry(o.country||"Россия", true)}</label>
@@ -125,7 +128,7 @@
             </button>
           </div>
         </div>
-        ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="openDeleteOrgModal(${o.id})">Удалить компанию</button>`:""}</div>`:""}
+        ${canEdit?`<div class="row"><button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id})">Сохранить профиль</button>${o.modStatus==="DRAFT"?`<button type="button" class="btn btn-primary" onclick="saveOrgMain(${o.id},true)">На проверку</button>`:""}${o.role==="OWNER"?`<button type="button" class="btn btn-red btn-sm" onclick="openDeleteOrgModal(${o.id})">Удалить компанию</button>`:""}</div>`:""}
       </div>
       <div class="card stack-sm">
         <h3>Статус</h3>
@@ -137,15 +140,6 @@
     </div>`;
   }
 
-  window.openOrgAudiencePicker = function () {
-    const audItems = [
-      ...(window.RSO_D04 ? RSO_D04.byDict("OrgType").filter(x => x.code !== "other").map(x => x.name) : []),
-      "Частные лица"
-    ];
-    if (typeof openMultiPicker === "function") {
-      openMultiPicker("activeOrg", "audience", "Для кого работает компания", [{ group: "Типы организаций и частные лица", items: audItems }], audItems.length, "Выберите типы организаций из единого справочника или отметьте «Частные лица».");
-    }
-  };
 
   function orgTabDicts(o, canEdit) {
     const dis = canEdit ? "" : "disabled";
@@ -237,7 +231,7 @@
   function orgTabOffers(o, list, canEdit) {
     return `<div class="card stack">
       <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Управляйте публикациями или переходите на публичную страницу предложения.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
-      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; const isPend = x.status === "PENDING_REVIEW"; const openAct = isPend ? `openLkOfferViewModal('${esc(x.id)}')` : `openLkOfferModal('${esc(x.id)}')`; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc((x.price&&String(x.price).trim())||"Без цены")}</span><span class="badge ${x.status==="APPROVED"?"b-ok":isPend?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":isPend?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="${openAct}">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div><div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9"><a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${esc(x.id)}" target="_blank" rel="noopener">↗️ Открыть страницу</a>${canEdit?(isPend?`<button type="button" class="off-btn" disabled title="На модерации — сначала отзовите" style="opacity:.52;cursor:not-allowed">🔒 Править</button>`:`<button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">✏️ Править</button>`):""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
+      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; const isPend = x.status === "PENDING_REVIEW"; const openAct = !canEdit || isPend ? `openLkOfferViewModal('${esc(x.id)}')` : `openLkOfferModal('${esc(x.id)}')`; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc((x.price&&String(x.price).trim())||"Без цены")}</span><span class="badge ${x.status==="APPROVED"?"b-ok":isPend?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":isPend?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="${openAct}">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div><div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9"><a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${esc(x.id)}" target="_blank" rel="noopener">↗️ Открыть страницу</a>${canEdit?(isPend?`<button type="button" class="off-btn" disabled title="На модерации — сначала отзовите" style="opacity:.52;cursor:not-allowed">🔒 Править</button>`:`<button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">✏️ Править</button>`):""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
     </div>`;
   }
   window.openOrgOfferModal = function (orgId) {
@@ -394,14 +388,14 @@
       </div>
       <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:190px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
         ${team.map((t,i)=>{
-          const canEditJt = isOwner || (o.role==="ADMIN" && (t.role==="MANAGER" || (t.handle && t.handle===S.user.handle) || t.name===fullName(S.user)));
+          const canEditJt = isOwner || !isPendingMod && (o.role==="ADMIN" && (t.role==="MANAGER" || (t.handle && t.handle===S.user.handle) || t.name===fullName(S.user)));
           return `<tr>
           <td>${t.handle ? `<a href="../#/people/${esc(t.handle)}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a>` : `<b>${esc(t.name)}</b>`}</td>
           <td>${canEditJt ? `<input type="text" maxlength="100" value="${esc(t.jobTitle||"")}" placeholder="Указать должность" style="${inpCss};width:100%" onchange="updateTeamJobTitle(${o.id},${i},this.value)">` : esc(t.jobTitle||"—")}</td>
           <td>${t.role==="OWNER"
             ? `<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Владелец</span>`
-            : (isOwner ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Менеджер</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
-          ${canTeam ? `<td style="text-align:right">${((isOwner && t.role!=="OWNER") || (o.role==="ADMIN" && t.role==="MANAGER"))?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
+            : (isOwner ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;persistTeam(S.orgs.find(x=>x.id===${o.id}));toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Менеджер</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
+          ${canTeam ? `<td style="text-align:right">${((isOwner && t.role!=="OWNER") || (o.role==="ADMIN" && t.role==="MANAGER"))?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);persistTeam(S.orgs.find(x=>x.id===${o.id}));render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
         </tr>`;
         }).join("")}
       </tbody></table></div>
@@ -409,24 +403,11 @@
     </div>`;
   }
   window.updateTeamJobTitle = function (orgId, idx, val) {
-    const o = S.orgs.find(x => x.id === orgId); if (!o || !Array.isArray(o.team) || !o.team[idx]) return;
+    const o = S.orgs.find(x => x.id === orgId); if (!o || o.modStatus === "PENDING_REVIEW" || !Array.isArray(o.team) || !o.team[idx]) return;
     const t = o.team[idx], clean = String(val || "").trim();
     t.jobTitle = clean;
     if ((t.handle && t.handle === S.user.handle) || t.name === fullName(S.user)) o.jobTitle = clean;
-    try {
-      const raw = localStorage.getItem(C.KEY);
-      if (raw) {
-        const data = RSO_D04.normalizeRoles(JSON.parse(raw));
-        const dc = (data.companies || []).find(c => Number(c.id) === Number(orgId));
-        if (dc && Array.isArray(dc.team)) {
-          const dm = dc.team.find(x => (t.handle && x.handle === t.handle) || x.name === t.name);
-          if (dm) dm.jobTitle = clean;
-        }
-        data.version = (data.version || 0) + 1;
-        data.productServiceVersion = 8;
-        localStorage.setItem(C.KEY, JSON.stringify(data));
-      }
-    } catch (e) {}
+    if (!persistTeam(o)) return;
     toast("Должность обновлена");
   };
   window.openTransferOwnerModal = function (orgId) {
@@ -441,28 +422,13 @@
   };
   window.confirmTransferOwner = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
-    if (o.role !== "OWNER") return;
+    if (o.role !== "OWNER" || o.modStatus === "PENDING_REVIEW") return;
     const idx = Number($("tr-owner").value);
     const target = o.team[idx]; if (!target) return;
     o.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
     target.role = "OWNER";
     o.role = (target.handle && target.handle === S.user.handle) ? "OWNER" : "ADMIN";
-    try {
-      const raw = localStorage.getItem(C.KEY);
-      if (raw) {
-        const data = RSO_D04.normalizeRoles(JSON.parse(raw));
-        const dc = (data.companies || []).find(c => Number(c.id) === Number(orgId));
-        if (dc && Array.isArray(dc.team)) {
-          dc.team.forEach(t => { if (t.role === "OWNER") t.role = "ADMIN"; });
-          const dt = dc.team.find(t => t.name === target.name);
-          if (dt) dt.role = "OWNER";
-        }
-        const uc = (data.user && data.user.companies || []).find(c => Number(c.id) === Number(orgId));
-        if (uc) uc.orgRole = o.role;
-        data.version = (data.version || 0) + 1;
-        data.productServiceVersion=8; localStorage.setItem(C.KEY, JSON.stringify(data));
-      }
-    } catch (e) {}
+    if (!persistTeam(o)) return;
     closeModal(); render(); toast(`Владелец изменён: ${target.name}. Вы теперь Администратор.`);
   };
 
@@ -494,12 +460,12 @@
 
   window.openDeleteOrgModal = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
+    if (o.modStatus === "PENDING_REVIEW") return toast("Сначала отзовите заявку");
     if (o.role !== "OWNER") return toast("Удалить компанию может только владелец");
     const offCnt = getOrgOffers(o).length;
     let reqCnt = 0, activeDeals = 0, hasDisputes = false;
     try {
-      const raw = localStorage.getItem(C.KEY);
-      const data = raw ? RSO_D04.normalizeRoles(JSON.parse(raw)) : null;
+      const data = loadState();
       const rArr = data ? (data.user.requests || []) : C.DEFAULT_REQUESTS;
       reqCnt = rArr.filter(r => r.ownerType === "ORG" && r.status !== "DELETED" && (r.ownerOrgId === o.id)).length;
       const sc = data && (data.companies || []).find(c => Number(c.id) === Number(o.id));
@@ -526,8 +492,9 @@
     const idx = S.orgs.findIndex(x => x.id === orgId); if (idx < 0) return;
     const o = S.orgs[idx], nm = o.name; if (o.role !== "OWNER") return;
     try {
-      const raw = localStorage.getItem(C.KEY);
-      const data = raw ? RSO_D04.normalizeRoles(JSON.parse(raw)) : { schemaVersion: 10, version: 1, companies: [], user: { offers: C.DEFAULT_OFFERS, requests: C.DEFAULT_REQUESTS, companies: [] } };
+      const data = loadState();
+      const company = data.companies.find(c=>c.id===orgId);
+      if (company?.activeDealsCount || company?.hasDisputes || o.modStatus==="PENDING_REVIEW") return toast("Удаление недоступно");
       data.deletedOrgIds = [...new Set([...(data.deletedOrgIds || []), orgId])];
       if (data.companies) { const dc = data.companies.find(c => Number(c.id) === Number(orgId)); if (dc) dc.deleted = true; }
       if (data.user.companies) data.user.companies = data.user.companies.filter(c => c.id !== orgId);
@@ -568,6 +535,6 @@
   const qTabOrg = new URLSearchParams(location.search).get("tab") || "";
   if (qTabOrg === "company-101" || qTabOrg === "company-102") {
     const cid = Number(qTabOrg.split("-")[1]);
-    if (S.orgs.some(x => x.id === cid)) { S.activeOrgId = cid; S.page = "org_card"; S.orgTab = "main"; render(); }
+    if (S.orgs.some(x => x.id === cid && x.role)) { S.activeOrgId = cid; S.page = "org_card"; S.orgTab = "main"; render(); }
   }
 })();

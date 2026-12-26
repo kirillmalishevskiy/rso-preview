@@ -98,6 +98,10 @@ function saveNewDictItem(dictKey) {
   const val = ($("adm-d-val").value || "").trim();
   if (!val) return toast("Введите название значения");
   const st = getAdminDictsStore();
+  const def = getDictDefinitions().find(x=>x.key===dictKey);
+  if (!def?.rows || def.mode==="system") return toast("Справочник доступен только для чтения");
+  const normalize = s=>s.trim().replace(/\s+/g," ").toLowerCase().replace(/ё/g,"е");
+  if ([...def.rows.map(x=>x.name), ...(st.custom[dictKey]||[]).map(x=>x.val)].some(x=>normalize(x)===normalize(val))) return toast("Такое значение уже есть в справочнике");
   if (!st.custom[dictKey]) st.custom[dictKey] = [];
   st.custom[dictKey].push({ group: grp, val });
   logAudit("Добавление в справочник", `${dictKey} / ${grp}: «${val}»`, "Администратор");

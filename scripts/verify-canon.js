@@ -49,6 +49,16 @@ if (!d04 || !d04.rawItems) {
   if (JSON.stringify(d04.rawItems) !== JSON.stringify(refJson.items)) {
     fail('Mismatch between window.RSO_D04.rawItems (proto/reference-data.js) and tz/data/reference.json.items');
   }
+  for (const key of ['version','limits','conditions','modes']) {
+    if (JSON.stringify(d04[key]) !== JSON.stringify(refJson[key])) fail('D04 mismatch: '+key);
+  }
+  const types=d04.rawItems.PublicationType;
+  const counts=[d04.userOfferKinds(),d04.offerKindCodes(),d04.requestKinds().map(x=>x.code)];
+  const expected=[[6,32],[8,39],[9,42]];
+  counts.forEach((codes,i)=>{
+    const n=types.filter(x=>codes.includes(x.code)).reduce((sum,t)=>sum+t.options.length,0);
+    if (codes.length!==expected[i][0] || n!==expected[i][1]) fail('PublicationType owners/options mismatch: '+i);
+  });
   const dictKeys = Object.keys(d04.rawItems);
   let totalItems = 0;
   let totalConds = 0;
@@ -89,6 +99,8 @@ else if (fs.existsSync(rso11Ev)) {
 
 // 5. Forbidden stale patterns in active TZ docs (excluding historical changelog & QA archive row)
 const forbidden = [
+  { re: /38[`*]* +(?:вложенных +)?(?:услов|вариант)/i, label: 'stale PublicationType count' },
+  { re: /У организации specializationCodes содержит/i, label: 'Organization cannot have Specialization' },
   { re: /^#{2,3}\s*Уточнение D04\s*·\s*редакция 11/m, label: 'appended tail "## Уточнение D04 · редакция 11"' },
   { re: /Category\s*[—=:]\s*50\b/i, label: 'stale "Category = 50"' },
   { re: /`?OrgType`?\s*[—=:]\s*1[567]\b/i, label: 'stale "OrgType = 15/16/17"' },

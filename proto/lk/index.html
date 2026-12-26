@@ -235,18 +235,18 @@ body.embed-mode .shell{padding-top:12px}
 
 <header class="proto-bar">
   <div class="pb-left">
-    <a class="pb-hub" href="../../index.html?v=rso60">← Хаб прототипов</a>
+    <a class="pb-hub" href="../../index.html?v=rso61">← Хаб прототипов</a>
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
-    <a href="../admin/index.html?v=rso60">Админка</a>
-    <a href="../?v=rso60#/admin/settings">Справочники</a>
+    <a href="../admin/index.html?v=rso61">Админка</a>
+    <a href="../?v=rso61#/admin/settings">Справочники</a>
     <button type="button" class="active" data-nav="lk" onclick="goProfileTab('main')">ЛК</button>
-    <a href="../../auction.html?v=rso60#/lots">Аукционы</a>
-    <a href="../?v=rso60#/offers">Предложения</a>
-    <a href="../?v=rso60#/requests">Запросы</a>
-    <a href="../?v=rso60#/companies/101">Компания</a>
-    <a href="../?v=rso60#/people/a_sokolov">Пользователь</a>
+    <a href="../../auction.html?v=rso61#/lots">Аукционы</a>
+    <a href="../?v=rso61#/offers">Предложения</a>
+    <a href="../?v=rso61#/requests">Запросы</a>
+    <a href="../?v=rso61#/companies/101">Компания</a>
+    <a href="../?v=rso61#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button>
@@ -307,9 +307,9 @@ body.embed-mode .shell{padding-top:12px}
   <div class="dlg-body" id="modal-body"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="../reference-data.js?v=rso34"></script>
+<script src="../reference-data.js?v=rso61"></script>
 <script src="../feedback.js?v=rso11"></script>
-<script src="../state.js?v=rso18" data-cabinet></script>
+<script src="../state.js?v=rso61" data-cabinet></script>
 <script>
 
 /* ===== SHARED TZ v01 FLAGS & HANDLE CHECK (Windows-safe inline SVG) ===== */
@@ -470,7 +470,7 @@ function hmSave() {
   const ctx = window._hmCtx; if (!ctx || !window._hmLastOk) return;
   const u = ctx.getUser();
   const oldH = u.handle, newH = window._hmVal;
-  RSO_TAKEN_HANDLES.delete(oldH);
+  RSO_TAKEN_HANDLES.add(oldH);
   RSO_TAKEN_HANDLES.add(newH);
   u.handle = newH;
   u.handleChangedAt = "24.12.2026";
@@ -487,7 +487,7 @@ function openHandleModal() {
     openFn: (title, body) => openM(title, body),
     closeName: "closeModal",
     closeCall: () => closeModal(),
-    onSaved: () => {}
+    onSaved: (oldH) => { S.user.previousHandles=[...new Set([...(S.user.previousHandles||[]),oldH])]; syncLkInterestsToUnified(true); }
   });
 }
 
@@ -550,7 +550,7 @@ function makeState() {
     orgTab: "main",
     activeOrgId: 101,
     user: {
-      id: 1, firstName:"Алексей", lastName:"Соколов", avatarData:"../img/avatar-sokolov.jpg",
+      id: 4082, firstName:"Алексей", lastName:"Соколов", avatarData:"../img/avatar-sokolov.jpg",
       loginEmail:"demo.user@example.ru", emailVerified:true, regPhone:"+79161112233",
       birthDate:"",
       occupation:"Директор по развитию спортивной арены",
@@ -963,6 +963,7 @@ function toggleMpItem(it) {
   const p = window._mp;
   if (p.field === "sports") {
     if (it === "Все виды спорта") {
+      if (p.sel.length && !p.sel.includes(it) && !confirm("Заменить выбранные дисциплины на все виды спорта?")) return;
       p.sel = p.sel.includes(it) ? [] : ["Все виды спорта"];
       return updateMultiPickerList();
     }
@@ -979,9 +980,16 @@ function saveOrgSkills(o){
     const data=loadState();
     const list=data.companies||[];
     const existing=list.find(c=>Number(c.id)===Number(o.id));
-    const fields={orgType:o.orgType,orgTypeCode:o.orgTypeCode,venueTypes:o.orgTypeCode==="venue"?[...(o.venueTypes||[])]:[],venueTypeCodes:o.orgTypeCode==="venue"?[...(o.venueTypeCodes||[])]:[]};
+    const orgTypes = o.orgTypes?.length ? o.orgTypes : [o.orgType].filter(Boolean);
+    const orgTypeCodes = orgTypes.map(n=>RSO_D04.codeOf("OrgType",n)).filter(Boolean);
+    const venue = orgTypeCodes.includes("venue");
+    const fields = {orgTypes, orgTypeCodes, orgType:orgTypes[0], orgTypeCode:orgTypeCodes[0],
+      venueTypes:venue ? o.venueTypes || [] : [], venueTypeCodes:venue ? o.venueTypeCodes || [] : []};
+    for (const k of ["niches","categoryCodes","directions","directionCodes","sports","sportCodes","sportScope","desc","shortSummary","city","country","region","size","sizeCode","foundedYear","age","ageCode"]) {
+      if (o[k] !== undefined) fields[k]=o[k];
+    }
     if(existing){
-      Object.assign(existing,{...fields,name:o.name,legalName:o.legalName});
+      if (o.modStatus === "APPROVED") Object.assign(existing,fields);
       localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
     }else if(Number(o.id)>104){
       const custom=JSON.parse(localStorage.getItem("rso.company.custom.v11")||"[]");
@@ -991,13 +999,17 @@ function saveOrgSkills(o){
       localStorage.setItem("rso.company.custom.v11",JSON.stringify(custom));
     }
     const saved=JSON.parse(localStorage.getItem("rso.company.skills.v10")||"{}");
-    saved[String(o.id)]=Object.assign({name:o.name},fields);
+    saved[String(o.id)]=Object.assign({name:o.name,modStatus:o.modStatus,legalName:o.legalName},fields);
     localStorage.setItem("rso.company.skills.v10",JSON.stringify(saved));return true;
   }catch(e){toast("Не удалось сохранить данные компании");return false}
 }
 function applyMp() {
   const p = window._mp, obj = getTargetObj(p.target);
   const uniq = [...new Set(p.sel)];
+  if (p.field === "orgTypes") {
+    if (!uniq.length) return toast("Выберите хотя бы один тип организации");
+    if (obj.venueTypes?.length && !uniq.some(n => RSO_D04.codeOf("OrgType",n)==="venue") && !confirm("Очистить типы спортивных объектов?")) return;
+  }
   obj[p.field] = uniq;
   if (p.onApply) p.onApply(obj, uniq);
   if (p.field === "sports") {
@@ -1025,7 +1037,7 @@ function applyMp() {
     if (!obj.orgTypeCodes.includes("venue")) { obj.venueTypes = []; obj.venueTypeCodes = []; }
   }
   if(p.field==="venueTypes")obj.venueTypeCodes=uniq.map(n=>RSO_D04.codeOf("VenueType",n)).filter(Boolean);
-  if ((p.field === "venueTypes" || p.field === "orgTypes") && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
+  if (["niches","sports","venueTypes","orgTypes"].includes(p.field) && ["activeOrg","fillOrg"].includes(p.target) && !saveOrgSkills(obj))return;
   if (p.target === "user" && typeof syncLkInterestsToUnified === "function") syncLkInterestsToUnified();
   closeModal(); render(); toast("Сохранено");
 }
@@ -1042,6 +1054,7 @@ function toggleOrgDirection(orgId, code) {
   const i = o.directionCodes.indexOf(code);
   if (i >= 0) o.directionCodes.splice(i, 1); else o.directionCodes.push(code);
   o.directions = o.directionCodes.map(c => RSO_D04.nameOf("SportDirection", c)).filter(Boolean);
+  if (!saveOrgSkills(o)) return;
   render();
 }
 function openNichesPicker(target) {
@@ -1112,7 +1125,7 @@ function getSmartBlockSuggestions(u, blockKey) {
     };
   }
   if (blockKey === "goods_services") {
-    const buyCats = primOrg && primOrg.orgTypeCode === "venue"
+    const buyCats = primOrg && (primOrg.orgTypeCodes||[primOrg.orgTypeCode]).includes("venue")
       ? ["automation","maintenance","machines","events","tickets"]
       : primOrg && ["club","school_academy"].includes(primOrg.orgTypeCode)
         ? ["apparel","inventory","training","awards","travel"]
@@ -1143,7 +1156,7 @@ function getSmartBlockSuggestions(u, blockKey) {
       specCodes: uniq([...hire, "fund","event","brand","dev"], 4)
     };
   }
-  if (primOrg && primOrg.orgTypeCode === "venue") { orgs.push("league","club","corporation","school_academy"); cats.push("venues","events","sponsorship"); }
+  if (primOrg && (primOrg.orgTypeCodes||[primOrg.orgTypeCode]).includes("venue")) { orgs.push("league","club","corporation","school_academy"); cats.push("venues","events","sponsorship"); }
   else if (primOrg && (primOrg.categoryCodes||[]).length) cats.push(...primOrg.categoryCodes);
   return {
     orgTypeCodes: uniq(orgs.length ? orgs : ["club","league","federation","corporation"], 4),
@@ -1243,7 +1256,7 @@ function saveInterestBlock() {
   S.user.interestBlocks[d.key] = copy;
   window._intActiveKey = null; window._intDraft = null;
   aggregateInterestBlocks();
-  syncLkInterestsToUnified(true);
+  if (!syncLkInterestsToUnified(true)) return;
   render(); toast("Интерес сохранён");
 }
 function removeInterestBlock(key) {
@@ -1251,7 +1264,7 @@ function removeInterestBlock(key) {
   if (key === "job_search") S.user.openToWork = false;
   if (window._intActiveKey === key) { window._intActiveKey = null; window._intDraft = null; }
   aggregateInterestBlocks();
-  syncLkInterestsToUnified(true);
+  if (!syncLkInterestsToUnified(true)) return;
   render(); toast("Блок удалён");
 }
 function renderInterestBlocksSection(u) {
@@ -1415,7 +1428,7 @@ function findQuickRoleOffer(offers, u, roleKey) {
   const uidSet = new Set([4082, Number((u && u.id) || 4082)]);
   return (offers || []).find(o => o && o.ownerType === "USER" && uidSet.has(Number(o.ownerUserId || 4082)) && o.status !== "DELETED" && (
     roleKey === "volunteer"
-      ? (o.quickRole === "volunteer" || (o.kind === "project_initiative" && o.offerFormatCode === "project_initiative_volunteer"))
+      ? (o.quickRole === "volunteer" || (o.kind === "project_initiative" && RSO_D04.publicationCodes(o).includes("project_initiative_volunteer")))
       : (o.quickRole === "speaking" || o.kind === "expert_speaking")
   )) || null;
 }
@@ -1423,7 +1436,8 @@ function toggleLkQuickParticipation(roleKey, checked) {
   const u = S.user, store = getSharedCatalogStore(), C = window.RSO_OFFER_CFG || {};
   const ownerUid = Number((store.user && store.user.id) || 4082);
   let off = findQuickRoleOffer(store.user.offers, u, roleKey);
-  const targetSt = u.catalogVerified ? "APPROVED" : "PENDING_REVIEW";
+  if (off && ["REJECTED","SUSPENDED"].includes(off.status)) { render(); return toast("Проверьте статус в разделе «Мои предложения»"); }
+  const targetSt = u.catalogVerified && (!off || ["APPROVED","HIDDEN"].includes(off.status)) ? "APPROVED" : "PENDING_REVIEW";
   if (checked) {
     if (off) {
       off.status = targetSt;
@@ -1441,7 +1455,7 @@ function toggleLkQuickParticipation(roleKey, checked) {
         price: "безвозмездно / волонтёрство", workFormatCode: "offline", workFormat: "На месте", geo: u.city || "Москва", deadline: "2027-12-31",
         kpiText: "готов к участию", kpis: [["pro bono", "формат участия"]], categoryCodes: [], specializationCodes: [],
         sportScope: "ALL", sportCodes: [], directionCodes: ["mass", "adaptive", "youth"],
-        audienceCodes: ["federation", "charity_nko", "school_academy"], brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [],
+        audienceCodes: ["federation", "nonprofit", "school_academy"], brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [],
         media: { photo: "img/req-grant.jpg", videoUrl: "", docName: "", docSize: "" }, status: targetSt, suspended: false, createdAt: nowRu, rejectReason: "", deletedAt: ""
       } : {
         id: "o_spk_" + Date.now().toString(36), version: 1, ownerType: "USER", ownerUserId: ownerUid, ownerOrgId: null, ownerOrgName: "",
@@ -1459,24 +1473,24 @@ function toggleLkQuickParticipation(roleKey, checked) {
     }
     toast(targetSt === "APPROVED" ? "Готовность опубликована как предложение в профиле" : "Карточка создана и отправлена на модерацию");
   } else if (off) {
-    off.status = "HIDDEN";
-    off.suspended = true;
+    off.status = off.status === "PENDING_REVIEW" ? "DRAFT" : "HIDDEN";
+    off.suspended = false;
     toast("Участие скрыто из профиля и витрины");
   }
   store.schemaVersion = 11;
   store.version = (store.version || 0) + 1;
   if (Array.isArray(store.user.audit)) store.user.audit.unshift({ dt: "26.12.2026", actor: fullName(u), action: checked ? "QUICK_ROLE_ON" : "QUICK_ROLE_OFF", detail: roleKey });
-  try { localStorage.setItem(C.KEY || STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  try { localStorage.setItem(C.KEY || STORAGE_KEY, JSON.stringify(store)); } catch (e) { toast("Не удалось сохранить готовность"); }
   render();
 }
 function renderParticipationReadinessCard(u) {
   const store = getSharedCatalogStore();
   const volOff = findQuickRoleOffer(store.user.offers, u, "volunteer");
   const spkOff = findQuickRoleOffer(store.user.offers, u, "speaking");
-  const volOn = !!(volOff && volOff.status !== "HIDDEN" && !volOff.suspended);
-  const spkOn = !!(spkOff && spkOff.status !== "HIDDEN" && !spkOff.suspended);
+  const volOn = !!(volOff && ["APPROVED","PENDING_REVIEW"].includes(volOff.status) && !volOff.suspended);
+  const spkOn = !!(spkOff && ["APPROVED","PENDING_REVIEW"].includes(spkOff.status) && !spkOff.suspended);
   const reqs = Array.isArray(store.user.requests) ? store.user.requests : [];
-  const volCnt = reqs.filter(r => r.status === "APPROVED" && r.reqType === "project_initiative" && r.subjectCode === "project_initiative_volunteer").length;
+  const volCnt = reqs.filter(r => r.status === "APPROVED" && r.reqType === "project_initiative" && RSO_D04.publicationCodes(r).includes("project_initiative_volunteer")).length;
   const spkCnt = reqs.filter(r => r.status === "APPROVED" && r.reqType === "expert_speaking").length;
   return `<div class="card stack-sm lk-ready-card">
     <h3>Участие в проектах РСО</h3>
@@ -1486,14 +1500,14 @@ function renderParticipationReadinessCard(u) {
         <span class="lk-ready-title">Готов быть волонтёром</span>
         <input type="checkbox" ${volOn ? "checked" : ""} onchange="toggleLkQuickParticipation('volunteer',this.checked)">
       </label>
-      <a class="lk-ready-link" href="../?v=rso60#/requests?kind=project_initiative&subj=project_initiative_volunteer">Волонтёрские проекты (${volCnt}) →</a>
+      <a class="lk-ready-link" href="../?v=rso61#/requests?kind=project_initiative&subj=project_initiative_volunteer">Волонтёрские проекты (${volCnt}) →</a>
     </div>
     <div class="lk-ready-row">
       <label class="lk-ready-chk">
         <span class="lk-ready-title">Готов к экспертным выступлениям</span>
         <input type="checkbox" ${spkOn ? "checked" : ""} onchange="toggleLkQuickParticipation('speaking',this.checked)">
       </label>
-      <a class="lk-ready-link" href="../?v=rso60#/requests?kind=expert_speaking">Запросы на экспертов (${spkCnt}) →</a>
+      <a class="lk-ready-link" href="../?v=rso61#/requests?kind=expert_speaking">Запросы на экспертов (${spkCnt}) →</a>
     </div>
     <div class="lk-ready-foot"><a href="#" onclick="event.preventDefault();goProfileTab('offers')">Редактировать детали в моих предложениях →</a></div>
   </div>`;
@@ -1539,9 +1553,9 @@ function renderProfilePage() {
         : "Ваш профиль, специализация, профессиональные интересы, контакты и безопасность аккаунта.";
   const authorParam = encodeURIComponent(u.handle || u.id || "a_sokolov");
   const platformBtn = S.profileTab === "offers"
-    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso60#/offers">Смотреть на платформе ↗</a>`
+    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso61#/offers">Смотреть на платформе ↗</a>`
     : S.profileTab === "requests"
-      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso60#/requests">Смотреть на платформе ↗</a>`
+      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso61#/requests">Смотреть на платформе ↗</a>`
       : S.profileTab === "applications"
         ? ""
         : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`;
@@ -1687,7 +1701,7 @@ function onLkContactChange(el, k) {
   }
   delete window._contactDrafts[k];
   S.user.pubContacts[k] = el.value.trim();
-  syncLkInterestsToUnified(true);
+  if (!syncLkInterestsToUnified(true)) return;
   el.classList.remove("inp-invalid");
   const msgEl = $("pc-err-" + k);
   if (msgEl) { msgEl.textContent = ""; msgEl.style.display = "none"; }
@@ -2027,11 +2041,11 @@ function renderCompList(myOrgs) {
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-          <label class="chip ${o.showPublicly?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> В профиле</label>
+          <label class="chip ${o.showPublicly?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;persistTeam(S.orgs.find(x=>x.id===${o.id}));render();toast('Отображение в профиле обновлено')"> В профиле</label>
           <button type="button" class="chip ${o.isPrimary?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px;${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"★ Основная":"Сделать основной"}</button>
           <span style="width:1px;height:20px;background:#e2e8f0;margin:0 2px" aria-hidden="true"></span>
           <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})" title="${o.modStatus==="PENDING_REVIEW"?"На модерации — только просмотр (отзовите заявку для правки)":"Открыть настройки компании"}">${o.modStatus==="PENDING_REVIEW"?"🔒 Просмотр":"Править"}</button>
-          <a class="btn btn-sm" href="../?v=rso60#/companies/${o.id}">Открыть ↗</a>
+          <a class="btn btn-sm" href="../?v=rso61#/companies/${o.id}">Открыть ↗</a>
           <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
         </div>
       </div>
@@ -2074,21 +2088,25 @@ function renderCompGroups() {
 
 function approveIncomingReq(id) {
   const r = (S.incomingRequests || []).find(x => x.id === id); if (!r) return;
-  r.status = "APPROVED";
   const o = S.orgs.find(x => x.id === r.orgId);
+  if (!o || r.status!=="PENDING" || o.modStatus!=="APPROVED" || !["ADMIN","OWNER"].includes(o.role)) return;
+  if (o.role!=="OWNER" || r.grantRole!=="ADMIN") r.grantRole="MANAGER";
+  r.status = "APPROVED";
   if (o) {
     o.team = o.team || [];
-    if (!o.team.some(m => m.name === r.personName)) o.team.push({ name: r.personName, jobTitle: r.jobTitle, role: r.grantRole || "MANAGER" });
+    const member=loadState().otherUsers.find(p=>p.handle===r.personHandle);
+    if (!o.team.some(m => m.handle === r.personHandle)) o.team.push({ userId:member?.id, handle:r.personHandle, name:r.personName, jobTitle:r.jobTitle, role:r.grantRole||"MANAGER" });
+    if (!persistTeam(o)) return;
   }
   render(); toast(`Доступ выдан: ${r.personName} добавлен(а) в «${r.orgName}»`);
 }
 function declineIncomingReq(id) {
   const r = (S.incomingRequests || []).find(x => x.id === id); if (!r) return;
-  r.status = "DECLINED"; render(); toast("Запрос доступа отклонён");
+  r.status = "DECLINED"; persistTeam(S.orgs.find(o=>o.id===r.orgId)); render(); toast("Запрос доступа отклонён");
 }
 function cancelAccessReq(id) {
   const i = S.accessRequests.findIndex(x => x.id === id); if (i < 0) return;
-  S.accessRequests.splice(i, 1); render(); toast("Запрос отозван");
+  S.accessRequests.splice(i, 1); syncLkInterestsToUnified(true); render(); toast("Запрос отозван");
 }
 function renderCompInvites() {
   const intro = `<div class="notice notice-info"><b>Приглашения в компании</b> — сюда приходят приглашения от владельцев других компаний, которые хотят добавить вас в свою команду. Перед ответом можно открыть карточку компании и профиль пригласившего.</div>`;
@@ -2101,10 +2119,10 @@ function renderCompInvites() {
           <span class="badge ${i.status==="PENDING"?"b-warn":i.status==="ACCEPTED"?"b-ok":""}">${i.status==="PENDING"?"Ожидает вашего ответа":i.status==="ACCEPTED"?"Принято":"Отклонено"}</span>
         </div>
         <div class="small" style="margin-top:4px">Предлагаемая должность: <b>${esc(i.jobTitle)}</b> · Роль: <b>${esc(DICTS.orgRoles[i.role])}</b> · действует до ${esc(i.expires)}</div>
-        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso60#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
+        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso61#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
       </div>
       <div class="flex" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
-        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso60#/companies/${i.orgId}">Компания ↗</a>` : ""}
+        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso61#/companies/${i.orgId}">Компания ↗</a>` : ""}
         ${i.status==="PENDING"?`<button type="button" class="btn btn-ok btn-sm" onclick="acceptInvite('${i.id}')">Принять</button><button type="button" class="btn btn-sm btn-red" onclick="declineInvite('${i.id}')">Отклонить</button>`:""}
       </div>
     </div>
@@ -2112,7 +2130,7 @@ function renderCompInvites() {
 }
 
 function renderCompRequests() {
-  const inc = S.incomingRequests || [];
+  const inc = (S.incomingRequests||[]).filter(r=>S.orgs.some(o=>o.id===r.orgId && o.modStatus==="APPROVED" && ["OWNER","ADMIN"].includes(o.role)));
   const out = S.accessRequests || [];
   const intro = `<div class="notice notice-info"><b>Запросы доступа</b>: <b>Входящие</b> — люди, которые нашли вашу компанию и просят доступ в команду (посмотрите профиль человека и одобрите или отклоните). <b>Исходящие</b> — ваши заявки на подключение к чужим компаниям.</div>`;
   const incHtml = `<div class="stack-sm">
@@ -2121,17 +2139,17 @@ function renderCompRequests() {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div style="min-width:250px;flex:1">
           <div class="flex" style="gap:6px;flex-wrap:wrap">
-            <a href="../?v=rso60#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
+            <a href="../?v=rso61#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
             <span class="badge ${r.status==="PENDING"?"b-warn":r.status==="APPROVED"?"b-ok":"b-err"}">${r.status==="PENDING"?"Ждёт вашего решения":r.status==="APPROVED"?"Доступ выдан":"Отклонён"}</span>
           </div>
           <div class="small" style="margin-top:3px">Просит доступ в компанию <b>${esc(r.orgName)}</b> · должность: <b>${esc(r.jobTitle)}</b> · ${esc(r.date)}</div>
           <div class="small" style="margin-top:4px;color:#334155">«${esc(r.msg)}»</div>
         </div>
         <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso60#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
+          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso61#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
           ${r.status==="PENDING" ? `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-size:12px" onchange="(S.incomingRequests.find(x=>x.id==='${r.id}')||{}).grantRole=this.value">
             <option value="MANAGER" ${(r.grantRole||"MANAGER")==="MANAGER"?"selected":""}>Сотрудник</option>
-            <option value="ADMIN" ${r.grantRole==="ADMIN"?"selected":""}>Администратор</option>
+            ${S.orgs.some(o=>o.id===r.orgId && o.role==="OWNER")?`<option value="ADMIN" ${r.grantRole==="ADMIN"?"selected":""}>Администратор</option>`:""}
           </select><button type="button" class="btn btn-ok btn-sm" onclick="approveIncomingReq('${r.id}')">Одобрить</button><button type="button" class="btn btn-sm btn-red" onclick="declineIncomingReq('${r.id}')">Отклонить</button>` : ""}
         </div>
       </div>
@@ -2146,7 +2164,7 @@ function renderCompRequests() {
         <div class="small" style="margin-top:3px;color:#334155">«${esc(r.msg)}»</div>
       </div>
       <div class="flex" style="gap:6px">
-        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso60#/companies/${r.orgId}">Компания ↗</a>` : ""}
+        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso61#/companies/${r.orgId}">Компания ↗</a>` : ""}
         <button type="button" class="btn btn-sm btn-red" onclick="cancelAccessReq('${r.id}')">Отозвать</button>
       </div>
     </div>`).join("") : `<div class="card muted">Отправленных запросов доступа пока нет.</div>`}
@@ -2178,7 +2196,7 @@ function renderOrgCardPage() {
   <div class="row">
     <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
     <div class="flex">
-      <a class="btn btn-primary btn-sm" href="../?v=rso60#/companies/${o.id}">Смотреть на платформе ↗</a>
+      <a class="btn btn-primary btn-sm" href="../?v=rso61#/companies/${o.id}">Смотреть на платформе ↗</a>
     </div>
   </div>
   <div class="card stack-sm" style="padding:14px 16px">
@@ -2347,7 +2365,7 @@ function renderOrgContacts(o, canEdit) {
 }
 
 function renderOrgReq(o) {
-  const isOwner = o.role === "OWNER";
+  const isOwner = o.role === "OWNER" && o.modStatus !== "PENDING_REVIEW";
   const dis = isOwner ? "" : "disabled";
   const isIp = o.form === "IP";
   const miss = [];
@@ -2523,9 +2541,9 @@ function renderAddCompanyWizard() {
       <div class="grid-2">
         <div class="field"><label>Название бренда*</label><input type="text" value="${esc(d.name)}" oninput="S.addOrgDraft.name=this.value"></div>
         <div class="field"><label>Официальное название*</label><input type="text" value="${esc(d.legal)}" oninput="S.addOrgDraft.legal=this.value"></div>
-        <div class="field"><label>Тип организации *</label><select onchange="S.addOrgDraft.orgType=this.value;render()"><option value="" disabled ${!d.orgType?"selected":""}>Выберите тип</option>${DICTS.orgTypeGroups.map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(t=>`<option ${d.orgType===t?"selected":""}>${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="field"><label>Типы организации * · 1–3</label><button type="button" class="btn btn-sm" onclick="openOrgTypesPicker('addOrg')">${esc(d.orgTypes?.length?d.orgTypes.join(" · "):d.orgType||"Выбрать")}</button></div>
         <div class="field"><label>Товары и услуги · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openNichesPicker('addOrg')">${(d.niches&&d.niches.length)?esc(d.niches.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>
-        ${d.orgType===RSO_D04.nameOf("OrgType","venue")?`<div class="field"><label>Типы спортивных объектов · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openVenuePicker('addOrg')">${(d.venueTypes&&d.venueTypes.length)?esc(d.venueTypes.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>`:""}
+        ${(d.orgTypes||[d.orgType]).includes(RSO_D04.nameOf("OrgType","venue"))?`<div class="field"><label>Типы спортивных объектов · до 5 по желанию</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openVenuePicker('addOrg')">${(d.venueTypes&&d.venueTypes.length)?esc(d.venueTypes.join(', ')):"Не выбрано (необязательно) · Выбрать"}</button></div>`:""}
         ${!isIp?`<div class="field"><label>КПП (9 цифр)</label><input type="text" value="${esc(d.kpp)}" oninput="S.addOrgDraft.kpp=this.value"></div>`:`<div class="card-soft small">Для <b>ИП</b> поле КПП скрыто автоматически.</div>`}
         <div class="field"><label>${isIp?"ОГРНИП (15 цифр)":"ОГРН (13 цифр)"} · открыто после одобрения</label><input type="text" value="${esc(d.ogrn)}" oninput="S.addOrgDraft.ogrn=this.value"></div>
         <div class="field"><label>Город и регион</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openCityPicker('addOrg')">${esc(d.city)} (${esc(d.region)}) · Изменить</button></div>
@@ -2650,10 +2668,12 @@ function goPage(p) { S.page = p; render(); }
 function goProfileTab(t) { S.page = "profile"; S.profileTab = t; render(); }
 function openOrgCard(id) { S.activeOrgId = id; S.orgTab = "main"; S.page = "org_card"; render(); }
 function goOrgTab(t) { S.page = "org_card"; S.orgTab = t; render(); }
-function saveOrgMain(id) {
-  const o = S.orgs.find(x => x.id === id); if (!o) return;
+function saveOrgMain(id, submit=false) {
+  const o = S.orgs.find(x => x.id === id); if (!o || o.modStatus === "PENDING_REVIEW" || !["OWNER","ADMIN"].includes(o.role)) return;
   const nm = ($("og-name").value||"").trim(), lg = ($("og-legal").value||"").trim();
   if (!nm || !lg) return toast("Бренд и официальное название обязательны");
+  if ($("og-desc").value.trim().length<30) return toast("Описание компании — минимум 30 знаков");
+  if (!$("og-year").checkValidity()) return $("og-year").reportValidity();
   const renamed = (nm !== o.name || lg !== o.legalName) && o.modStatus === "APPROVED";
   const oTypes = (Array.isArray(o.orgTypes) && o.orgTypes.length) ? o.orgTypes : (o.orgType ? [o.orgType] : []);
   if (!oTypes.length) return toast("Выберите хотя бы один тип организации");
@@ -2663,8 +2683,7 @@ function saveOrgMain(id) {
   o.orgType = oTypes[0] || "";
   o.orgTypeCode = o.orgTypeCodes[0] || "";
   if(!o.orgTypeCodes.includes("venue")){o.venueTypes=[];o.venueTypeCodes=[]}
-  saveOrgSkills(o);
-  o.size=$("og-size").value; o.shortSummary=($("og-short").value||"").trim();
+  o.size=$("og-size").value; o.sizeCode=RSO_D04.codeOf("CompanySize",o.size); o.shortSummary=($("og-short").value||"").trim();
   o.desc=($("og-desc").value||"").trim(); o.country=$("og-country").value;
   o.foundedYear=($("og-year")?($("og-year").value||"").trim():o.foundedYear);
   if (window.RSO_D04 && o.foundedYear) {
@@ -2675,11 +2694,13 @@ function saveOrgMain(id) {
   if ($("og-video")) o.videoUrl=($("og-video").value||"").trim();
   // D04: industries are optional 0-5 equal — NEVER assign a primary niche
   o.niche = "";
-  if (renamed) o.modStatus = "PENDING_REVIEW";
-  render(); toast(renamed?"Сохранено. Компания отправлена на повторную модерацию":"Карточка компании сохранена");
+  if (renamed || submit) o.modStatus = "PENDING_REVIEW";
+  if (!saveOrgSkills(o)) return;
+  render(); toast(renamed || submit?"Сохранено. Компания отправлена на повторную модерацию":"Карточка компании сохранена");
 }
+const orgSocialLabels={telegram:"Telegram",vk:"ВКонтакте",vkvideo:"VK Видео",max:"MAX",youtube:"YouTube",rutube:"Rutube",dzen:"Дзен"};
 function saveOrgContacts(id) {
-  const o = S.orgs.find(x => x.id === id); if (!o) return;
+  const o = S.orgs.find(x => x.id === id); if (!o || o.modStatus === "PENDING_REVIEW" || !["OWNER","ADMIN"].includes(o.role)) return;
   const le = ($("og-leads").value||"").trim();
   if (!le.includes("@")) return toast("Укажите корректный email заявок");
   o.leadsEmail=le;
@@ -2688,13 +2709,27 @@ function saveOrgContacts(id) {
   o.pubEmail=($("og-email").value||"").trim(); o.site=($("og-site").value||"").trim();
   o.socials = o.socials || {};
   ["telegram","vk","vkvideo","max","youtube","rutube","dzen"].forEach(k => { const el=$("og-soc-"+k); if(el) o.socials[k]=el.value.trim(); });
+  try {
+    const data=loadState(), co=data.companies.find(x=>x.id===id);
+    if (co) {
+      for (const key of ["leadsEmail","pubEmail","pubPhone","site","phones","addresses"]) co[key]=o[key];
+      co.socials=Object.entries(orgSocialLabels).filter(([key])=>o.socials[key]).map(([key,label])=>({platform:label,label,url:o.socials[key]}));
+      data.version=(data.version||0)+1;localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    } else if (!saveOrgSkills(o)) return;
+  } catch { return toast("Не удалось сохранить контакты"); }
   render(); toast("Контакты и соцсети компании сохранены");
 }
 function saveOrgReq(id) {
-  const o = S.orgs.find(x => x.id === id); if (!o || o.role!=="OWNER") return;
+  const o = S.orgs.find(x => x.id === id); if (!o || o.modStatus === "PENDING_REVIEW" || o.role!=="OWNER") return;
   const inn = ($("og-inn").value||"").trim(), ogrn = ($("og-ogrn").value||"").trim();
   const ie = checkInn(inn, o.form, "RU"); if (ie) return toast(ie);
   const oe = checkOgrn(ogrn, o.form, "RU"); if (oe) return toast(oe);
+  for (const [field,len] of [["og-kpp",9],["og-binn",10],["og-bik",9],["og-rs",20],["og-ks",20]]) {
+    const input=$(field);
+    if(input?.value.trim() && (!/^\d+$/.test(input.value.trim()) || input.value.trim().length!==len)){
+      input.focus();return toast("Ожидается цифр: "+len);
+    }
+  }
   o.inn=inn; o.ogrn=ogrn; if(o.form!=="IP") o.kpp=($("og-kpp")?.value||"").trim(); else o.kpp="";
   o.legalAddr=($("og-addr").value||"").trim(); o.signer=($("og-signer").value||"").trim(); o.signerRole=($("og-srole").value||"").trim();
   o.bank=($("og-bank").value||"").trim(); o.bankInn=($("og-binn").value||"").trim(); o.bankAddr=($("og-baddr")?.value||"").trim();
@@ -2702,7 +2737,7 @@ function saveOrgReq(id) {
   render(); toast("Реквизиты компании сохранены");
 }
 function openOrgLogoModal(id) {
-  const o = S.orgs.find(x => x.id === id); if (!o) return;
+  const o = S.orgs.find(x => x.id === id); if (!o || !["OWNER","ADMIN"].includes(o.role) || o.modStatus==="PENDING_REVIEW") return;
   openM("Логотип компании", `<div class="stack" style="text-align:center">
     <div class="avatar-preview" style="border-radius:24px">${o.logoData?`<img src="${esc(o.logoData)}" alt="">`:esc(orgShort(o))}</div>
     <div class="small">JPG, PNG или WebP до 5 МБ → 256×256 WebP.</div>
@@ -2754,27 +2789,68 @@ function submitOrgCase(id, status) {
   o.cases.unshift({id:Date.now(),title:t,client:$("cs-cl").value.trim(),year:$("cs-yr").value.trim(),desc:d,link:$("cs-lk").value.trim(),scale:$("cs-sc").value.trim(),result:$("cs-res").value.trim(),source:$("cs-src").value.trim(),status});
   o.casesCount = o.cases.length; closeModal(); render(); toast(`Кейс сохранён (${status})`);
 }
+function saveTeamInvite(id) {
+  const o=S.orgs.find(x=>x.id===id);
+  if (!o || o.modStatus!=="APPROVED" || !["OWNER","ADMIN"].includes(o.role)) return;
+  const email=$("inv-em").value.trim().toLowerCase();
+  if (!email || !$("inv-em").checkValidity()) return toast("Укажите email");
+  const role=o.role==="OWNER"?$("inv-rl").value:"MANAGER";
+  const data=loadState();
+  data.teamInvites=data.teamInvites||[];
+  if(data.teamInvites.some(x=>x.orgId===id && x.email===email && x.status==="PENDING" && x.until>Date.now())) return toast("Приглашение ещё действует");
+  data.teamInvites.push({orgId:id,email,role,jobTitle:$("inv-jt").value.trim(),until:Date.now()+14*86400000,status:"PENDING"});
+  data.version=(data.version||0)+1;
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
+  catch { return toast("Не удалось сохранить приглашение"); }
+  closeModal(); render(); toast("Демо: приглашение создано на 14 дней");
+}
 function openInviteMemberModal(id) {
+  const o=S.orgs.find(x=>x.id===id);
   openM("Пригласить сотрудника (14 дней)", `<div class="stack">
     <div class="field"><label>Email приглашаемого *</label><input type="email" id="inv-em" placeholder="colleague@company.ru"></div>
     <div class="field"><label>Должность</label><input type="text" id="inv-jt" placeholder="Менеджер по развитию"></div>
-    <div class="field"><label>Роль</label><select id="inv-rl"><option value="MANAGER">Сотрудник</option><option value="ADMIN">Администратор</option></select></div>
-    <button type="button" class="btn btn-primary" onclick="const e=($('inv-em').value||'').trim();if(!e.includes('@'))return toast('Укажите email');const o=S.orgs.find(x=>x.id===${id});o.team.push({name:e,role:$('inv-rl').value,jobTitle:($('inv-jt').value||'').trim()||'Приглашён (14 дн.)'});closeModal();render();toast('Приглашение отправлено на '+e)">Отправить приглашение</button>
+    <div class="field"><label>Роль</label><select id="inv-rl"><option value="MANAGER">Сотрудник</option>${o.role==="OWNER"?`<option value="ADMIN">Администратор</option>`:""}</select></div>
+    <button type="button" class="btn btn-primary" onclick="saveTeamInvite(${id})">Отправить приглашение</button>
   </div>`);
 }
 function startAddCompany() { S.addOrgStep = 1; S.page = "add_company"; render(); }
 function startFillOrg(id) { S.fillOrgId = id; S.fillOrgStep = 1; S.page = "fill_org"; render(); }
 function startRegister() { S.regStep = 0; S.page = "register"; render(); }
 function uToggleBot() { S.user.channels.telegramBot = !S.user.channels.telegramBot; render(); toast(S.user.channels.telegramBot?"Telegram-бот привязан":"Telegram-бот отвязан"); }
-function setPrimaryOrg(id) { S.orgs.forEach(o=>{ if(o.role) o.isPrimary = (o.id === id); }); render(); toast("Основная компания обновлена"); }
+// Persist only team changes from the active company, preserving all other shared data.
+function persistTeam(o) {
+  try {
+    const data = loadState();
+    const co = data.companies.find(c => c.id === o.id);
+    if (!co) return saveOrgSkills(o);
+    if (co.deleted) return false;
+    if (o.team.filter(t=>t.role==="OWNER").length !== 1) return false;
+    co.team = o.team.map(t=>({...t, active:true}));
+    const mine = co.team.find(t=>t.userId===data.user.id);
+    if (mine) Object.assign(mine,{isPrimary:o.isPrimary, showPublicly:o.showPublicly});
+    data.user.companies = (data.user.companies||[]).filter(c=>c.id!==o.id);
+    if (mine) data.user.companies.push({id:o.id,name:o.name,city:o.city,orgRole:mine.role,role:mine.jobTitle,
+      status:o.modStatus,showPublicly:o.showPublicly,isPrimary:o.isPrimary,orgType:o.orgType,orgTypeCode:o.orgTypeCode});
+    data.lkInvites=S.invites;
+    data.lkIncoming=S.incomingRequests;
+    data.version=(data.version||0)+1;
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    return true;
+  } catch(e) { toast("Не удалось сохранить состав команды"); return false; }
+}
+function setPrimaryOrg(id) { S.orgs.forEach(o=>{ if(o.role) { o.isPrimary = (o.id === id); persistTeam(o); } }); render(); toast("Основная компания обновлена"); }
 function acceptInvite(id) {
   const inv = S.invites.find(i=>i.id===id); if(!inv) return;
   inv.status="ACCEPTED";
   const o = S.orgs.find(x=>x.id===inv.orgId);
-  if (o) { o.role=inv.role; o.jobTitle=inv.jobTitle; o.showPublicly=true; }
+  if (o) {
+    o.role=inv.role; o.jobTitle=inv.jobTitle; o.showPublicly=true;
+    if (!o.team.some(t=>t.userId===S.user.id)) o.team.push({userId:S.user.id,handle:S.user.handle,name:fullName(S.user),role:o.role,jobTitle:o.jobTitle});
+    if (!persistTeam(o)) return;
+  }
   render(); toast(`Приглашение в «${inv.orgName}» принято`);
 }
-function declineInvite(id) { const inv=S.invites.find(i=>i.id===id); if(inv) inv.status="DECLINED"; render(); toast("Приглашение отклонено"); }
+function declineInvite(id) { const inv=S.invites.find(i=>i.id===id); if(inv) {inv.status="DECLINED"; persistTeam(S.orgs.find(o=>o.id===inv.orgId));} render(); toast("Приглашение отклонено"); }
 function leaveOrg(id) {
   const o = S.orgs.find(x=>x.id===id); if(!o) return;
   if (o.role === "OWNER") {
@@ -2789,12 +2865,16 @@ function leaveOrg(id) {
 }
 function confirmLeaveOrg(id) {
   const o = S.orgs.find(x=>x.id===id); if(!o) return;
+  if(o.role==="OWNER") return;
   o.role=null; o.showPublicly=false; o.isPrimary=false;
+  o.team=o.team.filter(t=>t.userId!==S.user.id);
+  if (!persistTeam(o)) return;
   closeModal(); render(); toast(`Вы покинули «${o.name}»`);
 }
 function saveProfileMain() {
   const fn=$("pf-fn").value.trim(), ln=$("pf-ln").value.trim(), occ=$("pf-occ").value.trim(), ab=$("pf-about").value.trim(), ct=$("pf-country").value, bd=$("pf-birth").value;
   if (!fn || !ln) return toast("Имя и фамилия обязательны");
+  if (!occ || ab.length<20) return toast("Укажите занятие и заполните «О себе» (от 20 знаков)");
   S.user.firstName=fn; S.user.lastName=ln; S.user.occupation=occ; S.user.about=ab; S.user.country=ct; S.user.birthDate=bd;
   if (!syncLkInterestsToUnified(true)) return;
   render(); toast("Личные данные сохранены");
@@ -2932,7 +3012,7 @@ function openDeleteAccountModal() {
     <label class="chip" style="border-color:#fca5a5;background:#fef2f2;color:#7f1d1d"><input type="checkbox" id="del-cascade" onchange="$('del-submit').disabled=!this.checked"> Понимаю, что указанные компании будут удалены вместе с профилем</label>`
     : `<div class="notice">Действие необратимо. После удаления аккаунта доступ ко всем сервисам РСО будет закрыт.</div>`}
     <div class="field"><label>Текущий пароль *</label><input type="password" id="del-pw" placeholder="Подтвердите паролем"></div>
-    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" id="del-submit" ${owned.length?"disabled":""} onclick="if(!($('del-pw').value||'').trim())return toast('Введите пароль');closeModal();toast('Запрос на удаление профиля принят')">Подтвердить удаление</button></div>
+    <div class="row"><button type="button" class="btn" onclick="closeModal()">Отмена</button><button type="button" class="btn btn-red" id="del-submit" ${owned.length?"disabled":""} onclick="if(!($('del-pw').value||'').trim())return toast('Введите пароль');if(loadState().companies.some(c=>S.orgs.some(o=>o.id===c.id&&o.role==='OWNER')&&(c.activeDealsCount||c.hasDisputes)))return toast('Сначала завершите сделки или передайте компанию');closeModal();toast('Демо: запрос на удаление принят')">Подтвердить удаление</button></div>
   </div>`);
 }
 function openEditBasic(kind) {
@@ -2952,12 +3032,14 @@ function openEditBasic(kind) {
   }
 }
 function openPassModal() {
-  openM("Смена пароля", `<div class="stack"><div class="field"><label>Текущий пароль</label><input type="password" id="pw-cur"></div><div class="field"><label>Новый пароль (от 10 знаков, буквы и цифры)</label><input type="password" id="pw-new"></div><button type="button" class="btn btn-primary" onclick="const p=$('pw-new').value;if(p.length<10||!/\\d/.test(p)||!/[A-Za-zА-Яа-я]/.test(p))return toast('Нужно ≥10 знаков, буквы и цифры');closeModal();toast('Пароль обновлён, остальные сессии завершены')">Обновить пароль</button></div>`);
+  openM("Смена пароля", `<div class="stack"><div class="field"><label>Текущий пароль</label><input type="password" id="pw-cur"></div><div class="field"><label>Новый пароль (от 10 знаков, буквы и цифры)</label><input type="password" id="pw-new"></div><button type="button" class="btn btn-primary" onclick="if(!$('pw-cur').value)return toast('Введите текущий пароль');const p=$('pw-new').value;if(p.length<10||!/\\d/.test(p)||!/[A-Za-zА-Яа-я]/.test(p))return toast('Нужно ≥10 знаков, буквы и цифры');closeModal();toast('Пароль обновлён, остальные сессии завершены')">Обновить пароль</button></div>`);
 }
 function goAddOrgStep2() {
   const d = S.addOrgDraft;
   const err = checkInn(d.inn, d.form, d.country);
   if (err) return toast(err);
+  const dup=S.orgs.find(o=>o.inn===d.inn.replace(/\s+/g,""));
+  if (dup) return dup.role ? openOrgCard(dup.id) : sendAccessReqForDup(dup.id);
   S.addOrgStep = 2; render();
 }
 function sendAccessReqForDup(oid) {
@@ -2981,6 +3063,7 @@ function submitAccessReqForDup(oid) {
 function submitNewCompany() {
   if (!S.addOrgDraft.orgType) return toast("Выберите тип организации");
   const d = S.addOrgDraft;
+  if (!d.jobTitle?.trim()) return toast("Укажите должность");
   if (d.desc.trim().length < 30) return toast("Описание минимум 30 знаков");
   const ogrnErr = checkOgrn(d.ogrn, d.form, d.country); if (ogrnErr) return toast(ogrnErr);
   const siteMax = Math.max(104, ...((loadState().companies||[]).map(c=>Number(c.id)||0)));
@@ -2988,8 +3071,8 @@ function submitNewCompany() {
   S.orgs.push({
     id, name:d.name.trim(), legalName:d.legal.trim(), form:d.form, country:d.country==="RU"?"Россия":d.country, orgType:d.orgType,
     orgTypeCode:(window.RSO_D04?RSO_D04.codeOf("OrgType",d.orgType):""),
-    specs:[...(d.specs||[])], specializationCodes:(d.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean),
-    venueTypes:d.orgType===RSO_D04.nameOf("OrgType","venue")?d.venueTypes||[]:[],venueTypeCodes:d.orgType===RSO_D04.nameOf("OrgType","venue")?d.venueTypeCodes||[]:[],
+    orgTypes:d.orgTypes||[d.orgType], orgTypeCodes:d.orgTypeCodes||[RSO_D04.codeOf("OrgType",d.orgType)],
+    venueTypes:(d.orgTypes||[d.orgType]).includes(RSO_D04.nameOf("OrgType","venue"))?d.venueTypes||[]:[],venueTypeCodes:(d.orgTypes||[d.orgType]).includes(RSO_D04.nameOf("OrgType","venue"))?d.venueTypeCodes||[]:[],
     categoryCodes:(d.niches||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("Category",n):"").filter(Boolean), niches:[...(d.niches||[])],
     directionCodes:(d.directions||[]).map(n=>window.RSO_D04?RSO_D04.codeOf("SportDirection",n):"").filter(Boolean), directions:[...(d.directions||[])],
     sportScope:(d.sports||[]).includes("Все виды спорта")?"ALL":((d.sports||[]).length?"SELECTED":"UNSPECIFIED"), sportCodes:(d.sports||[]).map(n=>RSO_D04.codeOf("Sport",n)).filter(Boolean), sports:[...(d.sports||[])], city:d.city, region:d.region,
@@ -3038,7 +3121,12 @@ function finishRegistration(toAddOrg) {
   if (toAddOrg) startAddCompany(); else goProfileTab("main");
   toast("Аккаунт настроен!");
 }
-function resetDemo() { try{localStorage.removeItem("rso.company.custom.v11");localStorage.removeItem("rso.company.skills.v10");}catch{} S = makeState(); render(); toast("Демо сброшено"); }
+function resetDemo() {
+  try {
+    for (const key of [STORAGE_KEY,"rso.company.custom.v11","rso.company.skills.v10"]) localStorage.removeItem(key);
+    location.reload();
+  } catch { toast("Не удалось сбросить демо"); }
+}
 
 function render() {
   const { pct } = calcUserProfile(S.user);
@@ -3072,24 +3160,47 @@ function render() {
 }
 
 S = makeState();
-const sharedProfileFields = ["firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes","interestBlocks","interestIntents","openToWork"];
+const sharedProfileFields = ["handle","handleChangedAt","previousHandles","firstName","lastName","occupation","about","country","city","region","birthDate","categoryCodes","niches","specializationCodes","directionCodes","directions","sports","sportCodes","sportScope","specs","interestCategoryCodes","interestOrgTypeCodes","interestOfferKindCodes","interestBlocks","interestIntents","openToWork"];
 try {
   const existing=loadState();
   const savedSkills=JSON.parse(localStorage.getItem("rso.company.skills.v10")||"{}");
   const customOrgs=JSON.parse(localStorage.getItem("rso.company.custom.v11")||"[]");
   for(const co of customOrgs){if(!S.orgs.some(x=>Number(x.id)===Number(co.id)))S.orgs.push(co);}
+  S.orgs=S.orgs.filter(o=>!(existing.deletedOrgIds||[]).includes(o.id));
+  S.invites=existing.lkInvites||S.invites;
+  S.incomingRequests=existing.lkIncoming||S.incomingRequests;
   for(const org of S.orgs){
     const stored=savedSkills[String(org.id)];
     const fromSite=(existing.companies||[]).find(c=>Number(c.id)===Number(org.id));
+    if (fromSite) for (const k of ["leadsEmail","pubEmail","pubPhone","site","phones","addresses","desc","shortSummary","city","country","region","size","sizeCode","foundedYear","age","ageCode","niches","categoryCodes","sports","sportCodes","sportScope","directionCodes"]) if (fromSite[k]!==undefined) org[k]=fromSite[k];
+    if (Array.isArray(fromSite?.socials)) org.socials=Object.fromEntries(Object.entries(orgSocialLabels).map(([key,label])=>[key,fromSite.socials.find(s=>s.platform===label)?.url||""]));
+    if (fromSite?.team) {
+      org.team=fromSite.team.filter(t=>t.active!==false);
+      const me=org.team.find(t=>t.userId===existing.user.id);
+      org.role=me?.role||null;
+      org.jobTitle=me?.jobTitle||"";
+      org.isPrimary=!!me?.isPrimary;
+      org.showPublicly=!!me && me.showPublicly!==false;
+    }
     const match=stored||fromSite;
-    if(match?.orgTypeCode && Number(org.id)!==101){org.orgTypeCode=match.orgTypeCode;org.orgType=RSO_D04.nameOf("OrgType",org.orgTypeCode)}
-    if(Array.isArray(match?.venueTypeCodes)){org.venueTypeCodes=org.orgTypeCode==="venue"?match.venueTypeCodes:[];org.venueTypes=org.venueTypeCodes.map(k=>RSO_D04.nameOf("VenueType",k))}
+    if (stored?.orgTypeCodes?.length) {
+      Object.assign(org,stored);
+    } else if (match?.orgTypeCode) {
+      const codes = match.orgTypeCodes?.length ? match.orgTypeCodes : [match.orgTypeCode];
+      org.orgTypeCodes = codes;
+      org.orgTypes = codes.map(k => RSO_D04.nameOf("OrgType",k));
+      org.orgTypeCode = codes[0]; org.orgType = org.orgTypes[0];
+      org.venueTypeCodes = codes.includes("venue") ? match.venueTypeCodes || [] : [];
+      org.venueTypes = org.venueTypeCodes.map(k=>RSO_D04.nameOf("VenueType",k));
+    }
   }
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
     for (const key of sharedProfileFields) if (existing.user[key]!==undefined) S.user[key]=existing.user[key];
+    for (const old of S.user.previousHandles||[]) RSO_TAKEN_HANDLES.add(old);
     if (existing.user.contacts) S.user.pubContacts = { ...(S.user.pubContacts||{}), ...existing.user.contacts };
     if (existing.user.visContacts) S.user.privacy.contacts = { ...(S.user.privacy.contacts||{}), ...existing.user.visContacts };
     if (existing.user.privacy) {
+      S.user.privacy= S.user.privacy || {};
       S.user.privacy.profile = existing.user.privacy.profile || S.user.privacy.profile;
       if (typeof existing.user.privacy.inCatalog === "boolean") S.user.privacy.inCatalog = existing.user.privacy.inCatalog;
       if (typeof existing.user.privacy.allowIndexing === "boolean") S.user.privacy.noIndex = !existing.user.privacy.allowIndexing;
@@ -3097,21 +3208,7 @@ try {
       if (existing.user.privacy.invites) S.user.privacy.invites = existing.user.privacy.invites;
       if (existing.user.privacy.reviews) S.user.privacy.reviews = existing.user.privacy.reviews;
     }
-    if (Array.isArray(existing.accessRequests)) {
-      const seen = new Set(S.accessRequests.map(r => r.id));
-      for (const r of existing.accessRequests) if (!seen.has(r.id)) S.accessRequests.unshift(r);
-    }
-    for (const org of S.orgs) {
-      const ec = (existing.companies||[]).find(c => Number(c.id) === Number(org.id));
-      if (ec && Array.isArray(ec.team) && Array.isArray(org.team)) {
-        for (const tm of org.team) {
-          const em = ec.team.find(x => (tm.handle && x.handle === tm.handle) || x.name === tm.name);
-          if (em && em.jobTitle) tm.jobTitle = em.jobTitle;
-        }
-        const me = org.team.find(x => (x.handle && x.handle === S.user.handle) || x.name === fullName(S.user));
-        if (me && me.jobTitle) org.jobTitle = me.jobTitle;
-      }
-    }
+    if (Array.isArray(existing.accessRequests)) S.accessRequests = existing.accessRequests;
     S.user.directions=(S.user.directionCodes||[]).map(c=>RSO_D04.nameOf("SportDirection",c));
   }
 } catch(e) {toast("Не удалось загрузить сохранённый профиль");}
@@ -3127,12 +3224,12 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 }
 render();
 </script>
-<script src="../core-rules.js?v=rso14"></script>
-<script src="offers-data.js?v=rso39"></script>
-<script src="offers-addon.js?v=rso47"></script>
-<script src="requests-addon.js?v=rso43"></script>
+<script src="../core-rules.js?v=rso61"></script>
+<script src="offers-data.js?v=rso61"></script>
+<script src="offers-addon.js?v=rso61"></script>
+<script src="requests-addon.js?v=rso61"></script>
 <script src="applications-addon.js?v=rso11"></script>
-<script src="org-addon.js?v=rso37"></script>
+<script src="org-addon.js?v=rso61"></script>
 <script>if(typeof render==="function")render();</script>
 </body>
 </html>

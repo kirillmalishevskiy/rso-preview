@@ -140,7 +140,7 @@ const OFFER_TO_REQ_PAIR = Object.fromEntries(RSO_D04.byDict("PublicationType").m
 const REQ_TO_OFFER_PAIR = Object.fromEntries(RSO_D04.byDict("PublicationType").map(x=>[x.code,x.code]));
 function pickRelatedRequests(kind, selInd, selSport, limit) {
   const pair = OFFER_TO_REQ_PAIR[kind] || "";
-  const pool = getCatalogRequests().filter(r => r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && (!pair || r.reqType===pair) && (!S.catOfferSubj || r.subjectCode===S.catOfferSubj));
+  const pool = getCatalogRequests().filter(r => r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && (!pair || r.reqType===pair) && (!S.catOfferSubj || RSO_D04.publicationCodes(r).includes(S.catOfferSubj)));
   const sportCodes = (selSport || []).map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : n).filter(Boolean);
   return pool.map(r => {
     let score = 0;
@@ -152,7 +152,7 @@ function pickRelatedRequests(kind, selInd, selSport, limit) {
 }
 function pickRelatedOffers(reqType, selInd, selSport, limit) {
   const pair = REQ_TO_OFFER_PAIR[reqType] || "";
-  const pool = (S.user.offers || []).filter(o => (!pair || o.kind===pair) && (!S.catReqSubj || o.offerFormatCode===S.catReqSubj) && RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
+  const pool = (S.user.offers || []).filter(o => (!pair || o.kind===pair) && (!S.catReqSubj || RSO_D04.publicationCodes(o).includes(S.catReqSubj)) && RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
   const sportCodes = (selSport || []).map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : n).filter(Boolean);
   return pool.map(o => {
     let score = 0;
@@ -305,6 +305,7 @@ function renderOffersCatalog() {
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, authorFilter = S.catOfferAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
   const limit = S.catOfferLimit || 12;
   if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catOfferSpec=[];
+  if (f!=="ALL" && !RSO_D04.hasCategory(f)) S.catOfferInd=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catOfferSubj)) S.catOfferSubj="";
   const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
   const audGroups = [{ group: "Типы организаций и частные лица", items: OFFER_DICTS.targetAudiences }];
@@ -321,8 +322,8 @@ function renderOffersCatalog() {
     matchAny(o.segments || o.niches, selInd) && matchAny(o.specs, selSpec) && matchAny(o.audience, selAud) &&
     (!selDir.length || selDir.some(n => (o.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(o, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
-    (!selSubj || o.offerFormatCode === selSubj) &&
-    (!q || RSO_D04.subjectMatches(o.offerFormatCode,q) || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
+    (!selSubj || RSO_D04.publicationCodes(o).includes(selSubj)) &&
+    (!q || RSO_D04.publicationCodes(o).some(code => RSO_D04.subjectMatches(code,q)) || o.title.toLowerCase().includes(q) || (o.desc||"").toLowerCase().includes(q))
   );
   if (sort === "cheap") list = [...list].sort((a,b) => (parseNumPrice(a.price) ?? Number.MAX_SAFE_INTEGER) - (parseNumPrice(b.price) ?? Number.MAX_SAFE_INTEGER));
   else if (sort === "exp") list = [...list].sort((a,b) => (parseNumPrice(b.price) ?? -1) - (parseNumPrice(a.price) ?? -1));
@@ -453,7 +454,7 @@ function renderOffersCatalog() {
                   <div class="row"><div class="flex" style="gap:5px"><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div></div>
                   <div style="font-weight:700;font-size:15px;line-height:1.28">${esc(o.title)}</div>
                   <div class="cat-desc" style="font-size:12.5px">${esc(o.shortDesc||o.desc||"")}</div>
-                  <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+                  <div class="row"><div class="chips">${(RSO_D04.hasSpecs(o.kind)&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
             }
@@ -473,7 +474,7 @@ function renderOffersCatalog() {
               </div>
               <div class="cat-body is-compact">
                 <div class="cat-desc">${esc(o.shortDesc || o.desc || "")}</div>
-                <div class="chips">${((o.kind==="expert_offer"||o.kind==="expert_speaking")&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft" style="font-size:11px;padding:2px 7px">${esc(x)}</span>`).join("")}</div>
+                <div class="chips">${(RSO_D04.hasSpecs(o.kind)&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft" style="font-size:11px;padding:2px 7px">${esc(x)}</span>`).join("")}</div>
               </div>
               <div class="cat-foot" style="padding:7px 12px"><span class="small" style="font-size:11.5px">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary" style="height:28px;font-size:12px">Подробнее →</span></div>
             </a>`;
@@ -501,21 +502,22 @@ function renderRequestsCatalog() {
   const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", authorFilter = S.catReqAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), st = S.catReqStatus || "APPROVED", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
-  if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catReqSpec=[];
+  if (f!=="ALL" && !RSO_D04.hasSpecs(f,"Request")) S.catReqSpec=[];
+  if (f!=="ALL" && !RSO_D04.hasCategory(f,"Request")) S.catReqInd=[];
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catReqSubj)) S.catReqSubj="";
   const selInd = S.catReqInd || [], selSpec = S.catReqSpec || [], selDir = S.catReqDir || [], selSport = S.catReqSport || [], selSubj = S.catReqSubj || "";
   let list = reqs.filter(r =>
     (f === "ALL" || r.reqType === f) && (ow === "ALL" || (r.ownerType || "USER") === ow) &&
-    (!authorPerson || Number(r.ownerUserId || 4082) === Number(authorPerson.id)) &&
+    (!authorPerson || (S.pvRole !== "GUEST" || r.showCustomerToGuests) && Number(r.ownerUserId || 4082) === Number(authorPerson.id)) &&
     (st === "ALL" || r.status === st) &&
     (wf === "ALL" || (r.workFormat || "Онлайн и на месте") === wf) &&
     (geo === "ALL" || matchesGeoFilter(r.geo, geo)) &&
     matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
     (!selDir.length || selDir.some(n => (r.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(r, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
-    (!selSubj || r.subjectCode === selSubj) &&
+    (!selSubj || RSO_D04.publicationCodes(r).includes(selSubj)) &&
     (!withDoc || (r.media && ((Array.isArray(r.media.files) && r.media.files.length) || r.media.docName))) &&
-    (!q || RSO_D04.subjectMatches(r.subjectCode,q) || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
+    (!q || RSO_D04.publicationCodes(r).some(code => RSO_D04.subjectMatches(code,q)) || r.title.toLowerCase().includes(q) || (r.desc||"").toLowerCase().includes(q))
   );
   if (sort === "resp") list = [...list].sort((a,b) => (b.responsesCnt||0) - (a.responsesCnt||0));
   else if (sort === "budget") list = [...list].sort((a,b) => requestAmount(b) - requestAmount(a));
@@ -625,7 +627,7 @@ function renderRequestsCatalog() {
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
                   <div class="cat-desc">${esc(r.shortDesc||r.desc||"")}</div>
-                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${((r.reqType==="expert_offer"||r.reqType==="expert_speaking")&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(RSO_D04.hasSpecs(r.reqType,"Request")&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
                 </div>
                 <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </a>`;
@@ -635,7 +637,7 @@ function renderRequestsCatalog() {
                 <div class="row"><div class="flex" style="gap:6px">${reqTypeBadgeHtml(r.reqType, rm)}<span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
                 <div class="small" style="color:#475569;line-height:1.45">${esc(r.shortDesc||r.desc||"")}</div>
-                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
+                <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(RSO_D04.hasSpecs(r.reqType,"Request")&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </div>
             </a>`;
           };

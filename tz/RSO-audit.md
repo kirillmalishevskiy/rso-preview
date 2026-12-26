@@ -1,6 +1,6 @@
 # Реестр РСО · 15 справочников и 260 значений
 
-Редакция 12 · `RSO-D04 v12`. Внутри `PublicationType` вложены 42 вариантов условий (отдельный справочник `OfferFormat` убран). Единый источник — `data/reference.json` (`proto/reference-data.js`).
+Редакция 12 · `RSO-D04 v12`. Внутри `PublicationType` вложены 42 варианта условий (отдельный справочник `OfferFormat` убран). Единый источник — `data/reference.json` (`proto/reference-data.js`).
 
 | Справочник | Код | Записей |
 |---|---|---:|

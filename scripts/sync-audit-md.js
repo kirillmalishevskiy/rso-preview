@@ -32,7 +32,7 @@ const totalConds = (ref.items.PublicationType || []).reduce((s, x) => s + (x.opt
 const lines = [];
 lines.push(`# Реестр РСО · ${ORDER.length} справочников и ${totalItems} значений`);
 lines.push('');
-lines.push(`Редакция 12 · \`RSO-D04 v12\`. Внутри \`PublicationType\` вложены ${totalConds} вариантов условий (отдельный справочник \`OfferFormat\` убран). Единый источник — \`data/reference.json\` (\`proto/reference-data.js\`).`);
+lines.push(`Редакция 12 · \`RSO-D04 v12\`. Внутри \`PublicationType\` вложены ${totalConds} варианта условий (отдельный справочник \`OfferFormat\` убран). Единый источник — \`data/reference.json\` (\`proto/reference-data.js\`).`);
 lines.push('');
 lines.push('| Справочник | Код | Записей |');
 lines.push('|---|---|---:|');

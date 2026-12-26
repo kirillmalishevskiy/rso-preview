@@ -146,11 +146,16 @@ function saveOfferModal(targetStatus) {
   if (!bpCheck.ok) return toast(bpCheck.msg);
   const ctx = window._offCtx || {};
   const existing = ctx.editId ? S.user.offers.find(x => x.id === ctx.editId) : null;
+  const prior = existing ? R.publicationCodes(existing) : [];
+  const unchanged = existing && existing.kind === k && prior[0] === fmtCode;
+  if (!unchanged && prior.length > 1 && !confirm("Заменить все условия выбранным условием?")) return;
+  const conditions = unchanged ? prior : [fmtCode].filter(Boolean);
   const payload = {
     needsTypeReview: !!(existing && existing.needsTypeReview && !(R && R.validSubject(k, fmtCode))),
     kind: k,
     offerFormatCode: fmtCode,
-    format: R ? R.conditionName( fmtCode) : fmtCode,
+    offerFormatCodes: conditions,
+    format: conditions.map(R.conditionName).join(", "),
     title, shortDesc, desc,
     price: $("mo-price").value.trim() || "по договорённости",
     mode: $("mo-mode").value.trim() || "Онлайн / по договорённости",

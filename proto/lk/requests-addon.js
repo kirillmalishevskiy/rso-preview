@@ -21,7 +21,7 @@
   function getReqs() { return loadShared().user.requests; }
   function getUserOrgs() {
     return (typeof S !== "undefined" && Array.isArray(S.orgs) )
-      ? S.orgs.filter(o => o.role).map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
+      ? S.orgs.filter(o => ["OWNER","ADMIN","MANAGER"].includes(o.role) && !o.deleted && !o.suspended && o.modStatus === "APPROVED").map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
       : [];
   }
   function updateReqs(mutator, action, detail) {
@@ -31,7 +31,9 @@
       const d = new Date(), p = n => String(n).padStart(2, "0");
       data.user.audit.unshift({ ts: `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`, actor: `${S.user.firstName} ${S.user.lastName}`.trim(), action, detail });
     }
-    saveShared(data); updateSbReq();
+    if (!saveShared(data)) return false;
+    updateSbReq();
+    return true;
   }
   function updateSbReq() {
     const el = document.getElementById("sb-requests");
@@ -72,7 +74,7 @@
       ? `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','APPROVED')">🚀 Показать</button>`
       : isPending
       ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','DRAFT')">↩️ Отозвать</button>`
-      : `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
+      : `<button type="button" class="off-btn prim" onclick="${cf}openLkReqModal('${id}');saveLkReq('PENDING_REVIEW')">📤 На проверку</button>`;
     return `${openLink}${editBtn}${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
   }
 
@@ -80,19 +82,20 @@
   window._lkReqOwner = "ALL";
 
   window.renderProfileRequests = function () {
-    const all = getReqs(), of = window._lkReqOwner;
+    const scopedOrg = getUserOrgs().find(x=>x.id===window._reqCompanyId);
+    const all = getReqs().filter(x=>!scopedOrg || (x.ownerType==="ORG"&&x.ownerOrgId===scopedOrg.id)), of = window._lkReqOwner;
     const byOwner = of === "ALL" ? all : all.filter(r => (r.ownerType || "USER") === of);
     const cnt = fn => byOwner.filter(fn).length, f = window._lkReqFilter;
     const list = f === "ALL" ? byOwner.filter(r => r.status !== "DELETED") : f === "DRAFTS" ? byOwner.filter(r => r.status === "DRAFT" || r.status === "REJECTED") : byOwner.filter(r => r.status === f);
 
     return `<div class="card stack">
       <div class="row">
-        <div><h2 style="margin:0">Мои запросы</h2><div class="small" style="margin-top:2px">По умолчанию показаны только активные (опубликованные). Остальные — по вкладкам ниже.</div></div>
+        <div><h2 style="margin:0">Мои запросы</h2>${scopedOrg?`<button class="chip sel" onclick="window._reqCompanyId=null;window._lkReqOwner='ALL';render()">${esc(scopedOrg.name)} ×</button>`:""}<div class="small" style="margin-top:2px">По умолчанию показаны только активные (опубликованные). Остальные — по вкладкам ниже.</div></div>
         <button type="button" class="btn btn-primary" onclick="openLkReqModal(null)">+ Создать запрос</button>
       </div>
       <div class="row" style="gap:8px;padding:8px 10px;background:var(--fill);border:1px solid var(--line);border-radius:12px">
         <div class="flex" style="gap:5px">${[["APPROVED", `Активные (${cnt(r=>r.status==="APPROVED")})`], ["PENDING_REVIEW", `На проверке (${cnt(r=>r.status==="PENDING_REVIEW")})`], ["DRAFTS", `Черновики (${cnt(r=>r.status==="DRAFT"||r.status==="REJECTED")})`], ["COMPLETED", `Завершённые (${cnt(r=>r.status==="COMPLETED")})`], ["HIDDEN", `Скрытые (${cnt(r=>r.status==="HIDDEN")})`], ["ALL", `Все (${cnt(r=>r.status!=="DELETED")})`]].map(([k, l]) => `<button type="button" class="chip ${f===k?"sel":""}" onclick="window._lkReqFilter='${k}';render()">${l}</button>`).join("")}</div>
-        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._lkReqOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkReqFilter='${f==="DELETED"?"APPROVED":"DELETED"}';render()">Удалённые (${cnt(r=>r.status==="DELETED")})</button></div>
+        <div class="flex" style="gap:5px">${[["ALL", "Все"], ["USER", "Личное"], ["ORG", "Компании"]].map(([k, l]) => `<button type="button" class="chip ${of===k?"sel":""}" onclick="window._reqCompanyId=null;window._lkReqOwner='${k}';render()">${l}</button>`).join("")}<button type="button" class="chip ${f==="DELETED"?"sel":""}" onclick="window._lkReqFilter='${f==="DELETED"?"APPROVED":"DELETED"}';render()">Удалённые (${cnt(r=>r.status==="DELETED")})</button></div>
       </div>
       ${list.length ? `<div class="off-list">${list.map(r => {
         const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.service_product;
@@ -150,9 +153,10 @@
     if(ex?.status==="COMPLETED") return openLkReqViewModal(id);
     if(ex?.status==="PENDING_REVIEW") { toast("Запрос на модерации — сначала отзовите его в черновик"); return openLkReqViewModal(id); }
     window._lkReqDraft = {
+      locked: !!ex && ["APPROVED","HIDDEN"].includes(ex.status),
       id: id || null, tab: "main", prevTab: "main",
-      ownerType: ex ? (ex.ownerType || "USER") : "USER",
-      ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
+      ownerType: ex ? (ex.ownerType || "USER") : (window._reqCompanyId ? "ORG" : "USER"),
+      ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : window._reqCompanyId || (orgs[0] ? orgs[0].id : null),
       reqType: ex ? ex.reqType : "goods", needsTypeReview:!!ex?.needsTypeReview,
       subjectCode: ex ? (ex.subjectCode || "") : "",
       subjectCodes: ex ? (Array.isArray(ex.subjectCodes) && ex.subjectCodes.length ? [...ex.subjectCodes] : [ex.subjectCode].filter(Boolean)) : [],
@@ -296,15 +300,16 @@
   };
   window.pickLkReqDocs = function (inp) {
     const fl = [...(inp.files || [])]; if (!fl.length) return; syncLkReqDraft();
-    const curDocs = window._lkReqDraft.media.files.length;
+    const docs = window._lkReqDraft.media.files, pending = [];
     let runningBytes = [...window._lkReqDraft.media.files, ...window._lkReqDraft.media.photos].reduce((s,x)=>s+(x.bytes||0),0);
     for (const f of fl) {
-      const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "reqDoc", curDocs, runningBytes) : { ok: f.size <= 20 * 1048576 && /\.(pdf|pptx|docx|xlsx|dwg|zip)$/i.test(f.name) };
+      const v = window.RSO_RULES ? RSO_RULES.validateUpload(f, "reqDoc", docs.length + pending.length, runningBytes) : { ok: f.size <= 20 * 1048576 && /\.(pdf|pptx|docx|xlsx|dwg|zip)$/i.test(f.name) };
       if (!v.ok) return toast(v.msg || "Проверьте формат и размер документов (до 20 МБ)");
       runningBytes += f.size;
       const sz = v.sizeLabel || (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(f.size / 1024)) + " КБ");
-      window._lkReqDraft.media.files.push({ name: f.name, size: sz, bytes: f.size });
+      pending.push({ name: f.name, size: sz, bytes: f.size });
     }
+    docs.push(...pending);
     renderLkReqModal();
   };
 
@@ -326,7 +331,7 @@
     if (curTab === "main") {
       body = `<div class="stack">
         ${rsoRenderOwnerBar({
-          isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lkr-org",
+          locked: d.locked, isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lkr-org",
           userLbl: "От себя", orgLbl: "От компании",
           onUser: "setLkReqOwner('USER')", onOrg: "setLkReqOwner('ORG')", onOrgChange: "syncLkReqDraft()"
         })}
@@ -505,6 +510,9 @@
   window.saveLkReq = function (st, opts) {
     syncLkReqDraft(); const d = window._lkReqDraft;
     const curEx = (d && d.id) ? getReqs().find(x => x.id === d.id) : null;
+    if (d.id && (!curEx || ["DELETED","COMPLETED"].includes(curEx.status))) return toast("Запись недоступна");
+    if (curEx?.ownerType==="ORG" && !getUserOrgs().some(c=>c.id===curEx.ownerOrgId)) return toast("Нет прав действовать от имени компании");
+    if (d.locked && (curEx.ownerType!==d.ownerType || (d.ownerType==="ORG" && d.ownerOrgId!==curEx.ownerOrgId))) return toast("Автор опубликованной записи не меняется");
     if (curEx && curEx.status === "PENDING_REVIEW") return toast("Запрос на модерации — редактирование заблокировано");
     if (st === "APPROVED" && !(curEx && curEx.status === "APPROVED")) st = "PENDING_REVIEW";
     const mode = (opts && opts.mode) || "";
@@ -531,6 +539,9 @@
     const targets = (st === "PENDING_REVIEW" && mode === "all")
       ? getReqFilledTypes(d)
       : [{ reqType: d.reqType, data: { subjectCodes: d.subjectCodes || [], subjectCode: d.subjectCode || "", specs: d.specs || [] } }];
+    if (!targets.length) return toast("Выберите тип публикации");
+    if (targets.some(t=>(t.data.subjectCodes||[]).some(c=>!RSO_D04.validSubject(t.reqType,c)))) return toast("Проверьте условия каждого типа");
+    targets.sort((a,b) => Number(b.reqType === d.reqType) - Number(a.reqType === d.reqType));
     const payloads = targets.map(t => {
       const codes = Array.isArray(t.data.subjectCodes) && t.data.subjectCodes.length ? t.data.subjectCodes : [t.data.subjectCode].filter(Boolean);
       const hasSp = RSO_D04.hasSpecs(t.reqType, "Request");
@@ -555,16 +566,16 @@
         media: { ...d.media }, status: st, rejectReason: "", deletedAt: ""
       };
     });
-    updateReqs(arr => {
+    if (!updateReqs(arr => {
       payloads.forEach((payload, idx) => {
         if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
         else arr.unshift({ id: "r" + Date.now() + (idx ? "_" + idx : ""), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-26", responsesCnt: 0, ...payload });
       });
-    }, st === "APPROVED" ? "Правка опубликованного запроса (журнал правок)" : (d.id ? "Изменение запроса" : "Создание запроса"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    }, st === "APPROVED" ? "Правка опубликованного запроса (журнал правок)" : (d.id ? "Изменение запроса" : "Создание запроса"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`)) return;
     closeLkReqEditPage();
     toast(st === "APPROVED" ? "Изменения сохранены и опубликованы" : (st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Запрос отправлен на проверку") : "Черновик сохранён"));
   };
-  window.setLkReqStatus = function (id, st) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") r.rejectReason = ""; t = r.title; } }, "REQ_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Запрос скрыт" : st === "APPROVED" ? "Запрос опубликован" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
+  window.setLkReqStatus = function (id, st) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = st; if (st === "COMPLETED") { r.intakeStatus = "CLOSED"; r.outcome = "CLOSED_NO_WINNER"; } if (st === "PENDING_REVIEW" || st === "APPROVED") r.rejectReason = ""; t = r.title; } }, "REQ_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Запрос скрыт" : st === "APPROVED" ? "Запрос опубликован" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
   window.deleteLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DELETED"; r.deletedAt = "24.12.2026"; t = r.title; } }, "REQ_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };
   window.restoreLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DRAFT"; r.deletedAt = ""; t = r.title; } }, "REQ_RESTORE", t); render(); toast("Восстановлено в черновики"); };
   window._origUpdateSbReq = updateSbReq; updateSbReq();
@@ -574,11 +585,12 @@
   else if (qTab === "req_edit") {
     const _reqId = _rParams.get("id") || null;
     const _all = getReqs();
-    let _target = _reqId ? _all.find(x => x.id === _reqId) : null;
-    if (!_target || _target.status === "PENDING_REVIEW" || _target.status === "DELETED") {
-      const _alt = _all.find(x => x.status !== "PENDING_REVIEW" && x.status !== "DELETED");
-      _target = _alt || null;
+    const target = _all.find(x => x.id === _reqId);
+    if (_reqId && (!target || target.status === "DELETED")) {
+      goProfileTab("requests");
+      toast("Запись недоступна");
+    } else {
+      window.openLkReqModal(_reqId);
     }
-    window.openLkReqModal(_target ? _target.id : null);
   }
 })();

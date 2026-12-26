@@ -1,5 +1,5 @@
 // Hash router & dual-stage shell (Stage 1: inside LK with sidebar | Stage 2: open platform without sidebar)
-const MARKET_AREAS = new Set(["offers", "offer_detail", "requests", "req_detail", "company", "person"]);
+const MARKET_AREAS = new Set(["offers", "offer_detail", "requests", "req_detail", "company", "person", "people", "companies"]);
 
 (function initShellModeFromQuery() {
   try {
@@ -35,6 +35,7 @@ function parseRoute() {
   const parts = pathPart.split("/").filter(Boolean);
   if (!parts.length) return { area: "lk", sub: "profile", params };
   if (parts[0] === "lk") return { area: "lk", sub: parts[1] || "profile", params };
+  if (!parts[1] && ["people","companies"].includes(parts[0])) return {area:parts[0],params};
   if (parts[0] === "people") return { area: "person", sub: parts[1] || S.user.handle, params };
   if (parts[0] === "offers") return parts[1] ? { area: "offer_detail", sub: parts[1], params } : { area: "offers", sub: "", params };
   if (parts[0] === "requests") return parts[1] ? { area: "req_detail", sub: parts[1], params } : { area: "requests", sub: "", params };
@@ -120,11 +121,11 @@ function renderStatusStrip(route) {
   let cls = "status-strip", txt = "", right = "";
   if (route.area === "admin_user" || (route.area === "admin" && route.sub === "moderation")) {
     cls += " st-info";
-    txt = "<b>На ревью · Администрирование и модерация</b> — единая очередь предложений, запросов и заявок компаний";
+    txt = "<b>Утверждено · Администрирование и модерация</b> — единая очередь предложений, запросов и заявок компаний";
     right = `<a href="#/people/${esc(S.user.handle)}">Открыть профиль →</a>`;
   } else {
     cls += " st-draft";
-    txt = route.sub === "settings" ? "<b>На утверждении</b> · 05 · Настройки · Справочники (15 уникальных справочников в 3 группах)" : "<b>Черновик навигации админки</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
+    txt = route.sub === "settings" ? "<b>Утверждено</b> · 05 · Настройки · Справочники (15 уникальных справочников в 3 группах)" : "<b>Утверждено · Админка</b> — структура сведена из живой b2b.rusport.org/admin и ТЗ 01";
     right = `<a href="../index.html">← Хаб прототипов</a>`;
   }
   el.className = cls;
@@ -148,6 +149,9 @@ function render() {
     if (r.sub === "companies") { setActiveNav("company"); html = renderCompanyPlaceholder("companies"); }
     else if (r.sub === "offers") { location.replace("lk/index.html?tab=offers"); return; }
     else { location.replace("lk/index.html"); return; }
+  } else if (r.area === "people" || r.area === "companies") {
+    setActiveNav(r.area==="people"?"person":"company");
+    html = renderDirectory(r.area,r.params);
   } else if (r.area === "person") {
     setActiveNav("person");
     html = renderPersonPage(false, r.sub);

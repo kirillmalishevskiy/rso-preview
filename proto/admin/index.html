@@ -226,18 +226,18 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <body>
 <header class="proto-bar">
   <div class="pb-left">
-    <a class="pb-hub" href="../../index.html?v=rso60">← Хаб прототипов</a>
+    <a class="pb-hub" href="../../index.html?v=rso61">← Хаб прототипов</a>
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
     <button type="button" class="active" data-nav="admin_more" onclick="goView('overview')">Админка</button>
-    <a href="../?v=rso60#/admin/settings">Справочники</a>
-    <a href="../lk/index.html?v=rso60">ЛК</a>
-    <a href="../../auction.html?v=rso60#/lots">Аукционы</a>
-    <a href="../?v=rso60#/offers">Предложения</a>
-    <a href="../?v=rso60#/requests">Запросы</a>
-    <a href="../?v=rso60#/companies/101">Компания</a>
-    <a href="../?v=rso60#/people/a_sokolov">Пользователь</a>
+    <a href="../?v=rso61#/admin/settings">Справочники</a>
+    <a href="../lk/index.html?v=rso61">ЛК</a>
+    <a href="../../auction.html?v=rso61#/lots">Аукционы</a>
+    <a href="../?v=rso61#/offers">Предложения</a>
+    <a href="../?v=rso61#/requests">Запросы</a>
+    <a href="../?v=rso61#/companies/101">Компания</a>
+    <a href="../?v=rso61#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="location.reload()">Сбросить демо</button>
@@ -246,7 +246,7 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <div id="app"></div>
 <dialog id="modal"></dialog>
 <div id="toast" class="toast"></div>
-<script src="../reference-data.js?v=rso34"></script>
+<script src="../reference-data.js?v=rso61"></script>
 <script src="../feedback.js?v=rso11"></script>
 <script>
 const mkAv=(bg,skin,hair,shirt)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='${bg}'/><circle cx='32' cy='25' r='11' fill='${skin}'/><path d='M21 24c0-9 22-12 22 0-3-4-7-6-11-6s-8 2-11 6z' fill='${hair}'/><path d='M12 62c2-15 11-22 20-22s18 7 20 22z' fill='${shirt}'/></svg>`);
@@ -1204,7 +1204,7 @@ const cIcoSm=t=>`<span class="c-sm ${(C_META[t]||C_META.news).cls}"><svg viewBox
 function openContentEditor(type,id){
   const it=id?CONTENT_ITEMS.find(x=>x.id===id):null;
   const tp=it?it.type:type,m=C_META[tp]||C_META.news;
-  if(tp==="auction")return location.assign("../../auction.html?v=rso60#/admin");
+  if(tp==="auction")return location.assign("../../auction.html?v=rso61#/admin");
   const locked=tp==="auction"&&it&&it.bids>0;
   let extra="";
   if(tp==="news"){
@@ -1269,7 +1269,7 @@ function saveContentEditor(tp,id){
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
-  if(t==="auction")return `<div class="card stack"><div class="row"><div><h2 style="margin:0">Благотворительные аукционы (RSO-10 v2)</h2><div class="small muted">Справочники RSO-D04 (Sport, SportDirection, WorkFormat, OrgType=nonprofit) подключены напрямую.</div></div><div class="flex"><a class="btn btn-sm" href="../../auction.html?v=rso60#/lots">Витрина ↗</a><a class="btn btn-sm" href="../lk/index.html?v=rso60&amp;tab=applications">Мои заявки (ЛК) ↗</a><a class="btn btn-sm btn-primary" href="../../auction.html?v=rso60#/admin">Открыть отдельно ↗</a></div></div><iframe title="Управление аукционами" src="../../auction.html?v=rso60#/admin" style="border:1px solid #e2e8f0;border-radius:12px;width:100%;height:82vh"></iframe></div>`;
+  if(t==="auction")return `<div class="card stack"><div class="row"><div><h2 style="margin:0">Благотворительные аукционы (RSO-10 v2)</h2><div class="small muted">Справочники RSO-D04 (Sport, SportDirection, WorkFormat, OrgType=nonprofit) подключены напрямую.</div></div><div class="flex"><a class="btn btn-sm" href="../../auction.html?v=rso61#/lots">Витрина ↗</a><a class="btn btn-sm" href="../lk/index.html?v=rso61&amp;tab=applications">Мои заявки (ЛК) ↗</a><a class="btn btn-sm btn-primary" href="../../auction.html?v=rso61#/admin">Открыть отдельно ↗</a></div></div><iframe title="Управление аукционами" src="../../auction.html?v=rso61#/admin" style="border:1px solid #e2e8f0;border-radius:12px;width:100%;height:82vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;
@@ -1642,14 +1642,14 @@ const DICT_META={
   cities:{lbl:"Столицы и города",grpLbl:"Страна",note:"Базовые столицы из D04; полный реестр ФИАС/DaData подключается на сервере."},
   sports:{lbl:"Виды спорта (Sport)",grpLbl:"Группа",note:"72 вида спорта + отдельный режим sportScope (ALL/SELECTED/UNSPECIFIED)."},
   directions:{lbl:"Направления спорта",grpLbl:"Группа",note:"7 направлений спорта (вместо устаревшего contextCodes → directionCodes)."},
-  orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"Какую роль выполняет организация? Выберите одну основную роль. Например, муниципальная спортшкола выбирает «Спортивная школа или секция»."},
+  orgtypes:{lbl:"Типы организаций (OrgType)",grpLbl:"Группа",note:"Какую роль выполняет организация? Выберите от одного до трёх типов без приоритета. Например, муниципальная спортшкола выбирает «Спортивная школа или секция»."},
   comp_size:{lbl:"Размер компании (CompanySize)",grpLbl:"Диапазон",note:"5 непересекающихся интервалов численности сотрудников. Текущий масштаб команды."},
   comp_age:{lbl:"Срок работы (CompanyAge)",grpLbl:"Диапазон",note:"3 диапазона возраста бизнеса на рынке (не путать с датой регистрации на сайте)."},
-  specs:{lbl:"Специализации",grpLbl:"Раздел",note:"До пяти у человека, до трёх в публикациях о специалистах. У компании этого поля нет."},
-  offer_kind:{lbl:"Типы запросов и предложений (PublicationType)",grpLbl:"Группа",note:"Восемь общих типов и 38 вариантов условий внутри них. Нажмите на тип, чтобы открыть список вариантов."},
+  specs:{lbl:"Специализации",grpLbl:"Раздел",note:"До пяти у человека, до трёх в услугах, выступлениях и запросах специалистов. У компании этого поля нет."},
+  offer_kind:{lbl:"Типы запросов и предложений (PublicationType)",grpLbl:"Группа",note:"Девять типов запросов, восемь типов предложений и 42 условия. Нажмите на тип, чтобы открыть список вариантов."},
   venue_types:{lbl:"Типы спортивных объектов (VenueType)",grpLbl:"Группа",note:"Оператор выбирает до пяти типов объектов."},
-  brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей для спонсорства и предложений экспертов."},
-  resp_type:{lbl:"Правила доступа (AccessRule · системный)",grpLbl:"Условия участия",note:"Кто может выполнить действие? Правило учитывает вход в аккаунт, полномочия в компании и подтверждение эксперта. Сейчас его выбирают при создании запроса."},
+  brand_restr:{lbl:"Ограничения брендов (BrandRestriction)",grpLbl:"Группа",note:"5 исключаемых категорий рекламодателей только для предложений рекламы и спонсорства."},
+  resp_type:{lbl:"Правила доступа (AccessRule · системный)",grpLbl:"Условия участия",note:"Кто может откликнуться на запрос? Любой вошедший пользователь либо только представитель компании. Самоотклик запрещён."},
   work_fmt:{lbl:"Формат работы (WorkFormat · системный)",grpLbl:"Формат",note:"3 варианта взаимодействия: Онлайн, На месте, Онлайн и на месте."},
   other:{lbl:"Соцсети и валюты",grpLbl:"Тип",note:"Вспомогательные справочники."}
 };

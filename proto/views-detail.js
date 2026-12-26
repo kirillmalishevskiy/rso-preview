@@ -61,7 +61,7 @@ function renderOfferDetail(id) {
     .sort((a, b) => Number(b.kind === o.kind) - Number(a.kind === o.kind) || Number(b.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId) - Number(a.ownerOrgId === o.ownerOrgId && !!o.ownerOrgId))
     .slice(0, 3);
   const relatedReqs = (S.user.requests || [])
-    .filter(x => x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && OFFER_TO_REQ_PAIR[o.kind]===x.reqType && (!o.offerFormatCode || !x.subjectCode || x.subjectCode===o.offerFormatCode))
+    .filter(x => x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && OFFER_TO_REQ_PAIR[o.kind]===x.reqType && (!RSO_D04.publicationCodes(x).length || RSO_D04.publicationCodes(x).some(code => RSO_D04.publicationCodes(o).includes(code))))
     .sort((a, b) => {
       const aMatch = (a.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
       const bMatch = (b.segments || []).some(s => (o.segments || []).includes(s)) ? 1 : 0;
@@ -257,8 +257,7 @@ function renderRequestDetail(id) {
   const isCustomerViewer = isCustomerOwner;
 
   const reqResponses = (S.responses || []).filter(x => x.requestId === r.id && x.status !== "WITHDRAWN");
-  const myResponses = reqResponses.filter(x => Number(x.authorUserId) === Number(S.user.id));
-  const elig = RSO_RULES.getEligibleSenderOptions(r, S.user, getMyCompaniesList(), S.responses);
+  const myResponses = isGuest ? [] : reqResponses.filter(x => Number(x.authorUserId) === Number(S.user.id));
   const outcome = r.outcome || "NONE";
   const selectedResp = r.selectedResponseId ? reqResponses.find(x => x.id === r.selectedResponseId) : null;
 
@@ -311,7 +310,7 @@ function renderRequestDetail(id) {
         <section class="card stack-sm">
           <h2>Условия отклика</h2>
           <div class="fact-row-inline"><span class="muted">Кто может откликаться</span><div class="chips"><span class="tag-soft">${esc(r.respondentType || "Любой пользователь")}</span></div></div>
-          ${r.subjectCode ? `<div class="fact-row-inline"><span class="muted">${esc(RSO_D04.conditionLabel(r.reqType))}</span><div class="chips"><span class="tag-soft">${esc(window.RSO_D04?RSO_D04.conditionName(r.subjectCode):r.subjectCode)}</span></div></div>` : ""}
+          ${r.subjectCode ? `<div class="fact-row-inline"><span class="muted">${esc(RSO_D04.conditionLabel(r.reqType))}</span><div class="chips"><span class="tag-soft">${esc(RSO_D04.publicationCodes(r).map(RSO_D04.conditionName).join(", "))}</span></div></div>` : ""}
           ${(window.RSO_D04&&RSO_D04.hasCategory?RSO_D04.hasCategory(r.reqType,"Request"):["goods","service_product"].includes(r.reqType)) && (r.segments||[]).length ? `<div class="fact-row-inline"><span class="muted">${r.reqType==="goods"?"Товары":"Услуги"}</span><div class="chips">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${RSO_D04.hasSpecs(r.reqType,"Request") && (r.specs||[]).length ? `<div class="fact-row-inline"><span class="muted">Специализации</span><div class="chips">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='${esc(r.reqType)}';S.catReqSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
@@ -331,7 +330,7 @@ function renderRequestDetail(id) {
         </section>`) : ""}
 
         ${canSeeCustomer && r.ownerType === "ORG" && r.ownerOrgId ? (() => {
-          const coReqs = (S.user.requests || []).filter(x => x.id !== r.id && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
+          const coReqs = (S.user.requests || []).filter(x => x.id !== r.id && (!isGuest || x.showCustomerToGuests) && x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(r.ownerOrgId) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended).slice(0, 3);
           if (!coReqs.length) return "";
           return `<section class="card stack-sm">
             <div class="row"><h2>Другие запросы компании (${coReqs.length})</h2><a class="btn btn-sm" href="#/companies/${r.ownerOrgId}">Все в профиле компании →</a></div>
@@ -356,7 +355,7 @@ function renderRequestDetail(id) {
               <td class="num"><b>${esc(resp.price||"—")}</b></td>
               <td>${esc(resp.days||"—")}</td>
               <td style="max-width:260px">${esc(resp.message||"")}${(resp.files||[]).length?`<div class="small">Файлов: ${resp.files.length}</div>`:""}</td>
-              <td>${r.selectedResponseId===resp.id ? `<span class="badge b-ok">Выбран</span>` : (isCustomerOwner && !r.selectedResponseId ? `<button type="button" class="btn btn-sm btn-primary" onclick="selectRequestWinner('${esc(r.id)}','${esc(resp.id)}')">Выбрать</button>` : `<span class="small">${isCustomerViewer?"Только просмотр":"—"}</span>`)}</td>
+              <td>${r.selectedResponseId===resp.id ? `<span class="badge b-ok">Выбран</span>` : (isCustomerOwner && r.status === "APPROVED" && !r.selectedResponseId ? `<button type="button" class="btn btn-sm btn-primary" onclick="selectRequestWinner('${esc(r.id)}','${esc(resp.id)}')">Выбрать</button>` : `<span class="small">${isCustomerViewer?"Только просмотр":"—"}</span>`)}</td>
             </tr>`).join("")}
           </tbody></table></div>` : `<div class="notice">Откликов пока нет. Участники видят только общее количество — условия и файлы кандидатов приватны.</div>`}
         </section>` : (myResponses.length ? `<section class="card stack-sm">
@@ -365,7 +364,7 @@ function renderRequestDetail(id) {
             <div class="row"><b>${esc(resp.orgName || resp.authorName)}</b><span class="badge b-ok">Принят · ${esc(resp.createdAt)}</span></div>
             <div class="small">Цена: <b>${esc(resp.price)}</b> · Срок: <b>${esc(resp.days||"—")}</b></div>
             <div style="font-size:13.5px">${esc(resp.message)}</div>
-            <div class="flex"><button type="button" class="btn btn-sm btn-outline-danger" onclick="withdrawResponse('${esc(resp.id)}','${esc(r.id)}')">Отозвать отклик</button></div>
+            ${isClosed ? "" : `<div class="flex"><button type="button" class="btn btn-sm btn-outline-danger" onclick="withdrawResponse('${esc(resp.id)}','${esc(r.id)}')">Отозвать отклик</button></div>`}
           </div>`).join("")}
         </section>` : "")}
       </div>
@@ -376,7 +375,7 @@ function renderRequestDetail(id) {
           <div class="det-price">${esc(r.budget || "По договорённости")}</div>
           ${r.budgetUnit ? `<div class="small" style="margin-top:-6px">${esc(r.budgetUnit)}</div>` : ""}
           ${!isGuest ? `<div class="small">Подано откликов: <b class="num">${reqResponses.length}</b> (условия кандидатов скрыты)</div>` : `<div class="small">Отклики и детали доступны после входа</div>`}
-          ${isCustomerOwner ? `<div class="card-soft stack-sm" style="gap:8px;border:1px solid #bfdbfe;background:#f8fbff">
+          ${isCustomerOwner && ["APPROVED","HIDDEN"].includes(r.status) ? `<div class="card-soft stack-sm" style="gap:8px;border:1px solid #bfdbfe;background:#f8fbff">
             <div class="small" style="font-weight:700;color:var(--navy)">Управление запросом (Заказчик)</div>
             <a class="btn btn-primary btn-sm" style="width:100%" href="lk/index.html?tab=requests">✏️ Редактировать в ЛК</a>
             ${!isClosed ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="extendRequestDeadline('${esc(r.id)}')">🗓️ Продлить срок (+7 дн.)</button>` : ""}
@@ -417,7 +416,7 @@ function renderRequestDetail(id) {
             <div class="row"><h3>Другие запросы по теме</h3><a class="small" href="#/requests">Все →</a></div>
             ${otherReqs.map(x => `<a href="#/requests/${esc(x.id)}" class="rel-item">
               <b>${esc(x.title)}</b>
-              <div class="small" style="color:#475569">${esc(x.ownerOrgName || "Участник РСО")}</div>
+              <div class="small" style="color:#475569">${esc(isGuest && !x.showCustomerToGuests ? "Наименование скрыто" : x.ownerOrgName || "Участник РСО")}</div>
               <div class="rel-meta"><span>${esc((RSO_RULES.REQ_TYPE_COPY[x.reqType]||{}).lbl||x.reqType)}</span><b style="color:var(--navy)">${esc(x.budget)}</b></div>
             </a>`).join("")}
           </section>`;
@@ -483,18 +482,19 @@ function openReqRespondModal(id) {
   if (S.pvRole === "GUEST") {
     return openM(`<h3>Откликнуться на запрос</h3><div class="notice notice-warn">Войдите в аккаунт, чтобы подать отклик на «${esc(r.title)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render()">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div>`);
   }
+  if (S.pvRole !== "AUTH") return;
   const activeRespKeys = new Set((S.responses || [])
     .filter(x => x.requestId === r.id && x.status !== "WITHDRAWN" && Number(x.authorUserId) === Number(S.user.id))
     .map(x => x.ownerType === "ORG" ? `ORG:${x.orgId}` : "USER"));
-  const opts = [
+  const opts = r.respondentTypeCode === "org" ? [] : [
     { value: "USER", label: `От себя — ${fullName(S.user)}`, alreadySent: activeRespKeys.has("USER") }
   ];
   getMyCompaniesList()
-    .filter(c => !c.deleted && !c.suspended && (!c.modStatus || c.modStatus === "APPROVED"))
+    .filter(c => !(r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(c.id)) && !c.deleted && !c.suspended && (!c.modStatus || c.modStatus === "APPROVED"))
     .forEach(c => {
       opts.push({ value: `ORG:${c.id}`, label: `От компании — ${c.name}`, alreadySent: activeRespKeys.has(`ORG:${c.id}`) });
     });
-  if (opts.length === 1) {
+  if (!opts.some(o => o.value.startsWith("ORG:"))) {
     opts.push({ value: "DEMO_EXT_ORG", label: "От компании — ООО «СпортСтрой Плюс»", alreadySent: false });
   }
   openM(`<h3>Откликнуться на запрос</h3>
@@ -514,10 +514,11 @@ function openReqRespondModal(id) {
 
 function submitReqResponse(reqId) {
   const r = (S.user.requests || []).find(x => x.id === reqId);
-  if (!r || r.status !== "APPROVED" || RSO_RULES.isDateExpired(r.deadline)) return toast("Приём откликов уже закрыт");
+  if (S.pvRole !== "AUTH" || !r || r.status !== "APPROVED" || r.intakeStatus === "CLOSED" || RSO_RULES.isDateExpired(r.deadline)) return toast("Приём откликов уже закрыт");
   const msg = ($("rr-msg").value || "").trim();
   if (!msg) return toast("Напишите комментарий или предложение");
   const asVal = $("rr-as").value;
+  if (asVal === "USER" && r.respondentTypeCode === "org") return toast("Выберите компанию");
   const isDemoExt = asVal === "DEMO_EXT_ORG";
   const isOrg = isDemoExt || asVal.startsWith("ORG:");
   const orgId = isDemoExt ? null : (isOrg ? Number(asVal.split(":")[1]) : null);
@@ -545,16 +546,4 @@ function submitReqResponse(reqId) {
   if (!res.ok) return;
   closeM(); render();
   toast(existing ? "Ваш отклик обновлён" : "Отклик принят и сохранён в «Мои отклики»");
-}
-
-function submitInlineReqResponse(reqId) {
-  const r = (S.user.requests || []).find(x => x.id === reqId); if (!r) return;
-  const msg = ($("rd-inline-msg")?.value || "").trim();
-  if (!msg) { toast("Напишите текст отклика"); return; }
-  const fileEl = $("rd-inline-file");
-  const files = fileEl && fileEl.files && fileEl.files[0] ? [{ name: fileEl.files[0].name }] : [];
-  S.user.responses = S.user.responses || [];
-  S.user.responses.unshift({ id: "resp-" + Date.now(), requestId: r.id, authorUserId: S.user.id, authorName: fullName(S.user), orgName: "", message: msg, files, createdAt: nowStamp() });
-  r.responsesCnt = (r.responsesCnt || 0) + 1;
-  saveState(); render(); toast("Отклик отправлен");
 }

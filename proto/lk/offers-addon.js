@@ -116,7 +116,7 @@
   function getRequests() { const d = loadShared(); return Array.isArray(d.user.requests) ? d.user.requests : C.DEFAULT_REQUESTS; }
   function getUserOrgs() {
     return (typeof S !== "undefined" && Array.isArray(S.orgs) )
-      ? S.orgs.filter(o => o.role).map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
+      ? S.orgs.filter(o => ["OWNER","ADMIN","MANAGER"].includes(o.role) && !o.deleted && !o.suspended && o.modStatus === "APPROVED").map(o => ({ id: o.id, name: String(o.name || "").replace(/\s*\(Компания [А-Я]\)\s*/g, "").trim() || o.name }))
       : [];
   }
   function updateOffers(mutator, action, detail) {
@@ -125,7 +125,9 @@
       const d = new Date(), p = n => String(n).padStart(2, "0");
       data.user.audit.unshift({ ts: `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`, actor: `${S.user.firstName} ${S.user.lastName}`.trim(), action, detail });
     }
-    saveShared(data); updateSbCnt();
+    if (!saveShared(data)) return false;
+    updateSbCnt();
+    return true;
   }
   function updateSbCnt() {
     const el = document.getElementById("sb-offers");
@@ -164,7 +166,7 @@
       ? `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','APPROVED')">🚀 Показать</button>`
       : isPending
       ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','DRAFT')">↩️ Отозвать</button>`
-      : `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
+      : `<button type="button" class="off-btn prim" onclick="${cf}openLkOfferModal('${id}');saveLkOffer('PENDING_REVIEW')">📤 На проверку</button>`;
     return `${openLink}${editBtn}${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkOffer('${id}')">🗑️ Удалить</button>`;
   }
   function mediaTags(o) {
@@ -344,6 +346,7 @@
     const ex = id ? getOffers().find(x => x.id === id) : null, orgs = getUserOrgs();
     if (ex && ex.status === "PENDING_REVIEW") { toast("Предложение на модерации — сначала отзовите его в черновик"); return openLkOfferViewModal(id); }
     window._lkDraft = {
+      locked: !!ex && ["APPROVED","HIDDEN"].includes(ex.status),
       id: id || null, tab: "main", prevTab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
@@ -467,12 +470,13 @@
     d.ownerType = ot;
     if (ot === "ORG" && !d.ownerOrgId && orgs[0]) d.ownerOrgId = orgs[0].id;
     const al = ot === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
-    if (!al.includes(d.kind)) { setLkDraftKind(al[0], true); toast("Выбран личный тип. Для остальных 5 типов переключитесь на «От компании»"); return; }
+    if (!al.includes(d.kind)) { setLkDraftKind(al[0], true); toast("Выбран личный тип. Для товаров и франшиз переключитесь на «От компании»"); return; }
     renderLkOfferModal();
   };
   window.setLkDraftKind = function (k, skipConfirm, autoOrg) {
     syncLkDraft(); const d = window._lkDraft, orgs = getUserOrgs();
     if (autoOrg && d.ownerType === "USER" && !C.USER_KINDS.includes(k)) {
+      if (d.locked) return toast("Создайте отдельное предложение от компании");
       if (!orgs.length) return toast("Этот тип доступен только от компании — добавьте её в «Мои компании»");
       d.ownerType = "ORG";
       if (!d.ownerOrgId && orgs[0]) d.ownerOrgId = orgs[0].id;
@@ -552,6 +556,7 @@
   const PUB_TYPE_EMOJI = { goods:"📦", service_product:"🛠️", expert_offer:"👤", expert_speaking:"🎤", sponsor_inventory:"📣", project_initiative:"🤝", funding:"💳", investment_deal:"📈", franchise:"🏪" };
   window.rsoRenderOwnerBar = function (opts) {
     const { isOrg, orgs, ownerOrgId, selectId, userLbl, orgLbl, onUser, onOrg, onOrgChange } = opts;
+    if (opts.locked) return `<div class="rso-owner-bar"><span class="rso-owner-lbl">Автор публикации</span><b>${esc(isOrg ? orgs.find(o=>o.id===ownerOrgId)?.name || "Компания" : userLbl)}</b></div>`;
     return `<div class="rso-owner-bar">
       <span class="rso-owner-lbl">От кого публикуете</span>
       <div class="rso-owner-seg" role="tablist">
@@ -754,7 +759,7 @@
     if (curTab === "main") {
       body = `<div class="stack">
         ${rsoRenderOwnerBar({
-          isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lko-org",
+          locked: d.locked, isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lko-org",
           userLbl: "От себя", orgLbl: "От компании",
           onUser: "setLkDraftOwner('USER')", onOrg: "setLkDraftOwner('ORG')", onOrgChange: "syncLkDraft()"
         })}
@@ -937,13 +942,16 @@
       offerFormatCode: d.offerFormatCode || "",
       offerFormatCodes: [...(d.offerFormatCodes || [])],
       format: d.format || "",
+      segments: [...(d.segments || [])],
       specs: [...(d.specs || [])],
       brandPolicy: d.brandPolicy || "UNSPECIFIED",
       restrictions: [...(d.restrictions || [])]
     };
-    return Object.entries(d.byType).filter(([, t]) => {
+    const allowed = d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
+    return Object.entries(d.byType).filter(([kind, t]) => {
+      if (!allowed.includes(kind)) return false;
       const hasCond = (Array.isArray(t.offerFormatCodes) && t.offerFormatCodes.length) || !!t.offerFormatCode;
-      return hasCond || (t.specs && t.specs.length) || (t.brandPolicy && t.brandPolicy !== "UNSPECIFIED") || (t.restrictions && t.restrictions.length);
+      return hasCond || t.segments?.length || (t.specs && t.specs.length) || (t.brandPolicy && t.brandPolicy !== "UNSPECIFIED") || (t.restrictions && t.restrictions.length);
     }).map(([kind, data]) => ({ kind, data }));
   }
   window.openOfferMultiSubmitModal = function () {
@@ -990,6 +998,9 @@
   window.saveLkOffer = function (st, opts) {
     syncLkDraft(); const d = window._lkDraft;
     const curEx = (d && d.id) ? getOffers().find(x => x.id === d.id) : null;
+    if (d.id && (!curEx || ["DELETED","COMPLETED"].includes(curEx.status))) return toast("Запись недоступна");
+    if (curEx?.ownerType==="ORG" && !getUserOrgs().some(c=>c.id===curEx.ownerOrgId)) return toast("Нет прав действовать от имени компании");
+    if (d.locked && (curEx.ownerType!==d.ownerType || (d.ownerType==="ORG" && d.ownerOrgId!==curEx.ownerOrgId))) return toast("Автор опубликованной записи не меняется");
     if (curEx && curEx.status === "PENDING_REVIEW") return toast("Предложение на модерации — редактирование заблокировано");
     if (st === "APPROVED" && !(curEx && curEx.status === "APPROVED")) st = "PENDING_REVIEW";
     const mode = (opts && opts.mode) || "";
@@ -1002,6 +1013,7 @@
     const targets = (st === "PENDING_REVIEW" && mode === "all")
       ? getOfferFilledTypes(d)
       : [{ kind: d.kind, data: { offerFormatCodes: d.offerFormatCodes || [], offerFormatCode: d.offerFormatCode || "", format: d.format || "", specs: d.specs || [], brandPolicy: d.brandPolicy || "UNSPECIFIED", restrictions: d.restrictions || [] } }];
+    if (!targets.every(t => (d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS).includes(t.kind))) return toast("Тип недоступен для выбранного автора");
     if (st !== "DRAFT") {
       for (const t of targets) {
         const codes = Array.isArray(t.data.offerFormatCodes) && t.data.offerFormatCodes.length ? t.data.offerFormatCodes : [t.data.offerFormatCode].filter(Boolean);
@@ -1026,9 +1038,11 @@
     const whatIncluded = (d.whatIncludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const whatExcluded = (d.whatExcludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const buyerReq = (d.buyerReq || "").trim();
+    if (!targets.length) return toast("Выберите тип публикации");
+    targets.sort((a,b) => Number(b.kind === d.kind) - Number(a.kind === d.kind));
     const payloads = [];
     for (const t of targets) {
-      const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(t.kind, t.data.brandPolicy, t.data.restrictions) : { ok: true, policy: t.data.brandPolicy || "UNSPECIFIED", codes: [] };
+      const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(t.kind, t.data.brandPolicy, (t.data.restrictions||[]).map(n=>RSO_D04.codeOf("BrandRestriction",n)||n)) : { ok: true, policy: t.data.brandPolicy || "UNSPECIFIED", codes: [] };
       if (!bp.ok) { pickLkOfferType(t.kind); d.tab = "cat"; renderLkOfferModal(); return toast(bp.msg); }
       const codes = Array.isArray(t.data.offerFormatCodes) && t.data.offerFormatCodes.length ? t.data.offerFormatCodes : [t.data.offerFormatCode].filter(Boolean);
       const fmtStr = codes.map(c => RSO_D04.conditionName(c)).filter(Boolean).join(", ");
@@ -1056,12 +1070,12 @@
         media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: ""
       });
     }
-    updateOffers(arr => {
+    if (!updateOffers(arr => {
       payloads.forEach((payload, idx) => {
         if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
         else arr.unshift({ id: "o" + Date.now() + (idx ? "_" + idx : ""), version: 1, createdAt: "2026-12-26", publishedAt: "", ...payload });
       });
-    }, st === "APPROVED" ? "Правка опубликованного предложения (журнал правок)" : (d.id ? "Изменение предложения" : "Создание предложения"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    }, st === "APPROVED" ? "Правка опубликованного предложения (журнал правок)" : (d.id ? "Изменение предложения" : "Создание предложения"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`)) return;
     closeLkOfferEditPage();
     toast(st === "APPROVED" ? "Изменения сохранены и опубликованы" : (st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Отправлено на проверку") : "Черновик сохранён"));
   };
@@ -1074,11 +1088,12 @@
   else if (_oParams.get("tab") === "offer_edit") {
     const _reqId = _oParams.get("id") || null;
     const _all = getOffers();
-    let _target = _reqId ? _all.find(x => x.id === _reqId) : null;
-    if (!_target || _target.status === "PENDING_REVIEW" || _target.status === "DELETED") {
-      const _alt = _all.find(x => x.status !== "PENDING_REVIEW" && x.status !== "DELETED");
-      _target = _alt || null;
+    const target = _all.find(x => x.id === _reqId);
+    if (_reqId && (!target || target.status === "DELETED")) {
+      goProfileTab("offers");
+      toast("Запись недоступна");
+    } else {
+      window.openLkOfferModal(_reqId);
     }
-    window.openLkOfferModal(_target ? _target.id : null);
   }
 })();

@@ -276,6 +276,7 @@
     if (p === "UNSPECIFIED") return list.length ? { ok: false, msg: "При статусе «Не указано» список исключений должен быть пустым." } : { ok: true, policy: p, codes: [] };
     if (p === "NONE") return list.length ? { ok: false, msg: "При выборе «Без ограничений» нельзя выбирать исключаемые категории." } : { ok: true, policy: p, codes: [] };
     if (p === "EXCLUDE") {
+      if (list.some(code=>!RSO_D04.getItem("BrandRestriction",code))) return {ok:false,msg:"Уточните ограничения брендов"};
       if (list.length < 1 || list.length > 5) return { ok: false, msg: "При режиме «Есть ограничения» выберите от 1 до 5 категорий." };
       return { ok: true, policy: p, codes: list };
     }
@@ -300,18 +301,11 @@
 
   function sanitizePublicUser(u) {
     if (!u) return null;
-    const out = { ...u };
-    // D04 §1.1: NEVER expose private professional interests or admin internal tags in public projections
-    delete out.interestCategoryCodes;
-    delete out.interestOrgTypeCodes;
-    delete out.interestOfferKindCodes;
-    delete out.interestOfferFormatCodes;
-    delete out.adminTags;
-    delete out.internalNotes;
-    delete out.email;
-    delete out.regPhone;
-    delete out.phone;
-    return out;
+    // Profile view model only. The view applies contact visibility per channel.
+    const fields = ["id","handle","firstName","lastName","occupation","about","avatarData","coverImg",
+      "country","city","region","joinedAt","isMember","openToWork","blocked","privacy","contacts",
+      "visContacts","sports","sportCodes","specs","directionCodes","reviews","publicInterests"];
+    return Object.fromEntries(fields.filter(k=>Object.hasOwn(u,k)).map(k=>[k,u[k]]));
   }
 
   function copyToClipboard(text, cb) {

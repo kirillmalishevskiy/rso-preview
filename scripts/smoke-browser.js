@@ -121,6 +121,8 @@ const ROUTES = [
   ['pub_offer_o1', '/proto/index.html#/offers/o1'],
   ['pub_requests', '/proto/index.html#/requests'],
   ['pub_req_r1', '/proto/index.html#/requests/r1'],
+  ['companies', '/proto/index.html#/companies'],
+  ['people', '/proto/index.html#/people'],
   ['pub_company', '/proto/index.html#/companies/101'],
   ['pub_person', '/proto/index.html#/people/a_sokolov'],
   ['auc_lots', '/auction.html#/lots'],
@@ -159,13 +161,13 @@ const ROUTES = [
     await cdp.open();
     await cdp.send('Page.enable'); await cdp.send('Runtime.enable'); await cdp.send('Log.enable');
 
-    // Pass 1: 1440x900 across all 26 routes (clean profile)
+    // Pass 1: 1440x900 across all routes (clean profile)
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     for (const [name, rel] of ROUTES) {
       await cdp.goto(base + rel);
       const st = await cdp.eval(`(() => {
         const imgs = [...document.images].filter(i => i.offsetParent !== null);
-        const broken = imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.getAttribute('src'));
+        const broken = imgs.filter(i => i.naturalWidth === 0).map(i => i.getAttribute('src'));
         return { textLen: document.body.innerText.trim().length, overflow: document.documentElement.scrollWidth - window.innerWidth, broken };
       })()`);
       check(`1440:${name}`, cdp.errs.length === 0 && st.textLen > 80 && st.overflow <= 1 && st.broken.length === 0,
@@ -183,15 +185,15 @@ const ROUTES = [
       }
     }
 
-    // Pass 2: 1024x900 & 390x844 on core shells + localStorage hydration check
-    const responsiveTargets = ['hub', 'dicts', 'lk_main', 'lk_offer_edit', 'pub_offers', 'pub_requests', 'pub_company', 'pub_person', 'auc_lots', 'ev_catalog'];
+    // Pass 2: 1024x900 & 390x844 on all routes + localStorage hydration check
+    const responsiveTargets = ROUTES.map(([name]) => name);
     for (const [w, h, mob] of [[1024, 900, false], [390, 844, true]]) {
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: mob });
       for (const key of responsiveTargets) {
         const [, rel] = ROUTES.find(([n]) => n === key);
         await cdp.goto(base + rel, 350);
-        const st = await cdp.eval(`({ textLen: document.body.innerText.trim().length, overflow: document.documentElement.scrollWidth - window.innerWidth })`);
-        check(`${w}:${key}`, cdp.errs.length === 0 && st.textLen > 80 && st.overflow <= 1, `errs=${cdp.errs.length} ov=${st.overflow}px ${cdp.errs[0] || ''}`);
+        const st = await cdp.eval(`({ textLen: document.body.innerText.trim().length, overflow: document.documentElement.scrollWidth - window.innerWidth, broken: [...document.images].filter(i => i.offsetParent !== null && !i.naturalWidth).map(i=>i.src) })`);
+        check(`${w}:${key}`, cdp.errs.length === 0 && st.textLen > 80 && st.overflow <= 1 && !st.broken.length, `broken=${st.broken} errs=${cdp.errs.length} ov=${st.overflow}px ${cdp.errs[0] || ''}`);
       }
     }
     // Hydration reload check with non-empty localStorage
@@ -199,6 +201,16 @@ const ROUTES = [
     await cdp.eval("localStorage.setItem('rso_unified_proto_d04_v11', localStorage.getItem('rso_unified_proto_d04_v11') || '{}')");
     await cdp.goto(base + '/proto/index.html#/requests/r1', 400);
     check('hydration:localStorage', cdp.errs.length === 0 && await cdp.eval('document.body.innerText.trim().length > 100'), cdp.errs[0] || '');
+    const delivery = require('./check-delivery');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width:1440, height:900, deviceScaleFactor:1, mobile:false });
+    for (const [name, probe, route] of [
+      ['market', delivery.market, '/proto/index.html#/requests/r1'],
+      ['cabinet', delivery.cabinet, '/proto/lk/index.html']
+    ]) {
+      await cdp.goto(base + route);
+      const issues = await cdp.eval('(' + probe.toString() + ')()');
+      check(name, !issues.length && !cdp.errs.length, issues.concat(cdp.errs).join(', '));
+    }
     cdp.close();
   } finally {
     try { proc.kill(); } catch {}

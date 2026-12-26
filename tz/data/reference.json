@@ -2022,7 +2022,6 @@
   },
   "limits": {
     "User": {
-      "categoryCodes": 5,
       "specializationCodes": 5,
       "sportCodes": 15,
       "directionCodes": 7,
@@ -2033,15 +2032,16 @@
       "categoryCodes": 5,
       "sportCodes": 30,
       "directionCodes": 7,
-      "audienceCodes": 18,
-      "venueTypeCodes": 5
+      "venueTypeCodes": 5,
+      "orgTypeCodes": 3
     },
     "Offer": {
       "categoryCodes": 5,
       "specializationCodes": 3,
       "sportCodes": 15,
       "audienceCodes": 18,
-      "directionCodes": 7
+      "directionCodes": 7,
+      "brandRestrictionCodes": 5
     },
     "Request": {
       "categoryCodes": 5,

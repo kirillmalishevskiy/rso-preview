@@ -20,7 +20,7 @@ function findCompanyPub(idOrSlug) {
   const list = S.companies || [];
   const c = list.find(x => String(x.id) === key || String(x.slug || "").toLowerCase() === key);
   if (!c || c.deleted || (S.deletedOrgIds || []).includes(c.id)) return null;
-  if (c.suspended && S.pvRole !== "OWNER" && S.pvRole !== "ADMIN_MOD" && S.pvRole !== "SUPERADMIN") return null;
+  if ((c.suspended || c.modStatus!=="APPROVED") && S.pvRole !== "OWNER" && S.pvRole !== "ADMIN_MOD" && S.pvRole !== "SUPERADMIN") return null;
   return c;
 }
 function scrollToSec(id) {
@@ -126,7 +126,9 @@ function renderCompanyPage(idRaw) {
   const roleMap = getUserOrgRolesMap();
   const canManage = (role === "OWNER" || role === "ADMIN_MOD" || role === "SUPERADMIN") && !!roleMap[o.id];
   const orgOffers = (S.user.offers || []).filter(x => x.ownerType === "ORG" && Number(x.ownerOrgId) === Number(o.id) && x.status === "APPROVED" && !RSO_RULES.isDateExpired(x.deadline) && !x.suspended);
-  const orgReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED") && !r.suspended);
+  const audience = [...new Set(orgOffers.flatMap(x => x.audience?.length ? x.audience :
+    (x.audienceCodes||[]).map(code=>code==="individuals"?"Частные лица":RSO_D04.nameOf("OrgType",code))).filter(Boolean))];
+  const orgReqs = (S.user.requests || []).filter(r => (role !== "GUEST" || r.showCustomerToGuests) && r.ownerType === "ORG" && Number(r.ownerOrgId) === Number(o.id) && (r.status === "APPROVED" || r.status === "COMPLETED") && !r.suspended);
   const pubTeam = (o.team || []).filter(t => t.active !== false && t.showPublicly !== false);
   const reviews = Array.isArray(o.reviews) ? o.reviews : [];
   const avgScore = reviews.length ? (reviews.reduce((s, r) => s + r.score, 0) / reviews.length).toFixed(1) : null;
@@ -146,7 +148,7 @@ function renderCompanyPage(idRaw) {
 
   return `<div class="stack">
     <div class="row">
-      <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/companies/${esc(o.slug || o.id)}</code></div>
+      <div class="small"><a href="#/companies">← Каталог</a> · <code>rusport.org/companies/${esc(o.slug || o.id)}</code></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
           ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
@@ -173,7 +175,7 @@ function renderCompanyPage(idRaw) {
           <div class="profile-hero-info">
             <div class="flex" style="gap:6px">
               <h1>${esc(o.name)}</h1>
-              <span class="pill-soft">${esc(o.orgType)}</span>
+              <span class="pill-soft">${esc(o.orgTypes?.length ? o.orgTypes.join(" · ") : o.orgType)}</span>
               <button type="button" class="pill-soft gold" style="border:0;cursor:pointer" onclick="openCompanyRateModal(${o.id})" title="Нажмите, чтобы оценить компанию">${avgScore ? `★ ${avgScore} (${reviews.length})` : "★ Оценить"}</button>
               ${o.fnsChecked ? `<span class="pill-soft ok" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквиты проверены ✓</span>` : ""}
               ${o.rsoMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
@@ -199,9 +201,9 @@ function renderCompanyPage(idRaw) {
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
           ${(o.niches||[]).length ? `<div class="fact-row-inline"><span class="muted">Товары и услуги</span><div class="chips">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-          ${((o.orgTypeCode==="venue" && (o.venueTypes||[]).length) || (o.audience||[]).length || (o.sports||[]).length || (o.directionCodes||[]).length) ? `<details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Показать ещё (типы объектов, аудитория, виды и направления спорта)</summary><div class="stack-sm" style="margin-top:8px">
-            ${o.orgTypeCode==="venue" && (o.venueTypes||[]).length ? `<div class="fact-row-inline"><span class="muted">Типы спортивных объектов</span><div class="chips">${o.venueTypes.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-            ${(o.audience||[]).length ? `<div class="fact-row-inline"><span class="muted">Для кого</span><div class="chips">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(((o.orgTypeCodes || [o.orgTypeCode]).includes("venue") && (o.venueTypes||[]).length) || audience.length || (o.sports||[]).length || (o.directionCodes||[]).length) ? `<details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Показать ещё (типы объектов, аудитория, виды и направления спорта)</summary><div class="stack-sm" style="margin-top:8px">
+            ${(o.orgTypeCodes || [o.orgTypeCode]).includes("venue") && (o.venueTypes||[]).length ? `<div class="fact-row-inline"><span class="muted">Типы спортивных объектов</span><div class="chips">${o.venueTypes.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+            ${audience.length ? `<div class="fact-row-inline"><span class="muted">Для кого</span><div class="chips">${audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
             ${(o.sports||[]).length ? `<div class="fact-row-inline"><span class="muted">Виды спорта</span><div class="chips">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
             ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${dirs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>`:"";})()}
           </div></details>` : ""}

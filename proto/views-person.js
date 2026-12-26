@@ -70,7 +70,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
   // Compute permitted companies strictly from live S.companies + showPublicly
   const pubCompanies = (S.companies || [])
-    .filter(c => !c.deleted && !(S.deletedOrgIds || []).includes(c.id))
+    .filter(c => !c.deleted && !c.suspended && c.modStatus==="APPROVED" && !(S.deletedOrgIds || []).includes(c.id))
     .map(c => {
       const m = (c.team || []).find(t => Number(t.userId) === Number(rawU.id) && t.active !== false);
       if (!m) return null;
@@ -85,7 +85,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
   const profileHiddenSuspend = priv.profile === "HIDDEN";
   const allOffers = (S.user.offers || []).filter(o => o.ownerType === "USER" && Number(o.ownerUserId || 4082) === Number(rawU.id) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !profileHiddenSuspend && !o.suspended);
-  const volunteerOffer = allOffers.find(o => o.quickRole === "volunteer" || (o.kind === "project_initiative" && o.offerFormatCode === "project_initiative_volunteer"));
+  const volunteerOffer = allOffers.find(o => o.quickRole === "volunteer" || (o.kind === "project_initiative" && RSO_D04.publicationCodes(o).includes("project_initiative_volunteer")));
   const speakingOffer = allOffers.find(o => o.quickRole === "speaking" || o.kind === "expert_speaking");
   const shownOffers = S.offerFilter === "ALL" ? allOffers : allOffers.filter(o => o.kind === S.offerFilter);
   const userReqs = (S.user.requests || []).filter(r => r.ownerType === "USER" && Number(r.ownerUserId || 4082) === Number(rawU.id) && r.status === "APPROVED" && !profileHiddenSuspend);
@@ -102,7 +102,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
   return `<div class="stack">
     ${!embedded ? `<div class="row">
-      <div class="small"><a href="#/offers">← Каталог</a> · <code>rusport.org/people/${esc(rawU.handle)}</code></div>
+      <div class="small"><a href="#/people">← Каталог</a> · <code>rusport.org/people/${esc(rawU.handle)}</code></div>
       <div class="flex">
         <div class="role-bar" style="background:#e2e8f0" aria-label="Демо-роль просмотра">
           ${[["GUEST","Гость"],["AUTH","Участник"],["OWNER","Владелец"]].map(([k,l]) =>
@@ -242,7 +242,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
           const linkedReqs = (S.user.requests || []).filter(r => r.ownerType === "ORG" && compIds.includes(Number(r.ownerOrgId)) && r.status === "APPROVED" && !RSO_RULES.isDateExpired(r.deadline) && !r.suspended);
-          const allReqs = [...userReqs, ...linkedReqs];
+          const allReqs = [...userReqs, ...linkedReqs].filter(r => (role !== "GUEST" || r.showCustomerToGuests) && !r.suspended && !RSO_RULES.isDateExpired(r.deadline));
           if (!allReqs.length) return "";
           return `<section class="card stack-sm">
             <div class="row"><h2>Открытые запросы (${allReqs.length})</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=requests">Управлять</a>` : ""}</div>
@@ -285,7 +285,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
     ${(() => {
       const pool = [S.user, ...(S.otherUsers || [])].filter(p => {
-        if (!p || p.handle === rawU.handle || p.blocked) return false;
+        if (!p || p.handle === rawU.handle || p.blocked || p.privacy?.inCatalog===false) return false;
         const pv = (p.privacy && p.privacy.profile) || "PUBLIC";
         if (pv === "HIDDEN" || (pv === "AUTH" && role === "GUEST")) return false;
         return true;

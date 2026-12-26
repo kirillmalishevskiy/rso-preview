@@ -1,27 +1,27 @@
-# Пакет ТЗ РСО · редакция 12 (`D04-v12` · 26.12.2026)
+# РСО · пакет разработки пяти модулей
 
-Актуальная редакция проектной документации, единых справочников и правил миграции платформы РСО. Канонический репозиторий: `kirillmalishevskiy/rso-preview` (`tz/`).
+[Открыть хаб](https://kirillmalishevskiy.github.io/rso-preview/?v=rso61) · [Канон](RSO-CANON.md) · [Приёмка](acceptance.md) · [Как проверяли](QA.md)
 
-## Состав пакета
-- `RSO-CANON.md` — главный короткий канон архитектуры, статусов модулей, 15 справочников (`D04-v12`, 260 значений) и ролей.
-- `RSO-audit.md` — полный выверенный реестр всех значений (`15` справочников, `260` значений + `38` вложенных условий внутри `PublicationType`), автоматически сверяемый со справочником `data/reference.json`.
-- `specs/RSO-01-delta.md` .. `specs/RSO-09.md` — функциональные ТЗ ядра платформы (админка, ЛК пользователя и компании, предложения, запросы, публичные профили, матрицы приватности и сквозные контракты).
-- `specs/RSO-10.md` — благотворительные аукционы РСО (*статус: В разработке*).
-- `specs/RSO-11.md` — модуль «Мероприятия» с Timepad-ядром и витриной пакетов (*статус: В разработке*, идентичен `../events/RSO-11-Events-TZ.md`).
-- `specs/RSO-D04.md` — единая система справочников, матрица применимости полей, правила миграции и обратной связи «Другое».
-- `specs/RSO-ROLES.md` — единый реестр ролей пользователей, независимых флагов аккаунта, ролей в компании (`OWNER`/`ADMIN`/`MANAGER`), правил допуска `AccessRule` и всех идентификаторов (`id`/`handle`/`slug`/ИНН/коды).
-- `data/reference.json` — машиночитаемый источник справочников (100% совпадает с `../proto/reference-data.js`).
-- `data/migration.json`, `data/transition.json`, `migration_dry_run_report.md` — правила переноса и сухой прогон миграции.
-- `coverage.md` — сверка покрытия 147 строк `in_Sport 365` (IB 26) и 112 исторических строк РСО.
-- `acceptance.md` — 38 сценариев приёмочного прогона после серверной реализации.
-- `QA.md` — результаты автопроверок и границы статического прототипа.
-- `screenshots/SCREENSHOTS_INDEX.md` — реестр актуальных скриншотов (сами PNG хранятся в архиве `RSO-screens.zip` на Google Drive).
-- `FINAL_CHANGELOG_2026-12-24.md` — исторический журнал перехода на D04.
+| Модуль | Прототип | Основные ТЗ |
+|---|---|---|
+| **Пользователь** | [Мои данные](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61) · [Каталог](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/people) · [Профиль](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/people/a_sokolov) | [RSO-02](specs/RSO-02.md) · [RSO-03](specs/RSO-03.md) · [RSO-07](specs/RSO-07.md) |
+| **Компания** | [Мои компании](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=companies) · [Кабинет](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=company-101) · [Каталог](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/companies) · [Профиль](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/companies/101) | [RSO-04](specs/RSO-04.md) · [RSO-07](specs/RSO-07.md) |
+| **Предложение** | [Список](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=offers) · [Редактор](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=offer_edit&id=o1) · [Каталог](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/offers) · [Карточка](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/offers/o7) | [RSO-05](specs/RSO-05.md) |
+| **Запрос (заказ)** | [Список](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=requests) · [Редактор](https://kirillmalishevskiy.github.io/rso-preview/proto/lk/index.html?v=rso61&tab=req_edit&id=r1) · [Каталог](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/requests) · [Карточка](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/requests/r1) | [RSO-06](specs/RSO-06.md) |
+| **Справочники** | [Настройки](https://kirillmalishevskiy.github.io/rso-preview/proto/?v=rso61#/admin/settings) · [Админка](https://kirillmalishevskiy.github.io/rso-preview/proto/admin/index.html?v=rso61) | [RSO-D04](specs/RSO-D04.md) · [RSO-01-delta](specs/RSO-01-delta.md) |
 
-## Автопроверка консистентности и браузерный QA
-Из корня репозитория запустите оба гейта (без `npm install`):
-```bash
-node scripts/verify-canon.js
-node scripts/smoke-browser.js
-```
-Первый проверяет синтаксис всех `.js`, точное совпадение `proto/reference-data.js` и `tz/data/reference.json`, покрытие всех 260 значений и 38 условий в `RSO-audit.md` и `specs/RSO-D04.md`, идентичность `RSO-11` и отсутствие устаревших цифр. Второй прогоняет живой headless Chrome/Edge по всем 26 маршрутам (`1440 / 1024 / 390 px`, 0 ошибок консоли, `scrollWidth <= innerWidth`, `naturalWidth > 0`, гидратация `localStorage`).
+## Как читать пакет
+
+1. Сначала сверить [права, статусы и идентификаторы](specs/RSO-ROLES.md). Затем пройти редактор и публичную страницу одной и той же записи. В публичной шапке переключить «Гость», «Участник», «Владелец». Кнопка сброса в хабе удаляет локальные демоданные.
+2. Для всех пяти модулей обязательны [карточки, каталоги и приватность](specs/RSO-08.md), [процессы, API, ошибки и уведомления](specs/RSO-09.md). Открытые страницы описаны в ТЗ 07–09. ТЗ 02 задаёт поля пользователя, ТЗ 03 — перенос, навигацию, удаление и вложенные окна. RSO-01-delta описывает изменения существующей админки по этому пакету.
+3. «Заказ» — запрос Request, включая отклики, выбор исполнителя и результат. Обращение Inquiry из предложения не является заказом. Оплата, отдельная корзина интернет-магазина, аукционы (10), мероприятия (11) и общий раздел «Мои заявки» в эту поставку не входят. Ссылки на них сохраняются как точки интеграции.
+4. Образец взаимодействия — прототип. Серверные проверки, права, журнал и транзакции определяет ТЗ. Демонстрационные переключатели не выдают прав. При расхождении укажи ссылку, роль, исходный статус, шаги и ожидаемое поведение.
+5. Перед сдачей пройти [сценарии](acceptance.md), включая прямые URL, повторы, отзыв прав и перезагрузку. [Индекс снимков](screenshots/SCREENSHOTS_INDEX.md) относится к первому экрану, интерактивные состояния проверяются в браузере.
+
+## Данные D04 v12
+
+[JSON](data/reference.json) · [Реестр кодов](RSO-audit.md) · [Правила миграции](data/migration.json) · [Соответствия](data/transition.json) · [Покрытие старых значений](coverage.md)
+
+15 словарей и 260 значений. Внутри девяти типов 42 условия. В предложениях восемь типов, шесть из них доступны от себя. В запросах девять типов. Не выводить исторические коды в новых формах. Состав полей и ограничения см. в [D04 §7](specs/RSO-D04.md).
+
+Прототип и текстовая документация находятся в [репозитории](https://github.com/kirillmalishevskiy/rso-preview). Для локального просмотра открыть index.html через HTTP из корня распакованных исходников. Для проверок положить каталог tz рядом с proto и scripts. Команды и границы проверки — в [QA](QA.md).

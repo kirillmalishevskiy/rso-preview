@@ -447,7 +447,7 @@ function defaultOffers() {
       categoryCodes: [], segments: [],
       specializationCodes: [], specs: [],
       sportScope: "ALL", sportCodes: [], directionCodes: ["mass", "adaptive", "youth"],
-      audienceCodes: ["federation", "charity_nko", "school_academy"], audience: ["Спортивная федерация", "Благотворительный фонд / НКО", "Спортивная школа или секция"],
+      audienceCodes: ["federation", "nonprofit", "school_academy"], audience: ["Спортивная федерация", "Благотворительный фонд / НКО", "Спортивная школа или секция"],
       brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/req-grant.jpg", videoUrl: "", docName: "", docSize: "" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
@@ -798,18 +798,13 @@ function hydrateState(saved) {
       const b = baseOffMap.get(o.id);
       if (!b) return o;
       const m = { ...(b.media || {}), ...(o.media || {}) };
-      if (!m.photo && b.media && b.media.photo) m.photo = b.media.photo;
+      if (o.media && Object.hasOwn(o.media,"photo") && !o.media.photo) m.photo = "";
       if (m.photo) m.photo = normImg(m.photo);
       const rb = (o.rsoBenefit && o.rsoBenefit.enabled)
         ? { ...o.rsoBenefit, scope: "AUTH", badge: String(o.rsoBenefit.badge || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО"), text: String(o.rsoBenefit.text || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО") }
-        : (b.rsoBenefit || o.rsoBenefit);
+        : (o.rsoBenefit || b.rsoBenefit);
       const merged = { ...b, ...o, media: m, rsoBenefit: rb };
-      if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.format = "Работы или услуги"; }
-      if (merged.id === "o7") {
-        if (!merged.status || merged.status === "HIDDEN" || merged.status === "DELETED" || merged.status === "DRAFT") merged.status = "APPROVED";
-        if (!merged.deadline || (window.RSO_RULES && RSO_RULES.isDateExpired(merged.deadline))) merged.deadline = b.deadline || "2027-12-31";
-        merged.suspended = false;
-      }
+      if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.offerFormatCodes = [merged.offerFormatCode]; merged.format = "Работы или услуги"; }
       return merged;
     });
     for (const bo of base.user.offers) {
@@ -1165,7 +1160,7 @@ function getMyCompaniesList() {
 }
 function getPersonByHandle(handle) {
   const h = String(handle || "").trim().toLowerCase();
-  if (h === String(S.user.handle || "").toLowerCase()) return { data: S.user, isMainDemo: true };
+  if (h === String(S.user.handle || "").toLowerCase() || S.user.previousHandles?.includes(h)) return { data: S.user, isMainDemo: true };
   const other = (S.otherUsers || []).find(u => String(u.handle || "").toLowerCase() === h);
   if (other) return { data: other, isMainDemo: false };
   return null;
