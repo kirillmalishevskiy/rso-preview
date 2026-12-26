@@ -76,8 +76,15 @@
       .rso-geo-btn:hover{border-color:#94a3b8;background:#f8fafc}
       .rso-edit-card{padding:16px 18px;gap:12px}
       .rso-step-nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-      @media(max-width:1080px){.rso-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}.rso-type-grid{grid-template-columns:1fr}.rso-owner-org{max-width:100%;flex:1 1 100%}}
+      .rso-aud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      .rso-aud-col{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#f8fafc;display:grid;gap:4px;align-content:start}
+      .rso-aud-grp{font-size:11px;font-weight:700;color:#475569;margin-bottom:2px}
+      .rso-aud-chk{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.3;color:#1e293b;cursor:pointer;font-weight:500;padding:2px 0;margin:0}
+      .rso-aud-chk input{width:14px!important;height:14px!important;min-width:14px!important;margin:1px 0 0;accent-color:var(--navy);cursor:pointer;flex:0 0 14px}
+      .rso-geo-flag-btn{display:inline-flex!important;align-items:center;gap:5px}
+      .rso-geo-subbox{max-height:102px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;padding:6px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc}
+      @media(max-width:1080px){.rso-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rso-aud-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}.rso-type-grid,.rso-aud-grid{grid-template-columns:1fr}.rso-owner-org{max-width:100%;flex:1 1 100%}}
     `;
     document.head.appendChild(st);
   }
@@ -246,30 +253,74 @@
     </div>`);
   };
 
+  const CIS_COUNTRIES = new Set(["Россия", "Беларусь", "Казахстан", "Азербайджан", "Армения", "Кыргызстан", "Туркменистан", "Узбекистан"]);
+  window.rsoGeoFlagHtml = function (val) {
+    if (!val) return "";
+    if (val === "Вся Россия") return typeof flagCountry === "function" ? flagCountry("Россия", true) : "";
+    if (val === "Россия и СНГ") return `<span aria-hidden="true">🌐</span>`;
+    if (val === "По всему миру") return `<span aria-hidden="true">🌍</span>`;
+    const allCountries = window.RSO_D04 ? RSO_D04.byDict("Country").map(x => x.name) : [];
+    if (allCountries.includes(val)) return typeof flagCountry === "function" ? flagCountry(val, true) : "";
+    const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+    const byCity = allCities.find(c => c.city === val);
+    if (byCity) return typeof flagRegion === "function" ? flagRegion(byCity.region, byCity.country, true) : (typeof flagCountry === "function" ? flagCountry(byCity.country, true) : "");
+    const byReg = allCities.find(c => c.region === val);
+    if (byReg) return typeof flagRegion === "function" ? flagRegion(byReg.region, byReg.country, true) : "";
+    return "";
+  };
   window.openDraftGeoPicker = function (targetObjName, rerenderFnName) {
     const syncFn = targetObjName === "_lkReqDraft" ? "syncLkReqDraft" : "syncLkDraft";
     if (window[syncFn]) window[syncFn]();
-    window._dgp = { targetObjName, rerenderFnName, q: "" };
+    const cur = (window[targetObjName] && window[targetObjName].geo) || "";
+    const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+    const allCountries = window.RSO_D04 ? RSO_D04.byDict("Country").map(x => x.name).filter(x => x !== "Другое" && x !== "Другая страна") : [];
+    const scopeNames = ["Вся Россия", "Россия и СНГ", "По всему миру"];
+    let scope = "";
+    if (scopeNames.includes(cur) || allCountries.includes(cur)) scope = cur;
+    else {
+      const hitCity = allCities.find(c => c.city === cur);
+      if (hitCity) scope = hitCity.country;
+      else if (allCities.some(c => c.region === cur && c.country === "Россия")) scope = "Россия";
+    }
+    window._dgp = { targetObjName, rerenderFnName, q: "", scope, sel: cur };
+    renderDraftGeoPicker();
+  };
+  window.selectDraftGeoScope = function (val) {
+    const p = window._dgp; if (!p) return;
+    if (p.scope === val && p.sel === val) { p.scope = ""; p.sel = ""; }
+    else { p.scope = val; p.sel = val; }
     renderDraftGeoPicker();
   };
   window.renderDraftGeoPicker = function () {
     const p = window._dgp; if (!p) return;
     const q = p.q.trim().toLowerCase();
-    const cur = (window[p.targetObjName] && window[p.targetObjName].geo) || "";
+    const cur = p.sel || "";
+    const scope = p.scope || "";
     const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [{ city:"Москва", region:"г. Москва", country:"Россия" }];
     const quickScopes = ["Вся Россия","Россия и СНГ","По всему миру"].filter(s => !q || s.toLowerCase().includes(q));
     const countryItems = RSO_D04.byDict("Country").map(x=>x.name).filter(x=>x!=="Другое" && x!=="Другая страна" && (!q || x.toLowerCase().includes(q)));
-    const regionItems = q ? [...new Set(allCities.filter(c=>c.country==="Россия" && c.region!==("г. "+c.city)).map(c=>c.region).filter(Boolean))].filter(s => s.toLowerCase().includes(q)) : [];
-    const cities = allCities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q));
+    const showDetails = Boolean(scope || q);
+    const matchesScope = c => {
+      if (!scope) return true;
+      if (scope === "По всему миру") return true;
+      if (scope === "Вся Россия" || scope === "Россия") return c.country === "Россия";
+      if (scope === "Россия и СНГ") return CIS_COUNTRIES.has(c.country);
+      return c.country === scope;
+    };
+    const scopeCities = showDetails ? allCities.filter(matchesScope) : [];
+    const regionItems = showDetails ? [...new Set(scopeCities.filter(c => c.country === "Россия" && c.region && c.region !== ("г. " + c.city)).map(c => c.region))].filter(r => !q || r.toLowerCase().includes(q)) : [];
+    const cities = showDetails ? scopeCities.filter(c => !q || c.city.toLowerCase().includes(q) || (c.region && c.region.toLowerCase().includes(q)) || (c.country && c.country.toLowerCase().includes(q))) : [];
+    const scopeHint = !showDetails ? `<div class="notice notice-info" style="font-size:12.5px;padding:8px 11px">Сначала выберите охват (например, «Вся Россия» или «Россия и СНГ») или страну — после этого появятся регионы и города.</div>` : "";
     openM(p.targetObjName==="_lkReqDraft"?"Где нужно выполнить задачу?":"Страны, регионы и города", `<div class="stack">
-      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Страна, регион или город" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
-      <div class="pick-list-box">
-        ${quickScopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Охват</div><div class="flex" style="gap:6px">${quickScopes.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
-        ${countryItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны</div><div class="flex" style="gap:6px">${countryItems.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
-        ${regionItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Регионы</div><div class="flex" style="gap:6px">${regionItems.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
-        <div><div class="small" style="font-weight:700;margin-bottom:5px">Города</div><div class="flex" style="gap:6px">${cities.map(c=>`<button type="button" class="off-btn ${cur===c.city?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(c.city)}')">${esc(c.city)}</button>`).join("")}</div></div>
+      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск: страна, регион или город" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
+      <div class="pick-list-box" style="max-height:min(58vh,520px)">
+        ${quickScopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Охват</div><div class="flex" style="gap:6px;flex-wrap:wrap">${quickScopes.map(s=>`<button type="button" class="off-btn rso-geo-flag-btn ${scope===s?"prim":""}" onclick="selectDraftGeoScope('${esc(s)}')">${window.rsoGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+        ${countryItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны</div><div class="flex" style="gap:6px;flex-wrap:wrap">${countryItems.map(s=>`<button type="button" class="off-btn rso-geo-flag-btn ${scope===s?"prim":""}" style="height:28px;font-size:12px;font-weight:500" onclick="selectDraftGeoScope('${esc(s)}')">${window.rsoGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+        ${scopeHint}
+        ${regionItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Регионы (${regionItems.length})</div><div class="rso-geo-subbox">${regionItems.map(s=>`<button type="button" class="off-btn rso-geo-flag-btn ${cur===s?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(s)}')">${window.rsoGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+        ${showDetails ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Города${scope?` · ${esc(scope)}`:""} (${cities.length})</div>${cities.length ? `<div class="rso-geo-subbox">${cities.map(c=>`<button type="button" class="off-btn rso-geo-flag-btn ${cur===c.city?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(c.city)}')">${typeof flagRegion==="function"?flagRegion(c.region,c.country,true):window.rsoGeoFlagHtml(c.country)}<span>${esc(c.city)}</span></button>`).join("")}</div>` : `<div class="small" style="color:#64748b">По запросу городов не найдено.</div>`}</div>` : ""}
       </div>
-      <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад</button>${cur?`<button type="button" class="off-btn dang" onclick="pickDraftGeo('')">Очистить</button>`:""}</div>
+      <div class="row" style="padding-top:8px;border-top:1px solid var(--line);gap:8px"><button type="button" class="off-btn" onclick="modalBack()">← Назад</button><div class="flex" style="gap:6px">${cur?`<button type="button" class="off-btn dang" onclick="pickDraftGeo('')">Очистить</button><button type="button" class="off-btn prim rso-geo-flag-btn" onclick="pickDraftGeo('${esc(cur)}')">${cur==="Россия и СНГ"||cur==="По всему миру"?"":window.rsoGeoFlagHtml(cur)}<span>Применить: ${esc(cur)}</span></button>`:""}</div></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("dgp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
   };
@@ -579,17 +630,29 @@
   window.renderDraftDictPicker = function () {
     const p = window._ddp; if (!p) return;
     const q = p.q.trim().toLowerCase();
-    const listHtml = p.groups.map(g => {
-      const items = g.items.filter(x => !q || x.toLowerCase().includes(q)||RSO_D04.byDict("Specialization").some(i=>i.name===x&&RSO_D04.matchesSearch(i,q)));
-      if (!items.length) return "";
-      return `<div><div class="small" style="font-weight:700;color:#475569;margin-bottom:5px" ${p.field==="directions"?"hidden":""}>${esc(g.group)}</div><div class="flex" style="gap:6px">${items.map(it => {
-        const on = p.sel.includes(it);
-        return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px;font-weight:500" onclick="toggleDraftDictItem('${esc(it)}')">${on?"✓ ":""}${esc(it)}</button>`;
-      }).join("")}</div></div>`;
-    }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`;
+    const listHtml = p.field === "audience"
+      ? (() => {
+        const cols = p.groups.map(g => {
+          const items = g.items.filter(x => !q || x.toLowerCase().includes(q));
+          if (!items.length) return "";
+          return `<div class="rso-aud-col"><div class="rso-aud-grp">${esc(g.group)}</div>${items.map(it => {
+            const on = p.sel.includes(it);
+            return `<label class="rso-aud-chk"><input type="checkbox" ${on?"checked":""} onchange="toggleDraftDictItem('${esc(it)}')"><span>${esc(it)}</span></label>`;
+          }).join("")}</div>`;
+        }).filter(Boolean).join("");
+        return cols ? `<div class="rso-aud-grid">${cols}</div>` : `<div class="notice notice-info">Ничего не найдено</div>`;
+      })()
+      : (p.groups.map(g => {
+        const items = g.items.filter(x => !q || x.toLowerCase().includes(q)||RSO_D04.byDict("Specialization").some(i=>i.name===x&&RSO_D04.matchesSearch(i,q)));
+        if (!items.length) return "";
+        return `<div><div class="small" style="font-weight:700;color:#475569;margin-bottom:5px" ${p.field==="directions"?"hidden":""}>${esc(g.group)}</div><div class="flex" style="gap:6px">${items.map(it => {
+          const on = p.sel.includes(it);
+          return `<button type="button" class="off-btn ${on?"prim":""}" style="height:26px;font-size:11.5px;font-weight:500" onclick="toggleDraftDictItem('${esc(it)}')">${on?"✓ ":""}${esc(it)}</button>`;
+        }).join("")}</div></div>`;
+      }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`);
     openM(p.title, `<div class="stack">
       <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
-      <div class="pick-list-box">${listHtml}${refOther(p.field)}</div>
+      <div class="pick-list-box" ${p.field==="audience"?'style="max-height:min(62vh,540px)"':""}>${listHtml}${refOther(p.field)}</div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
@@ -627,7 +690,26 @@
       </div>
     </div>`;
   }
-  window._rsoAudGroups = [{ group: "Типы организаций и частные лица", items: C.AUDIENCES }];
+  window.toggleLkOfferSegment = function (val) {
+    syncLkDraft(); const d = window._lkDraft; if (!d) return;
+    const arr = Array.isArray(d.segments) ? d.segments : (d.segments = []);
+    const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1); else if (arr.length >= 5) return toast("Максимум: 5"); else arr.push(val);
+    renderLkOfferModal();
+  };
+  window._rsoAudGroups = (() => {
+    if (window.RSO_D04 && typeof RSO_D04.grouped === "function") {
+      const gs = RSO_D04.grouped("OrgType").map(g => ({
+        group: g.group,
+        items: g.items.filter(x => x.code !== "other").map(x => x.name)
+      })).filter(g => g.items.length);
+      if (gs.length) {
+        gs.push({ group: "👤 Частные лица", items: ["Частные лица"] });
+        return gs;
+      }
+    }
+    return [{ group: "Типы организаций и частные лица", items: C.AUDIENCES }];
+  })();
   window._rsoRestrGroups = [{ group: "Ограничения по категориям брендов (5)", items: C.RESTRICTIONS }];
 
   window.renderLkOfferModal = function () {
@@ -673,7 +755,13 @@
         </div>
       </div>`;
     } else if (curTab === "cat") {
-      const catBox = rsoStepBox("🛠️", "Что именно предлагаете?", "Товары и услуги из справочника (до 5)", rsoChipsView("_lkDraft","renderLkOfferModal","segments",d.segments,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
+      const quickCats = (typeof DICTS !== "undefined" && Array.isArray(DICTS.categoryGroups))
+        ? DICTS.categoryGroups.slice(0, 6).map(g => g.items && g.items[0]).filter(Boolean)
+        : [];
+      const catBody = (d.segments || []).length
+        ? rsoChipsView("_lkDraft","renderLkOfferModal","segments",d.segments,"Не выбрано")
+        : `<div class="stack-sm" style="gap:6px"><span class="small" style="color:#94a3b8">Пока не выбрано</span>${quickCats.length ? `<div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small" style="color:#64748b">Быстрый выбор:</span>${quickCats.map(nm => `<button type="button" class="rso-cond-chip" style="padding:3px 9px;font-size:11.5px" onclick="toggleLkOfferSegment('${esc(nm)}')">+ ${esc(nm)}</button>`).join("")}</div>` : ""}</div>`;
+      const catBox = rsoStepBox("🛠️", "Что вы предлагаете?", "Товары и услуги из справочника (до 5)", catBody, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
       const specBox = RSO_D04.hasSpecs(d.kind)
         ? rsoStepBox("🧭", "Какие задачи и специализации?", "Профессиональные функции (до 3)", rsoChipsView("_lkDraft","renderLkOfferModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
         : "";
@@ -684,7 +772,7 @@
         return `<button type="button" title="${esc(item.name)}" onclick="toggleLkOfferDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
       }).join("")}</div>`);
       const audBox = rsoStepBox("🏢", "Кому подходит предложение?", "Типы организаций или «Частные лица»", rsoChipsView("_lkDraft","renderLkOfferModal","audience",d.audience,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','audience','Для кого (типы организаций и частные лица)',window._rsoAudGroups,RSO_D04.limits.Offer.audienceCodes)">${(d.audience||[]).length?"Изменить":"Выбрать"}</button>`);
-      const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Где действует предложение (необязательно)", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${esc(d.geo)}<button type="button" title="Убрать" onclick="syncLkDraft();window._lkDraft.geo='';renderLkOfferModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftGeoPicker('_lkDraft','renderLkOfferModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
+      const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Сначала выберите охват или страну — затем появятся регионы и города", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${window.rsoGeoFlagHtml(d.geo)}<span>${esc(d.geo)}</span><button type="button" title="Убрать" onclick="syncLkDraft();window._lkDraft.geo='';renderLkOfferModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftGeoPicker('_lkDraft','renderLkOfferModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
       const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkDraft","renderLkOfferModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
       const restrBox = showRestr ? rsoStepBox("🚫", "Ограничения по брендам", "Если нельзя размещать отдельные категории брендов", `<div class="stack-sm"><select id="lko-bpol" style="max-width:340px" onchange="syncLkDraft();renderLkOfferModal()"><option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option><option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option><option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option></select>${d.brandPolicy==="EXCLUDE"?`<div class="row" style="align-items:center;gap:8px">${rsoChipsView("_lkDraft","renderLkOfferModal","restrictions",d.restrictions,"Не выбрано")}<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','restrictions','Исключаемые категории',window._rsoRestrGroups,5)">Выбрать</button></div>`:""}</div>`) : "";
       body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${geoBox}${sportBox}${restrBox}</div>`;
