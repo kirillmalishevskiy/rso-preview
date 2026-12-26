@@ -6,7 +6,8 @@
 
 | Проверка | Что проверяется | Статус |
 |---|---|---|
-| `node scripts/verify-canon.js` | Синтаксис всех `.js` (`proto/`, `events/`), точное равенство `proto/reference-data.js` (`window.RSO_D04.rawItems`) и `tz/data/reference.json`, покрытие всех **260 значений** и **38 условий** в `RSO-audit.md` и `specs/RSO-D04.md`, идентичность `specs/RSO-11.md` и `events/RSO-11-Events-TZ.md`, отсутствие устаревших цифр и противоречивых хвостов | **PASS (`VERIFY_CANON_OK`)** |
+| `node scripts/verify-canon.js` | Синтаксис всех `.js` (`proto/`, `events/`, `scripts/`), точное равенство `proto/reference-data.js` (`window.RSO_D04.rawItems`) и `tz/data/reference.json`, покрытие всех **260 значений** и **38 условий** в `RSO-audit.md` и `specs/RSO-D04.md`, идентичность `specs/RSO-11.md` и `events/RSO-11-Events-TZ.md`, отсутствие устаревших цифр и хвостов | **PASS (`VERIFY_CANON_OK`)** |
+| `node scripts/smoke-browser.js` | Живой headless Chrome/Edge прогон (без npm-зависимостей) по всем **26 маршрутам** (`index.html`, `proto/`, `auction.html`, `events.html`) на `1440×900`, ключевым оболочкам на `1024×900` и `390×844`, `window.RSO_D04` (`15 / 260 / 38`) и гидратации `localStorage` (`0` ошибок консоли, `scrollWidth <= innerWidth`, `naturalWidth > 0`) | **48 PASS / 0 FAIL** |
 | Формы ЛК (`offer_edit`, `req_edit`, компания, интересы) | Node `vm.Script` + runtime-аудит форм: все 8 типов `PublicationType` по 3 группам, все 38 чипов условий, автопереключение `Личное → От компании`, 5 вкладок предложения, 4 вкладки запроса, `👁 Предпросмотр`, 4-вопросная вкладка `Деятельность`, мультивыбор `OrgType` (1–3), авторасчёт `CompanyAge`, 7 компактных блоков `Профессиональные интересы · Я ищу`, `Country = Другое` и список регионов, фильтр `?author=` | **PASS (`types=8, totalCond=38`)** |
 | Адаптивность, статусы и медиа (`index.html`, `proto/`, `auction.html`, `events.html`) | Контрольные ширины `1440×900`, `1024×900`, `390×844` (0 ошибок консоли, `scrollWidth <= innerWidth`, `naturalWidth > 0`, пропорции обложек `16:9`, единый серый статус `.b-dev` «В разработке» для Аукционов, Мероприятий и «Моих заявок») | **PASS** |
 
@@ -14,7 +15,7 @@
 
 Ниже сохранён архивный протокол браузерных скриптов `handoff/` на срезе `v11` (до добавления `it_company`, `corporation`, расширения условий `34 → 38` и редизайна `auction.html` / `events.html`):
 - `qa11.js` (71 PASS), `moreqa11.js` (16 PASS), `routes11.js` (23 PASS на 16 маршрутах до `events.html`), `a11.js` (15 PASS на `RSO-10 v1`), `extraqa11.js` (35 PASS) — суммарно **160 PASS / 0 FAIL** на базовом коммите `7610c4c`.
-- *Примечание по старым скриптам `handoff/` (`a11.js`, `routes11.js`, `extraqa11.js`):* после перехода на `D04-v12` (`260` значений / `38` условий), переноса архива аукционов во вкладку `#/lots`, выноса редактора лота на `#/admin/lot/:id` и добавления `events.html` старые ожидания `v11` в `handoff/` являются архивными и не должны запускаться без учёта новых маршрутов (канонический гейт репозитория — `node scripts/verify-canon.js` + живой браузерный осмотр).
+- *Примечание по старым скриптам `handoff/` (`a11.js`, `routes11.js`, `extraqa11.js`):* после перехода на `D04-v12` (`260` значений / `38` условий), переноса архива аукционов во вкладку `#/lots`, выноса редактора лота на `#/admin/lot/:id` и добавления `events.html` старые ожидания `v11` в `handoff/` переведены в архив и заменены актуальными гейтами в репозитории: `node scripts/verify-canon.js` и `node scripts/smoke-browser.js`.
 
 ## 3. Границы демо vs продакшен (непроверенное в статическом прототипе)
 - Серверные операции БД (PostgreSQL/Prisma), транзакции, идемпотентность, `version` (`409`), реальная отправка Email/SMS/Telegram, ФИАС/DaData и ФНС-интеграция в статическом прототипе эмулируются в памяти / `localStorage` браузера.

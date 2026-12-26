@@ -2,7 +2,12 @@
 
 Единый прототип и пакет ТЗ платформы РСО.
 - **Онлайн-превью:** https://kirillmalishevskiy.github.io/rso-preview/ (`kirillmalishevskiy/rso-preview`, ветка `main`)
-- **Постоянный локальный каталог (Хост A):** `C:\WORK\2. APPS\rso-preview`
+- **Постоянный локальный каталог (свой у каждого пользователя, без общих папок между A/B):**
+  - Хост A (`DESKTOP-9KLFSO6\Kirill`): `C:\WORK\2. APPS\rso-preview`
+  - Хост B (`kiril`): `C:\Users\kiril\rso-preview`
+  - Хост B (`sv5-worker`): `C:\Users\sv5-worker\rso-preview`
+  - Первичный клон/синхронизация на любом хосте: `powershell -ExecutionPolicy Bypass -File scripts\bootstrap-rso.ps1` (или `git fetch origin && git pull --rebase origin main`).
+- **Адаптеры сред:** `AGENTS.md` (главный — Codex / Cursor / Antigravity), `GEMINI.md` и `CLAUDE.md` (тонкие ссылки на `AGENTS.md`).
 - **Внешний регламент и словарь:** `00_PROJECT v0.7` (Google Doc `1ut36dOBedHRvorh3KGdiINJM_GX2TulqWMwBM-6Z08w`)
 - **Инструкция управляющего:** `v0.6` (Google Doc `1dyfXRm8Hz7_BOtE7tTGg3Q1v0Ivk5bAQY0MEtxdSeE4`)
 
@@ -15,7 +20,7 @@
   - `proto/lk/index.html` и публичные маршруты `proto/#/offers`, `#/requests`, `#/companies/:id`, `#/people/:handle` — **На утверждении** (`.b-warn`).
 - `auction.html` (`RSO-10`) и `events.html` + `events/` (`RSO-11`), а также `?tab=applications` («Мои заявки») — **В разработке** (`.b-dev`).
 - `tz/` — канонический текстовый пакет ТЗ (`RSO-CANON.md`, `RSO-audit.md`, `specs/RSO-01-delta.md .. RSO-11.md`, `specs/RSO-D04.md`, `data/*.json`, `acceptance.md`, `QA.md`, `screenshots/SCREENSHOTS_INDEX.md`). PNG-скриншоты в Git не коммитятся (`.gitignore`), хранятся в архиве на Drive.
-- `scripts/verify-canon.js` — обязательный автотест консистентности кода, справочников и ТЗ.
+- `scripts/verify-canon.js`, `scripts/sync-audit-md.js`, `scripts/smoke-browser.js`, `scripts/bootstrap-rso.ps1` — автопроверки канона, генерация `RSO-audit.md`, живой браузерный smoke-тест по 26 маршрутам (`1440/1024/390 px`) и мультихост-синхронизация.
 - `_archive/` — исторические макеты (не изменять). Боевые домены `*.rusport.org` — строго read-only.
 
 ## 2. Правила изменений кода, UX и ТЗ
@@ -32,13 +37,13 @@
 
 ## 3. Обязательный QA перед коммитом
 1. Запустить `node scripts/verify-canon.js` — должен завершиться с `VERIFY_CANON_OK` (0 синтаксических ошибок JS, точное равенство `RSO_D04` и `reference.json`, все 260 кодов и 38 условий в `RSO-audit.md` и `RSO-D04.md`, 0 устаревших чисел и хвостов).
-2. Проверить затронутые экраны в браузере на ширинах **`1440×900`, `1024×900`, `390×844`** на чистом профиле и с заполненным `localStorage` (`0` ошибок консоли, `scrollWidth <= innerWidth`, у всех картинок `naturalWidth > 0`).
-3. **Визуальный осмотр глазами:** проверить скриншоты на отсутствие обрезки/полос (фото карточек строго `16:9`), наездов кнопок и нечитаемых бейджей. Генерацию новых ИИ-иллюстраций запускать строго **по 1 картинке за вызов** (против 429/503). При замене экранов обновить `?v=` против кэша и размеры в `tz/screenshots/SCREENSHOTS_INDEX.md`.
+2. Запустить `node scripts/smoke-browser.js` — живой прогон в headless Chrome/Edge по всем 26 маршрутам на ширинах **`1440×900`, `1024×900`, `390×844`** + гидратация `localStorage` (`0` ошибок консоли, `scrollWidth <= innerWidth`, у всех видимых картинок `naturalWidth > 0`, живой `window.RSO_D04`).
+3. **Визуальный осмотр глазами:** проверить изменённые экраны на отсутствие обрезки/полос (фото карточек строго `16:9`), наездов кнопок и нечитаемых бейджей. Генерацию новых ИИ-иллюстраций запускать строго **по 1 картинке за вызов** (против 429/503). При замене экранов обновить `?v=` против кэша и размеры в `tz/screenshots/SCREENSHOTS_INDEX.md`.
 
 ## 4. Git (параллельная работа и хосты A ↔ B) и публикация на Google Drive
 - **Один writer на раздел** (`proto/lk/*`, `auction.html`, `events/*`, `tz/*`). Сетевая шара между хостами A и B — только для чтения; синхронизация кода и `tz/` — исключительно через Git.
 - **Перед началом и перед push:** всегда `git fetch origin` и проверка `git log HEAD..origin/main --oneline`; перед пушем — `git rebase origin/main`.
-- **Батчинг Drive (только после успешного `git push`!):** не перезаливать архивы после каждой мелкой правки. Собирать и обновлять файлы на Google Drive строго **in-place** (`gdrive mutate update <ID> <FILE>`) с паузой **5–10 сек** между вызовами `gdrive` (против `403 RATE_LIMIT_EXCEEDED`), не создавая дублей:
+- **Батчинг Drive (только после успешного `git push`!):** не перезаливать архивы после каждой мелкой правки. Если в текущей среде (Antigravity) подключён `gdrive`, обновлять файлы строго **in-place** (`gdrive mutate update <ID> <FILE>`) с паузой **5–10 сек** между вызовами `gdrive` (против `403 RATE_LIMIT_EXCEEDED`), не создавая дублей. Если в среде нет `gdrive` (например, Codex CLI), честно сообщить, что `git push` выполнен и требуется синхронизация Drive из среды с доступом к `gdrive`:
   - `1axE6jsoTBDIqkLgi9QNOqieIuB8HU21_` — Канон платформы (`tz/RSO-CANON.md`)
   - `1Z7JpLELqE2PiwCVj39bIhovRZiyU-DFK` — Пакет ТЗ (`RSO-specs.zip`)
   - `1ucpvquKN3KsEL2a3QUshHT6QafSBT2PE` — Исходники прототипа (`RSO-proto.zip`)

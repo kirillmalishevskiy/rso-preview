@@ -17,9 +17,10 @@
 - `screenshots/SCREENSHOTS_INDEX.md` — реестр актуальных скриншотов (сами PNG хранятся в архиве `RSO-screens.zip` на Google Drive).
 - `FINAL_CHANGELOG_2026-12-24.md` — исторический журнал перехода на D04.
 
-## Автопроверка консистентности
-Из корня репозитория запустите:
+## Автопроверка консистентности и браузерный QA
+Из корня репозитория запустите оба гейта (без `npm install`):
 ```bash
 node scripts/verify-canon.js
+node scripts/smoke-browser.js
 ```
-Скрипт проверяет синтаксис всех `.js`, точное совпадение `proto/reference-data.js` и `tz/data/reference.json`, покрытие всех 260 значений и 38 условий в `RSO-audit.md` и `specs/RSO-D04.md`, идентичность `RSO-11` и отсутствие устаревших цифр.
+Первый проверяет синтаксис всех `.js`, точное совпадение `proto/reference-data.js` и `tz/data/reference.json`, покрытие всех 260 значений и 38 условий в `RSO-audit.md` и `specs/RSO-D04.md`, идентичность `RSO-11` и отсутствие устаревших цифр. Второй прогоняет живой headless Chrome/Edge по всем 26 маршрутам (`1440 / 1024 / 390 px`, 0 ошибок консоли, `scrollWidth <= innerWidth`, `naturalWidth > 0`, гидратация `localStorage`).
