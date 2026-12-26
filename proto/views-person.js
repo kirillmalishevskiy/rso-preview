@@ -129,8 +129,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               <h1>${esc(fullName(rawU))}</h1>
               ${(() => { const rvs = rawU.reviews || []; const avg = rvs.length ? (rvs.reduce((s,r)=>s+Number(r.score||0),0)/rvs.length).toFixed(1) : ""; return `<button type="button" class="pill-soft gold" style="cursor:pointer;border:0" title="Нажмите, чтобы оценить" onclick="openPersonRateModal('${esc(rawU.handle)}')">${avg ? `★ ${avg} (${rvs.length})` : "★ Оценить"}</button>`; })()}
               ${rawU.isMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
-              ${volunteerOffer ? `<a href="#/offers/${esc(volunteerOffer.id)}" class="pill-soft ok" style="text-decoration:none" title="Открыть предложение волонтёрского участия">Готов быть волонтёром</a>` : ""}
-              ${speakingOffer ? `<a href="#/offers/${esc(speakingOffer.id)}" class="pill-soft blue" style="text-decoration:none" title="Открыть предложение экспертного выступления">Экспертное выступление</a>` : ""}
+              ${volunteerOffer ? `<a href="#/offers/${esc(volunteerOffer.id)}" class="pill-soft ok" style="text-decoration:none" title="Открыть предложение волонтёрского участия">✓ Готов быть волонтёром</a>` : ""}
+              ${speakingOffer ? `<a href="#/offers/${esc(speakingOffer.id)}" class="pill-soft blue" style="text-decoration:none" title="Открыть предложение экспертного выступления">✓ Готов к экспертным выступлениям</a>` : ""}
               ${rawU.openToWork ? `<span class="pill-soft" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">Открыт к работе · SportHunter</span>` : ""}
             </div>
             <div class="profile-hero-sub">${esc(rawU.occupation)}</div>
@@ -172,12 +172,12 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           </div>
           <div class="grid-2">
             ${volunteerOffer ? `<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #a7f3d0">
-              <div class="row"><span class="pill-soft ok">Готов быть волонтёром</span><a class="small" href="#/offers/${esc(volunteerOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
+              <div class="row"><span class="pill-soft ok">✓ Готов быть волонтёром</span><a class="small" href="#/offers/${esc(volunteerOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
               <div class="small" style="color:#334155">${esc(volunteerOffer.shortDesc || volunteerOffer.title)}</div>
               <div><a class="btn btn-sm" href="#/requests?kind=project_initiative&subj=project_initiative_volunteer" style="border-color:#86efac;color:#065f46;background:#ecfdf5">Волонтёрские проекты в запросах →</a></div>
             </div>` : ""}
             ${speakingOffer ? `<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #bfdbfe">
-              <div class="row"><span class="pill-soft blue">Экспертное выступление</span><a class="small" href="#/offers/${esc(speakingOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
+              <div class="row"><span class="pill-soft blue">✓ Готов к экспертным выступлениям</span><a class="small" href="#/offers/${esc(speakingOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
               <div class="small" style="color:#334155">${esc(speakingOffer.shortDesc || speakingOffer.title)}</div>
               <div><a class="btn btn-sm btn-primary" href="#/requests?kind=expert_speaking">Запросы на экспертов →</a></div>
             </div>` : ""}

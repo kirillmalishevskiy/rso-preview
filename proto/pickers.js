@@ -154,7 +154,7 @@ function openAnalyticsBannerModal(title) {
     <div class="notice"><b>${esc(title)}</b> — действующий раздел отраслевой фитнес-аналитики на платформе РСО (ключевые показатели, клубы, студии, тренды). Все баннеры (изображение, заголовок, ссылка перехода, порядок показа и привязка к виду спорта) управляются в разделе <b>«Админка → 04 · Контент → Баннеры»</b>.</div>
     <div class="flex" style="gap:8px;flex-wrap:wrap">
       <a class="btn btn-primary btn-sm" href="https://rusport.org/analytics/fitness" target="_blank" rel="noopener">Открыть страницу фитнес-аналитики ↗</a>
-      <a class="btn btn-sm" href="admin/index.html?v=rso59">Управление в «Баннеры»</a>
+      <a class="btn btn-sm" href="admin/index.html?v=rso60">Управление в «Баннеры»</a>
       <button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button>
     </div>
   </div>`);

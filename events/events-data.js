@@ -434,10 +434,10 @@ const evRec = code => EV_RECURRENCE.find(r => r.code === code) || EV_RECURRENCE[
 const evOrganizerInfo = e => {
   if (e.organizerType === "PERSON") {
     const p = EV_PEOPLE[e.organizerHandle] || EV_PEOPLE.a_sokolov;
-    return { kind: "PERSON", name: p.name, sub: "Частный организатор / эксперт", href: `proto/?v=rso59#/people/${p.handle}`, color: "#1d4ed8", avatar: p.avatar };
+    return { kind: "PERSON", name: p.name, sub: "Частный организатор / эксперт", href: `proto/?v=rso60#/people/${p.handle}`, color: "#1d4ed8", avatar: p.avatar };
   }
   const o = EV_ORGS[e.organizerOrgId] || EV_ORGS[101];
-  return { kind: "ORG", name: o.name, sub: o.orgType, href: `proto/?v=rso59#/companies/${o.id}`, color: o.color, inn: o.inn, fns: o.fns };
+  return { kind: "ORG", name: o.name, sub: o.orgType, href: `proto/?v=rso60#/companies/${o.id}`, color: o.color, inn: o.inn, fns: o.fns };
 };
 const evMinPrice = (e, useRso) => {
   const pub = (e.tiers || []).filter(t => !t.hiddenPromo);
