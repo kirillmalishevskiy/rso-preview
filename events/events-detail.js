@@ -77,7 +77,7 @@ function evOpenPackageModal(evId, pkgId) {
     : `<div class="field"><label>Компания-заказчик</label><select id="pkg-org">${Object.values(EV_ORGS).filter(o=>o.myRole).map(o=>`<option value="${o.id}">${evEsc(o.name)} (ИНН ${o.inn})</option>`).join("")}<option value="0">Частное лицо (Александр Соколов)</option></select></div>
       <div class="field"><label>Контактный Email *</label><input id="pkg-email" value="a.sokolov@arenapro.ru"></div>
       <div class="field"><label>Комментарий / пожелания к интеграции</label><textarea id="pkg-msg" placeholder="Например: интересует эксклюзив в категории напитков, нужна смета к пятнице…"></textarea></div>
-      <div class="small">Заявка также связывается с предложением <a href="proto/?v=rso11#/offers/${evEsc(p.offerId)}" target="_blank" style="text-decoration:underline">/offers/${evEsc(p.offerId)}</a> в маркетплейсе РСО.</div>
+      <div class="small">Заявка также связывается с предложением <a href="proto/?v=rso56#/offers/${evEsc(p.offerId)}" target="_blank" style="text-decoration:underline">/offers/${evEsc(p.offerId)}</a> в маркетплейсе РСО.</div>
       <div class="modal-actions"><button type="button" class="btn" onclick="evCloseM()">Отмена</button><button type="button" class="btn btn-primary" onclick="evSubmitPackageInquiry('${evEsc(evId)}','${evEsc(pkgId)}')">Отправить запрос КП</button></div>`}
   </div>`);
 }
@@ -277,7 +277,7 @@ function evRenderDetailPage(id) {
           <span class="ev-org-dot" style="width:36px;height:36px;border-radius:10px;background:${org.color};font-size:13px">${evEsc(org.name.slice(0,2).toUpperCase())}</span>
           <div style="min-width:0"><div class="small">Организатор${org.fns?" · ✓":""}</div><b style="color:var(--ink)">${evEsc(org.name)}</b></div>
         </a>
-        ${venue ? `<a href="proto/?v=rso11#/companies/${venue.id}" class="author-card">
+        ${venue ? `<a href="proto/?v=rso56#/companies/${venue.id}" class="author-card">
           <span class="ev-org-dot" style="width:36px;height:36px;border-radius:10px;background:${venue.color};font-size:13px">ПЛ</span>
           <div style="min-width:0"><div class="small">Площадка</div><b style="color:var(--ink)">${evEsc(venue.name)}</b></div>
         </a>` : `<div class="author-card"><div style="min-width:0"><div class="small">Место</div><b>${evEsc(e.city)}</b><div class="small">${evEsc(e.address)}</div></div></div>`}
@@ -298,7 +298,7 @@ function evRenderDetailPage(id) {
     ${(e.packages || []).length ? `<section class="card stack-sm" id="ev-packages">
       <div class="row">
         <h2>💼 Спонсорские пакеты (${e.packages.length})</h2>
-        <a class="small" href="proto/?v=rso11#/offers" style="font-weight:700">Все в /offers →</a>
+        <a class="small" href="proto/?v=rso56#/offers" style="font-weight:700">Все в /offers →</a>
       </div>
       <div class="pkg-grid">
         ${e.packages.map(p => `<div class="pkg-card ${p.kind==="sponsor_inventory"?"is-sponsor":""} ${!isGuest?"is-rso":""}">
@@ -325,7 +325,7 @@ function evRenderDetailPage(id) {
         <b style="font-size:14.5px">${evEsc(pr.title)}</b>
         <div class="chips">${(pr.speakers || []).map(h => {
           const sp = EV_PEOPLE[h]; if (!sp) return "";
-          return `<a href="proto/?v=rso11#/people/${evEsc(h)}" class="soc-pill"><img src="${evEsc(sp.avatar)}" alt="${evEsc(sp.name)}" style="width:18px;height:18px;border-radius:50%;object-fit:cover"><span>${evEsc(sp.name)}</span></a>`;
+          return `<a href="proto/?v=rso56#/people/${evEsc(h)}" class="soc-pill"><img src="${evEsc(sp.avatar)}" alt="${evEsc(sp.name)}" style="width:18px;height:18px;border-radius:50%;object-fit:cover"><span>${evEsc(sp.name)}</span></a>`;
         }).join("")}</div>
       </div>
     </div>`).join("")}
@@ -336,12 +336,12 @@ function evRenderDetailPage(id) {
       <h3>Партнёры и экспоненты (${e.partnerOrgIds.length})</h3>
       <div class="grid-2" style="gap:8px">${e.partnerOrgIds.map(oid => {
         const po = EV_ORGS[oid]; if (!po) return "";
-        return `<a href="proto/?v=rso11#/companies/${po.id}" class="comp-mini" style="color:var(--ink)"><div class="flex"><span class="ev-org-dot" style="background:${po.color}">${evEsc(po.name.slice(0,2).toUpperCase())}</span><div><b>${evEsc(po.name)}</b><div class="small">${evEsc(po.city)}</div></div></div><span class="small">→</span></a>`;
+        return `<a href="proto/?v=rso56#/companies/${po.id}" class="comp-mini" style="color:var(--ink)"><div class="flex"><span class="ev-org-dot" style="background:${po.color}">${evEsc(po.name.slice(0,2).toUpperCase())}</span><div><b>${evEsc(po.name)}</b><div class="small">${evEsc(po.city)}</div></div></div><span class="small">→</span></a>`;
       }).join("")}</div>
     </section>` : ""}
     ${(e.linkedRequests || []).length ? `<section class="card stack-sm">
       <h3>Запросы подрядчикам (${e.linkedRequests.length})</h3>
-      ${e.linkedRequests.map(rq => `<a href="proto/?v=rso11#/requests/${evEsc(rq.reqId)}" class="file-row" style="color:var(--ink)">
+      ${e.linkedRequests.map(rq => `<a href="proto/?v=rso56#/requests/${evEsc(rq.reqId)}" class="file-row" style="color:var(--ink)">
         <div><b>${evEsc(rq.title)}</b><div class="small">${evEsc(rq.budget)} · до ${evEsc(rq.deadline)}</div></div>
         <span class="btn btn-sm">К тендеру →</span>
       </a>`).join("")}
@@ -354,7 +354,7 @@ function evRenderDetailPage(id) {
       <h3>Кто идёт из РСО (${e.attendeeHandles.length})</h3>
       <div class="chips">${e.attendeeHandles.map(h => {
         const p = EV_PEOPLE[h]; if (!p) return "";
-        return `<a href="proto/?v=rso11#/people/${evEsc(h)}" class="soc-pill"><img src="${evEsc(p.avatar)}" alt="${evEsc(p.name)}" style="width:20px;height:20px;border-radius:50%;object-fit:cover"><span>${evEsc(p.name)}</span></a>`;
+        return `<a href="proto/?v=rso56#/people/${evEsc(h)}" class="soc-pill"><img src="${evEsc(p.avatar)}" alt="${evEsc(p.name)}" style="width:20px;height:20px;border-radius:50%;object-fit:cover"><span>${evEsc(p.name)}</span></a>`;
       }).join("")}</div>
     </section>` : ""}
   </div>`;

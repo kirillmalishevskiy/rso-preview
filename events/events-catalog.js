@@ -122,7 +122,7 @@ function evRenderCrossPackagesBlock() {
         <div class="cat-cross-kicker">Спонсорские пакеты</div>
         <div class="cat-cross-title">Интеграции, стенды и корпоративные слоты</div>
       </div>
-      <a class="btn btn-sm" href="proto/?v=rso11#/offers">Весь каталог /offers →</a>
+      <a class="btn btn-sm" href="proto/?v=rso56#/offers">Весь каталог /offers →</a>
     </div>
     <div class="cat-cross-grid">
       ${pkgItems.slice(0, 3).map(({ e, p }) => `<a href="#/event/${evEsc(e.id)}" class="cat-cross-card" style="padding:12px 13px;gap:6px;border-top:3px solid ${p.kind==="sponsor_inventory"?"#d52b1e":"#16337f"}">

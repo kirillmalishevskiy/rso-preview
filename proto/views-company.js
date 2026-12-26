@@ -52,7 +52,7 @@ function openCompanyEventModal(orgId, evId) {
   const o = getCompanyById(orgId); if (!o) return;
   const e = (o.events || []).find(x => String(x.id) === String(evId)); if (!e) return;
   openM(e.title, `<div class="stack-sm">
-    <div class="flex"><span class="badge b-navy">${esc(e.date || `${e.day} ${e.mon} ${e.year}`)}</span><span class="badge">${esc(e.city)}</span><span class="badge b-ok">${esc(e.role)}</span></div>
+    <div class="flex"><span class="badge b-navy">${esc(e.date || `${e.day} ${e.mon} ${e.year}`)}</span>${e.eventType?`<span class="badge b-info">${esc(e.eventType)}</span>`:""}<span class="badge">${esc(e.city)}</span><span class="badge b-ok">${esc(e.role)}</span></div>
     <p style="margin:0;line-height:1.55">${esc(e.desc || "Подробная программа уточняется у организатора.")}</p>
     <div class="row">
       ${e.url ? `<a class="btn btn-primary btn-sm" href="${esc(RSO_RULES.safeHref(e.url))}" target="_blank" rel="noopener">Страница события ↗</a>` : `<span></span>`}
@@ -141,7 +141,6 @@ function renderCompanyPage(idRaw) {
     ((o.gallery || []).length || (o.presentations || []).length || (o.videos || []).length) ? ["sec-co-media", "Документы и медиа", ""] : null,
     reviews.length ? ["sec-co-reviews", `Отзывы (${reviews.length})`, ""] : null,
     (o.events || []).length ? ["sec-co-events", `Мероприятия (${o.events.length})`, ""] : null,
-    (o.news || []).length ? ["sec-co-news", `Новости (${o.news.length})`, ""] : null,
     ["sec-co-legal", "Об организации", ""]
   ].filter(Boolean);
 
@@ -300,24 +299,8 @@ function renderCompanyPage(idRaw) {
 
         ${(o.events || []).length ? `<section id="sec-co-events" class="card stack-sm">
           <h2>Мероприятия (${o.events.length})</h2>
-          ${o.events.map(e => `<div class="ev-card" style="cursor:pointer" onclick="openCompanyEventModal(${o.id},'${esc(e.id)}')"><div class="ev-date">${esc(e.day)}<span>${esc(e.mon)}</span></div><div style="flex:1;min-width:0"><b>${esc(e.title)}</b><div class="small">${esc(e.city)} · ${esc(e.year)} · ${esc(e.role)}</div></div><span class="btn btn-sm">Подробнее</span></div>`).join("")}
+          ${o.events.map(e => `<div class="ev-card" style="cursor:pointer" onclick="openCompanyEventModal(${o.id},'${esc(e.id)}')"><div class="ev-date">${esc(e.day)}<span>${esc(e.mon)}</span></div><div style="flex:1;min-width:0;display:grid;gap:3px"><div class="flex" style="gap:6px;align-items:center"><b>${esc(e.title)}</b>${e.eventType?`<span class="badge b-info" style="font-size:10.5px;padding:2px 7px">${esc(e.eventType)}</span>`:""}</div><div class="small">${esc(e.city)} · ${esc(e.year)} · ${esc(e.role)}</div></div><span class="btn btn-sm">Подробнее</span></div>`).join("")}
         </section>` : ""}
-
-        ${(o.news || []).length ? (() => {
-          const lim = S.coNewsLimit || 3;
-          const visNews = o.news.slice(0, lim);
-          return `<section id="sec-co-news" class="card stack-sm">
-          <h2>Новости компании (${o.news.length})</h2>
-          ${visNews.map(n => `<article class="card-soft" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-            ${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.title)}" style="width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:0 0 168px;border:1px solid var(--line)">` : ""}
-            <div style="flex:1;min-width:200px;display:grid;gap:4px">
-              <div class="row"><b>${esc(n.title)}</b><span class="small">${esc(n.date)}</span></div>
-              <div style="font-size:13.2px;color:#334155;line-height:1.45">${esc(n.text)}</div>
-            </div>
-          </article>`).join("")}
-          ${o.news.length > visNews.length ? `<button type="button" class="btn btn-sm" onclick="S.coNewsLimit=(S.coNewsLimit||3)+4;render()">Показать ещё (${o.news.length - visNews.length})</button>` : ""}
-        </section>`;
-        })() : ""}
 
         <section id="sec-co-legal" class="card stack-sm">
           <h2>Об организации</h2>

@@ -263,9 +263,9 @@ function renderProfilePromoWidgets(sportCodes) {
           <span class="promo-auc-plate-price num">${esc(aucPriceFmt)}</span>
         </div>
         <div class="promo-auc-plate-title">${esc(aucLot.title)}</div>
+        <div class="promo-auc-plate-desc">${esc(aucLot.desc)}</div>
       </div>
     </a>
-    <div class="promo-auc-desc">${esc(aucLot.desc)}</div>
     <a href="../auction.html#/lot/${esc(aucLot.id)}" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
   </section>
 

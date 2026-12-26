@@ -291,6 +291,14 @@ function clearCatalogAuthorFilter(kind) {
   else { S.catReqAuthor = null; if (location.hash.includes("author=")) history.replaceState(null, "", "#/requests"); }
   render();
 }
+// Demo pictograms for selected Request types (goods, service_product, expert_offer, sponsor_inventory); TZ specifies icons for all 8 types
+const REQ_DEMO_ICONS = new Set(["goods", "service_product", "expert_offer", "sponsor_inventory"]);
+function reqTypeBadgeHtml(code, rm) {
+  const ico = REQ_DEMO_ICONS.has(code) && rm.svg
+    ? `<span class="req-type-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg></span>`
+    : "";
+  return `<span class="badge ${rm.badge}">${ico}${esc(rm.lbl)}</span>`;
+}
 function renderOffersCatalog() {
   document.title = "Каталог предложений · РСО";
   const f = S.catOfferKind || "ALL", ow = S.catOfferOwner || "ALL", orgFilter = S.catOfferOrgId || null, authorFilter = S.catOfferAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), wf = S.catOfferWf || "ALL", geo = S.catOfferGeo || "ALL", sort = S.catOfferSort || "rso", view = S.catOfferView || "grid", withMedia = !!S.catOfferMedia, onlyRso = !!S.catOfferRsoOnly, q = (S.catOfferQ || "").trim().toLowerCase();
@@ -429,32 +437,44 @@ function renderOffersCatalog() {
             const showRb = canUnlockRso(rb);
             const ownerLbl = isOrg ? esc(o.ownerOrgName) : "Личное · " + esc(fullName(offerOwnerUser(o)));
             if (view === "list") {
-              return `<a href="#/offers/${esc(o.id)}" class="req-item" style="border-left-color:${showRb?"#f59e0b":km.color};${showRb?"background:#fffdf7;border-color:#fde68a;":""}color:var(--ink)">
-                <div class="req-cover" style="background:${m.photo?"#0f172a":km.grad}">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${km.svg}</svg>`}</div>
-                <div style="min-width:0;flex:1;display:grid;gap:6px">
-                  <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc((o.price&&String(o.price).trim())||"Без цены")}</b></div>
-                  <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
-                  <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
-                  ${rb ? `<div class="rso-benefit-strip"><b>★ Для всех пользователей РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
+              const showPrice = (showRb && rb.specialPrice) ? rb.specialPrice : ((o.price&&String(o.price).trim())||"Без цены");
+              return `<a href="#/offers/${esc(o.id)}" class="req-item" style="padding:10px 12px;border-left-color:${showRb?"#f59e0b":km.color};${showRb?"background:#fffdf7;border-color:#fde68a;":""}color:var(--ink)">
+                <div class="req-cover" style="position:relative;width:220px;height:124px;flex:0 0 220px;background:${m.photo?"#0f172a":km.grad}">
+                  ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${km.svg}</svg>`}
+                  <div class="cat-cover-plate">
+                    <div class="cat-cover-meta">
+                      <span class="cat-cover-org">${ownerLbl}</span>
+                      <span class="cat-cover-val ${showRb && rb.specialPrice ? "is-rso" : ""}">${esc(showPrice)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="min-width:0;flex:1;display:grid;gap:5px">
+                  <div class="row"><div class="flex" style="gap:5px"><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div></div>
+                  <div style="font-weight:700;font-size:15px;line-height:1.28">${esc(o.title)}</div>
+                  <div class="cat-desc" style="font-size:12.5px">${esc(o.shortDesc||o.desc||"")}</div>
                   <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
             }
+            const cardPrice = (showRb && rb.specialPrice) ? rb.specialPrice : ((o.price&&String(o.price).trim())||"Без цены");
             return `<a href="#/offers/${esc(o.id)}" class="cat-card ${showRb?"has-rso-benefit":""}" style="color:var(--ink)">
               <div class="cat-cover" style="background:${m.photo?"#0f172a":km.grad}">
                 ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${km.svg}</svg>`}
-                <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.lbl)}</span>
-                ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px;box-shadow:0 4px 12px rgba(0,0,0,.18)">★ ${showRb?esc(rb.badge || "Условия РСО"):"Условия РСО"}</span>` : ""}
-                <span class="cat-cover-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</span>
+                <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(km.lbl)}</span>
+                ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px;box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:10.5px">★ ${showRb?esc(rb.badge || "Условия РСО"):"Условия РСО"}</span>` : ""}
+                <div class="cat-cover-plate">
+                  <div class="cat-cover-meta">
+                    <span class="cat-cover-org">${ownerLbl}</span>
+                    <span class="cat-cover-val ${showRb && rb.specialPrice ? "is-rso" : ""}">${esc(cardPrice)}</span>
+                  </div>
+                  <div class="cat-cover-title">${esc(o.title)}</div>
+                </div>
               </div>
-              <div class="cat-body">
-                <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span></div>
-                <div class="cat-title">${esc(o.title)}</div>
-                <div class="cat-desc">${esc(o.desc)}</div>
-                ${rb ? `<div class="rso-benefit-strip"><b>★ Для всех пользователей РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
-                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+              <div class="cat-body is-compact">
+                <div class="cat-desc">${esc(o.shortDesc || o.desc || "")}</div>
+                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft" style="font-size:11px;padding:2px 7px">${esc(x)}</span>`).join("")}</div>
               </div>
-              <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
+              <div class="cat-foot" style="padding:7px 12px"><span class="small" style="font-size:11.5px">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary" style="height:28px;font-size:12px">Подробнее →</span></div>
             </a>`;
           };
           const parts = [];
@@ -600,7 +620,7 @@ function renderRequestsCatalog() {
             if (view === "grid") {
               return `<a href="#/requests/${esc(r.id)}" class="cat-card" style="color:var(--ink);border-top:4px solid ${rm.color};${r.status==="COMPLETED"?"opacity:.88":""}">
                 <div class="cat-body" style="padding:16px">
-                  <div class="flex" style="gap:5px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
+                  <div class="flex" style="gap:5px">${reqTypeBadgeHtml(r.reqType, rm)}<span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
                   <div class="cat-desc">${esc(r.shortDesc||r.desc||"")}</div>
@@ -611,7 +631,7 @@ function renderRequestsCatalog() {
             }
             return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};color:var(--ink);${r.status==="COMPLETED"?"opacity:.86":""}">
               <div style="min-width:0;flex:1;display:grid;gap:7px">
-                <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
+                <div class="row"><div class="flex" style="gap:6px">${reqTypeBadgeHtml(r.reqType, rm)}<span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
                 <div class="small" style="color:#475569;line-height:1.45">${esc(r.shortDesc||r.desc||"")}</div>
                 <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
