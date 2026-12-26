@@ -14,10 +14,100 @@ const CAT_REQ_META = CAT_OFFER_META;
 const requestAmount=r=>RSO_D04.requestTerms(r)==="Объём помощи"?-1:(parseNumPrice(r.budget)??-1);
 const parseNumPrice = s => { const v = RSO_RULES.parseStructuredPrice(s); return v === null ? null : v; };
 const matchAny = (arr, sel) => !sel.length || sel.some(x => (arr || []).includes(x));
-function locationOptions(rows, selected) {
-  const values=rows.map(x=>x.geo).filter(Boolean);
-  if(selected!=="ALL") values.push(selected);
-  return [...new Set(values)].sort((a,b)=>a.localeCompare(b,"ru"));
+const CAT_CIS_COUNTRIES = new Set(["Россия", "Беларусь", "Казахстан", "Азербайджан", "Армения", "Кыргызстан", "Туркменистан", "Узбекистан"]);
+function catGeoFlagHtml(val) {
+  if (!val || val === "ALL" || val === "Россия и СНГ" || val === "По всему миру") return "";
+  if (val === "Вся Россия") return typeof flagCountry === "function" ? flagCountry("Россия", true) : "";
+  const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+  if (window.RSO_D04 && RSO_D04.byDict("Country").some(x => x.code !== "OTHER" && x.name === val)) return typeof flagCountry === "function" ? flagCountry(val, true) : "";
+  const byCity = allCities.find(c => c.city === val);
+  if (byCity) return typeof flagRegion === "function" ? flagRegion(byCity.region, byCity.country, true) : "";
+  const byReg = allCities.find(c => c.region === val);
+  if (byReg) return typeof flagRegion === "function" ? flagRegion(byReg.region, byReg.country, true) : "";
+  return "";
+}
+function matchesGeoFilter(itemGeo, selectedGeo) {
+  if (!selectedGeo || selectedGeo === "ALL" || selectedGeo === "По всему миру") return true;
+  const g = String(itemGeo || "").trim();
+  if (!g) return false;
+  if (g === selectedGeo) return true;
+  const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+  if (selectedGeo === "Вся Россия" || selectedGeo === "Россия") {
+    if (g === "Вся Россия" || g === "Россия" || g === "Россия и СНГ") return true;
+    return allCities.some(c => c.country === "Россия" && (c.city === g || c.region === g));
+  }
+  if (selectedGeo === "Россия и СНГ") {
+    if (g === "Вся Россия" || g === "Россия" || g === "Россия и СНГ" || CAT_CIS_COUNTRIES.has(g)) return true;
+    return allCities.some(c => CAT_CIS_COUNTRIES.has(c.country) && (c.city === g || c.region === g));
+  }
+  if (window.RSO_D04 && RSO_D04.byDict("Country").some(x => x.code !== "OTHER" && x.name === selectedGeo)) {
+    return allCities.some(c => c.country === selectedGeo && (c.city === g || c.region === g));
+  }
+  if (allCities.some(c => c.region === selectedGeo && c.city === g)) return true;
+  return false;
+}
+function openCatalogGeoPicker(stateKey) {
+  const cur = (S[stateKey] && S[stateKey] !== "ALL") ? S[stateKey] : "";
+  const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+  const allCountries = window.RSO_D04 ? RSO_D04.byDict("Country").filter(x => x.code !== "OTHER" && x.name !== "Другое" && x.name !== "Другая страна").map(x => x.name) : [];
+  const scopeNames = ["Вся Россия", "Россия и СНГ", "По всему миру"];
+  let scope = "";
+  if (scopeNames.includes(cur) || allCountries.includes(cur)) scope = cur;
+  else {
+    const hitCity = allCities.find(c => c.city === cur);
+    if (hitCity) scope = hitCity.country;
+    else if (allCities.some(c => c.region === cur && c.country === "Россия")) scope = "Россия";
+  }
+  window._cgp = { stateKey, q: "", scope, sel: cur };
+  renderCatalogGeoPicker();
+}
+function selectCatGeoScope(val) {
+  const p = window._cgp; if (!p) return;
+  if (p.scope === val && p.sel === val) { p.scope = ""; p.sel = ""; }
+  else { p.scope = val; p.sel = val; }
+  renderCatalogGeoPicker();
+}
+function renderCatalogGeoPicker() {
+  const p = window._cgp; if (!p) return;
+  const q = p.q.trim().toLowerCase(), cur = p.sel || "", scope = p.scope || "";
+  const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [];
+  const quickScopes = ["Вся Россия", "Россия и СНГ", "По всему миру"].filter(s => !q || s.toLowerCase().includes(q));
+  const countryItems = (window.RSO_D04 ? RSO_D04.byDict("Country") : []).filter(x => x.code !== "OTHER" && x.name !== "Другое" && x.name !== "Другая страна").map(x => x.name).filter(x => !q || x.toLowerCase().includes(q));
+  const showDetails = Boolean(scope || q);
+  const matchesScope = c => {
+    if (!scope || scope === "По всему миру") return true;
+    if (scope === "Вся Россия" || scope === "Россия") return c.country === "Россия";
+    if (scope === "Россия и СНГ") return CAT_CIS_COUNTRIES.has(c.country);
+    return c.country === scope;
+  };
+  const scopeCities = showDetails ? allCities.filter(matchesScope) : [];
+  const regionItems = showDetails ? [...new Set(scopeCities.filter(c => c.country === "Россия" && c.region && c.region !== ("г. " + c.city)).map(c => c.region))].filter(r => !q || r.toLowerCase().includes(q)) : [];
+  const cities = showDetails ? scopeCities.filter(c => !q || c.city.toLowerCase().includes(q) || (c.region && c.region.toLowerCase().includes(q)) || (c.country && c.country.toLowerCase().includes(q))) : [];
+  const hint = !showDetails ? `<div class="notice">Выберите охват или страну — после этого появятся регионы и города.</div>` : "";
+  openM("Фильтр по географии", `<div class="stack-sm">
+    <input type="text" id="cgp-q" placeholder="Поиск: страна, регион или город…" value="${esc(p.q)}" oninput="window._cgp.q=this.value;renderCatalogGeoPicker()">
+    <div style="display:grid;gap:10px;max-height:min(58vh,480px);overflow:auto">
+      ${quickScopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Охват</div><div class="chips">${quickScopes.map(s => `<button type="button" class="btn btn-sm rso-geo-flag-btn ${scope===s?"btn-primary":""}" onclick="selectCatGeoScope('${esc(s)}')">${catGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+      ${countryItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны (${countryItems.length})</div><div class="chips">${countryItems.map(s => `<button type="button" class="btn btn-sm rso-geo-flag-btn ${scope===s?"btn-primary":""}" onclick="selectCatGeoScope('${esc(s)}')">${catGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+      ${hint}
+      ${regionItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Регионы (${regionItems.length})</div><div class="rso-geo-subbox">${regionItems.map(s => `<button type="button" class="btn btn-sm rso-geo-flag-btn ${cur===s?"btn-primary":""}" onclick="pickCatGeo('${esc(s)}')">${catGeoFlagHtml(s)}<span>${esc(s)}</span></button>`).join("")}</div></div>` : ""}
+      ${showDetails ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Города${scope?` · ${esc(scope)}`:""} (${cities.length})</div>${cities.length ? `<div class="rso-geo-subbox">${cities.map(c => `<button type="button" class="btn btn-sm rso-geo-flag-btn ${cur===c.city?"btn-primary":""}" onclick="pickCatGeo('${esc(c.city)}')">${typeof flagRegion==="function"?flagRegion(c.region,c.country,true):catGeoFlagHtml(c.country)}<span>${esc(c.city)}</span></button>`).join("")}</div>` : `<div class="small">По запросу городов не найдено.</div>`}</div>` : ""}
+    </div>
+    <div class="row" style="padding-top:10px;border-top:1px solid var(--line)">
+      <button type="button" class="btn btn-sm" onclick="pickCatGeo('ALL')">Любая география</button>
+      <div class="flex">${cur?`<button type="button" class="btn btn-sm btn-primary rso-geo-flag-btn" onclick="pickCatGeo('${esc(cur)}')">${catGeoFlagHtml(cur)}<span>Показать: ${esc(cur)}</span></button>`:`<button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button>`}</div>
+    </div>
+  </div>`);
+  setTimeout(() => { const el = document.getElementById("cgp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
+}
+function pickCatGeo(val) {
+  const p = window._cgp; if (!p) return;
+  S[p.stateKey] = val || "ALL";
+  closeM(); render();
+}
+function renderGeoFilterBtn(stateKey) {
+  const val = S[stateKey] || "ALL", has = val !== "ALL";
+  return `<button type="button" class="geo-flt-btn ${has?"has":""}" onclick="openCatalogGeoPicker('${stateKey}')"><span class="geo-flt-val">${has?`${catGeoFlagHtml(val)}<span>${esc(val)}</span>`:"Любая география"}</span><span class="small">▾</span></button>`;
 }
 const WF_FILTER_OPTS = (window.RSO_D04 ? RSO_D04.byDict("WorkFormat").map(x => x.name) : ["Онлайн", "На месте", "Онлайн и на месте"]);
 
@@ -32,7 +122,6 @@ function renderMultiSelect(id, label, stateKey, groups) {
       <span>${esc(label)}${sel.length ? ` (${sel.length})` : ""}</span><span class="small">${isOpen?"▲":"▾"}</span>
     </button>
     ${isOpen ? `<div class="msel-pop" style="width:248px">
-      ${refOther(({Ind:"Category",Sport:"Sport",Spec:"Specialization",Aud:"OrgType",Dir:"SportDirection"})[stateKey.replace(/^cat(Offer|Req)/,"")])}
       ${groups.map(g => `<div class="msel-grp" ${stateKey.endsWith("Dir")?"hidden":""}>${esc(g.group)}</div>${g.items.map(it => `<label class="msel-opt"><input type="checkbox" ${sel.includes(it)?"checked":""} onchange="toggleMselVal('${stateKey}','${esc(it)}')"><span>${esc(it)}</span></label>`).join("")}`).join("")}
       <div class="msel-foot"><button type="button" class="btn btn-sm" onclick="clearMsel('${stateKey}')">Сбросить</button><button type="button" class="btn btn-sm btn-primary" onclick="window._openMsel=null;render()">Готово</button></div>
     </div>` : ""}
@@ -217,7 +306,7 @@ function renderOffersCatalog() {
     (!orgFilter || (o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(orgFilter))) &&
     (!authorPerson || Number(o.ownerUserId || 4082) === Number(authorPerson.id)) &&
     (wf === "ALL" || (o.workFormat || "Онлайн и на месте") === wf) &&
-    (geo === "ALL" || o.geo === geo) &&
+    (geo === "ALL" || matchesGeoFilter(o.geo, geo)) &&
     (!withMedia || (o.media && (o.media.docName || o.media.videoUrl))) &&
     (!onlyRso || (o.rsoBenefit && o.rsoBenefit.enabled)) &&
     matchAny(o.segments || o.niches, selInd) && matchAny(o.specs, selSpec) && matchAny(o.audience, selAud) &&
@@ -308,7 +397,7 @@ function renderOffersCatalog() {
             ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
             ${window.RSO_D04 ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">${esc(RSO_D04.conditionLabel(f))} · любые</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catOfferWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
-            <select onchange="S.catOfferGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(base,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+            ${renderGeoFilterBtn("catOfferGeo")}
             <label class="flt-chk"><span class="flt-chk-l"><input type="checkbox" ${withMedia?"checked":""} onchange="S.catOfferMedia=this.checked;render()"> С презентацией или видео</span></label>
           </div>
         </details>
@@ -399,7 +488,7 @@ function renderRequestsCatalog() {
     (!authorPerson || Number(r.ownerUserId || 4082) === Number(authorPerson.id)) &&
     (st === "ALL" || r.status === st) &&
     (wf === "ALL" || (r.workFormat || "Онлайн и на месте") === wf) &&
-    (geo === "ALL" || r.geo === geo) &&
+    (geo === "ALL" || matchesGeoFilter(r.geo, geo)) &&
     matchAny(r.segments, selInd) && matchAny(r.specs, selSpec) &&
     (!selDir.length || selDir.some(n => (r.directionCodes||[]).includes(window.RSO_D04?RSO_D04.codeOf("SportDirection",n):n))) &&
     (!selSport.length || (window.RSO_RULES && RSO_RULES.matchesSportFilter(r, selSport.map(n=>window.RSO_D04?RSO_D04.codeOf("Sport",n):n).filter(Boolean)))) &&
@@ -469,7 +558,7 @@ function renderRequestsCatalog() {
         <div class="flt-sec">
           <div class="flt-lbl">Товары, услуги и география</div>
           ${(f==="ALL" || (window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(f,"Request") : ["goods","service_product"].includes(f))) ? renderMultiSelect("ri", f==="goods"?"Товары":(f==="service_product"?"Услуги":"Товары и услуги"), "catReqInd", (f!=="ALL" && window.RSO_D04 && RSO_D04.categoryGroupsForType) ? RSO_D04.categoryGroupsForType(f) : DICTS.categoryGroups) : ""}
-          <select onchange="S.catReqGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(reqs,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
+          ${renderGeoFilterBtn("catReqGeo")}
         </div>
         <details class="flt-more" ${(selSport.length||selSpec.length||selDir.length||selSubj||wf!=="ALL"||withDoc||ow!=="ALL")?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>

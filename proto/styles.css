@@ -335,6 +335,12 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 .det-cover-funnel .df-step.cur{color:#fff;background:rgba(59,130,246,.38);border-color:rgba(147,197,253,.65);font-weight:700}
 .det-cover-outcome{margin-top:4px;font-size:12px;line-height:1.35;color:#ecfdf5;background:rgba(16,185,129,.24);border:1px solid rgba(110,231,183,.42);border-radius:8px;padding:6px 10px}
 .det-cover-outcome.is-muted{color:#f1f5f9;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.rso-geo-flag-btn{display:inline-flex;align-items:center;gap:6px}
+.rso-geo-subbox{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.geo-flt-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.geo-flt-btn:hover{border-color:#94a3b8;background:#f8fafc}
+.geo-flt-btn.has{border-color:var(--navy);background:#eef3fc;color:var(--navy);font-weight:600}
+.geo-flt-val{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){.det-cover{height:270px}.det-cover.has-funnel{height:340px}.det-cover.is-grad{height:auto;min-height:210px;padding:54px 10px 10px}.det-cover .det-cover-plate{left:10px;right:10px;bottom:10px;padding:10px 12px}.det-cover.is-grad .det-cover-plate{left:auto;right:auto;bottom:auto}.det-cover .det-cover-plate h1{font-size:17px}.det-cover .det-cover-plate p{font-size:12px}.det-cover-funnel{grid-template-columns:1fr 1fr;gap:4px}.det-cover-funnel .df-step{font-size:10.5px;padding:4px 6px}}
 .det-price{font-size:24px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .funnel-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
