@@ -8,7 +8,10 @@ const offerOwnerUser = o => {
   return (S.otherUsers || []).find(p => Number(p.id) === uid) || S.user;
 };
 const initials = u => (((u.firstName||"")[0]||"") + ((u.lastName||"")[0]||"")).toUpperCase() || "У";
-const avatarHtml = (u, cls="avatar-sm") => `<div class="${cls}">${u.avatarData ? `<img src="${esc(u.avatarData)}" alt="">` : esc(initials(u))}</div>`;
+const avatarHtml = (u, cls="avatar-sm") => {
+  const s = u && u.avatarData ? String(u.avatarData).replace(/^\.\.\/img\//, "img/") : "";
+  return `<div class="${cls}">${s ? `<img src="${esc(s)}" alt="">` : esc(initials(u))}</div>`;
+};
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");

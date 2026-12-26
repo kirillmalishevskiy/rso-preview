@@ -219,7 +219,7 @@
         <span class="badge">${esc(o.format)}</span>
         ${stBadge(o.status)}
       </div>
-      ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">` : ""}
+      ${m.photo ? `<img src="${esc(m.photo.startsWith("img/") ? "../" + m.photo : m.photo)}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">` : ""}
       <div style="font-size:14px;line-height:1.5;color:#1e293b">${esc(o.desc)}</div>
       ${o.rejectReason ? `<div class="notice notice-err"><b>Нужны правки:</b> ${esc(o.rejectReason)}</div>` : ""}
       <div class="off-info-kv">

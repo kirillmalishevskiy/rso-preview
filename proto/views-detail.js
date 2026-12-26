@@ -75,16 +75,19 @@ function renderOfferDetail(id) {
     <div class="grid-thirds">
       <div class="col-2 stack">
         <div class="det-cover" style="background:${m.photo?"#0f172a":kc.grad}">
-          ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${csvg}</svg>`}
-          <div style="position:absolute;left:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap">
+          ${m.photo ? `<img src="${esc(String(m.photo).replace(/^\.\.\/img\//,"img/"))}" alt="${esc(o.title)}">` : `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${csvg}</svg>`}
+          <div style="position:absolute;left:16px;top:16px;z-index:3;display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(kc.lbl)}</span>
             <span class="badge" style="background:rgba(15,23,42,.72);color:#fff">${esc(o.format)}</span>
             ${o.status !== "APPROVED" ? offerStatusBadge(o.status) : ""}
           </div>
+          <div class="det-cover-plate">
+            <h1>${esc(o.title)}</h1>
+            ${o.desc ? `<p>${esc(o.desc)}</p>` : ""}
+          </div>
         </div>
 
         <section class="card stack-sm">
-          <h1>${esc(o.title)}</h1>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
           ${kpis.length ? `<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${kpis.map(k => `<div class="card-soft" style="text-align:center"><b class="num" style="font-size:19px;color:var(--navy)">${esc(k[0])}</b><div style="font-size:12.5px;color:#1e293b;font-weight:600">${esc(k[1]||"")}</div>${k[2]?`<div class="small">${esc(k[2])}</div>`:""}</div>`).join("")}</div>` : ""}
         </section>
@@ -95,7 +98,7 @@ function renderOfferDetail(id) {
             ${(o.whatIncluded||[]).length ? `<div><h3 style="margin-bottom:6px;color:var(--ok)">✓ Что входит</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px">${o.whatIncluded.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
             ${(o.whatExcluded||[]).length ? `<div><h3 style="margin-bottom:6px;color:var(--muted)">— Что не входит</h3><ul style="margin:0;padding-left:18px;font-size:13.5px;color:#475569;display:grid;gap:4px">${o.whatExcluded.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
           </div>
-          ${o.buyerReq ? `<div class="card-soft" style="margin-top:4px"><span class="small" style="font-weight:700">Требования к заказчику:</span> <span style="font-size:13.5px">${esc(o.buyerReq)}</span></div>` : ""}
+          ${o.buyerReq ? `<div class="card-soft" style="margin-top:4px"><span class="small" style="font-weight:700">Условия сделки:</span> <span style="font-size:13.5px">${esc(o.buyerReq)}</span></div>` : ""}
         </section>` : ""}
 
         ${((o.segments||[]).length || (RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length) || (o.directionCodes||[]).length || (o.audience||[]).length || (showRestr && o.brandPolicy && o.brandPolicy!=="UNSPECIFIED")) ? `<section class="card stack-sm">
@@ -204,11 +207,12 @@ function renderOfferDetail(id) {
           ${related.map(r => {
             const rm = r.media || {};
             const rkc = RSO_RULES.OFFER_KIND_COPY[r.kind] || {};
+            const rRb = (r.rsoBenefit && r.rsoBenefit.enabled && S.pvRole !== "GUEST" && r.rsoBenefit.specialPrice) ? r.rsoBenefit.specialPrice : "";
             return `<a href="#/offers/${esc(r.id)}" class="rel-item" style="padding:0;overflow:hidden">
               <div style="width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:${rm.photo?"#0f172a":(rkc.grad||"#16337f")}">
-                ${rm.photo ? `<img src="${esc(rm.photo)}" alt="${esc(r.title)}" style="width:100%;height:100%;object-fit:cover;display:block">` : ""}
+                ${rm.photo ? `<img src="${esc(String(rm.photo).replace(/^\.\.\/img\//,"img/"))}" alt="${esc(r.title)}" style="width:100%;height:100%;object-fit:cover;display:block">` : ""}
                 <span class="badge" style="position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10.5px">${esc(rkc.short||r.kind)}</span>
-                <span style="position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.82);color:#fff;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800">${esc(r.price)}</span>
+                <span style="position:absolute;right:8px;bottom:8px;background:${rRb?"#047857":"rgba(15,23,42,.82)"};color:#fff;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800">${esc(rRb||((r.price&&String(r.price).trim())||"Без цены"))}</span>
               </div>
               <div style="padding:8px 10px;display:grid;gap:3px">
                 <b>${esc(r.title)}</b>

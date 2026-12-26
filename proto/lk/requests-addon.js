@@ -121,7 +121,7 @@
     openM(r.title, `<div class="stack">
       <div class="flex" style="gap:8px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? `Компания · ${esc(r.ownerOrgName)}` : "Личный запрос"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${stBadge(r.status)}</div>
       <div style="font-size:14px;line-height:1.5;color:#1e293b">${esc(r.desc || "")}</div>
-      ${nm.photos.length ? `<div class="flex" style="gap:8px">${nm.photos.map(p=>`<img src="${esc(p.data)}" alt="" style="width:110px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join("")}</div>` : ""}
+      ${nm.photos.length ? `<div class="flex" style="gap:8px">${nm.photos.map(p=>`<img src="${esc(String(p.data||"").startsWith("img/")?"../"+p.data:p.data)}" alt="" style="width:110px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join("")}</div>` : ""}
       ${r.rejectReason ? `<div class="notice notice-err"><b>Нужны правки:</b> ${esc(r.rejectReason)}</div>` : ""}
       <div class="off-info-kv">
         <span class="small">Условия</span><b>${esc(r.budget || "по договорённости")}</b>
