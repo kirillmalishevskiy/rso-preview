@@ -138,14 +138,18 @@
       return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkOffer('${id}')">♻️ Восстановить</button>`;
     }
     const openLink = `<a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${id}" target="_blank" rel="noopener">↗️ Открыть страницу</a>`;
+    const isPending = o.status === "PENDING_REVIEW";
+    const editBtn = isPending
+      ? `<button type="button" class="off-btn" disabled title="На модерации — сначала нажмите «Отозвать»" style="opacity:.52;cursor:not-allowed">🔒 Править</button>`
+      : `<button type="button" class="off-btn" onclick="openLkOfferModal('${id}')">✏️ Править</button>`;
     const statusAct = o.status === "APPROVED"
       ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','HIDDEN')">👁️ Скрыть</button>`
       : o.status === "HIDDEN"
       ? `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','APPROVED')">🚀 Показать</button>`
-      : o.status === "PENDING_REVIEW"
+      : isPending
       ? `<button type="button" class="off-btn" onclick="${cf}setLkOfferStatus('${id}','DRAFT')">↩️ Отозвать</button>`
       : `<button type="button" class="off-btn prim" onclick="${cf}setLkOfferStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
-    return `${openLink}<button type="button" class="off-btn" onclick="openLkOfferModal('${id}')">✏️ Править</button>${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkOffer('${id}')">🗑️ Удалить</button>`;
+    return `${openLink}${editBtn}${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkOffer('${id}')">🗑️ Удалить</button>`;
   }
   function mediaTags(o) {
     const m = o.media || {}, out = [];
@@ -181,11 +185,12 @@
 
       ${list.length ? `<div class="off-list">${list.map(o => {
         const km = C.KIND_META[o.kind] || C.KIND_META.expert_offer;
-        const isOrg = o.ownerType === "ORG", isDel = o.status === "DELETED", isHid = o.status === "HIDDEN";
+        const isOrg = o.ownerType === "ORG", isDel = o.status === "DELETED", isHid = o.status === "HIDDEN", isPend = o.status === "PENDING_REVIEW";
+        const openAct = isPend ? `openLkOfferViewModal('${esc(o.id)}')` : `openLkOfferModal('${esc(o.id)}')`;
         const seg1 = (o.kind==="expert_offer" ? (o.specs || []).slice(0, 1) : (o.segments || []).slice(0, 1)).map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
         const extra = Math.max(0, (o.segments||[]).length + (o.specs||[]).length - 2);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":km.color}">
-          ${thumbHtml(o, km, `onclick="openLkOfferModal('${esc(o.id)}')"`)}
+          ${thumbHtml(o, km, `onclick="${openAct}"`)}
           <div class="off-body">
             <div class="off-top">
               <div class="flex" style="gap:6px">
@@ -198,7 +203,7 @@
                 ${stBadge(o.status)}
               </div>
             </div>
-            <button type="button" class="off-title-btn" title="Редактировать предложение" onclick="openLkOfferModal('${esc(o.id)}')">${esc(o.title)}</button>
+            <button type="button" class="off-title-btn" title="${isPend?"На модерации — просмотр":"Редактировать предложение"}" onclick="${openAct}">${esc(o.title)}</button>
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
             <div class="off-meta" style="margin-top:2px">${seg1}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${(()=>{const mTxt=o.mode||[o.workFormat,o.geo].filter(Boolean).join(" · ");return mTxt?`<span class="small">${esc(mTxt)}</span>`:"";})()}</div>
@@ -277,6 +282,7 @@
 
   window.openLkOfferModal = function (id) {
     const ex = id ? getOffers().find(x => x.id === id) : null, orgs = getUserOrgs();
+    if (ex && ex.status === "PENDING_REVIEW") { toast("Предложение на модерации — сначала отзовите его в черновик"); return openLkOfferViewModal(id); }
     window._lkDraft = {
       id: id || null, tab: "main", prevTab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
@@ -857,6 +863,7 @@
   };
   window.saveLkOffer = function (st, opts) {
     syncLkDraft(); const d = window._lkDraft;
+    if (d && d.id) { const curEx = getOffers().find(x => x.id === d.id); if (curEx && curEx.status === "PENDING_REVIEW") return toast("Предложение на модерации — редактирование заблокировано"); }
     const mode = (opts && opts.mode) || "";
     if (st === "PENDING_REVIEW" && !mode) {
       const filled = getOfferFilledTypes(d);

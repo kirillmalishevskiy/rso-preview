@@ -67,7 +67,7 @@ function renderOfferDetail(id) {
           ).join("")}
         </div>
         <button type="button" class="btn btn-sm" onclick="shareCurrentUrl('${esc(o.title)}')">Поделиться</button>
-        ${isOwnerSide ? `<a class="btn btn-sm" href="lk/index.html?tab=offers">Редактировать в ЛК</a>` : ""}
+        ${isOwnerSide ? `<a class="btn btn-sm" href="lk/index.html?tab=offers">${o.status==="PENDING_REVIEW"?"🔒 На модерации (ЛК)":"Редактировать в ЛК"}</a>` : ""}
       </div>
     </div>
     ${o.status !== "APPROVED" ? `<div class="notice"><b>Предложение не опубликовано в общем каталоге</b> (${esc(RSO_RULES.STATUS_LABELS[o.status] || o.status)}). Видно только автору и администратору.</div>` : ""}

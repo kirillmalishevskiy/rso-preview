@@ -62,14 +62,18 @@
     if (r.status === "DELETED") return `<button type="button" class="off-btn prim" onclick="${cf}restoreLkReq('${id}')">♻️ Восстановить</button>`;
     const openLink = `<a class="off-btn" style="text-decoration:none" href="../index.html#/requests/${id}" target="_blank" rel="noopener">↗️ Открыть страницу</a>`;
     if (r.status === "COMPLETED") return `${openLink}<span class="badge">✅ Приём закрыт</span><button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
+    const isPending = r.status === "PENDING_REVIEW";
+    const editBtn = isPending
+      ? `<button type="button" class="off-btn" disabled title="На модерации — сначала нажмите «Отозвать»" style="opacity:.52;cursor:not-allowed">🔒 Править</button>`
+      : `<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">✏️ Править</button>`;
     const statusAct = r.status === "APPROVED"
       ? `<button type="button" class="off-btn" onclick="if(confirm('Закрыть приём откликов? Это не подтверждает сделку.')) {${cf}setLkReqStatus('${id}','COMPLETED')}">✅ Завершить приём</button><button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','HIDDEN')">👁️ Скрыть</button>`
       : r.status === "HIDDEN"
       ? `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','APPROVED')">🚀 Показать</button>`
-      : r.status === "PENDING_REVIEW"
+      : isPending
       ? `<button type="button" class="off-btn" onclick="${cf}setLkReqStatus('${id}','DRAFT')">↩️ Отозвать</button>`
       : `<button type="button" class="off-btn prim" onclick="${cf}setLkReqStatus('${id}','PENDING_REVIEW')">📤 На проверку</button>`;
-    return `${openLink}<button type="button" class="off-btn" onclick="openLkReqModal('${id}')">✏️ Править</button>${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
+    return `${openLink}${editBtn}${statusAct}<button type="button" class="off-btn dang" style="margin-left:auto" onclick="${cf}deleteLkReq('${id}')">🗑️ Удалить</button>`;
   }
 
   window._lkReqFilter = "APPROVED";
@@ -92,7 +96,8 @@
       </div>
       ${list.length ? `<div class="off-list">${list.map(r => {
         const rm = C.REQ_TYPES[r.reqType] || C.REQ_TYPES.service_product;
-        const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN";
+        const isOrg = r.ownerType === "ORG", isDel = r.status === "DELETED", isHid = r.status === "HIDDEN", isPend = r.status === "PENDING_REVIEW";
+        const openAct = isPend ? `openLkReqViewModal('${esc(r.id)}')` : `openLkReqModal('${esc(r.id)}')`;
         const nm = normReqMedia(r.media);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":rm.color}">
           <div class="off-body">
@@ -100,7 +105,7 @@
               <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(C.fmtDateRu(r.deadline))}</span>`:""}</div>
               <div class="flex" style="gap:8px"><span class="off-price">${esc((r.budget&&String(r.budget).trim())||"Без бюджета")}</span>${stBadge(r.status)}</div>
             </div>
-            <button type="button" class="off-title-btn" title="Редактировать запрос" onclick="openLkReqModal('${esc(r.id)}')">${esc(r.title)}</button>
+            <button type="button" class="off-title-btn" title="${isPend?"На модерации — просмотр":"Редактировать запрос"}" onclick="${openAct}">${esc(r.title)}</button>
             <div class="off-desc">${esc(r.desc || "")}</div>
             ${r.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(r.rejectReason)}</div>` : ""}
             <div class="off-meta" style="margin-top:2px">
@@ -142,6 +147,7 @@
   window.openLkReqModal = function (id) {
     const ex = id ? getReqs().find(x => x.id === id) : null, orgs = getUserOrgs();
     if(ex?.status==="COMPLETED") return openLkReqViewModal(id);
+    if(ex?.status==="PENDING_REVIEW") { toast("Запрос на модерации — сначала отзовите его в черновик"); return openLkReqViewModal(id); }
     window._lkReqDraft = {
       id: id || null, tab: "main", prevTab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
@@ -461,6 +467,7 @@
   };
   window.saveLkReq = function (st, opts) {
     syncLkReqDraft(); const d = window._lkReqDraft;
+    if (d && d.id) { const curEx = getReqs().find(x => x.id === d.id); if (curEx && curEx.status === "PENDING_REVIEW") return toast("Запрос на модерации — редактирование заблокировано"); }
     const mode = (opts && opts.mode) || "";
     if (st === "PENDING_REVIEW" && !mode) {
       const filled = getReqFilledTypes(d);

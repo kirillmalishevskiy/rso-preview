@@ -1905,7 +1905,7 @@ function renderCompList(myOrgs) {
           <label class="chip ${o.showPublicly?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px" title="Показывать эту компанию на вашей странице /people"><input type="checkbox" ${o.showPublicly?"checked":""} onchange="S.orgs.find(x=>x.id===${o.id}).showPublicly=this.checked;render();toast('Отображение в профиле обновлено')"> В профиле</label>
           <button type="button" class="chip ${o.isPrimary?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px;${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"★ Основная":"Сделать основной"}</button>
           <span style="width:1px;height:20px;background:#e2e8f0;margin:0 2px" aria-hidden="true"></span>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})">Править</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})" title="${o.modStatus==="PENDING_REVIEW"?"На модерации — только просмотр (отзовите заявку для правки)":"Открыть настройки компании"}">${o.modStatus==="PENDING_REVIEW"?"🔒 Просмотр":"Править"}</button>
           <a class="btn btn-sm" href="../?v=rso12#/companies/${o.id}">Открыть ↗</a>
           <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
         </div>
@@ -2976,9 +2976,9 @@ render();
 </script>
 <script src="../core-rules.js?v=rso11"></script>
 <script src="offers-data.js?v=rso33"></script>
-<script src="offers-addon.js?v=rso35"></script>
-<script src="requests-addon.js?v=rso35"></script>
+<script src="offers-addon.js?v=rso36"></script>
+<script src="requests-addon.js?v=rso36"></script>
 <script src="applications-addon.js?v=rso11"></script>
-<script src="org-addon.js?v=rso32"></script>
+<script src="org-addon.js?v=rso36"></script>
 </body>
 </html>

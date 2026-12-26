@@ -24,7 +24,8 @@
 
   window.renderOrgCardPage = function () {
     const o = ensureOrgExtras(S.orgs.find(x => x.id === S.activeOrgId) || S.orgs[0]);
-    const canEdit = ["OWNER","ADMIN"].includes(o.role);
+    const isPendingMod = o.modStatus === "PENDING_REVIEW";
+    const canEdit = ["OWNER","ADMIN"].includes(o.role) && !isPendingMod;
     const valid = ["main", "dicts", "media", "contacts", "offers", "portfolio", "team", "events", "req"];
     if (!valid.includes(S.orgTab)) S.orgTab = "main";
     const orgOffers = getOrgOffers(o);
@@ -45,12 +46,16 @@
     if (S.orgTab === "dicts") body = orgTabDicts(o, canEdit);
     else if (S.orgTab === "media") body = orgTabMedia(o, canEdit);
     else if (S.orgTab === "contacts") body = orgTabContacts(o, canEdit);
-    else if (S.orgTab === "offers") body = orgTabOffers(o, orgOffers, !!o.role);
-    else if (S.orgTab === "portfolio") body = orgTabPortfolio(o, !!o.role);
-    else if (S.orgTab === "team") body = orgTabTeam(o);
-    else if (S.orgTab === "events") body = orgTabEvents(o, !!o.role);
+    else if (S.orgTab === "offers") body = orgTabOffers(o, orgOffers, !!o.role && !isPendingMod);
+    else if (S.orgTab === "portfolio") body = orgTabPortfolio(o, !!o.role && !isPendingMod);
+    else if (S.orgTab === "team") body = orgTabTeam(o, isPendingMod);
+    else if (S.orgTab === "events") body = orgTabEvents(o, !!o.role && !isPendingMod);
     else if (S.orgTab === "req") body = renderOrgReq(o);
     else body = orgTabMain(o, canEdit);
+
+    const modBanner = isPendingMod
+      ? `<div class="notice row" style="padding:10px 14px;align-items:center"><span>⏳ <b>Компания на модерации</b> — редактирование заблокировано до решения модератора. Чтобы внести правки, сначала отзовите заявку в черновик.</span>${o.role==="OWNER"?`<button type="button" class="btn btn-sm" onclick="withdrawOrgModeration(${o.id})">↩️ Отозвать заявку</button>`:""}</div>`
+      : "";
 
     const coreHtml = coreTabs.map(([k,l])=>`<button type="button" class="tab ${S.orgTab===k?"active":""}" onclick="goOrgTab('${k}')">${l}</button>`).join("");
     const extraHtml = extraTabs.map(([k,l])=>{
@@ -66,7 +71,12 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../#/companies/${o.id}'">Смотреть на сайте ↗</button>
     </div>
     <div class="tabs" style="align-items:center">${coreHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${extraHtml}</div>
+    ${modBanner}
     ${body}`;
+  };
+  window.withdrawOrgModeration = function (orgId) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o || o.role !== "OWNER" || o.modStatus !== "PENDING_REVIEW") return;
+    o.modStatus = "DRAFT"; render(); toast("Заявка отозвана в черновик — можно редактировать");
   };
 
   function orgTabMain(o, canEdit) {
@@ -227,7 +237,7 @@
   function orgTabOffers(o, list, canEdit) {
     return `<div class="card stack">
       <div class="row"><div><h2 style="margin:0">Предложения компании</h2><div class="small">Управляйте публикациями или переходите на публичную страницу предложения.</div></div>${canEdit?`<button type="button" class="btn btn-primary btn-sm" onclick="openOrgOfferModal(${o.id})">+ Создать предложение</button>`:""}</div>
-      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc(x.price)}</span><span class="badge ${x.status==="APPROVED"?"b-ok":x.status==="PENDING_REVIEW"?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":x.status==="PENDING_REVIEW"?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="openLkOfferModal('${esc(x.id)}')">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div><div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9"><a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${esc(x.id)}" target="_blank" rel="noopener">↗️ Открыть страницу</a>${canEdit?`<button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">✏️ Править</button>`:""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
+      ${list.length ? `<div class="off-list">${list.map(x => { const km = C.KIND_META[x.kind] || C.KIND_META.service_product; const isPend = x.status === "PENDING_REVIEW"; const openAct = isPend ? `openLkOfferViewModal('${esc(x.id)}')` : `openLkOfferModal('${esc(x.id)}')`; return `<div class="off-row" style="border-left-color:${km.color}"><div class="off-body"><div class="off-top"><div class="flex" style="gap:6px"><span class="badge ${km.badge}">${esc(km.lbl)}</span><span class="small">${esc(x.format)}</span></div><div class="flex" style="gap:8px"><span class="off-price">${esc((x.price&&String(x.price).trim())||"Без цены")}</span><span class="badge ${x.status==="APPROVED"?"b-ok":isPend?"b-warn":"b-info"}">${x.status==="APPROVED"?"Опубликовано":isPend?"На проверке":x.status==="HIDDEN"?"Скрыто":"Черновик"}</span></div></div><button type="button" class="off-title-btn" onclick="${openAct}">${esc(x.title)}</button><div class="off-desc">${esc(x.desc)}</div><div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9"><a class="off-btn" style="text-decoration:none" href="../index.html#/offers/${esc(x.id)}" target="_blank" rel="noopener">↗️ Открыть страницу</a>${canEdit?(isPend?`<button type="button" class="off-btn" disabled title="На модерации — сначала отзовите" style="opacity:.52;cursor:not-allowed">🔒 Править</button>`:`<button type="button" class="off-btn" onclick="openLkOfferModal('${esc(x.id)}')">✏️ Править</button>`):""}</div></div></div>`; }).join("")}</div>` : `<div class="notice notice-info">У этой компании пока нет предложений.</div>`}
     </div>`;
   }
   window.openOrgOfferModal = function (orgId) {
@@ -369,9 +379,9 @@
   window.addOrgPres = (id, inp) => { const o = ensureOrgExtras(S.orgs.find(x=>x.id===id)); [...(inp.files||[])].forEach(f=>o.presentations.push({name:f.name,size:(f.size/1048576).toFixed(1)+" МБ",kind:"Документ"})); render(); };
   window.addOrgVideo = id => { openM("Добавить видео", `<div class="stack"><div class="field"><label>Название</label><input type="text" id="ov-t" placeholder="Видеообзор продукта"></div><div class="field"><label>Ссылка (RuTube / VK Видео / YouTube)</label><input type="url" id="ov-u" placeholder="https://rutube.ru/video/..."></div><div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="const u=$('ov-u').value.trim();if(!u)return toast('Укажите ссылку');ensureOrgExtras(S.orgs.find(x=>x.id===${id})).videos.push({title:$('ov-t').value.trim()||'Видео',url:u});closeModal();render()">Добавить</button></div></div>`); };
 
-  function orgTabTeam(o) {
-    const canTeam = o.role === "OWNER" || o.role === "ADMIN";
-    const isOwner = o.role === "OWNER";
+  function orgTabTeam(o, isPendingMod) {
+    const canTeam = (o.role === "OWNER" || o.role === "ADMIN") && !isPendingMod;
+    const isOwner = o.role === "OWNER" && !isPendingMod;
     const team = o.team || [];
     const others = team.filter(t => t.role !== "OWNER");
     return `<div class="card stack-sm">
