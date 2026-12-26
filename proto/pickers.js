@@ -147,3 +147,50 @@ function offerStatusBadge(st) {
   if (st === "DELETED") return `<span class="badge">Удалено</span>`;
   return `<span class="badge b-info">Черновик</span>`;
 }
+
+function openAnalyticsBannerModal(title) {
+  openM("Аналитика РСО · Годовой обзор", `<div class="stack-sm">
+    <div class="notice">${esc(title)} — статичный годовой баннер-отчёт по виду спорта. На рабочей платформе баннер загружается в админке раз в год и ведёт на страницу исследования или PDF.</div>
+    <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="closeM()">Закрыть</button></div>
+  </div>`);
+}
+
+function renderProfilePromoWidgets(sportCodes) {
+  const sc = Array.isArray(sportCodes) ? sportCodes : [];
+  const anMap = {
+    icehockey: { title: "Рынок хоккея РФ · Обзор 2026", sub: "Арены, лиги, спонсоры и билетные сборы", img: "img/cover-arena.jpg" },
+    football: { title: "Рынок футбола РФ · Обзор 2026", sub: "Клубы, академии, медиаправа и партнёрства", img: "img/cover-person.jpg" },
+    basketball: { title: "Рынок баскетбола РФ · Обзор 2026", sub: "Инфраструктура, турниры и бренды", img: "img/cover-arena.jpg" }
+  };
+  const key = sc.find(c => anMap[c]);
+  const an = key ? anMap[key] : { title: "Индустрия спорта РФ · Обзор 2026", sub: "Ключевые цифры, тренды и сделки года", img: "img/offer-tech.jpg" };
+  return `
+  <section class="card stack-sm promo-auc-card">
+    <div class="row" style="gap:6px"><h3>Благотворительный аукцион</h3><span class="badge b-ok" style="font-size:10px">80% в фонд</span></div>
+    <a href="../auction.html#/lot/1" class="promo-auc-media">
+      <img src="img/auc-lot-01.jpg" alt="Лот благотворительного аукциона">
+    </a>
+    <div style="font-weight:700;font-size:13.2px;line-height:1.3;color:var(--ink)">Встреча и мастер-класс с олимпийским чемпионом</div>
+    <div class="row" style="align-items:baseline;gap:6px">
+      <span class="small">Последняя ставка</span>
+      <b class="num" style="font-size:17px;color:var(--navy)">140 000 ₽</b>
+    </div>
+    <a href="../auction.html#/lot/1" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
+  </section>
+
+  <section class="card stack-sm">
+    <div class="row"><h3>Календарь месяца</h3><a href="../events.html#/calendar" class="small" style="font-weight:600;color:var(--navy)">Весь →</a></div>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>18</b><span>мар</span></div><div style="min-width:0"><div class="promo-cal-title">Форум «СпортБизнес 2027»</div><div class="small">Москва · деловая программа</div></div></a>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>24</b><span>мая</span></div><div style="min-width:0"><div class="promo-cal-title">Демо-день спортивных технологий</div><div class="small">Санкт-Петербург · питчи</div></div></a>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>09</b><span>июн</span></div><div style="min-width:0"><div class="promo-cal-title">Конференция по аренам и ФОКам</div><div class="small">Казань · операторы объектов</div></div></a>
+  </section>
+
+  <button type="button" class="promo-an-banner" onclick="openAnalyticsBannerModal('${esc(an.title)}')">
+    <img src="${esc(an.img)}" alt="${esc(an.title)}">
+    <div class="promo-an-overlay">
+      <span class="badge" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:10px;width:fit-content">Годовой отчёт</span>
+      <b>${esc(an.title)}</b>
+      <span>${esc(an.sub)} · Открыть →</span>
+    </div>
+  </button>`;
+}

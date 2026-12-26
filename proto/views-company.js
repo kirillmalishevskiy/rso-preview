@@ -179,12 +179,12 @@ function renderCompanyPage(idRaw) {
         <section id="sec-co-about" class="card stack-sm">
           <h2>Чем занимается компания</h2>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(o.desc)}</p>
-          ${(o.niches||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(o.niches||[]).length ? `<div class="fact-row-inline"><span class="muted">Товары и услуги</span><div class="chips">${o.niches.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${((o.orgTypeCode==="venue" && (o.venueTypes||[]).length) || (o.audience||[]).length || (o.sports||[]).length || (o.directionCodes||[]).length) ? `<details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Показать ещё (типы объектов, аудитория, виды и направления спорта)</summary><div class="stack-sm" style="margin-top:8px">
-            ${o.orgTypeCode==="venue" && (o.venueTypes||[]).length ? `<div class="fact-row"><span class="muted">Типы спортивных объектов</span><div class="chips" style="justify-content:flex-end">${o.venueTypes.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
-            ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-            ${(o.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-            ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${dirs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>`:"";})()}
+            ${o.orgTypeCode==="venue" && (o.venueTypes||[]).length ? `<div class="fact-row-inline"><span class="muted">Типы спортивных объектов</span><div class="chips">${o.venueTypes.map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div></div>` : ""}
+            ${(o.audience||[]).length ? `<div class="fact-row-inline"><span class="muted">Для кого</span><div class="chips">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+            ${(o.sports||[]).length ? `<div class="fact-row-inline"><span class="muted">Виды спорта</span><div class="chips">${o.sports.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+            ${(()=>{const dirs=(o.directionCodes||[]).map(c=>window.RSO_D04?window.RSO_D04.nameOf("SportDirection",c):c);return dirs.length?`<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${dirs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>`:"";})()}
           </div></details>` : ""}
         </section>
 
@@ -213,16 +213,17 @@ function renderCompanyPage(idRaw) {
               const rb = (x.rsoBenefit && x.rsoBenefit.enabled) ? x.rsoBenefit : null;
               const showRb = rb && !isGuest;
               const priceHtml = showRb && rb.specialPrice
-                ? `<b class="num" style="font-size:13px;white-space:nowrap;color:#047857">${esc(rb.specialPrice)}</b>`
-                : `<b class="num" style="font-size:13px;white-space:nowrap">${esc((x.price&&String(x.price).trim())||"Без цены")}</b>`;
+                ? `<div class="mini-offer-price is-rso">${esc(rb.specialPrice)}</div>`
+                : `<div class="mini-offer-price">${esc((x.price&&String(x.price).trim())||"Без цены")}</div>`;
               return `<a href="#/offers/${esc(x.id)}" class="co-offer-card">
                 <div style="width:84px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 84px;display:grid;place-items:center;background:${xPhoto?"#0f172a":km.grad}">
                   ${xPhoto ? `<img src="${esc(xPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
-                <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row" style="gap:6px"><div class="flex" style="gap:4px;min-width:0"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:10px;padding:1px 6px">★ ${showRb?esc(rb.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>${priceHtml}</div>
-                  <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
-                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.shortDesc || x.desc || x.format || "")}</div>
+                <div style="min-width:0;flex:1;display:grid;gap:4px">
+                  <div class="flex" style="gap:4px;flex-wrap:wrap;align-items:center"><span class="badge ${km.badge}" style="font-size:10px;padding:2px 6px">${esc(km.short)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:10px;padding:1px 6px">★ ${showRb?esc(rb.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>
+                  <div style="font-weight:700;font-size:13.2px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.title)}</div>
+                  <div class="small" style="color:#475569;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.shortDesc || x.desc || x.format || "")}</div>
+                  ${priceHtml}
                 </div>
               </a>`;
             }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" style="align-self:flex-start;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff" onclick="S.coOffersLimit=(S.coOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}`;
@@ -361,6 +362,7 @@ function renderCompanyPage(idRaw) {
           </div>
           ${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("")}
         </section>` : ""}
+        ${typeof renderProfilePromoWidgets === "function" ? renderProfilePromoWidgets(o.sportCodes || []) : ""}
       </aside>
     </div>
 

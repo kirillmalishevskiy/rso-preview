@@ -150,11 +150,11 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         <section class="card stack-sm">
           <div class="row"><h2>О себе</h2>${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Править</a>` : ""}</div>
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(rawU.about)}</p>
-          ${(rawU.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${rawU.specs.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL';S.catOfferSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(rawU.specs||[]).length ? `<div class="fact-row-inline"><span class="muted">Специализации</span><div class="chips">${rawU.specs.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='ALL';S.catOfferSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${((rawU.sports||[]).length || (rawU.directionCodes||[]).length || (rawU.publicInterests||[]).length) ? `<details class="rso-more"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--navy)">Показать ещё (виды спорта, направления, интересы)</summary><div class="stack-sm" style="margin-top:8px">
-            ${(rawU.sports||[]).length ? `<div class="fact-row"><span class="muted">Виды спорта</span><div class="chips" style="justify-content:flex-end">${rawU.sports.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-            ${(rawU.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${rawU.directionCodes.map(c => {const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
-            ${(rawU.publicInterests||[]).length ? `<div class="fact-row"><span class="muted">Сфера интересов</span><div class="chips" style="justify-content:flex-end">${rawU.publicInterests.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+            ${(rawU.sports||[]).length ? `<div class="fact-row-inline"><span class="muted">Виды спорта</span><div class="chips">${rawU.sports.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferSport=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+            ${(rawU.directionCodes||[]).length ? `<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${rawU.directionCodes.map(c => {const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
+            ${(rawU.publicInterests||[]).length ? `<div class="fact-row-inline"><span class="muted">Сфера интересов</span><div class="chips">${rawU.publicInterests.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           </div></details>` : ""}
         </section>
 
@@ -175,18 +175,23 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               </div>
             </div>
             ${vis.length ? `<div class="offer-grid-2">${vis.map(o => {
-              const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.expert_offer;
+              const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
               const m = o.media || {};
+              const oPhoto = m.photo ? String(m.photo).replace(/^\.\.\/img\//, "img/") : "";
               const ownerLbl = o.ownerType === "ORG" ? (o.ownerOrgName || "Компания") : "Личное";
+              const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
+              const showRb = rb && role !== "GUEST";
+              const priceText = (showRb && rb.specialPrice) ? rb.specialPrice : ((o.price && String(o.price).trim()) || "Без цены");
               return `<a href="#/offers/${esc(o.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
-                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${m.photo?"#0f172a":km.grad}">
-                  ${m.photo ? `<img src="${esc(m.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
+                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${oPhoto?"#0f172a":km.grad}">
+                  ${oPhoto ? `<img src="${esc(oPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
-                <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${o.ownerType==="ORG"?"":km.badge}" style="font-size:10.5px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ownerLbl)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(o.price)}</b></div>
-                  <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.title)}</div>
-                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.desc || o.format || "")}</div>
+                <div style="min-width:0;flex:1;display:grid;gap:4px">
+                  <div class="flex" style="gap:4px;flex-wrap:wrap;align-items:center"><span class="badge ${km.badge}" style="font-size:10px;padding:2px 6px">${esc(km.short)}</span><span class="mini-owner-tag">${esc(ownerLbl)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:9.5px;padding:1px 5px">★</span>`:""}</div>
+                  <div style="font-weight:700;font-size:13.2px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.title)}</div>
+                  <div class="small" style="color:#475569;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(o.shortDesc || o.desc || o.format || "")}</div>
+                  <div class="mini-offer-price ${showRb && rb.specialPrice ? "is-rso" : ""}">${esc(priceText)}</div>
                 </div>
               </a>`;
             }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
@@ -239,6 +244,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           </div>
           <div class="stack-sm">${reviews.map(r => `<div class="card-soft" style="padding:10px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div><div style="font-size:12.5px;margin-top:4px">${esc(r.text)}</div></div>`).join("")}</div>
         </section>` : ""}
+        ${typeof renderProfilePromoWidgets === "function" ? renderProfilePromoWidgets(rawU.sportCodes || []) : ""}
       </aside>
     </div>
 

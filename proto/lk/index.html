@@ -272,6 +272,11 @@ body.embed-mode .shell{padding-top:12px}
     <button type="button" class="snav-btn" id="snav-register" onclick="startRegister()"><span>Регистрация и вход</span></button>
     <div class="snav-lbl">Просмотр</div>
     <button type="button" class="snav-btn" id="snav-full_profile" onclick="goPage('full_profile')"><span>Смотреть на платформе</span></button>
+    <div style="margin:14px 10px 4px;padding:11px;border-radius:12px;background:#f0f6ff;border:1px solid #bfdbfe;display:grid;gap:7px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--navy)">💡 Обратная связь</div>
+      <div style="font-size:11.5px;line-height:1.35;color:#334155">Идеи, замечания и предложения по платформе — читает команда РСО.</div>
+      <button type="button" class="btn btn-sm btn-primary" style="width:100%" onclick="openFeedbackModal()">Написать команде</button>
+    </div>
   </aside>
   <main class="main" id="app"></main>
 </div>
@@ -1680,7 +1685,7 @@ function renderProfileSecurity(u) {
       <div class="switch-row"><div><b>Частота писем</b><div class="small">Как часто присылать письма о событиях</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
       <div class="switch-row"><div><b>Новости, события и рассылки</b><div class="small"><a href="https://rusport.org/mailing-consent" target="_blank" rel="noopener" style="text-decoration:underline">Согласие на получение рассылок ↗</a></div></div><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
       <div class="switch-row"><div><b>Правила и обработка ПДн</b><div class="small"><a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение ↗</a> · <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политика конфиденциальности ↗</a></div></div><span class="badge b-ok">Принято</span></div>
-      <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
+      <div class="flex" style="margin-top:6px;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" onclick="openFeedbackModal()">💡 Предложить идею / обратная связь</button><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
   </div>
   <div class="card stack-sm" style="margin-top:14px;border-color:#fecaca;background:#fffafa">
@@ -2751,6 +2756,34 @@ function openBugReportModal() {
     <div class="field"><label>Опишите проблему *</label><textarea id="bug-txt" placeholder="Что пошло не так и на какой странице…"></textarea></div>
     <button type="button" class="btn btn-primary" onclick="if(($('bug-txt').value||'').trim().length<5)return toast('Опишите проблему подробнее');closeModal();toast('Обращение отправлено (статус: NEW)')">Отправить</button>
   </div>`);
+}
+function openFeedbackModal() {
+  openM("Обратная связь", `<div class="stack">
+    <div class="field"><label>Тема обращения</label>
+      <select id="fb-kind">
+        <option value="idea">Идея по развитию</option>
+        <option value="ux">Замечание по интерфейсу</option>
+        <option value="feature">Предложение по функционалу</option>
+        <option value="other">Другое</option>
+      </select>
+    </div>
+    <div class="field"><label>Сообщение *</label><textarea id="fb-txt" rows="4" placeholder="Опишите идею, замечание или предложение…"></textarea></div>
+    <div class="small">Обращение сохраняется в очередь команды РСО (в демо — локально в этом браузере).</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitLkFeedback()">Отправить</button><button type="button" class="btn" onclick="closeModal()">Отмена</button></div>
+  </div>`);
+}
+function submitLkFeedback() {
+  const txt = ($("fb-txt")?.value || "").trim();
+  if (txt.length < 5) return toast("Напишите минимум 5 символов");
+  const kind = $("fb-kind")?.value || "idea";
+  try {
+    const key = "rso_lk_feedback_v1";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    list.unshift({ id: "fb-" + Date.now(), kind, text: txt, user: fullName(S.user), createdAt: new Date().toISOString(), status: "NEW" });
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch (e) {}
+  closeModal();
+  toast("Спасибо! Обратная связь отправлена команде РСО");
 }
 function demoToggleCompletion() {
   const { missing } = calcUserProfile(S.user);

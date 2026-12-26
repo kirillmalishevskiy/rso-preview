@@ -410,4 +410,21 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 .legal-row:last-child{border-bottom:0}
 .legal-row>:last-child{text-align:right;overflow-wrap:anywhere}
 @media(max-width:600px){.legal-row{grid-template-columns:minmax(0,1fr);gap:2px}.legal-row>:last-child{text-align:left}}
+.mini-owner-tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-offer-price{font-size:13.5px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:2px}
+.mini-offer-price.is-rso{color:#047857}
+.promo-auc-media{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a}
+.promo-auc-media img{width:100%;height:100%;object-fit:cover;display:block}
+.promo-cal-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;border:1px solid #eef2f7;color:inherit;text-decoration:none;transition:border-color .12s,background .12s}
+.promo-cal-item:hover{border-color:#bfdbfe;background:#f8fafc}
+.promo-cal-date{width:38px;flex:0 0 38px;border-radius:8px;background:#eef2ff;color:var(--navy);text-align:center;padding:4px 0;line-height:1.1}
+.promo-cal-date b{display:block;font-size:14px}
+.promo-cal-date span{font-size:10px;text-transform:uppercase;color:#475569;font-weight:700}
+.promo-cal-title{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.25}
+.promo-an-banner{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:0;padding:0;cursor:pointer;text-align:left;background:#0d2158;display:block;box-shadow:0 6px 18px rgba(13,33,88,.14)}
+.promo-an-banner img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.promo-an-banner:hover img{transform:scale(1.03)}
+.promo-an-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,33,88,.25) 0%,rgba(13,33,88,.88) 100%);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff}
+.promo-an-overlay b{font-size:14.5px;line-height:1.25}
+.promo-an-overlay>span:last-child{font-size:12px;color:#cbd5e1}
 @media(max-width:760px){.offer-grid-2{grid-template-columns:1fr}}
