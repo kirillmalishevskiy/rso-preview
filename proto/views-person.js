@@ -236,9 +236,9 @@ function renderPersonPage(embedded = false, handleOverride = "") {
         ${reviews.length ? `<section class="card stack-sm">
           <div class="row">
             <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
-            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonRateModal('${esc(rawU.handle)}')">★ Оценить</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
           </div>
-          <div class="grid-2">${reviews.map(r => `<div class="card-soft" style="padding:11px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div><div style="font-size:13px;margin-top:4px;line-height:1.45">${esc(r.text)}</div></div>`).join("")}</div>
+          <div class="grid-2">${reviews.map(r => `<div class="card-soft" style="padding:11px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div>${r.text?`<div style="font-size:13px;margin-top:4px;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="margin-top:4px;font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>
         </section>` : ""}
       </div>
 
@@ -283,19 +283,25 @@ function renderPersonPage(embedded = false, handleOverride = "") {
   </div>`;
 }
 function openPersonRateModal(handle) {
+  if (S.pvRole === "GUEST") {
+    return openM("Оценить участника", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы поставить оценку.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openPersonRateModal('${esc(handle)}')">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+  }
   window._rateScore = 5;
-  openM("Оценить участника", `
-    <div class="field"><label>Оценка (звёзды)</label>
-      <div class="chips" id="pr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="chip chip-btn ${n===5?"active":""}" onclick="window._rateScore=${n};document.querySelectorAll('#pr-stars button').forEach((b,i)=>b.classList.toggle('active',i<${n}))">${"★".repeat(n)} (${n})</button>`).join("")}</div>
+  window._prRateLabels = ["", "1 из 5 — не рекомендую", "2 из 5 — есть замечания", "3 из 5 — удовлетворительно", "4 из 5 — хорошо", "5 из 5 — отлично"];
+  openM("Оценить участника", `<div class="stack-sm">
+    <div class="field"><label>Ваша оценка</label>
+      <div class="star-picker" id="pr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="star-btn on" aria-label="${n} из 5" onclick="window._rateScore=${n};document.querySelectorAll('#pr-stars .star-btn').forEach((b,i)=>b.classList.toggle('on',i<${n}));const lb=$('pr-star-lbl');if(lb)lb.textContent=window._prRateLabels[${n}]">★</button>`).join("")}</div>
+      <div class="small" id="pr-star-lbl" style="font-weight:600;color:var(--navy)">5 из 5 — отлично</div>
     </div>
-    <div class="field"><label>Комментарий (необязательно)</label><textarea id="pr-text" rows="2" placeholder="Коротко о сотрудничестве…"></textarea></div>
+    <div class="field"><label>Отзыв (необязательно — можно просто поставить звёзды)</label><textarea id="pr-text" rows="3" placeholder="Коротко о сотрудничестве…"></textarea></div>
     <div class="flex"><button type="button" class="btn btn-primary" onclick="savePersonRate('${esc(handle)}')">Сохранить оценку</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
-  `);
+  </div>`);
 }
 function savePersonRate(handle) {
   const u = (S.user && S.user.handle === handle) ? S.user : (S.otherUsers || []).find(x => x.handle === handle);
   if (!u) return closeM();
   u.reviews = u.reviews || [];
-  u.reviews.unshift({ id: "rv_" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", score: window._rateScore || 5, text: ($("pr-text")?.value || "").trim() || "Оценка по итогам работы", date: new Date().toISOString().slice(0, 10) });
-  saveState(); closeM(); render(); toast("Оценка сохранена");
+  const t = ($("pr-text")?.value || "").trim();
+  u.reviews.unshift({ id: "rv_" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", score: window._rateScore || 5, text: t, date: new Date().toLocaleDateString("ru-RU") });
+  saveState(); closeM(); render(); toast(t ? "Оценка и отзыв сохранены" : "Оценка сохранена");
 }

@@ -67,7 +67,7 @@ function openReportIssueModal(entityLabel, entityUrl) {
     <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('rep-msg').value.trim();if(!m)return toast('Опишите проблему');logAudit('Жалоба на данные','${esc(entityLabel)}: '+m,'Участник');closeM();toast('Сообщение передано модераторам (в демо сохранено в журнале)')">Отправить</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
-function openWriteCompanyInquiry(orgId) {
+function openWriteCompanyInquiry(orgId, preselectTo) {
   const o = getCompanyById(orgId); if (!o) return;
   if (S.pvRole === "GUEST") {
     return openM("Написать компании", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить обращение в компанию «${esc(o.name)}», войдите в аккаунт.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openWriteCompanyInquiry(${orgId})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
@@ -75,26 +75,45 @@ function openWriteCompanyInquiry(orgId) {
   const staffOpts = (o.team || []).filter(t => t && t.active !== false).map(t => {
     const nm = t.name || fullName([S.user, ...(S.otherUsers||[])].find(u => Number(u.id) === Number(t.userId)) || {}) || `Сотрудник #${t.userId||""}`;
     const pos = t.jobTitle || t.role || "Сотрудник";
-    return `<option value="${esc(nm)} (${esc(pos)})">${esc(nm)} — ${esc(pos)}</option>`;
+    const val = `${nm} (${pos})`;
+    const sel = preselectTo && val === preselectTo ? "selected" : "";
+    return `<option value="${esc(val)}" ${sel}>${esc(nm)} — ${esc(pos)}</option>`;
   }).join("");
   openM(`Напишите свои вопросы к компании «${o.name}»`, `<div class="stack-sm">
-    <div class="field"><label>Кому</label><select id="ci-to"><option value="${esc(o.name)}">В компанию «${esc(o.name)}» (общий вопрос)</option>${staffOpts}</select></div>
+    <div class="field"><label>Кому</label><select id="ci-to"><option value="${esc(o.name)}" ${!preselectTo?"selected":""}>В компанию «${esc(o.name)}» (общий вопрос)</option>${staffOpts}</select></div>
     <div class="field"><label>Напишите свои вопросы к компании *</label><textarea id="ci-msg" placeholder="Напишите свои вопросы к компании или выбранному сотруднику…"></textarea></div>
     <div class="small">Обращение сохраняется в переписке компании и не публикуется в общем каталоге запросов.</div>
     <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('ci-msg').value.trim();const to=$('ci-to')?.value||'${esc(o.name)}';if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'COMPANY',targetId:${o.id},targetTitle:'${esc(o.name)}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'ORG',toOrgId:${o.id},toName:to,message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое обращение: '+to,m.slice(0,90),'#/companies/${o.id}','INQUIRY');saveState();closeM();toast('Сообщение отправлено: '+to)">Отправить сообщение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
-function openCompanyReviewModal(orgId) {
+function openCompanyRateModal(orgId) {
   const o = getCompanyById(orgId); if (!o) return;
-  if (S.pvRole === "GUEST") return openM("Оставить отзыв", `<div class="notice notice-warn">Войдите в аккаунт, чтобы оставить отзыв о компании.</div>`);
-  if (S.pvRole === "OWNER" && getUserOrgRolesMap()[o.id]) return toast("Нельзя оставить отзыв о собственной компании.");
-  openM(`Отзыв о компании «${o.name}»`, `<div class="stack-sm">
-    <div class="field"><label>Оценка</label><select id="crv-score"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — есть замечания</option><option value="1">1 — не рекомендую</option></select></div>
-    <div class="field"><label>Ваш опыт работы *</label><textarea id="crv-text" placeholder="Коротко расскажите о проекте, сроках и результате…"></textarea></div>
-    <div class="small">Отзыв отражает личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
-    <div class="flex"><button type="button" class="btn btn-primary" onclick="const t=$('crv-text').value.trim();if(t.length<10)return toast('Напишите хотя бы 10 символов');if(!Array.isArray(S.companies.find(c=>c.id===${o.id}).reviews))S.companies.find(c=>c.id===${o.id}).reviews=[];S.companies.find(c=>c.id===${o.id}).reviews.unshift({id:'rv-'+Date.now(),author:'${esc(fullName(S.user))}',org:'',date:'24.12.2026',score:Number($('crv-score').value),text:t});saveState();closeM();render();toast('Отзыв опубликован')">Опубликовать отзыв</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  if (S.pvRole === "GUEST") {
+    return openM("Оценить компанию", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы оценить компанию «${esc(o.name)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openCompanyRateModal(${orgId})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+  }
+  if (S.pvRole === "OWNER" && getUserOrgRolesMap()[o.id]) return toast("Нельзя оценить собственную компанию.");
+  window._coRateScore = 5;
+  const labels = ["", "1 из 5 — не рекомендую", "2 из 5 — есть замечания", "3 из 5 — удовлетворительно", "4 из 5 — хорошо", "5 из 5 — отлично"];
+  window._coRateLabels = labels;
+  openM(`Оценить компанию · ${o.name}`, `<div class="stack-sm">
+    <div class="field"><label>Ваша оценка</label>
+      <div class="star-picker" id="cr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="star-btn on" aria-label="${n} из 5" onclick="window._coRateScore=${n};document.querySelectorAll('#cr-stars .star-btn').forEach((b,i)=>b.classList.toggle('on',i<${n}));const lb=$('cr-star-lbl');if(lb)lb.textContent=window._coRateLabels[${n}]">★</button>`).join("")}</div>
+      <div class="small" id="cr-star-lbl" style="font-weight:600;color:var(--navy)">5 из 5 — отлично</div>
+    </div>
+    <div class="field"><label>Отзыв (необязательно — можно просто поставить звёзды)</label><textarea id="crv-text" rows="3" placeholder="Коротко о сотрудничестве, сроках и результате…"></textarea></div>
+    <div class="small">Оценка отражает личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="saveCompanyRate(${o.id})">Сохранить оценку</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
+function saveCompanyRate(orgId) {
+  const c = (S.companies || []).find(x => Number(x.id) === Number(orgId));
+  if (!c) return closeM();
+  if (!Array.isArray(c.reviews)) c.reviews = [];
+  const t = ($("crv-text")?.value || "").trim();
+  c.reviews.unshift({ id: "rv-" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", org: "", date: new Date().toLocaleDateString("ru-RU"), score: window._coRateScore || 5, text: t });
+  saveState(); closeM(); render(); toast(t ? "Оценка и отзыв сохранены" : "Оценка сохранена");
+}
+function openCompanyReviewModal(orgId) { return openCompanyRateModal(orgId); }
 
 function renderCompanyPage(idRaw) {
   const o = findCompanyPub(idRaw);
@@ -155,7 +174,7 @@ function renderCompanyPage(idRaw) {
             <div class="flex" style="gap:6px">
               <h1>${esc(o.name)}</h1>
               <span class="pill-soft">${esc(o.orgType)}</span>
-              <button type="button" class="pill-soft gold" style="border:0;cursor:pointer" onclick="scrollToSec('sec-co-reviews')" title="Репутация компании по отзывам">${avgScore ? `★ ${avgScore} (${reviews.length})` : "★ Пока без отзывов"}</button>
+              <button type="button" class="pill-soft gold" style="border:0;cursor:pointer" onclick="openCompanyRateModal(${o.id})" title="Нажмите, чтобы оценить компанию">${avgScore ? `★ ${avgScore} (${reviews.length})` : "★ Оценить"}</button>
               ${o.fnsChecked ? `<span class="pill-soft ok" title="Подтверждение регистрации по данным ФНС от ${esc(o.fnsCheckedAt||"—")}. Не является оценкой качества услуг.">Реквиты проверены ✓</span>` : ""}
               ${o.rsoMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
             </div>
@@ -299,16 +318,6 @@ function renderCompanyPage(idRaw) {
         </section>`;
         })() : ""}
 
-        ${pubTeam.length ? `<section id="sec-co-team" class="card stack-sm">
-          <h2>Команда (${pubTeam.length})</h2>
-          <div class="grid-2">${pubTeam.map(t => {
-            const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
-            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(String(tu.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
-            const inner = `<div class="flex" style="gap:10px;align-items:center;min-width:0">${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`;
-            return t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)">${inner}<span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini">${inner}</div>`;
-          }).join("")}</div>
-        </section>` : ""}
-
         <section id="sec-co-legal" class="card stack-sm">
           <h2>Об организации</h2>
           <div class="grid-2 legal-grid">
@@ -332,22 +341,27 @@ function renderCompanyPage(idRaw) {
         ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
           <div class="row">
             <h2>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h2>
-            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyRateModal(${o.id})">★ Оценить</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
           </div>
-          <div class="grid-2">${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px;color:#334155;line-height:1.45">${esc(r.text)}</div></div>`).join("")}</div>
+          <div class="grid-2">${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div>${r.org?`<div class="small">${esc(r.org)}</div>`:""}${r.text?`<div style="font-size:13px;color:#334155;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>
         </section>` : ""}
       </div>
 
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Связаться с компанией</h3>
-          ${!isGuest && recipient ? (() => {
-            const ru = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === recipient.handle || Number(p.id) === Number(recipient.userId)));
-            const av = ru && ru.avatarData ? `<img class="avatar-xs" src="${esc(String(ru.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(recipient.name)}">` : `<div class="avatar-xs">${esc(recipient.name.slice(0,2).toUpperCase())}</div>`;
-            return `<div class="card-soft flex" style="gap:10px;align-items:center">${av}<div><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div></div>`;
-          })() : ""}
-          <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">${isGuest ? "Войдите, чтобы написать" : "Написать компании"}</button>
-          ${isGuest ? `<div class="small" style="text-align:center">Прямые контакты ответственного лица и форма обращения доступны после входа.</div>` : ""}
+          ${!isGuest && pubTeam.length ? (() => {
+            const expanded = !!S.coContactsTeamExpanded;
+            const visTeam = expanded ? pubTeam : pubTeam.slice(0, 3);
+            return `<div class="co-contact-list">${visTeam.map(t => {
+              const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
+              const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(String(tu.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
+              const pos = t.jobTitle || t.role || "Сотрудник";
+              const toVal = `${t.name} (${pos})`.replace(/'/g, "\\'");
+              const personInner = `${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(pos)}</div></div>`;
+              return `<div class="co-contact-person">${t.handle ? `<a href="#/people/${esc(t.handle)}" class="co-contact-main">${personInner}</a>` : `<div class="co-contact-main">${personInner}</div>`}<button type="button" class="btn btn-sm btn-primary" style="flex-shrink:0;padding:0 11px;height:30px;font-size:12px" onclick="openWriteCompanyInquiry(${o.id},'${toVal}')">Написать</button></div>`;
+            }).join("")}</div>${pubTeam.length > 3 ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="S.coContactsTeamExpanded=!S.coContactsTeamExpanded;render()">${expanded ? "Свернуть" : `Показать ещё (${pubTeam.length - 3})`}</button>` : ""}`;
+          })() : isGuest ? `<div class="card-soft stack-sm" style="gap:6px"><div class="small">Прямые контакты сотрудников и отправка сообщений доступны после входа.</div><button type="button" class="btn btn-sm btn-primary" style="width:100%" onclick="S.pvRole='AUTH';saveState();render()">Войти (демо)</button></div>` : ""}
           <div style="border-top:1px solid var(--line);padding-top:8px">
             ${(o.phones||[]).map(p=>`<div class="fact-row"><span class="muted">${esc(p.label)}</span><a href="tel:${esc(p.val.replace(/[^+\d]/g,''))}"><b>${esc(p.val)}</b></a></div>`).join("")}
             ${o.pubEmail?`<div class="fact-row"><span class="muted">Почта</span><a href="mailto:${esc(o.pubEmail)}"><b>${esc(o.pubEmail)}</b></a></div>`:""}
