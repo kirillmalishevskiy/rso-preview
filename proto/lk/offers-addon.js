@@ -424,6 +424,7 @@
   window.setLkOfferTab = function (t) {
     syncLkDraft();
     const d = window._lkDraft; if (!d) return;
+    if (t === "benefit") t = "price";
     if (t === "pub" && d.tab !== "pub") d.prevTab = d.tab || "main";
     d.tab = t;
     renderLkOfferModal();
@@ -726,12 +727,11 @@
     const tabs = [
       ["main", "1. Основное"],
       ["cat", "2. Категории и аудитория"],
-      ["price", "3. Стоимость и сроки"],
-      ["benefit", d.rsoBenefit && d.rsoBenefit.enabled ? "4. ★ Спецусловия РСО ✓" : "4. ★ Спецусловия РСО"],
-      ["media", "5. Оформление и контент"]
+      ["price", d.rsoBenefit && d.rsoBenefit.enabled ? "3. Стоимость и сроки ★" : "3. Стоимость и сроки"],
+      ["media", "4. Оформление и контент"]
     ];
     const tabOrder = tabs.map(t => t[0]);
-    const curTab = d.tab === "seg" ? "cat" : d.tab;
+    const curTab = d.tab === "seg" ? "cat" : (d.tab === "benefit" ? "price" : d.tab);
     const curIdx = tabOrder.indexOf(curTab);
     let body = "";
 
@@ -778,6 +778,7 @@
       body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${geoBox}${sportBox}${restrBox}</div>`;
     } else if (curTab === "price") {
       const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
+      const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
       body = `<div class="stack">
         <div class="grid-2">
           <div class="field">
@@ -792,25 +793,20 @@
           </div>
           <div class="field"><label for="lko-breq">Условия сделки (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: предоплата 30%, договор с юрлицом, мин. заказ от 50 шт."></div>
         </div>
-      </div>`;
-    } else if (curTab === "benefit") {
-      const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
-      body = `<div class="stack">
-        <div class="notice" style="background:#fffbeb;border-color:#f59e0b;color:#78350f">
-          Гости видят только бейдж <b>«★ Условия для РСО»</b> без спеццены и подробностей. Полные условия открываются только авторизованным участникам платформы.
+        <div class="stack-sm" style="padding:14px 16px;border:1.5px solid ${en?"#f59e0b":"var(--line)"};border-radius:12px;background:${en?"#fffbeb":"#f8fafc"};gap:10px">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0">
+            <input type="checkbox" id="lko-rb-en" ${en?"checked":""} style="width:16px;height:16px;min-width:16px;accent-color:#d97706;margin:0;cursor:pointer;flex:0 0 16px" onchange="syncLkDraft();renderLkOfferModal()">
+            <div><b style="font-size:14px;color:#0f172a">★ Спецусловия для участников РСО</b><div class="small" style="color:#64748b">Выделяет карточку в каталоге и поднимает её в сортировке «Рекомендованные». Гости видят только бейдж без спеццены и деталей.</div></div>
+          </label>
+          ${en ? `<div class="stack-sm" style="gap:10px;padding-top:8px;border-top:1px solid #fde68a">
+            <div class="grid-3">
+              <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" selected>Участники платформы РСО</option></select></div>
+              <div class="field"><label>Короткий бейдж (до 28 зн.)</label><input type="text" id="lko-rb-badge" maxlength="28" value="${esc(d.rsoBenefit.badge||"")}" placeholder="−15% для РСО"></div>
+              <div class="field"><label>Спеццена (необязательно)</label><input type="text" id="lko-rb-price" value="${esc(d.rsoBenefit.specialPrice||"")}" placeholder="от 127 500 ₽"></div>
+            </div>
+            <div class="field"><label>Описание преимущества (до 240 зн.)</label><textarea id="lko-rb-text" rows="2" maxlength="240" placeholder="Скидка, бесплатный пилот, приоритетный слот, бонусные опции…">${esc(d.rsoBenefit.text||"")}</textarea></div>
+          </div>` : ""}
         </div>
-        <label class="card-soft" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:14px 16px;border:1.5px solid ${en?"#f59e0b":"var(--line)"};background:${en?"#fffbeb":"#fff"}">
-          <input type="checkbox" id="lko-rb-en" ${en?"checked":""} onchange="syncLkDraft();renderLkOfferModal()">
-          <div><b style="font-size:14.5px;color:#0f172a">★ Предоставить спецусловия для участников РСО</b><div class="small">Выделяет карточку в каталоге и повышает её в сортировке «Рекомендованные».</div></div>
-        </label>
-        ${en ? `<div class="stack">
-          <div class="grid-3">
-            <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" selected>Участники платформы РСО</option></select></div>
-            <div class="field"><label>Короткий бейдж (до 28 зн.)</label><input type="text" id="lko-rb-badge" maxlength="28" value="${esc(d.rsoBenefit.badge||"")}" placeholder="−15% для РСО"></div>
-            <div class="field"><label>Спеццена (необязательно)</label><input type="text" id="lko-rb-price" value="${esc(d.rsoBenefit.specialPrice||"")}" placeholder="от 127 500 ₽"></div>
-          </div>
-          <div class="field"><label>Описание преимущества (до 240 зн.)</label><textarea id="lko-rb-text" rows="3" maxlength="240" placeholder="Скидка, бесплатный пилот, приоритетный слот, бонусные опции…">${esc(d.rsoBenefit.text||"")}</textarea></div>
-        </div>` : ""}
       </div>`;
     } else if (curTab === "media") {
       body = `<div class="stack">
