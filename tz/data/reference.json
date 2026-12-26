@@ -1975,8 +1975,7 @@
     ],
     "Request.specializationCodes": [
       "expert_offer",
-      "service_product",
-      "project_initiative"
+      "service_product"
     ],
     "Offer.brandRestrictionCodes": [
       "sponsor_inventory"
@@ -2006,6 +2005,10 @@
       "funding",
       "investment_deal",
       "franchise"
+    ],
+    "Request.categoryCodes": [
+      "goods",
+      "service_product"
     ]
   },
   "modes": {

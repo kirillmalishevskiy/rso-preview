@@ -110,7 +110,7 @@
             ${r.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(r.rejectReason)}</div>` : ""}
             <div class="off-meta" style="margin-top:2px">
               <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
-              ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
+              ${(()=>{const hasCat=window.RSO_D04&&RSO_D04.hasCategory?RSO_D04.hasCategory(r.reqType,"Request"):["goods","service_product"].includes(r.reqType);const tags=r.reqType==="expert_offer"?(r.specs||[]).slice(0,1):(hasCat?(r.segments||[]).slice(0,1):[]);return tags.map(x=>`<span class="off-tag">${esc(x)}</span>`).join("");})()}
               ${(()=>{const mTxt=r.mode||[r.workFormat,r.geo].filter(Boolean).join(" · ");return mTxt?`<span class="small">${esc(mTxt)}</span>`:"";})()}
             </div>
             <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(r, false)}</div>
@@ -135,7 +135,8 @@
         <span class="small">Формат / география</span><span>${esc(r.mode || "Не указано")}</span>
         <span class="small">Кто может откликнуться</span><span>${esc(r.respondentType || "Любой пользователь")}</span>
         <span class="small">Откликов</span><b>${r.responsesCnt || 0}</b>
-        <span class="small">Товары и услуги</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
+        ${(window.RSO_D04&&RSO_D04.hasCategory?RSO_D04.hasCategory(r.reqType,"Request"):["goods","service_product"].includes(r.reqType)) ? `<span class="small">${r.reqType==="goods"?"Товары":"Услуги"}</span><span>${(r.segments||[]).length ? r.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>` : ""}
+        ${(window.RSO_D04&&RSO_D04.hasSpecs(r.reqType,"Request")) ? `<span class="small">Специализации</span><span>${(r.specs||[]).length ? r.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>` : ""}
         ${nm.files.length ? `<span class="small">Файлы и ТЗ</span><div class="flex" style="gap:5px">${nm.files.map(f=>`<span class="badge b-info">${esc(f.name)} · ${esc(f.size)}</span>`).join("")}</div>` : ""}
         ${nm.refUrl ? `<span class="small">Ссылка / материалы</span><a href="${esc(nm.refUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(nm.refUrl)}</a>` : ""}
         <span class="small">Дата создания</span><span>${esc(r.createdAt || "—")}${r.deletedAt ? ` · Удалено ${esc(r.deletedAt)}` : ""}</span>
@@ -222,6 +223,7 @@
     draft.byType[draft.reqType] = {
       subjectCode: draft.subjectCode || "",
       subjectCodes: [...(draft.subjectCodes || [])],
+      segments: [...(draft.segments || [])],
       specs: [...(draft.specs || [])]
     };
     const prev = draft.byType[k];
@@ -229,11 +231,20 @@
     if (prev) {
       draft.subjectCodes = Array.isArray(prev.subjectCodes) ? [...prev.subjectCodes] : [prev.subjectCode].filter(Boolean);
       draft.subjectCode = draft.subjectCodes[0] || "";
+      draft.segments = Array.isArray(prev.segments) ? [...prev.segments] : [];
       draft.specs = [...(prev.specs || [])];
     } else {
       draft.subjectCodes = []; draft.subjectCode = "";
+      draft.segments = [];
       draft.specs = [];
     }
+    renderLkReqModal();
+  };
+  window.toggleLkReqSegment = function (val) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
+    const arr = Array.isArray(d.segments) ? d.segments : (d.segments = []);
+    const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1); else if (arr.length >= 5) return toast("Максимум: 5"); else arr.push(val);
     renderLkReqModal();
   };
   window.pickLkReqCond = function (code) {
@@ -332,19 +343,39 @@
         </div>
       </div>`;
     } else if (curTab === "cat") {
-      const catBox = rsoStepBox("🛠️", "Какие товары и услуги нужны?", "Предметная область из справочника (до 5)", rsoChipsView("_lkReqDraft","renderLkReqModal","segments",d.segments,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
-      const specBox = RSO_D04.hasSpecs(d.reqType)
-        ? rsoStepBox("🧭", "Какие специалисты нужны?", "Профессиональные функции (до 3)", rsoChipsView("_lkReqDraft","renderLkReqModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
+      const showCat = window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(d.reqType, "Request") : ["goods","service_product"].includes(d.reqType);
+      const catGroups = showCat ? ((window.RSO_D04 && RSO_D04.categoryGroupsForType) ? RSO_D04.categoryGroupsForType(d.reqType) : DICTS.categoryGroups) : [];
+      const catAllowedSet = new Set(catGroups.flatMap(g => g.items));
+      const catSelected = showCat ? (d.segments || []).filter(n => catAllowedSet.has(n)) : [];
+      if (showCat && catSelected.length !== (d.segments || []).length) d.segments = catSelected;
+      const quickCats = showCat ? (() => {
+        const targetKind = d.reqType === "goods" ? "GOOD" : "SERVICE";
+        const pool = (window.RSO_D04 && RSO_D04.categoriesForType) ? RSO_D04.categoriesForType(d.reqType).filter(x => (RSO_D04.categoryKind ? RSO_D04.categoryKind(x) : x.kind) === targetKind) : [];
+        const picked = [], seenGrp = new Set();
+        for (const it of pool) { if (!seenGrp.has(it.group)) { picked.push(it.name); seenGrp.add(it.group); } if (picked.length >= 6) break; }
+        for (const it of pool) { if (picked.length >= 6) break; if (!picked.includes(it.name)) picked.push(it.name); }
+        return picked;
+      })() : [];
+      const catTitle = d.reqType === "goods" ? "Какие товары нужны?" : "Какие услуги нужны?";
+      const catSub = d.reqType === "goods" ? "Только товары (включая «Товар и услуга»), до 5" : "Только услуги (включая «Товар и услуга»), до 5";
+      window._rsoCurReqCatGroups = catGroups;
+      const catBody = catSelected.length
+        ? rsoChipsView("_lkReqDraft","renderLkReqModal","segments",catSelected,"Не выбрано")
+        : `<div class="stack-sm" style="gap:6px"><span class="small" style="color:#94a3b8">Пока не выбрано</span>${quickCats.length ? `<div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small" style="color:#64748b">Быстрый выбор:</span>${quickCats.map(nm => `<button type="button" class="rso-cond-chip" style="padding:3px 9px;font-size:11.5px" onclick="toggleLkReqSegment('${esc(nm)}')">+ ${esc(nm)}</button>`).join("")}</div>` : ""}</div>`;
+      const catBox = showCat ? rsoStepBox("🛠️", catTitle, catSub, catBody, `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','${catTitle}',window._rsoCurReqCatGroups,5)">${catSelected.length?"Изменить":"Выбрать"}</button>`) : "";
+      const specBox = RSO_D04.hasSpecs(d.reqType, "Request")
+        ? rsoStepBox("🧭", "Какие специалисты нужны?", "Профессиональные специализации (до 3)", rsoChipsView("_lkReqDraft","renderLkReqModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
         : "";
       const allDirs = window.RSO_D04 ? RSO_D04.grouped("SportDirection").flatMap(g => g.items) : [];
       const shortDir = (typeof DIR_SHORT_LABEL === "object" && DIR_SHORT_LABEL) || {};
-      const dirBox = rsoStepBox("🎯", "Для какого сегмента спорта?", "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
+      const dirTitle = d.reqType === "investment_deal" ? "В какие сегменты спорта?" : "Для какого сегмента спорта?";
+      const dirBox = rsoStepBox("🎯", dirTitle, "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
         const on = (d.directions || []).includes(item.name);
         return `<button type="button" title="${esc(item.name)}" onclick="toggleLkReqDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
       }).join("")}</div>`);
       const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Сначала выберите охват или страну — затем появятся регионы и города", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${window.rsoGeoFlagHtml?window.rsoGeoFlagHtml(d.geo):""}<span>${esc(d.geo)}</span><button type="button" title="Убрать" onclick="syncLkReqDraft();window._lkReqDraft.geo='';renderLkReqModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftGeoPicker('_lkReqDraft','renderLkReqModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
       const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkReqDraft","renderLkReqModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
-      body = `<div class="stack" style="gap:10px">${d.reqType==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${geoBox}${sportBox}</div>`;
+      body = `<div class="stack" style="gap:10px">${d.reqType==="expert_offer" ? specBox : catBox + specBox}${dirBox}${geoBox}${sportBox}</div>`;
     } else if (curTab === "terms") {
       const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       body = `<div class="stack">
@@ -422,8 +453,8 @@
 
   function getReqFilledTypes(d) {
     d.byType = d.byType || {};
-    d.byType[d.reqType] = { subjectCode: d.subjectCode || "", subjectCodes: [...(d.subjectCodes || [])], specs: [...(d.specs || [])] };
-    return Object.entries(d.byType).filter(([, t]) => ((t.subjectCodes||[]).length || !!t.subjectCode || (t.specs||[]).length)).map(([reqType, data]) => ({ reqType, data }));
+    d.byType[d.reqType] = { subjectCode: d.subjectCode || "", subjectCodes: [...(d.subjectCodes || [])], segments: [...(d.segments || [])], specs: [...(d.specs || [])] };
+    return Object.entries(d.byType).filter(([, t]) => ((t.subjectCodes||[]).length || !!t.subjectCode || (t.specs||[]).length || (t.segments||[]).length)).map(([reqType, data]) => ({ reqType, data }));
   }
   window.openReqMultiSubmitModal = function () {
     const d = window._lkReqDraft; if (!d) return;
@@ -494,7 +525,11 @@
       : [{ reqType: d.reqType, data: { subjectCodes: d.subjectCodes || [], subjectCode: d.subjectCode || "", specs: d.specs || [] } }];
     const payloads = targets.map(t => {
       const codes = Array.isArray(t.data.subjectCodes) && t.data.subjectCodes.length ? t.data.subjectCodes : [t.data.subjectCode].filter(Boolean);
-      const hasSp = RSO_D04.hasSpecs(t.reqType);
+      const hasSp = RSO_D04.hasSpecs(t.reqType, "Request");
+      const hasCat = RSO_D04.hasCategory ? RSO_D04.hasCategory(t.reqType, "Request") : ["goods","service_product"].includes(t.reqType);
+      const rawSegs = hasCat ? (Array.isArray(t.data.segments) ? t.data.segments : d.segments) : [];
+      const allowedNames = hasCat && RSO_D04.categoriesForType ? new Set(RSO_D04.categoriesForType(t.reqType).map(x => x.name)) : null;
+      const cleanSegs = allowedNames ? rawSegs.filter(n => allowedNames.has(n)) : rawSegs;
       return {
         reqType: t.reqType,
         needsTypeReview: d.needsTypeReview && !codes.every(c => RSO_D04.validSubject(t.reqType, c)),
@@ -506,7 +541,7 @@
         workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, mode: modeCombined,
         subjectCode: codes.find(c => RSO_D04.validSubject(t.reqType, c)) || "", subjectCodes: codes.filter(c => RSO_D04.validSubject(t.reqType, c)),
         respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("AccessRule", d.respondentType) || "any") : "any",
-        showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean),
+        showCustomerToGuests: !!d.showCustomerToGuests, segments: hasCat ? [...cleanSegs] : [], categoryCodes: hasCat ? cleanSegs.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean) : [],
         specializationCodes: hasSp ? (t.data.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean) : [],
         specs: hasSp ? [...(t.data.specs||[])] : [],
         media: { ...d.media }, status: st, rejectReason: "", deletedAt: ""

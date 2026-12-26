@@ -196,7 +196,7 @@
         const km = C.KIND_META[o.kind] || C.KIND_META.expert_offer;
         const isOrg = o.ownerType === "ORG", isDel = o.status === "DELETED", isHid = o.status === "HIDDEN", isPend = o.status === "PENDING_REVIEW";
         const openAct = isPend ? `openLkOfferViewModal('${esc(o.id)}')` : `openLkOfferModal('${esc(o.id)}')`;
-        const seg1 = (o.kind==="expert_offer" ? (o.specs || []).slice(0, 1) : (o.segments || []).slice(0, 1)).map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
+        const seg1 = (o.kind==="expert_offer" ? (o.specs || []).slice(0, 1) : ((window.RSO_D04 && RSO_D04.hasCategory && RSO_D04.hasCategory(o.kind)) ? (o.segments || []).slice(0, 1) : [])).map(x => `<span class="off-tag seg">${esc(x)}</span>`).join("");
         const extra = Math.max(0, (o.segments||[]).length + (o.specs||[]).length - 2);
         return `<div class="off-row ${isDel||isHid?"is-muted":""}" style="border-left-color:${isDel?"#cbd5e1":km.color}">
           ${thumbHtml(o, km, `onclick="${openAct}"`)}
@@ -240,10 +240,10 @@
         <span class="small">Стоимость / условия</span><b>${esc((o.price&&String(o.price).trim())||"Без цены")}</b>
         <span class="small">Формат / география</span><span>${esc(o.mode || [o.workFormat, o.geo].filter(Boolean).join(" · ") || "Не указано")}</span>
         ${o.kpiText ? `<span class="small">KPI / цифры</span><span>${esc(o.kpiText)}</span>` : ""}
-        <span class="small">Товары и услуги</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
+        ${(window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(o.kind) : ["goods","service_product"].includes(o.kind)) ? `<span class="small">${o.kind==="goods"?"Товары":"Услуги"}</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>` : ""}
         ${RSO_D04.hasSpecs(o.kind)?`<span class="small">Специализации</span><span>${(o.specs||[]).length ? o.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>`:""}
-        <span class="small">Для кого</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>
-        ${(o.kind==="sponsor_inventory"||o.kind==="expert_offer") ? `<span class="small">Ограничения брендов</span><span>${(()=>{const bp=o.brandPolicy||"UNSPECIFIED";if(bp==="UNSPECIFIED")return "Не указано";if(bp==="NONE")return "Без ограничений";return (o.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c).join(", ")||esc((o.restrictions||[]).join(", "))||"Не указано";})()}</span>` : ""}
+        ${(window.RSO_D04 && RSO_D04.hasAudience ? RSO_D04.hasAudience(o.kind) : o.kind!=="expert_offer") ? `<span class="small">Для кого</span><span>${(o.audience||[]).length ? esc(o.audience.join(", ")) : "—"}</span>` : ""}
+        ${(window.RSO_D04 && RSO_D04.hasBrandRestrictions ? RSO_D04.hasBrandRestrictions(o.kind) : o.kind==="sponsor_inventory") ? `<span class="small">Ограничения брендов</span><span>${(()=>{const bp=o.brandPolicy||"UNSPECIFIED";if(bp==="UNSPECIFIED")return "Не указано";if(bp==="NONE")return "Без ограничений";return (o.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c).join(", ")||esc((o.restrictions||[]).join(", "))||"Не указано";})()}</span>` : ""}
         ${m.videoUrl ? `<span class="small">Видео</span><a href="${esc(m.videoUrl)}" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:underline">${esc(m.videoUrl)}</a>` : ""}
         ${m.docName ? `<span class="small">Документ</span><span class="badge b-info">${esc(m.docName)} · ${esc(m.docSize||"")}</span>` : ""}
         <span class="small">Дата создания</span><span>${esc(o.createdAt || "—")}${o.deletedAt ? ` · Удалено ${esc(o.deletedAt)}` : ""}</span>
@@ -768,14 +768,14 @@
       if (showCat && catSelected.length !== (d.segments || []).length) d.segments = catSelected;
       const quickCats = showCat ? (() => {
         const targetKind = d.kind === "goods" ? "GOOD" : "SERVICE";
-        const pool = (window.RSO_D04 && RSO_D04.categoriesForType) ? RSO_D04.categoriesForType(d.kind).filter(x => x.kind === targetKind) : [];
+        const pool = (window.RSO_D04 && RSO_D04.categoriesForType) ? RSO_D04.categoriesForType(d.kind).filter(x => (RSO_D04.categoryKind ? RSO_D04.categoryKind(x) : x.kind) === targetKind) : [];
         const picked = [], seenGrp = new Set();
         for (const it of pool) { if (!seenGrp.has(it.group)) { picked.push(it.name); seenGrp.add(it.group); } if (picked.length >= 6) break; }
         for (const it of pool) { if (picked.length >= 6) break; if (!picked.includes(it.name)) picked.push(it.name); }
         return picked;
       })() : [];
-      const catTitle = d.kind === "goods" ? "Какие товары предлагаете?" : "Какие услуги или аренду предлагаете?";
-      const catSub = d.kind === "goods" ? "Только товары из справочника (до 5)" : "Услуги, аренда и комплексные решения из справочника (до 5)";
+      const catTitle = d.kind === "goods" ? "Какие товары предлагаете?" : "Какие услуги предлагаете?";
+      const catSub = d.kind === "goods" ? "Только товары (включая «Товар и услуга»), до 5" : "Только услуги (включая «Товар и услуга»), до 5";
       window._rsoCurCatGroups = catGroups;
       const catBody = catSelected.length
         ? rsoChipsView("_lkDraft","renderLkOfferModal","segments",catSelected,"Не выбрано")

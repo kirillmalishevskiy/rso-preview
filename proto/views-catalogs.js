@@ -296,14 +296,14 @@ function renderOffersCatalog() {
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Условия и спорт</div>
-          ${renderMultiSelect("oi", "Товары и услуги", "catOfferInd", DICTS.categoryGroups)}
+          ${(f==="ALL" || (window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(f) : ["goods","service_product"].includes(f))) ? renderMultiSelect("oi", f==="goods"?"Товары":(f==="service_product"?"Услуги":"Товары и услуги"), "catOfferInd", (f!=="ALL" && window.RSO_D04 && RSO_D04.categoryGroupsForType) ? RSO_D04.categoryGroupsForType(f) : DICTS.categoryGroups) : ""}
           ${renderMultiSelect("osp", "Виды спорта", "catOfferSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
         </div>
         <details class="flt-more" ${(selSpec.length||selAud.length||selDir.length||selSubj||wf!=="ALL"||geo!=="ALL"||withMedia)?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSpec.length,selAud.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,geo!=="ALL"?1:0,withMedia?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
             ${(f==="ALL" || RSO_D04.hasSpecs(f)) ? renderMultiSelect("os", "Специализации", "catOfferSpec", DICTS.specGroups) : ""}
-            ${renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups)}
+            ${(f==="ALL" || (window.RSO_D04 && RSO_D04.hasAudience ? RSO_D04.hasAudience(f) : f!=="expert_offer")) ? renderMultiSelect("oa", "Для кого", "catOfferAud", audGroups) : ""}
             ${renderMultiSelect("od", "Направления спорта", "catOfferDir", DICTS.directionGroups)}
             ${window.RSO_D04 ? `<select onchange="S.catOfferSubj=this.value;render()"><option value="">${esc(RSO_D04.conditionLabel(f))} · любые</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catOfferWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>
@@ -467,14 +467,14 @@ function renderRequestsCatalog() {
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Товары, услуги и география</div>
-          ${renderMultiSelect("ri", "Товары и услуги", "catReqInd", DICTS.categoryGroups)}
+          ${(f==="ALL" || (window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(f,"Request") : ["goods","service_product"].includes(f))) ? renderMultiSelect("ri", f==="goods"?"Товары":(f==="service_product"?"Услуги":"Товары и услуги"), "catReqInd", (f!=="ALL" && window.RSO_D04 && RSO_D04.categoryGroupsForType) ? RSO_D04.categoryGroupsForType(f) : DICTS.categoryGroups) : ""}
           <select onchange="S.catReqGeo=this.value;render()"><option value="ALL">Любая география</option>${locationOptions(reqs,geo).map(x=>`<option ${geo===x?"selected":""}>${esc(x)}</option>`).join("")}</select>
         </div>
         <details class="flt-more" ${(selSport.length||selSpec.length||selDir.length||selSubj||wf!=="ALL"||withDoc||ow!=="ALL")?"open":""}>
           <summary><span>Ещё фильтры</span><span class="small">${[selSport.length,selSpec.length,selDir.length,selSubj?1:0,wf!=="ALL"?1:0,withDoc?1:0,ow!=="ALL"?1:0].reduce((a,b)=>a+b,0) || "▾"}</span></summary>
           <div class="flt-more-body">
             ${renderMultiSelect("rsp", "Виды спорта", "catReqSport", window.RSO_D04 ? RSO_D04.grouped("Sport").map(g=>({group:g.group,items:g.items.map(x=>x.name)})) : [])}
-            ${(f==="ALL" || RSO_D04.hasSpecs(f)) ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
+            ${(f==="ALL" || RSO_D04.hasSpecs(f,"Request")) ? renderMultiSelect("rs", "Специализации", "catReqSpec", DICTS.specGroups) : ""}
             ${renderMultiSelect("rd", "Направления спорта", "catReqDir", DICTS.directionGroups)}
             ${window.RSO_D04 ? `<select onchange="S.catReqSubj=this.value;render()"><option value="">${esc(RSO_D04.conditionLabel(f))} · любые</option>${RSO_D04.subjectMenu(f).map(e=>e.kind==="group"?`<optgroup label="${esc(e.label)}">${e.items.map(it=>`<option value="${esc(it.code)}" ${selSubj===it.code?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`:`<option value="${esc(e.item.code)}" ${selSubj===e.item.code?"selected":""}>${esc(e.item.name)}</option>`).join("")}</select>` : ""}
             <select onchange="S.catReqWf=this.value;render()"><option value="ALL">Любой формат работы</option>${WF_FILTER_OPTS.map(x=>`<option ${wf===x?"selected":""}>${x}</option>`).join("")}</select>

@@ -44,8 +44,8 @@ function openOfferModal(editId, fromAdmin) {
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
     </div>
     ${fromAdmin?"":`<details id="mo-more"><summary style="cursor:pointer;font-weight:600">Товары, услуги, спорт и получатели · по желанию</summary>`}
-    <div id="mo-cats-wrap" class="field"><label>Товары и услуги (необязательно, до 5)</label>${refOther("Category")}
-      <div class="chips">${(R?R.byDict("Category"):[]).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
+    <div id="mo-cats-wrap" class="field" style="display:${R&&R.hasCategory?R.hasCategory(k)?"grid":"none":"grid"}"><label id="mo-cats-lbl">${k==="goods"?"Товары (необязательно, до 5)":"Услуги (необязательно, до 5)"}</label>${refOther("Category")}
+      <div id="mo-cats-chips" class="chips">${(R&&R.categoriesForType?R.categoriesForType(k):(R?R.byDict("Category"):[])).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${existing&&((existing.categoryCodes||[]).includes(c.code)||(existing.segments||[]).includes(c.name))?"checked":""}>${esc(c.name)}</label>`).join("")}</div>
     </div>
     <div id="mo-specs-wrap" class="field" style="display:${showSpecs?"grid":"none"}"><label>Специализации (до 3)</label>${refOther("Specialization")}
       <div class="chips">${(R?R.byDict("Specialization"):[]).map(s=>`<label class="chip chip-btn"><input type="checkbox" name="mo-spec" value="${esc(s.code)}" ${existing&&((existing.specializationCodes||[]).includes(s.code)||(existing.specs||[]).includes(s.name))?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
@@ -57,7 +57,7 @@ function openOfferModal(editId, fromAdmin) {
       <div class="chips"><label class="chip chip-btn"><input type="checkbox" id="mo-sp-all" ${existing&&existing.sportScope==="ALL"?"checked":""} onchange="if(this.checked)document.querySelectorAll('input[name=mo-sp]').forEach(x=>x.checked=false)">Все виды спорта</label></div>
       <div class="chips" style="max-height:110px;overflow:auto;margin-top:4px">${(R?R.byDict("Sport"):[]).map(sp=>`<label class="chip chip-btn"><input type="checkbox" name="mo-sp" value="${esc(sp.code)}" ${existing&&(existing.sportCodes||[]).includes(sp.code)?"checked":""} onchange="if(this.checked){const a=document.getElementById('mo-sp-all');if(a)a.checked=false;}">${esc(sp.name)}</label>`).join("")}</div>
     </div>
-    <div class="field"><label>Для кого (типы организаций и частные лица)</label>${refOther("OrgType")}
+    <div id="mo-aud-wrap" class="field" style="display:${R&&R.hasAudience?R.hasAudience(k)?"grid":"none":"grid"}"><label>Для кого (типы организаций и частные лица)</label>${refOther("OrgType")}
       <div class="chips">${[...(R?R.byDict("OrgType").filter(x=>x.code!=="other").map(x=>x.name):[]),"Частные лица"].map(nm => `<label class="chip chip-btn"><input type="checkbox" name="mo-aud" value="${esc(nm)}" ${aud.includes(nm)?"checked":""}>${esc(nm)}</label>`).join("")}</div>
     </div>
     ${fromAdmin?"":"</details>"}
@@ -86,7 +86,7 @@ function updateOfferModalD04() {
   if (R) {
     const dropCond = !!$("mo-fmt").value;
     const dropSpecs = !!document.querySelector('[name="mo-spec"]:checked') && !RSO_D04.hasSpecs(k);
-    const dropRestr = (!!document.querySelector('[name="mo-res"]:checked') || $("mo-bpol").value !== "UNSPECIFIED") && !["expert_offer","sponsor_inventory"].includes(k);
+    const dropRestr = (!!document.querySelector('[name="mo-res"]:checked') || $("mo-bpol").value !== "UNSPECIFIED") && !(R.hasBrandRestrictions ? R.hasBrandRestrictions(k) : k === "sponsor_inventory");
     if (dropCond || dropSpecs || dropRestr) {
       const lost = [dropCond && "выбранные условия", dropSpecs && "специализации", dropRestr && "ограничения брендов"].filter(Boolean).join(", ");
       if (!confirm(`При смене типа будут сброшены: ${lost}. Остальные поля сохранятся. Продолжить?`)) {
@@ -95,7 +95,7 @@ function updateOfferModalD04() {
     }
     window._offCtx.kind=k;
     if(!RSO_D04.hasSpecs(k))document.querySelectorAll('[name="mo-spec"]').forEach(el=>el.checked=false);
-    if(!["expert_offer","sponsor_inventory"].includes(k)){
+    if(!(R.hasBrandRestrictions ? R.hasBrandRestrictions(k) : k === "sponsor_inventory")){
       $("mo-bpol").value="UNSPECIFIED";document.querySelectorAll('[name="mo-res"]').forEach(el=>el.checked=false);
     }
     $("mo-fmt").innerHTML = k === "service_product"
@@ -110,12 +110,20 @@ function updateOfferModalD04() {
   $("mo-field").textContent=R.getItem("PublicationType",k).field;
   $("mo-help").textContent=R.getItem("PublicationType",k).offerLabel;
   $("mo-specs-wrap").style.display = RSO_D04.hasSpecs(k) ? "grid" : "none";
-  const cw=$("mo-cats-wrap"), sw=$("mo-specs-wrap");
+  const cw=$("mo-cats-wrap"), sw=$("mo-specs-wrap"), aw=$("mo-aud-wrap"), cl=$("mo-cats-lbl"), cc=$("mo-cats-chips");
+  const showCat = R && R.hasCategory ? R.hasCategory(k) : ["goods","service_product"].includes(k);
+  if (cw) cw.style.display = showCat ? "grid" : "none";
+  if (cl) cl.textContent = k === "goods" ? "Товары (необязательно, до 5)" : "Услуги (необязательно, до 5)";
+  if (cc && R && R.categoriesForType) {
+    const prevSel = new Set([...document.querySelectorAll('input[name="mo-cat"]:checked')].map(x=>x.value));
+    cc.innerHTML = R.categoriesForType(k).map(c=>`<label class="chip chip-btn"><input type="checkbox" name="mo-cat" value="${esc(c.code)}" ${prevSel.has(c.code)?"checked":""}>${esc(c.name)}</label>`).join("");
+  }
+  if (aw) aw.style.display = (R && R.hasAudience ? R.hasAudience(k) : k !== "expert_offer") ? "grid" : "none";
   if(cw && sw && cw.parentNode===sw.parentNode){
     if(k==="expert_offer") cw.parentNode.insertBefore(sw, cw);
     else cw.parentNode.insertBefore(cw, sw);
   }
-  $("mo-restr-wrap").style.display = (k === "sponsor_inventory" || k === "expert_offer") ? "grid" : "none";
+  $("mo-restr-wrap").style.display = (R && R.hasBrandRestrictions ? R.hasBrandRestrictions(k) : k === "sponsor_inventory") ? "grid" : "none";
 }
 
 function saveOfferModal(targetStatus) {
@@ -124,11 +132,14 @@ function saveOfferModal(targetStatus) {
   if (!title || !desc) return toast("Заполните название и описание");
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
   if(targetStatus!=="DRAFT" && R.condition(fmtCode)?.group!==k)return toast("Уточните условия предложения");
-  const catCodes = [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value);
+  const showCat = R && R.hasCategory ? R.hasCategory(k) : ["goods","service_product"].includes(k);
+  const catCodes = showCat ? [...document.querySelectorAll('input[name="mo-cat"]:checked')].map(el => el.value) : [];
   if (catCodes.length > 5) return toast("Товары и услуги: можно выбрать не более 5 значений.");
   const specCodes = RSO_D04.hasSpecs(k) ? [...document.querySelectorAll('input[name="mo-spec"]:checked')].map(el => el.value) : [];
   if (specCodes.length > 3) return toast("Специализации: можно выбрать не более 3 значений.");
-  const bpVal = (k === "sponsor_inventory" || k === "expert_offer") ? $("mo-bpol").value : "UNSPECIFIED";
+  const showRestr = R && R.hasBrandRestrictions ? R.hasBrandRestrictions(k) : k === "sponsor_inventory";
+  const showAud = R && R.hasAudience ? R.hasAudience(k) : k !== "expert_offer";
+  const bpVal = showRestr ? $("mo-bpol").value : "UNSPECIFIED";
   const resCodes = bpVal === "EXCLUDE" ? [...document.querySelectorAll('input[name="mo-res"]:checked')].map(el => el.value) : [];
   const bpCheck = RSO_RULES.validateBrandPolicy(k, bpVal, resCodes);
   if (!bpCheck.ok) return toast(bpCheck.msg);
@@ -149,8 +160,8 @@ function saveOfferModal(targetStatus) {
     directionCodes: [...document.querySelectorAll('input[name="mo-dir"]:checked')].map(el => el.value),
     sportScope: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? "ALL" : (document.querySelectorAll('input[name="mo-sp"]:checked').length ? "SELECTED" : "UNSPECIFIED"),
     sportCodes: (document.getElementById('mo-sp-all') && document.getElementById('mo-sp-all').checked) ? [] : [...document.querySelectorAll('input[name="mo-sp"]:checked')].map(el => el.value),
-    audienceCodes: RSO_D04.recipientCodes([...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value)),
-    audience: [...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value),
+    audienceCodes: showAud ? RSO_D04.recipientCodes([...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value)) : [],
+    audience: showAud ? [...document.querySelectorAll('input[name="mo-aud"]:checked')].map(el => el.value) : [],
     brandPolicy: bpCheck.policy,
     brandRestrictionCodes: bpCheck.codes,
     restrictions: bpCheck.codes.map(c => R ? R.nameOf("BrandRestriction", c) : c),

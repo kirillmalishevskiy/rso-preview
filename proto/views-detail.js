@@ -41,7 +41,9 @@ function renderOfferDetail(id) {
   const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
   const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
   const m = o.media || {}, isOrg = o.ownerType === "ORG";
-  const showRestr = o.kind === "sponsor_inventory" || o.kind === "expert_offer";
+  const showRestr = window.RSO_D04 && RSO_D04.hasBrandRestrictions ? RSO_D04.hasBrandRestrictions(o.kind) : o.kind === "sponsor_inventory";
+  const showCat = window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(o.kind) : ["goods","service_product"].includes(o.kind);
+  const showAud = window.RSO_D04 && RSO_D04.hasAudience ? RSO_D04.hasAudience(o.kind) : o.kind !== "expert_offer";
   const isOwnerSide = (S.pvRole === "OWNER") && ((isOrg && !!roleMap[o.ownerOrgId]) || !isOrg);
   const kpis = Array.isArray(o.kpis) && o.kpis.length ? o.kpis : (o.kpiText ? [[o.kpiText, "ориентир", "по данным автора"]] : []);
   const related = (S.user.offers || [])
@@ -101,12 +103,12 @@ function renderOfferDetail(id) {
           ${o.buyerReq ? `<div class="card-soft" style="margin-top:4px"><span class="small" style="font-weight:700">Условия сделки:</span> <span style="font-size:13.5px">${esc(o.buyerReq)}</span></div>` : ""}
         </section>` : ""}
 
-        ${((o.segments||[]).length || (RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length) || (o.directionCodes||[]).length || (o.audience||[]).length || (showRestr && o.brandPolicy && o.brandPolicy!=="UNSPECIFIED")) ? `<section class="card stack-sm">
-          <h2>Товары и услуги / Для кого</h2>
-          ${(o.segments||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+        ${((showCat && (o.segments||[]).length) || (RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length) || (o.directionCodes||[]).length || (showAud && (o.audience||[]).length) || (showRestr && o.brandPolicy && o.brandPolicy!=="UNSPECIFIED")) ? `<section class="card stack-sm">
+          <h2>${showCat?(o.kind==="goods"?"Товары и аудитория":"Услуги и аудитория"):(o.kind==="expert_offer"?"Специализация и направления":"Параметры и аудитория")}</h2>
+          ${showCat && (o.segments||[]).length ? `<div class="fact-row"><span class="muted">${o.kind==="goods"?"Товары":"Услуги"}</span><div class="chips" style="justify-content:flex-end">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${o.specs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='${esc(o.kind)}';S.catOfferSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${o.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
-          ${(o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${showAud && (o.audience||[]).length ? `<div class="fact-row"><span class="muted">Для кого</span><div class="chips" style="justify-content:flex-end">${o.audience.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferAud=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${showRestr && o.brandPolicy && o.brandPolicy!=="UNSPECIFIED" ? `<div class="fact-row"><span class="muted">Ограничения по брендам</span><div class="chips" style="justify-content:flex-end">${(()=>{
             const bp = o.brandPolicy || "UNSPECIFIED";
             if (bp === "UNSPECIFIED") return `<span class="badge">Не указано</span>`;
@@ -300,8 +302,8 @@ function renderRequestDetail(id) {
           <h2>Условия отклика</h2>
           <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
           ${r.subjectCode ? `<div class="fact-row"><span class="muted">${esc(RSO_D04.conditionLabel(r.reqType))}</span><b>${esc(window.RSO_D04?RSO_D04.conditionName(r.subjectCode):r.subjectCode)}</b></div>` : ""}
-          ${(r.segments||[]).length ? `<div class="fact-row"><span class="muted">Товары и услуги</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
-          ${RSO_D04.hasSpecs(r.reqType) && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='${esc(r.reqType)}';S.catReqSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${(window.RSO_D04&&RSO_D04.hasCategory?RSO_D04.hasCategory(r.reqType,"Request"):["goods","service_product"].includes(r.reqType)) && (r.segments||[]).length ? `<div class="fact-row"><span class="muted">${r.reqType==="goods"?"Товары":"Услуги"}</span><div class="chips" style="justify-content:flex-end">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
+          ${RSO_D04.hasSpecs(r.reqType,"Request") && (r.specs||[]).length ? `<div class="fact-row"><span class="muted">Специализации</span><div class="chips" style="justify-content:flex-end">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='${esc(r.reqType)}';S.catReqSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row"><span class="muted">Направления спорта</span><div class="chips" style="justify-content:flex-end">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
         </section>
 

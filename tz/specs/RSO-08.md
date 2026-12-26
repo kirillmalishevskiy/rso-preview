@@ -99,7 +99,7 @@
 | Обложка (2/3) | Изображение / градиент с иконкой типа | photo или SVG-заглушка по `kind` | Да | Поверх: `Тип`, `Формат`, `Статус`, бейдж `до ДД.ММ.ГГГГ` |
 | Описание (2/3) | Заголовок + подробный текст | string* + text* | Да | Обязательны при отправке на модерацию |
 | KPI (2/3) | До 3 карточек метрик (`kpis[]`) | array `[значение, подпись]` | Да | Fallback на `kpiText` |
-| Классификация | Товары и услуги, виды и направления спорта | Category, Sport, SportDirection | Да | `Category`: `goods` (`GOOD`+`BOTH`) и `service_product` (`SERVICE`+`BOTH`) |
+| Классификация | Товары и услуги, виды и направления спорта | Category, Sport, SportDirection | Да | `Category` (галочки `Товар`/`Услуга`): `goods` (`GOOD`+`BOTH`) и `service_product` (`SERVICE`+`BOTH`) в `Offer` и `Request` |
 | Классификация | Специализации | Specialization | Условно | `expert_offer`, `service_product`, 0–3 (основной блок для `expert_offer`) |
 | Классификация | `Для кого` (`audience`) | `OrgType` (без `other`) + «Частные лица» | Условно | Все типы кроме `expert_offer` (3 столбца в пикере) |
 | Классификация | Исключённые категории брендов | BrandRestriction | Условно | D04 §7.6, только `sponsor_inventory` |

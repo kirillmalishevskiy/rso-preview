@@ -3,9 +3,11 @@ let initialDict = new URLSearchParams(location.search).get("dict");
 if(["OfferKind","RequestType","OfferFormat"].includes(initialDict))initialDict="PublicationType";
 function getAdminDictsStore() {
   if (!S.adminDicts) {
-    S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {} };
+    S.adminDicts = { tab: "OrgType", q: "", grp: "ALL", disabled: {}, custom: {}, catKinds: {} };
   }
   if (!S.adminDicts.grp) S.adminDicts.grp = "ALL";
+  if (!S.adminDicts.catKinds) S.adminDicts.catKinds = {};
+  window._rsoCatKindOverrides = S.adminDicts.catKinds;
   if (initialDict && DICT_ORDER.includes(initialDict)) {
     Object.assign(S.adminDicts, {tab:initialDict,grp:"ALL",q:""});
     initialDict=null;
@@ -38,7 +40,7 @@ function getDictDefinitions() {
   const mkRows = (dict) => R.grouped(dict, true).flatMap(g => g.items.map(x => {
     let grp = g.group || "Общее";
 
-    return { name: x.name, code: x.code || "", group: grp, synonyms:x.synonyms, desc: x.desc || "", options:x.options,field:x.field,requestLabel:x.requestLabel,offerLabel:x.offerLabel };
+    return { name: x.name, code: x.code || "", group: grp, kind: dict === "Category" && R.categoryKind ? R.categoryKind(x) : (x.kind || ""), synonyms:x.synonyms, desc: x.desc || "", options:x.options,field:x.field,requestLabel:x.requestLabel,offerLabel:x.offerLabel };
   }));
   const total = (d) => R.byDict(d, true).length;
 
@@ -53,6 +55,23 @@ function getDictDefinitions() {
     }
     return { key, ...p, count: total(key), rows: mkRows(key) };
   });
+}
+
+function toggleCategoryKindFlag(code, flag) {
+  const st = getAdminDictsStore();
+  const it = window.RSO_D04 && RSO_D04.getItem("Category", code);
+  if (!it) return;
+  const cur = st.catKinds[code] || it.kind || "SERVICE";
+  let isGood = cur === "GOOD" || cur === "BOTH";
+  let isSvc = cur === "SERVICE" || cur === "BOTH";
+  if (flag === "GOOD") isGood = !isGood; else isSvc = !isSvc;
+  if (!isGood && !isSvc) return toast("Отметьте хотя бы одну галочку: Товар или Услуга");
+  const next = isGood && isSvc ? "BOTH" : (isGood ? "GOOD" : "SERVICE");
+  st.catKinds[code] = next;
+  window._rsoCatKindOverrides = st.catKinds;
+  const lbl = next === "BOTH" ? "Товар и услуга" : (next === "GOOD" ? "Товар" : "Услуга");
+  logAudit("Изменение справочника", `Category: «${it.name}» [${code}] → ${lbl}`, "Администратор");
+  saveState(); render();
 }
 
 function toggleDictItemDisabled(dictKey, val) {
@@ -153,15 +172,20 @@ function renderAdminSettings() {
       if (q && !`${r.name} ${(r.synonyms||[]).join(" ")} ${r.desc || ""} ${r.code} ${r.group}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const isCatDict = cur.key === "Category";
     const useSectionHeaders = groups.length > 1;
-    const colCount = (useSectionHeaders ? 4 : 5) + (isReadonly ? 0 : 1);
+    const colCount = (useSectionHeaders ? 4 : 5) + (isCatDict ? 1 : 0) + (isReadonly ? 0 : 1);
     const buildRowHtml = (r, num) => {
       const keyVal = r.name + (r.code && r.code !== "custom" ? " [" + r.code + "]" : "");
       const off = !isReadonly && disabledSet.has(keyVal);
+      const ck = isCatDict && !r.isCustom ? (r.kind || "SERVICE") : "";
+      const isG = ck === "GOOD" || ck === "BOTH", isS = ck === "SERVICE" || ck === "BOTH";
+      const kindCell = isCatDict ? (r.isCustom ? `<td class="small" style="color:#64748b">—</td>` : `<td><div style="display:flex;gap:10px;align-items:center;white-space:nowrap;font-size:12.5px"><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0"><input type="checkbox" ${isG?"checked":""} style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer" onchange="toggleCategoryKindFlag('${esc(r.code)}','GOOD')">Товар</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0"><input type="checkbox" ${isS?"checked":""} style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer" onchange="toggleCategoryKindFlag('${esc(r.code)}','SERVICE')">Услуга</label></div></td>`) : "";
       return `<tr style="${off?"opacity:.55;":""}${cur.key==="PublicationType"?"cursor:pointer":""}" ${cur.key==="PublicationType"?`onclick="openPubTypeOptionsModal('${esc(r.code)}')"`:""}>
         <td class="small" style="color:#64748b">${num}</td>
         <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}<br><b>${esc(r.field)}</b> · ${r.options.length} вар. <span style="color:var(--navy);font-weight:600">(нажмите, чтобы открыть)</span>`:esc(r.desc)}</div>` : ""}</td>
         ${useSectionHeaders ? "" : `<td><span class="tag-soft">${esc(r.group)}</span></td>`}
+        ${kindCell}
         <td class="small"><code>${esc(r.code || "—")}</code></td>
         <td>${off ? `<span class="badge">Отключено</span>` : `<span class="badge b-ok">Активно</span>`}</td>
         ${isReadonly ? "" : `<td style="text-align:right"><button type="button" class="btn btn-sm" onclick="toggleDictItemDisabled('${esc(cur.key)}','${esc(keyVal).replace(/'/g,"&#39;")}')">${off ? "Включить" : "Отключить"}</button></td>`}
@@ -197,7 +221,7 @@ function renderAdminSettings() {
         </div>
         ${isReadonly ? `<span class="small" style="color:#92400e;font-weight:600">🔒 Редактирование через разработку</span>` : `<button type="button" class="btn btn-primary btn-sm" onclick="openAddDictItemModal('${esc(cur.key)}', ${esc(JSON.stringify(groups.length ? groups : ["Общее"]))})">+ Добавить строку</button>`}
       </div>
-      <div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Название и пояснение</th>${useSectionHeaders ? "" : `<th>Группа</th>`}<th style="width:185px">Код</th><th style="width:110px">Статус</th>${isReadonly ? "" : `<th style="width:120px;text-align:right">Действие</th>`}</tr></thead><tbody>
+      <div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="tbl"><thead><tr><th style="width:44px">№</th><th>Название и пояснение</th>${useSectionHeaders ? "" : `<th>Группа</th>`}${isCatDict?`<th style="width:185px">Тип (галочки)</th>`:""}<th style="width:185px">Код</th><th style="width:110px">Статус</th>${isReadonly ? "" : `<th style="width:120px;text-align:right">Действие</th>`}</tr></thead><tbody>
         ${tbodyHtml}
       </tbody></table></div>
       <div class="small">Показано: <b>${rows.length}</b> из ${allRows.length}${useSectionHeaders ? ` · разделов: <b>${groups.length}</b>` : ""}</div>
