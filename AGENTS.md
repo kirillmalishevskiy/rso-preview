@@ -42,7 +42,11 @@
 
 ## 4. Git (параллельная работа и хосты A ↔ B) и публикация на Google Drive
 - **Один writer на раздел** (`proto/lk/*`, `auction.html`, `events/*`, `tz/*`). Сетевая шара между хостами A и B — только для чтения; синхронизация кода и `tz/` — исключительно через Git.
+- **Авторизация GitHub без ручного входа:**
+  - Хост A (`Kirill`): `https://github.com/kirillmalishevskiy/rso-preview.git` (Credential Manager).
+  - Хост B (`kiril` и `sv5-worker`): **строго через уже установленные SSH deploy-ключи на 443 порту** (`ssh://git@ssh.github.com:443/kirillmalishevskiy/rso-preview.git` + `%USERPROFILE%\.ssh\id_ed25519_rso_preview_kiril` для `kiril` или `id_ed25519_rso_preview` для `sv5-worker`). Скрипт `scripts/bootstrap-rso.ps1` настраивает `origin` и `core.sshCommand` автоматически — **никогда не проси Кирилла запускать `git push` вручную по HTTPS на Хосте B**.
 - **Перед началом и перед push:** всегда `git fetch origin` и проверка `git log HEAD..origin/main --oneline`; перед пушем — `git rebase origin/main`.
+- **Страховка черновиков от обрыва лимита (`wip/<тема>`):** если коммит готов локально, но публикация в `main` ждёт решения/ответов Кирилла — сразу пушить в черновую ветку `git push -u origin wip/<тема>` (GitHub Pages публикует только `main`, поэтому живой сайт не меняется, а любой другой чат на любом хосте сможет продолжить с того же коммита). После согласования — влить в `main` и удалить `wip/<тема>`.
 - **Батчинг Drive (только после успешного `git push`!):** не перезаливать архивы после каждой мелкой правки. Если в текущей среде (Antigravity) подключён `gdrive`, обновлять файлы строго **in-place** (`gdrive mutate update <ID> <FILE>`) с паузой **5–10 сек** между вызовами `gdrive` (против `403 RATE_LIMIT_EXCEEDED`), не создавая дублей. Если в среде нет `gdrive` (например, Codex CLI), честно сообщить, что `git push` выполнен и требуется синхронизация Drive из среды с доступом к `gdrive`:
   - `1axE6jsoTBDIqkLgi9QNOqieIuB8HU21_` — Канон платформы (`tz/RSO-CANON.md`)
   - `1Z7JpLELqE2PiwCVj39bIhovRZiyU-DFK` — Пакет ТЗ (`RSO-specs.zip`)
