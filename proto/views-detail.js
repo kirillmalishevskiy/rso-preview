@@ -36,7 +36,7 @@ function renderOfferDetail(id) {
   const roleMap = getUserOrgRolesMap();
   if (!o || !RSO_RULES.canViewOffer(o, S.pvRole, S.user.id, roleMap)) {
     const canReset = !o || o.status === "DELETED" || o.status === "HIDDEN" || RSO_RULES.isDateExpired(o.deadline);
-    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, на модерации, срок её действия истёк, либо она была удалена.${o && o.status==="PENDING_REVIEW" ? " Если вы автор или модератор, переключите режим просмотра выше на «Владелец»." : ""}</div><div class="flex" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a>${canReset?`<button type="button" class="btn btn-sm" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');}catch(e){}location.hash='#/offers/o1';location.reload()">Сбросить демо и открыть o1</button>`:""}</div></div>`;
+    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, на модерации, срок её действия истёк, либо она была удалена.${o && o.status==="PENDING_REVIEW" ? " Если вы автор или модератор, переключите режим просмотра выше на «Владелец»." : ""}</div><div class="flex" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a>${canReset?`<button type="button" class="btn btn-sm" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');}catch(e){}location.hash='#/offers/o7';location.reload()">Сбросить демо и открыть пример</button>`:""}</div></div>`;
   }
   document.title = `${o.title} — предложение · РСО`;
   const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
@@ -86,7 +86,7 @@ function renderOfferDetail(id) {
           </div>
           <div class="det-cover-plate">
             <h1>${esc(o.title)}</h1>
-            ${o.desc ? `<p>${esc(o.desc)}</p>` : ""}
+            ${(o.shortDesc || o.desc) ? `<p>${esc(o.shortDesc || o.desc)}</p>` : ""}
           </div>
         </div>
 
@@ -269,40 +269,40 @@ function renderRequestDetail(id) {
 
     <div class="grid-thirds">
       <div class="col-2 stack">
-        ${!isGuest && photos[0] && photos[0].data ? `<div class="det-cover" style="background:#0f172a">
-          <img src="${esc(photos[0].data)}" alt="${esc(r.title)}">
-          <div style="position:absolute;left:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap">
-            <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(rc.lbl)}</span>
-            ${isClosed ? `<span class="badge" style="background:rgba(15,23,42,.78);color:#fff">Приём завершён</span>` : ""}
+        ${(() => {
+          const hasPhoto = !isGuest && !!(photos[0] && photos[0].data);
+          const shortTxt = r.shortDesc || r.desc || "";
+          const funnelHtml = !isGuest ? `<div class="det-cover-funnel" aria-label="Ход сделки">
+            <div class="df-step ${r.status==="APPROVED"||r.status==="COMPLETED"?"done":"cur"}">1. Опубликовано</div>
+            <div class="df-step ${reqResponses.length?"done":(isClosed?"":"cur")}">2. Отклики (${reqResponses.length})</div>
+            <div class="df-step ${r.selectedResponseId?"done":""}">3. ${outcome==="CLOSED_NO_WINNER"?"Без победителя":"Выбран исполнитель"}</div>
+            <div class="df-step ${r.resultConfirmedAt?"done":""}">4. Итог подтверждён</div>
           </div>
-        </div>` : ""}
-        <section class="card stack-sm" ${!isGuest&&photos[0]&&photos[0].data?"":`style="border-top:4px solid ${rc.color}"`}>
-          <div class="flex">
-            ${!isGuest&&photos[0]&&photos[0].data?"":`<span class="badge ${rc.badge}">${esc(rc.lbl)}</span>`}
-            ${(isGuest || !photos[0]) && isClosed ? `<span class="badge">Приём завершён</span>` : (r.status !== "APPROVED" && !isClosed ? reqStatusBadge(r.status) : "")}
-            ${r.deadline ? `<span class="badge ${isClosed?"":"b-warn"}">${esc(fmtRuDateDetail(r.deadline))}${!isClosed ? ` · ${esc(daysLeftLabel(r.deadline))}` : ""}</span>` : ""}
-          </div>
-          <h1>${esc(r.title)}</h1>
+          ${outcome === "CLOSED_NO_WINNER" ? `<div class="det-cover-outcome is-muted">Приём откликов завершён без выбора победителя.</div>` : ""}
+          ${selectedResp && (isCustomerViewer || isAdmin) ? `<div class="det-cover-outcome"><b>Выбран исполнитель:</b> ${esc(selectedResp.orgName || selectedResp.authorName)} (${esc(selectedResp.price)}).${r.resultConfirmedAt ? ` Итог подтверждён ${esc(r.resultConfirmedAt)}.` : ""}</div>` : ""}` : "";
+          return `<div class="det-cover ${hasPhoto?"":"is-grad"} ${!isGuest?"has-funnel":""}" style="${hasPhoto?"background:#0f172a":""}">
+            ${hasPhoto ? `<img src="${esc(String(photos[0].data).replace(/^\.\.\/img\//,"img/"))}" alt="${esc(r.title)}">` : ""}
+            <div style="position:absolute;left:16px;top:16px;z-index:3;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge" style="background:rgba(255,255,255,.95);color:#0f172a">${esc(rc.lbl)}</span>
+              ${isClosed ? `<span class="badge" style="background:rgba(15,23,42,.78);color:#fff">Приём завершён</span>` : (r.status !== "APPROVED" ? reqStatusBadge(r.status) : "")}
+              ${r.deadline ? `<span class="badge" style="background:${isClosed?"rgba(15,23,42,.72)":"rgba(254,243,199,.95)"};color:${isClosed?"#fff":"#92400e"}">${esc(fmtRuDateDetail(r.deadline))}${!isClosed ? ` · ${esc(daysLeftLabel(r.deadline))}` : ""}</span>` : ""}
+            </div>
+            <div class="det-cover-plate">
+              <h1>${esc(r.title)}</h1>
+              ${shortTxt ? `<p>${esc(shortTxt)}</p>` : ""}
+              ${funnelHtml}
+            </div>
+          </div>`;
+        })()}
+        <section class="card stack-sm">
           <p style="margin:0;font-size:14.2px;color:#1e293b;line-height:1.6">${esc(r.desc || "")}</p>
           ${!isGuest && r.criteria ? `<div class="card-soft"><span class="small" style="font-weight:700">Критерии выбора:</span> <span style="font-size:13.5px">${esc(r.criteria)}</span></div>` : ""}
         </section>
 
-        ${!isGuest ? `<section class="card stack-sm">
-          <h3>Ход сделки</h3>
-          <div class="funnel-steps">
-            <div class="f-step ${r.status==="APPROVED"||r.status==="COMPLETED"?"done":"cur"}">1. Опубликовано</div>
-            <div class="f-step ${reqResponses.length?"done":(isClosed?"":"cur")}">2. Отклики (${reqResponses.length})</div>
-            <div class="f-step ${r.selectedResponseId?"done":""}">3. ${outcome==="CLOSED_NO_WINNER"?"Без победителя":"Выбран исполнитель"}</div>
-            <div class="f-step ${r.resultConfirmedAt?"done":""}">4. Итог подтверждён</div>
-          </div>
-          ${outcome === "CLOSED_NO_WINNER" ? `<div class="notice">Приём откликов завершён без выбора победителя.</div>` : ""}
-          ${selectedResp && (isCustomerViewer || isAdmin) ? `<div class="notice notice-ok"><b>Выбран исполнитель:</b> ${esc(selectedResp.orgName || selectedResp.authorName)} (${esc(selectedResp.price)}).${r.resultConfirmedAt ? ` Итог подтверждён ${esc(r.resultConfirmedAt)}.` : ""}</div>` : ""}
-        </section>` : ""}
-
         <section class="card stack-sm">
           <h2>Условия отклика</h2>
-          <div class="fact-row"><span class="muted">Кто может откликаться</span><b>${esc(r.respondentType || "Любой пользователь")}</b></div>
-          ${r.subjectCode ? `<div class="fact-row"><span class="muted">${esc(RSO_D04.conditionLabel(r.reqType))}</span><b>${esc(window.RSO_D04?RSO_D04.conditionName(r.subjectCode):r.subjectCode)}</b></div>` : ""}
+          <div class="fact-row-inline"><span class="muted">Кто может откликаться</span><div class="chips"><span class="tag-soft">${esc(r.respondentType || "Любой пользователь")}</span></div></div>
+          ${r.subjectCode ? `<div class="fact-row-inline"><span class="muted">${esc(RSO_D04.conditionLabel(r.reqType))}</span><div class="chips"><span class="tag-soft">${esc(window.RSO_D04?RSO_D04.conditionName(r.subjectCode):r.subjectCode)}</span></div></div>` : ""}
           ${(window.RSO_D04&&RSO_D04.hasCategory?RSO_D04.hasCategory(r.reqType,"Request"):["goods","service_product"].includes(r.reqType)) && (r.segments||[]).length ? `<div class="fact-row-inline"><span class="muted">${r.reqType==="goods"?"Товары":"Услуги"}</span><div class="chips">${r.segments.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqInd=['${esc(x)}'];S.catReqKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${RSO_D04.hasSpecs(r.reqType,"Request") && (r.specs||[]).length ? `<div class="fact-row-inline"><span class="muted">Специализации</span><div class="chips">${r.specs.map(x=>`<a href="#/requests" class="tag-soft" onclick="S.catReqSpec=['${esc(x)}'];S.catReqKind='${esc(r.reqType)}';S.catReqSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(r.directionCodes||[]).length ? `<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${r.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/requests" class="tag-soft" onclick="S.catReqDir=['${esc(n)}'];S.catReqKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}
@@ -387,7 +387,7 @@ function renderRequestDetail(id) {
             <div class="small" style="font-weight:700;margin-bottom:6px">Заказчик</div>
             ${canSeeCustomer
               ? authorBlockHtml(r.ownerType, r.ownerOrgId, r.ownerOrgName, r.ownerUserId)
-              : `<div class="card-soft" style="display:grid;gap:4px"><b>Заказчик скрыт для гостей</b><div class="small">Войдите в РСО, чтобы увидеть организацию-заказчика и подать отклик.</div></div>`}
+              : `<div class="card-soft" style="display:grid;gap:4px"><b>Наименование скрыто</b><div class="small">Войдите в РСО, чтобы увидеть организацию-заказчика и подать отклик.</div></div>`}
           </div>
           <div style="border-top:1px solid var(--line);padding-top:8px">
             <div class="fact-row"><span class="muted">Приём до</span><b>${esc(fmtRuDateDetail(r.deadline))}</b></div>

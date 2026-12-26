@@ -351,7 +351,7 @@
       offerFormatCode: ex ? (ex.offerFormatCode || RSO_D04.conditionCode(ex.format)) : "",
       offerFormatCodes: ex ? (Array.isArray(ex.offerFormatCodes) && ex.offerFormatCodes.length ? [...ex.offerFormatCodes] : [ex.offerFormatCode || RSO_D04.conditionCode(ex.format)].filter(Boolean)) : [],
       format: ex ? ex.format : "",
-      title: ex ? ex.title : "", desc: ex ? ex.desc : "",
+      title: ex ? ex.title : "", shortDesc: ex ? (ex.shortDesc || "") : "", desc: ex ? ex.desc : "",
       price: ex ? ex.price : "",
       noPrice: ex ? (!!ex.noPrice || (ex.price === "" && !!ex.id)) : false,
       workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
@@ -394,7 +394,7 @@
   };
   window.syncLkDraft = function () {
     const d = window._lkDraft; if (!d) return; const g = id => document.getElementById(id);
-    if (g("lko-title")) d.title = g("lko-title").value; if (g("lko-desc")) d.desc = g("lko-desc").value;
+    if (g("lko-title")) d.title = g("lko-title").value; if (g("lko-short-desc")) d.shortDesc = g("lko-short-desc").value; if (g("lko-desc")) d.desc = g("lko-desc").value;
     if (g("lko-no-price")) d.noPrice = !!g("lko-no-price").checked;
     if (g("lko-price") && !d.noPrice) d.price = g("lko-price").value;
     if (g("lko-wf")) d.workFormat = g("lko-wf").value;
@@ -764,7 +764,12 @@
         ${d.needsTypeReview?'<div class="notice">В старом предложении требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
         <div class="field"><label for="lko-title">Заголовок предложения *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).example)}"></div>
         <div class="field">
-          <label for="lko-desc">Описание предложения *</label>
+          <label for="lko-short-desc">Краткий текст (на обложке и в каталоге)</label>
+          <textarea id="lko-short-desc" rows="2" maxlength="220" placeholder="1–2 коротких предложения, которые отображаются поверх фотографии" oninput="const el=document.getElementById('lko-short-cnt');if(el)el.textContent=this.value.length+'/220 зн.'">${esc(d.shortDesc||"")}</textarea>
+          <div id="lko-short-cnt" class="small">${(d.shortDesc||"").length}/220 зн.</div>
+        </div>
+        <div class="field">
+          <label for="lko-desc">Полное описание *</label>
           <textarea id="lko-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).prompt)}" oninput="const el=document.getElementById('lko-desc-cnt');if(el)el.textContent=this.value.length+' зн.'">${esc(d.desc)}</textarea>
           <div id="lko-desc-cnt" class="small">${(d.desc||"").length} зн.</div>
         </div>
@@ -885,7 +890,7 @@
     } else {
       body = `<div class="stack">
         <div class="notice notice-info">${isLive ? "Так карточка будет выглядеть в каталоге. Изменения сохраняются сразу и фиксируются в журнале правок." : "Так карточка будет выглядеть в каталоге. После отправки предложение уйдёт <b>на проверку</b>."}</div>
-        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc((d.price&&String(d.price).trim())||"Без цены")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${[...(showCat?(d.segments||[]):[]),...(RSO_D04.hasSpecs(d.kind)?(d.specs||[]):[])].slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}</div></div></div>
+        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc((d.price&&String(d.price).trim())||"Без цены")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.shortDesc||d.desc||"Описание не заполнено")}</div><div class="off-meta">${[...(showCat?(d.segments||[]):[]),...(RSO_D04.hasSpecs(d.kind)?(d.specs||[]):[])].slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}</div></div></div>
         <div class="grid-2">
           <div class="card-soft stack-sm"><h3>Параметры публикации</h3><div class="small">Формат: <b>${esc(d.workFormat||"—")}</b> · Гео: <b>${esc(d.geo||"—")}</b></div><div class="small">Срок действия: <b>${esc(d.deadline||"Бессрочно")}</b></div><div class="small">Для кого: <b>${esc((d.audience||[]).join(", ")||"Не указано")}</b></div></div>
           <div class="card-soft stack-sm"><h3>Спорт и ограничения</h3><div class="small">Виды спорта: <b>${esc((d.sports||[]).join(", ")||"Не указано")}</b></div><div class="small">Направления: <b>${esc((d.directions||[]).join(", ")||"Не указано")}</b></div>${showRestr?`<div class="small">Ограничения по брендам: <b>${esc(d.brandPolicy==="EXCLUDE"?(d.restrictions||[]).join(", "):d.brandPolicy==="NONE"?"Без ограничений":"Не указано")}</b></div>`:""}</div>
@@ -1040,7 +1045,7 @@
         sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])],
         brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean,
         ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "",
-        title: d.title.trim(), desc: d.desc.trim(), price: cleanPrice, noPrice: !!d.noPrice, priceMin: priceNum,
+        title: d.title.trim(), shortDesc: (d.shortDesc || "").trim(), desc: d.desc.trim(), price: cleanPrice, noPrice: !!d.noPrice, priceMin: priceNum,
         workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined,
         kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq,
         segments: hasCat ? [...cleanSegs] : [], categoryCodes: hasCat ? cleanSegs.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean) : [],

@@ -156,7 +156,7 @@
       reqType: ex ? ex.reqType : "goods", needsTypeReview:!!ex?.needsTypeReview,
       subjectCode: ex ? (ex.subjectCode || "") : "",
       subjectCodes: ex ? (Array.isArray(ex.subjectCodes) && ex.subjectCodes.length ? [...ex.subjectCodes] : [ex.subjectCode].filter(Boolean)) : [],
-      title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
+      title: ex ? ex.title : "", shortDesc: ex ? (ex.shortDesc || "") : "", desc: ex ? (ex.desc || "") : "",
       budget: ex ? (ex.budget || "") : "",
       noBudget: ex ? (!!ex.noBudget || (ex.budget === "" && !!ex.id)) : false,
       deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
@@ -188,7 +188,7 @@
   };
   window.syncLkReqDraft = function () {
     const d = window._lkReqDraft; if (!d) return; const g = id => document.getElementById(id);
-    if (g("lkr-title")) d.title = g("lkr-title").value; if (g("lkr-desc")) d.desc = g("lkr-desc").value;
+    if (g("lkr-title")) d.title = g("lkr-title").value; if (g("lkr-short-desc")) d.shortDesc = g("lkr-short-desc").value; if (g("lkr-desc")) d.desc = g("lkr-desc").value;
     if (g("lkr-no-budget")) d.noBudget = !!g("lkr-no-budget").checked;
     if (g("lkr-budget") && !d.noBudget) d.budget = g("lkr-budget").value; if (g("lkr-deadline")) d.deadline = g("lkr-deadline").value;
     if (g("lkr-exec-dl")) d.executionDeadline = g("lkr-exec-dl").value;
@@ -337,7 +337,12 @@
         ${d.needsTypeReview?'<div class="notice">В старом запросе требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
         <div class="field"><label for="lkr-title">Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestExample||"")}"></div>
         <div class="field">
-          <label for="lkr-desc">Требования / задача *</label>
+          <label for="lkr-short-desc">Краткий текст (на обложке и в каталоге)</label>
+          <textarea id="lkr-short-desc" rows="2" maxlength="220" placeholder="1–2 коротких предложения для плашки на обложке и карточки в каталоге" oninput="const el=document.getElementById('lkr-short-cnt');if(el)el.textContent=this.value.length+'/220 зн.'">${esc(d.shortDesc||"")}</textarea>
+          <div id="lkr-short-cnt" class="small">${(d.shortDesc||"").length}/220 зн.</div>
+        </div>
+        <div class="field">
+          <label for="lkr-desc">Полное описание / задача *</label>
           <textarea id="lkr-desc" rows="5" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.prompt||"")}" oninput="const el=document.getElementById('lkr-desc-cnt');if(el)el.textContent=this.value.length+' зн.'">${esc(d.desc)}</textarea>
           <div id="lkr-desc-cnt" class="small">${(d.desc||"").length} зн.</div>
         </div>
@@ -539,7 +544,7 @@
         sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr,
         directionCodes: rDirCodes, directions: [...(d.directions||[])],
         ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "",
-        title: d.title.trim(), desc: d.desc.trim(), budget: cleanBudget, noBudget: !!d.noBudget, budgetMax,
+        title: d.title.trim(), shortDesc: (d.shortDesc || "").trim(), desc: d.desc.trim(), budget: cleanBudget, noBudget: !!d.noBudget, budgetMax,
         deadline: d.deadline, executionDeadline: d.executionDeadline || "",
         workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, mode: modeCombined,
         subjectCode: codes.find(c => RSO_D04.validSubject(t.reqType, c)) || "", subjectCodes: codes.filter(c => RSO_D04.validSubject(t.reqType, c)),

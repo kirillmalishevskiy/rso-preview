@@ -175,6 +175,7 @@ function adminTabRequests(reqs) {
             ${isDel ? `<button class="btn btn-sm btn-primary" onclick="setReqStatusAdmin('${esc(r.id)}','DRAFT')">Восстановить</button>` : `
               ${r.status!=="APPROVED"&&r.status!=="COMPLETED"?`<button class="btn btn-sm btn-ok" onclick="setReqStatusAdmin('${esc(r.id)}','APPROVED')">Одобрить</button>`:""}
               ${r.status==="APPROVED"?`<button class="btn btn-sm" onclick="setReqStatusAdmin('${esc(r.id)}','COMPLETED')">Завершить</button>`:""}
+              <button class="btn btn-sm" onclick="openRequestAdminModal('${esc(r.id)}')">Править</button>
               <button class="btn btn-sm" onclick="go('#/requests/${esc(r.id)}')">Открыть →</button>`}
           </div>
         </div>

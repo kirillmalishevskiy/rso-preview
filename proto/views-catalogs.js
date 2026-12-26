@@ -93,12 +93,12 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
         const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.service_product;
         const m = r.media || {};
         const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
-        const custLbl = isGuest && !r.showCustomerToGuests ? "Заказчик скрыт" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный запрос");
+        const custLbl = isGuest && !r.showCustomerToGuests ? "Наименование скрыто" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный запрос");
         return `<a href="#/requests/${esc(r.id)}" class="cat-cross-row" style="border-left-color:${rm.color}">
           <div class="cat-cross-row-body">
             <div class="flex" style="gap:5px"><span class="badge ${rm.badge}" style="font-size:11px">${esc(rm.lbl)}</span><span class="small">${esc(custLbl)}</span>${docCnt?`<span class="badge" style="font-size:10.5px">ТЗ: ${docCnt}</span>`:""}</div>
             <div class="cat-cross-row-title">${esc(r.title)}</div>
-            <div class="cat-cross-row-desc">${esc(r.desc || "")}</div>
+            <div class="cat-cross-row-desc">${esc(r.shortDesc || r.desc || "")}</div>
           </div>
           <div class="cat-cross-row-side">
             <b class="offer-price num" style="font-size:14.5px">${esc(r.budget)}</b>
@@ -113,14 +113,14 @@ function renderInlineRequestsBlock(view, kind, selInd, selSport) {
       const rm = CAT_REQ_META[r.reqType] || CAT_REQ_META.service_product;
       const m = r.media || {};
       const docCnt = (Array.isArray(m.files) ? m.files.length : 0) || (m.docName ? 1 : 0);
-      const custLbl = isGuest && !r.showCustomerToGuests ? "Заказчик скрыт" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный");
+      const custLbl = isGuest && !r.showCustomerToGuests ? "Наименование скрыто" : (r.ownerType === "ORG" ? r.ownerOrgName : "Личный");
       return `<a href="#/requests/${esc(r.id)}" class="cat-cross-card is-req" style="border-top-color:${rm.color}">
         <div class="flex" style="gap:5px;justify-content:space-between;align-items:center">
           <span class="badge ${rm.badge}" style="font-size:10.5px">${esc(rm.lbl)}</span>
           ${docCnt?`<span class="badge" style="font-size:10px">ТЗ: ${docCnt}</span>`:""}
         </div>
         <div style="font-weight:700;font-size:13.5px;line-height:1.3;color:var(--ink)">${esc(r.title)}</div>
-        <div class="cat-desc" style="font-size:12px">${esc(r.desc || "")}</div>
+        <div class="cat-desc" style="font-size:12px">${esc(r.shortDesc || r.desc || "")}</div>
         <div style="margin-top:auto;padding-top:6px;border-top:1px solid #f1f5f9;display:grid;gap:2px">
           <b class="offer-price num" style="font-size:14px">${esc(r.budget)}</b>
           <div class="small" style="font-size:11.5px">${esc(custLbl)} · ${esc(r.geo||"РФ")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</div>
@@ -511,10 +511,10 @@ function renderRequestsCatalog() {
             if (view === "grid") {
               return `<a href="#/requests/${esc(r.id)}" class="cat-card" style="color:var(--ink);border-top:4px solid ${rm.color};${r.status==="COMPLETED"?"opacity:.88":""}">
                 <div class="cat-body" style="padding:16px">
-                  <div class="flex" style="gap:5px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
+                  <div class="flex" style="gap:5px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div>
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
-                  <div class="cat-desc">${esc(r.desc||"")}</div>
+                  <div class="cat-desc">${esc(r.shortDesc||r.desc||"")}</div>
                   <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
                 </div>
                 <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
@@ -522,9 +522,9 @@ function renderRequestsCatalog() {
             }
             return `<a href="#/requests/${esc(r.id)}" class="req-item" style="border-left-color:${rm.color};color:var(--ink);${r.status==="COMPLETED"?"opacity:.86":""}">
               <div style="min-width:0;flex:1;display:grid;gap:7px">
-                <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Заказчик скрыт" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
+                <div class="row"><div class="flex" style="gap:6px"><span class="badge ${rm.badge}">${esc(rm.lbl)}</span><span class="badge ${isOrg && (S.pvRole!=="GUEST" || r.showCustomerToGuests)?"b-navy":""}">${S.pvRole==="GUEST" && !r.showCustomerToGuests ? "Наименование скрыто" : (isOrg?esc(r.ownerOrgName):"Личное")}</span>${reqStatusBadge(r.status)}</div><b class="offer-price num" style="font-size:16px">${esc(r.budget)}</b></div>
                 <div style="font-weight:700;font-size:16px;line-height:1.3">${esc(r.title)}</div>
-                <div class="small" style="color:#475569;line-height:1.45">${esc(r.desc||"")}</div>
+                <div class="small" style="color:#475569;line-height:1.45">${esc(r.shortDesc||r.desc||"")}</div>
                 <div class="req-foot-row"><div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}${r.deadline?`<span class="small">Приём ${esc(fmtRuDateDetail(r.deadline))}</span>`:""}<span class="small">· ${esc(r.geo||"Не указана")}</span></div><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </div>
             </a>`;

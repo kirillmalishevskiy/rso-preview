@@ -70,6 +70,7 @@ function renderAdminModeration() {
           <div class="row">
             <div class="flex"><span class="badge ${o.ownerType==="ORG"?"b-navy":""}">${o.ownerType==="ORG"?esc(o.ownerOrgName):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${offerStatusBadge(o.status)}<span class="small">версия ${o.version||1} · ${esc(o.createdAt||"")}</span></div>
             <div class="flex">
+              <button type="button" class="btn btn-sm" onclick="openOfferModal('${esc(o.id)}', true)">Править</button>
               <button type="button" class="btn btn-sm btn-ok" onclick="setOfferStatus('${esc(o.id)}','APPROVED')">Одобрить</button>
               <button type="button" class="btn btn-sm btn-outline-danger" onclick="openRejectOfferModal('${esc(o.id)}')">Отклонить</button>
             </div>
@@ -84,6 +85,7 @@ function renderAdminModeration() {
           <div class="row">
             <div class="flex"><span class="badge ${r.ownerType==="ORG"?"b-navy":""}">${r.ownerType==="ORG"?esc(r.ownerOrgName):"Личное"}</span><span class="badge ${rm.badge}">${esc(rm.lbl)}</span>${offerStatusBadge(r.status)}<span class="small">версия ${r.version||1} · приём ${esc(RSO_RULES.fmtDeadline(r.deadline))}</span></div>
             <div class="flex">
+              <button type="button" class="btn btn-sm" onclick="openRequestAdminModal('${esc(r.id)}')">Править</button>
               <button type="button" class="btn btn-sm btn-ok" onclick="setReqModerationStatus('${esc(r.id)}','APPROVED')">Одобрить</button>
               <button type="button" class="btn btn-sm btn-outline-danger" onclick="openRejectRequestModal('${esc(r.id)}')">Отклонить</button>
             </div>
@@ -100,8 +102,8 @@ function renderAdminModeration() {
 
     <div class="card stack-sm">
       <h3>Обработанные публикации (${allOtherOff.length + allOtherReq.length})</h3>
-      ${allOtherOff.map(o => `<div class="contact-row"><span><b>${esc(o.title)}</b> <span class="small">· предложение</span></span><span class="flex">${offerStatusBadge(o.status)}<a class="btn btn-sm" href="#/offers/${esc(o.id)}">Открыть</a></span></div>`).join("")}
-      ${allOtherReq.map(r => `<div class="contact-row"><span><b>${esc(r.title)}</b> <span class="small">· запрос</span></span><span class="flex">${offerStatusBadge(r.status)}<a class="btn btn-sm" href="#/requests/${esc(r.id)}">Открыть</a></span></div>`).join("")}
+      ${allOtherOff.map(o => `<div class="contact-row"><span><b>${esc(o.title)}</b> <span class="small">· предложение</span></span><span class="flex">${offerStatusBadge(o.status)}<button type="button" class="btn btn-sm" onclick="openOfferModal('${esc(o.id)}', true)">Править</button><a class="btn btn-sm" href="#/offers/${esc(o.id)}">Открыть</a></span></div>`).join("")}
+      ${allOtherReq.map(r => `<div class="contact-row"><span><b>${esc(r.title)}</b> <span class="small">· запрос</span></span><span class="flex">${offerStatusBadge(r.status)}<button type="button" class="btn btn-sm" onclick="openRequestAdminModal('${esc(r.id)}')">Править</button><a class="btn btn-sm" href="#/requests/${esc(r.id)}">Открыть</a></span></div>`).join("")}
     </div>
   </div>`;
 }

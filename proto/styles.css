@@ -325,7 +325,17 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 .det-cover .det-cover-plate{position:absolute;left:14px;right:14px;bottom:14px;z-index:3;background:rgba(15,23,42,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:13px;padding:13px 16px;color:#fff;display:grid;gap:5px}
 .det-cover .det-cover-plate h1{margin:0;font-size:clamp(18px,2.1vw,24px);line-height:1.22;color:#fff;letter-spacing:-.015em;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .det-cover .det-cover-plate p{margin:0;font-size:13.2px;line-height:1.38;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:640px){.det-cover{height:270px}.det-cover .det-cover-plate{left:10px;right:10px;bottom:10px;padding:10px 12px}.det-cover .det-cover-plate h1{font-size:17px}.det-cover .det-cover-plate p{font-size:12px}}
+.det-cover.has-funnel{height:clamp(305px,36vw,385px)}
+.det-cover.is-grad{height:auto;min-height:228px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:60px 14px 14px;background:radial-gradient(circle at 86% 18%,rgba(96,165,250,.34),transparent 42%),radial-gradient(circle at 8% 92%,rgba(227,30,36,.20),transparent 36%),linear-gradient(135deg,#0d2158 0%,#16337f 56%,#1e40af 100%)}
+.det-cover.is-grad::after{background:linear-gradient(180deg,rgba(255,255,255,.04) 0%,rgba(15,23,42,.18) 100%)}
+.det-cover.is-grad .det-cover-plate{position:relative;left:auto;right:auto;bottom:auto;background:rgba(15,23,42,.36);border-color:rgba(255,255,255,.22)}
+.det-cover-funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
+.det-cover-funnel .df-step{padding:5px 8px;border-radius:8px;font-size:11.2px;font-weight:600;line-height:1.25;text-align:center;color:rgba(255,255,255,.78);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
+.det-cover-funnel .df-step.done{color:#ecfdf5;background:rgba(16,185,129,.28);border-color:rgba(110,231,183,.50)}
+.det-cover-funnel .df-step.cur{color:#fff;background:rgba(59,130,246,.38);border-color:rgba(147,197,253,.65);font-weight:700}
+.det-cover-outcome{margin-top:4px;font-size:12px;line-height:1.35;color:#ecfdf5;background:rgba(16,185,129,.24);border:1px solid rgba(110,231,183,.42);border-radius:8px;padding:6px 10px}
+.det-cover-outcome.is-muted{color:#f1f5f9;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+@media(max-width:640px){.det-cover{height:270px}.det-cover.has-funnel{height:340px}.det-cover.is-grad{height:auto;min-height:210px;padding:54px 10px 10px}.det-cover .det-cover-plate{left:10px;right:10px;bottom:10px;padding:10px 12px}.det-cover.is-grad .det-cover-plate{left:auto;right:auto;bottom:auto}.det-cover .det-cover-plate h1{font-size:17px}.det-cover .det-cover-plate p{font-size:12px}.det-cover-funnel{grid-template-columns:1fr 1fr;gap:4px}.det-cover-funnel .df-step{font-size:10.5px;padding:4px 6px}}
 .det-price{font-size:24px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .funnel-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .f-step{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#f8fafc;font-size:11.5px;font-weight:600;color:#64748b;text-align:center}

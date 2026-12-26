@@ -38,7 +38,8 @@ function openOfferModal(editId, fromAdmin) {
       </div>
     </div>
     <div class="field"><label>Название*</label><input type="text" id="mo-title" value="${esc(existing ? existing.title : "")}" placeholder="${esc(R.getItem("PublicationType",k).example)}"></div>
-    <div class="field"><label>Описание*</label><textarea id="mo-desc" placeholder="${esc(R.getItem("PublicationType",k).prompt)}">${esc(existing ? existing.desc : "")}</textarea></div>
+    <div class="field"><label>Краткий текст (на обложке и в каталоге)</label><textarea id="mo-short-desc" rows="2" maxlength="220" placeholder="1–2 коротких предложения поверх фотографии">${esc(existing ? (existing.shortDesc || "") : "")}</textarea></div>
+    <div class="field"><label>Полное описание*</label><textarea id="mo-desc" placeholder="${esc(R.getItem("PublicationType",k).prompt)}">${esc(existing ? existing.desc : "")}</textarea></div>
     <div class="grid-2">
       <div class="field"><label>Стоимость / условия</label><input type="text" id="mo-price" value="${esc(existing ? existing.price : "")}" placeholder="от 100 000 ₽ / бартер"></div>
       <div class="field"><label>Формат / география</label><input type="text" id="mo-mode" value="${esc(existing ? existing.mode : "")}" placeholder="На месте · Москва"></div>
@@ -128,7 +129,7 @@ function updateOfferModalD04() {
 
 function saveOfferModal(targetStatus) {
   const R = window.RSO_D04;
-  const title = $("mo-title").value.trim(), desc = $("mo-desc").value.trim();
+  const title = $("mo-title").value.trim(), shortDesc = ($("mo-short-desc") ? $("mo-short-desc").value : "").trim(), desc = $("mo-desc").value.trim();
   if (!title || !desc) return toast("Заполните название и описание");
   const k = $("mo-kind").value, fmtCode = $("mo-fmt").value;
   if(targetStatus!=="DRAFT" && R.condition(fmtCode)?.group!==k)return toast("Уточните условия предложения");
@@ -150,7 +151,7 @@ function saveOfferModal(targetStatus) {
     kind: k,
     offerFormatCode: fmtCode,
     format: R ? R.conditionName( fmtCode) : fmtCode,
-    title, desc,
+    title, shortDesc, desc,
     price: $("mo-price").value.trim() || "по договорённости",
     mode: $("mo-mode").value.trim() || "Онлайн / по договорённости",
     categoryCodes: catCodes,
@@ -248,4 +249,46 @@ function sendOfferInquiry(id) {
   logAudit("INQUIRY_CREATE", o.title, fullName(S.user));
   closeM(); saveState(); render();
   toast("Обращение отправлено автору (в разделе «Обращения»)");
+}
+
+function openRequestAdminModal(id) {
+  const r = (S.user.requests || []).find(x => x.id === id); if (!r) return;
+  openM("Редактировать запрос (Админка)", `
+    <div class="notice">Правка от имени администратора записывается в журнал.</div>
+    <div class="field"><label>Заголовок*</label><input type="text" id="mr-title" value="${esc(r.title || "")}"></div>
+    <div class="field"><label>Краткий текст (на обложке и в каталоге)</label><textarea id="mr-short-desc" rows="2" maxlength="220" placeholder="1–2 коротких предложения для плашки на обложке">${esc(r.shortDesc || "")}</textarea></div>
+    <div class="field"><label>Полное описание*</label><textarea id="mr-desc" rows="4">${esc(r.desc || "")}</textarea></div>
+    <div class="field"><label>Критерии выбора</label><textarea id="mr-criteria" rows="2">${esc(r.criteria || "")}</textarea></div>
+    <div class="grid-2">
+      <div class="field"><label>Бюджет / условия</label><input type="text" id="mr-budget" value="${esc(r.budget || "")}" placeholder="по договорённости"></div>
+      <div class="field"><label>Приём откликов до</label><input type="date" id="mr-deadline" value="${esc(r.deadline || "")}"></div>
+    </div>
+    <div class="field"><label>Статус</label>
+      <select id="mr-status">
+        ${[["DRAFT","Черновик"],["PENDING_REVIEW","На проверке"],["APPROVED","Опубликовано"],["HIDDEN","Скрыто"],["COMPLETED","Завершено"],["REJECTED","Отклонено"]].map(([k,l])=>`<option value="${k}" ${r.status===k?"selected":""}>${l}</option>`).join("")}
+      </select>
+    </div>
+    <div class="flex">
+      <button type="button" class="btn btn-primary" onclick="saveRequestAdminModal('${esc(r.id)}')">Сохранить</button>
+      <button type="button" class="btn" onclick="closeM()">Отмена</button>
+    </div>`);
+}
+
+function saveRequestAdminModal(id) {
+  const r = (S.user.requests || []).find(x => x.id === id); if (!r) return;
+  const title = ($("mr-title")?.value || "").trim();
+  const desc = ($("mr-desc")?.value || "").trim();
+  if (!title || !desc) return toast("Заполните заголовок и полное описание");
+  r.title = title;
+  r.shortDesc = ($("mr-short-desc")?.value || "").trim();
+  r.desc = desc;
+  r.criteria = ($("mr-criteria")?.value || "").trim();
+  r.budget = ($("mr-budget")?.value || "").trim();
+  r.deadline = ($("mr-deadline")?.value || "").trim();
+  const nextSt = $("mr-status")?.value || r.status;
+  if (nextSt !== r.status) { r.status = nextSt; if (nextSt === "APPROVED") r.rejectReason = ""; }
+  r.version = (r.version || 1) + 1;
+  logAudit("REQ_EDIT", `${title} → ${r.status}`, "Админ");
+  closeM(); saveState(); render();
+  toast("Запрос обновлён");
 }
