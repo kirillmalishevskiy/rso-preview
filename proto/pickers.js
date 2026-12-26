@@ -164,18 +164,29 @@ function renderProfilePromoWidgets(sportCodes) {
   };
   const key = sc.find(c => anMap[c]);
   const an = key ? anMap[key] : { title: "Индустрия спорта РФ · Обзор 2026", sub: "Ключевые цифры, тренды и сделки года", img: "img/offer-tech.jpg" };
+  let aucLot = { id: "1", title: "Индивидуальная тренировка с капитаном клуба на льду", price: 90000, photo: "img/auc-lot-01.jpg" };
+  try {
+    const rawAuc = JSON.parse(localStorage.getItem("rso_auction_v2_demo") || "null");
+    const l1 = rawAuc && Array.isArray(rawAuc.lots) ? rawAuc.lots.find(x => String(x.id) === "1") : null;
+    if (l1) {
+      const ab = (l1.bids || []).filter(b => !b.removed);
+      const top = ab.length ? Math.max(...ab.map(b => Number(b.sum) || 0)) : (Number(l1.s) || 90000);
+      aucLot = { id: String(l1.id), title: l1.name || aucLot.title, price: top, photo: String(l1.photo || "img/auc-lot-01.jpg").replace(/^proto\//, "") };
+    }
+  } catch (e) {}
+  const aucPriceFmt = Math.round(aucLot.price).toLocaleString("ru-RU") + " ₽";
   return `
   <section class="card stack-sm promo-auc-card">
     <div class="row" style="gap:6px"><h3>Благотворительный аукцион</h3><span class="badge b-ok" style="font-size:10px">80% в фонд</span></div>
-    <a href="../auction.html#/lot/1" class="promo-auc-media">
-      <img src="img/auc-lot-01.jpg" alt="Лот благотворительного аукциона">
+    <a href="../auction.html#/lot/${esc(aucLot.id)}" class="promo-auc-media">
+      <img src="${esc(aucLot.photo)}" alt="Лот благотворительного аукциона">
     </a>
-    <div style="font-weight:700;font-size:13.2px;line-height:1.3;color:var(--ink)">Встреча и мастер-класс с олимпийским чемпионом</div>
+    <div style="font-weight:700;font-size:13.2px;line-height:1.3;color:var(--ink)">${esc(aucLot.title)}</div>
     <div class="row" style="align-items:baseline;gap:6px">
       <span class="small">Последняя ставка</span>
-      <b class="num" style="font-size:17px;color:var(--navy)">140 000 ₽</b>
+      <b class="num" style="font-size:17px;color:var(--navy)">${esc(aucPriceFmt)}</b>
     </div>
-    <a href="../auction.html#/lot/1" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
+    <a href="../auction.html#/lot/${esc(aucLot.id)}" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
   </section>
 
   <section class="card stack-sm">

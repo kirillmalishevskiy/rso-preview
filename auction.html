@@ -481,7 +481,7 @@ dialog#modal::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(2px)}
   <div class="dlg-foot" id="modal-foot"></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="proto/reference-data.js?v=rso11"></script>
+<script src="proto/reference-data.js?v=rso34"></script>
 <script>
 const DAY = 86400000, HOUR = 3600000;
 const TYPE_PERSON = 'Встреча';
@@ -497,7 +497,7 @@ const DELIVERY_MODES = [
   { code:'carrier', name:'СДЭК / ТК в регионы (за счёт победителя)' }
 ];
 const FALLBACK_SPORTS = [
-  {code:'icehockey',name:'Хоккей'},{code:'football',name:'Футбол'},{code:'athletics',name:'Лёгкая атлетика / бег'},
+  {code:'icehockey',name:'Хоккей с шайбой'},{code:'football',name:'Футбол'},{code:'athletics',name:'Лёгкая атлетика'},
   {code:'basketball',name:'Баскетбол'},{code:'tennis',name:'Теннис'},{code:'volleyball',name:'Волейбол'},{code:'all',name:'Все виды спорта'}
 ];
 const FALLBACK_DIRS = [
@@ -512,7 +512,7 @@ const getWorkFormats = () => dictList('WorkFormat', FALLBACK_WF);
 const FUNDS_DB = [
   { id:'f1', orgType:'nonprofit', dirCode:'adaptive', name:'БФ «Спорт для Жизни»', url:'https://b2b.rusport.org/companies/bf-sport-dlya-zhizni', sport:'Лёгкая атлетика', mission:'Инклюзивные тренировки и марафоны для незрячих и слабовидящих бегунов.', verified:true, contract:'Договор №БФ-04/26' },
   { id:'f2', orgType:'nonprofit', dirCode:'youth', name:'Фонд «Спорт рядом»', url:'https://b2b.rusport.org/companies/sport-ryadom', sport:'Футбол', mission:'Оборудование и бесплатные секции детского футбола в малых городах.', verified:true, contract:'Договор №БФ-07/26' },
-  { id:'f3', orgType:'nonprofit', dirCode:'youth', name:'БФ «Дополнительное время»', url:'https://b2b.rusport.org/companies/dop-vremya', sport:'Хоккей', mission:'Социализация и спортивная экипировка для воспитанников детских домов.', verified:true, contract:'Договор №БФ-09/26' },
+  { id:'f3', orgType:'nonprofit', dirCode:'youth', name:'БФ «Дополнительное время»', url:'https://b2b.rusport.org/companies/dop-vremya', sport:'Хоккей с шайбой', mission:'Социализация и спортивная экипировка для воспитанников детских домов.', verified:true, contract:'Договор №БФ-09/26' },
   { id:'f4', orgType:'nonprofit', dirCode:'adaptive', name:'Фонд «Движение вверх»', url:'https://b2b.rusport.org/companies/dvizhenie-vverh', sport:'Баскетбол', mission:'Реабилитационные лагеря и спортзалы для детей с инвалидностью.', verified:true, contract:'Договор №БФ-11/26' }
 ];
 
@@ -554,7 +554,7 @@ function makeInitialState(){
     watch:['1','2','4'], notif:{ outbid:true, ending:true, win:true, delivery:true, chTg:true, chEmail:true, chInApp:true },
     lkScope:'personal', lkTab:'active', appTab:'active', appKind:'all', appScope:'all',
     adminSub:'lots', adminFilter:'all', finMonth:'Все',
-    pubTab:'all', pubView:'grid', pubType:'Все', pubSport:'Все', pubFund:'Все', pubSort:'ending', pubQ:'',
+    pubTab:'live', pubView:'grid', pubType:'Все', pubSport:'Все', pubFund:'Все', pubSort:'ending', pubQ:'',
     partnerRequests: JSON.parse(JSON.stringify(INITIAL_PARTNER_REQUESTS)),
     audit:[
       { at:'25.12 12:15', who:'Мария В. (РСО)', act:'Запланирован лот #6 «Экскурсия в раздевалку клуба» на ПН 28.12' },
@@ -562,12 +562,12 @@ function makeInitialState(){
     ],
     lots:[
       {
-        id:'1', type:TYPE_PERSON, state:'live', sport:'Хоккей',
+        id:'1', type:TYPE_PERSON, state:'live', sport:'Хоккей с шайбой',
         name:'Индивидуальная тренировка с капитаном клуба на льду',
         subtitle:'60 минут на арене · разбор катания, фото и автограф',
         desc:'Персональная тренировка с двукратным чемпионом лиги. Включает аренду льда на закрытой сессии, разбор техники броска и катания, совместный кофе после занятия и памятное фото.',
         terms:'Москва, ледовая арена «ЦСКА-парк». Дата согласуется в течение 30 дней после оплаты. До 2 участников (можно прийти с ребёнком).',
-        city:'Москва', duration:'60 мин', guests:'1–2 чел.', format:'Офлайн',
+        city:'Москва', duration:'60 мин', guests:'1–2 чел.', format:'На месте',
         supplier:'ХК «Северные Волки»', supplierRole:'Клуб-партнёр', vendorLink:'https://b2b.rusport.org/companies/severnye-volki',
         fundId:'f3', fund:'БФ «Дополнительное время»', fundLink:'https://b2b.rusport.org/companies/dop-vremya',
         mission:'Закупка вратарской экипировки для двух детских команд в Тверской области.',
@@ -607,12 +607,12 @@ function makeInitialState(){
         ]
       },
       {
-        id:'3', type:TYPE_PERSON, state:'live', sport:'Бег',
+        id:'3', type:TYPE_PERSON, state:'live', sport:'Лёгкая атлетика',
         name:'Бизнес-завтрак и разбор стратегии бренда с директором марафона',
         subtitle:'90 минут очно в Москве или онлайн · спонсорство и PR в спорте',
         desc:'Практический разбор вашей маркетинговой или спонсорской задачи в индустрии бега и массового спорта. Поговорим о работе с партнёрами, привлечении аудитории и экономике стартов.',
         terms:'Центр Москвы (ресторан по согласованию) или Zoom. Удобный слот согласуется через менеджера РСО.',
-        city:'Москва / Онлайн', duration:'90 мин', guests:'1–2 чел.', format:'Гибрид',
+        city:'Москва / Онлайн', duration:'90 мин', guests:'1–2 чел.', format:'Онлайн и на месте',
         supplier:'Лига Беговых Стартов', supplierRole:'Спикер-партнёр', vendorLink:'https://b2b.rusport.org/companies/liga-bega',
         fundId:'f1', fund:'БФ «Спорт для Жизни»', fundLink:'https://b2b.rusport.org/companies/bf-sport-dlya-zhizni',
         mission:'Оплата работы тренеров-волонтёров для подготовки 12 незрячих бегунов к весеннему полумарафону.',
@@ -651,7 +651,7 @@ function extendInitialLots(st){
       subtitle:'План выпуска: Понедельник 28 декабря · 12:00 МСК',
       desc:'Посещение тренировочной базы, пресс-зоны, восстановительного центра и неформальный обед со штабом команды.',
       terms:'Московская область, трансфер от метро. Для 1 победителя или представителя компании.',
-      city:'Московская обл.', duration:'3 часа', guests:'1 чел.', format:'Офлайн',
+      city:'Московская обл.', duration:'3 часа', guests:'1 чел.', format:'На месте',
       supplier:'ФК «Факел» (пример)', supplierRole:'Клуб-партнёр', vendorLink:'https://b2b.rusport.org/companies/fc-fakel',
       fundId:'f2', fund:'Фонд «Спорт рядом»', fundLink:'https://b2b.rusport.org/companies/sport-ryadom',
       mission:'Детские футбольные турниры в Воронежской области.',
@@ -659,7 +659,7 @@ function extendInitialLots(st){
       videoUrl:'', verified:true, palette:['#16337f','#0f172a','#38bdf8'], artKind:'stadium', bids:[], comments:[]
     },
     {
-      id:'6', type:TYPE_ITEM, state:'soon', sport:'Хоккей',
+      id:'6', type:TYPE_ITEM, state:'soon', sport:'Хоккей с шайбой',
       name:'Матчевая клюшка вратаря с автографом и гравировкой серии',
       subtitle:'План выпуска: Четверг 31 декабря · 12:00 МСК',
       desc:'Оригинальная игровая клюшка, предоставленная клубом для новогоднего выпуска.',
@@ -677,7 +677,7 @@ function extendInitialLots(st){
       subtitle:'Торги завершены · победитель определён',
       desc:'60 минут игры на профессиональном харде, видеозапись розыгрышей и разбор подачи.',
       terms:'Москва, корты Лужники. Контакт откроется сразу после подтверждения оплаты.',
-      city:'Москва', duration:'60 мин', guests:'1 чел.', format:'Офлайн',
+      city:'Москва', duration:'60 мин', guests:'1 чел.', format:'На месте',
       supplier:'Академия Тенниса «Сет»', supplierRole:'Партнёр', vendorLink:'https://b2b.rusport.org/companies/set-academy',
       fundId:'f1', fund:'БФ «Спорт для Жизни»', fundLink:'https://b2b.rusport.org/companies/bf-sport-dlya-zhizni',
       mission:'Оборудование адаптивной секции тенниса.',
@@ -711,11 +711,11 @@ function extendInitialLots(st){
       comments:[]
     },
     {
-      id:'9', type:TYPE_PERSON, state:'paid', sport:'Бег',
+      id:'9', type:TYPE_PERSON, state:'paid', sport:'Лёгкая атлетика',
       name:'Совместная пробежка и разбор экипировки с рекордсменом',
       subtitle:'Архив · успешно проведён в декабре 2026',
       desc:'Утренняя тренировка в Лужниках с разбором пульсовых зон и техники.',
-      terms:'Москва, набережная Лужников.', city:'Москва', duration:'75 мин', guests:'1 чел.', format:'Офлайн',
+      terms:'Москва, набережная Лужников.', city:'Москва', duration:'75 мин', guests:'1 чел.', format:'На месте',
       supplier:'Клуб Бега «Темп»', supplierRole:'Партнёр', vendorLink:'https://b2b.rusport.org/companies/temp-club',
       fundId:'f1', fund:'БФ «Спорт для Жизни»', fundLink:'https://b2b.rusport.org/companies/bf-sport-dlya-zhizni',
       mission:'Инклюзивные пробежки в парке Сокольники.',
@@ -730,7 +730,7 @@ function extendInitialLots(st){
       comments:[{ id:'c91', who:'Антон Громов', badge:'Победитель', at:'19.12 · 10:20', text:'Пробежка прошла невероятно! Спасибо РСО и фонду за организацию.', hidden:false }]
     },
     {
-      id:'10', type:TYPE_ITEM, state:'paid', sport:'Хоккей',
+      id:'10', type:TYPE_ITEM, state:'paid', sport:'Хоккей с шайбой',
       name:'Шлем вратаря с росписью команды (архив январь 2027)',
       subtitle:'Архив · оплата учтена в январе 2027',
       desc:'Демо-лот с партнёрским минимумом M = 150 000 ₽ для проверки переключения месяцев.',
@@ -760,7 +760,13 @@ window._leDraft = null;
 
 function hydrateState(st){
   if(!Array.isArray(st.partnerRequests)) st.partnerRequests = JSON.parse(JSON.stringify(INITIAL_PARTNER_REQUESTS));
-  (st.lots||[]).forEach(x=>{ if(!x.photo && DEFAULT_LOT_PHOTOS[x.id]) x.photo = DEFAULT_LOT_PHOTOS[x.id]; });
+  (st.lots||[]).forEach(x=>{
+    if(!x.photo && DEFAULT_LOT_PHOTOS[x.id]) x.photo = DEFAULT_LOT_PHOTOS[x.id];
+    if(x.sport==='Хоккей') x.sport='Хоккей с шайбой';
+    if(x.sport==='Бег') x.sport='Лёгкая атлетика';
+    if(x.format==='Офлайн') x.format='На месте';
+    if(x.format==='Гибрид') x.format='Онлайн и на месте';
+  });
   return st;
 }
 function loadState(){
@@ -903,7 +909,7 @@ function openEntityCard(id, isFund){
      </div>
      <p style="margin:0">${esc(isFund ? x.mission : 'Предоставил лот «'+x.name+'» на благотворительные торги РСО.')}</p>
      <div class="small">Целевая карточка B2B: <code>${esc(url)}</code></div>`,
-    `<button class="btn btn-primary" onclick="closeModal()">Понятно</button>`);
+    `<a class="btn" href="proto/?v=rso48#/companies/101" onclick="closeModal()">Открыть карточку в прототипе →</a><button class="btn btn-primary" onclick="closeModal()">Понятно</button>`);
 }
 function showHelpModal(){
   openModal('Что проверить в прототипе RSO-10 v2',
@@ -1108,7 +1114,7 @@ function renderHeroBanner(){
 }
 
 function getCatalogItems(){
-  const tab = S.pubTab || 'all';
+  const tab = S.pubTab || 'live';
   let items = S.lots.filter(x=>{
     if(!canSeeLot(x)) return false;
     if(tab==='mine') return isParticipating(x);
@@ -1137,7 +1143,7 @@ function getCatalogItems(){
 }
 
 function renderCatalog(){
-  const tab = S.pubTab || 'all';
+  const tab = S.pubTab || 'live';
   const counts = {
     all: S.lots.filter(x=>canSeeLot(x) && (['live','soon'].includes(x.state) || (isParticipating(x) && x.state==='wait'))).length,
     mine: S.lots.filter(x=>isParticipating(x)).length,
@@ -1148,9 +1154,9 @@ function renderCatalog(){
   const items = getCatalogItems();
   const sports = ['Все', ...new Set(S.lots.map(x=>x.sport))];
   const funds = ['Все', ...new Set(S.lots.map(x=>x.fund))];
-  const tabsList = [];
+  const tabsList = [['live','Торги',counts.live], ['soon','Запланирован',counts.soon]];
   if(S.role>0) tabsList.push(['mine','Участвую',counts.mine]);
-  tabsList.push(['all','Все',counts.all], ['live','Торги',counts.live], ['soon','Запланирован',counts.soon], ['paid','Архив',counts.paid]);
+  tabsList.push(['paid','Архив',counts.paid], ['all','Все',counts.all]);
   return `<div class="stack">
     ${renderHeroBanner()}
     <div class="auc-sched-line">
@@ -1180,7 +1186,7 @@ function renderCatalog(){
         </details>
       </div>
     </section>
-    <section id="lot-grid-wrap">${items.length?`<div class="${S.pubView==='list'?'lot-list':'lot-grid'}">${items.map(renderLotCard).join('')}</div>`:`<div class="card" style="text-align:center;padding:36px 18px"><h3>По выбранным фильтрам лотов нет</h3><button class="btn btn-sm" onclick="S.pubTab='all';S.pubType='Все';S.pubSport='Все';S.pubFund='Все';S.pubQ='';render()">Сбросить фильтры</button></div>`}</section>
+    <section id="lot-grid-wrap">${items.length?`<div class="${S.pubView==='list'?'lot-list':'lot-grid'}">${items.map(renderLotCard).join('')}</div>`:`<div class="card" style="text-align:center;padding:36px 18px"><h3>По выбранным фильтрам лотов нет</h3><button class="btn btn-sm" onclick="S.pubTab='live';S.pubType='Все';S.pubSport='Все';S.pubFund='Все';S.pubQ='';render()">Сбросить фильтры</button></div>`}</section>
     <div class="auc-trust-line">
       <span>Без привязки карты и залога · <b>80% в фонд</b> / 20% РСО · Ежемесячные акты и сверки</span>
       <div class="flex" style="gap:14px"><a style="font-weight:700" onclick="openOrganizeModal()">Организовать аукцион →</a><a style="font-weight:700" onclick="go('rules')">Правила торгов →</a></div>
@@ -1459,7 +1465,7 @@ function renderLK(){
       statusLbl: r.status==='ACTIVE'?'На рассмотрении':r.status==='UNDER_REVIEW'?'Изучается заказчиком':r.status==='WITHDRAWN'?'Отозван':r.status,
       statusCls: r.status==='WITHDRAWN'?'':'b-info',
       valLbl:'Моё предложение', valMain:esc(r.price), foot:`Отправлено: ${esc(r.createdAt)}`,
-      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso11#/requests/${esc(r.requestId)}">Открыть запрос ↗</a>`, stepper:''
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso48#/requests/${esc(r.requestId)}">Открыть запрос ↗</a>`, stepper:''
     });
   });
 
@@ -1472,7 +1478,7 @@ function renderLK(){
       active:!done, urgent:false, title:q.targetTitle, meta:`Получатель: ${q.toName} · ${q.message}`,
       statusLbl: q.status==='OPEN'?'Ожидает ответа':'Закрыто', statusCls: q.status==='OPEN'?'b-navy':'',
       valLbl:'Исходящее', valMain:'Вопрос / КП', foot:`Отправлено: ${esc(q.createdAt)}`,
-      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso11#/offers/${esc(q.targetId)}">К предложению ↗</a>`, stepper:''
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso48#/offers/${esc(q.targetId)}">К предложению ↗</a>`, stepper:''
     });
   });
 
@@ -1485,10 +1491,10 @@ function renderLK(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню личного кабинета">
       <div class="snav-lbl">Личный кабинет</div>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso11"><span>Личные данные</span><span class="badge b-info">92%</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=companies"><span>Мои компании</span><span class="badge">1</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=offers"><span>Мои предложения</span><span class="badge">3</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso11&tab=requests"><span>Мои запросы</span><span class="badge">2</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso48"><span>Личные данные</span><span class="badge b-info">92%</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso48&tab=companies"><span>Мои компании</span><span class="badge">1</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso48&tab=offers"><span>Мои предложения</span><span class="badge">3</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso48&tab=requests"><span>Мои запросы</span><span class="badge">2</span></a>
       <button class="snav-btn active" onclick="go('applications')"><span>Мои заявки</span><span class="badge ${urgentCnt?'b-live':'b-navy'}">${scoped.filter(e=>e.active).length}</span></button>
     </aside>
     <div class="stack">
@@ -1673,17 +1679,17 @@ function renderAdmin(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню админки">
       <div class="snav-lbl">Единая админка РСО</div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>01 · Обзор</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>02 · Модерация</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>03 · Компании и люди</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>01 · Обзор</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>02 · Модерация</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>03 · Компании и люди</span></a>
       <button class="snav-btn active" onclick="S.adminSub='lots';render()"><span>04 · Контент</span></button>
       <div class="sub-nav">
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Обзор и новости</a>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Мероприятия</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Обзор и новости</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Мероприятия</a>
         <button class="sub-btn active"><span>Аукцион и сделки</span><span class="badge b-navy num">${liveCnt}</span></button>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Баннеры</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Баннеры</a>
       </div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>05 · Настройки</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>05 · Настройки</span></a>
     </aside>
     <div class="stack-lg">
       <div class="card row">
@@ -1883,17 +1889,17 @@ function renderAdminLotEditor(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню админки">
       <div class="snav-lbl">Единая админка РСО</div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>01 · Обзор</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>02 · Модерация</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>03 · Компании и люди</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>01 · Обзор</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>02 · Модерация</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>03 · Компании и люди</span></a>
       <button class="snav-btn active" onclick="S.adminSub='lots';go('admin')"><span>04 · Контент</span></button>
       <div class="sub-nav">
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Обзор и новости</a>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Мероприятия</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Обзор и новости</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Мероприятия</a>
         <button class="sub-btn active" onclick="S.adminSub='lots';go('admin')"><span>Аукцион и сделки</span><span class="badge b-navy num">${liveCnt}</span></button>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso11">Баннеры</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso48">Баннеры</a>
       </div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso11"><span>05 · Настройки</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso48"><span>05 · Настройки</span></a>
     </aside>
     <div class="stack">
       <div class="row">
@@ -1928,18 +1934,18 @@ function render(){
   const bar = $('proto-bar');
   if(bar){
     bar.innerHTML = `<div class="pb-left">
-      <a class="pb-hub" href="index.html?v=rso11">Хаб прототипов</a>
-      <span class="pb-brand"><span class="pb-dot">РСО</span> Прототипы v11</span>
+      <a class="pb-hub" href="index.html?v=rso48">Хаб прототипов</a>
+      <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
     </div>
     <nav class="pb-nav" aria-label="Разделы прототипа РСО">
-      <a href="proto/admin/index.html?v=rso11">Админка</a>
-      <a href="proto/?v=rso11#/admin/settings">Справочники</a>
-      <a href="proto/lk/index.html?v=rso11">ЛК</a>
+      <a href="proto/admin/index.html?v=rso48">Админка</a>
+      <a href="proto/?v=rso48#/admin/settings">Справочники</a>
+      <a href="proto/lk/index.html?v=rso48">ЛК</a>
       <a class="active" href="#/lots" onclick="go('home');return false">Аукционы</a>
-      <a href="proto/?v=rso11#/offers">Предложения</a>
-      <a href="proto/?v=rso11#/requests">Запросы</a>
-      <a href="proto/?v=rso11#/companies/101">Компания</a>
-      <a href="proto/?v=rso11#/people/a_sokolov">Пользователь</a>
+      <a href="proto/?v=rso48#/offers">Предложения</a>
+      <a href="proto/?v=rso48#/requests">Запросы</a>
+      <a href="proto/?v=rso48#/companies/101">Компания</a>
+      <a href="proto/?v=rso48#/people/a_sokolov">Пользователь</a>
     </nav>
     <div class="pb-right"><button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button></div>`;
   }
