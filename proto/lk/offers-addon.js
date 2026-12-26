@@ -884,8 +884,8 @@
       </div>`;
     } else {
       body = `<div class="stack">
-        <div class="notice notice-info">Так карточка будет выглядеть в каталоге. После отправки предложение уйдёт <b>на проверку</b>.</div>
-        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc((d.price&&String(d.price).trim())||"Без цены")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${(d.kind==="expert_offer"?[...d.specs,...d.segments]:[...d.segments,...d.specs]).slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div>
+        <div class="notice notice-info">${isLive ? "Так карточка будет выглядеть в каталоге. Изменения сохраняются сразу и фиксируются в журнале правок." : "Так карточка будет выглядеть в каталоге. После отправки предложение уйдёт <b>на проверку</b>."}</div>
+        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc((d.price&&String(d.price).trim())||"Без цены")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${[...(showCat?(d.segments||[]):[]),...(RSO_D04.hasSpecs(d.kind)?(d.specs||[]):[])].slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}</div></div></div>
         <div class="grid-2">
           <div class="card-soft stack-sm"><h3>Параметры публикации</h3><div class="small">Формат: <b>${esc(d.workFormat||"—")}</b> · Гео: <b>${esc(d.geo||"—")}</b></div><div class="small">Срок действия: <b>${esc(d.deadline||"Бессрочно")}</b></div><div class="small">Для кого: <b>${esc((d.audience||[]).join(", ")||"Не указано")}</b></div></div>
           <div class="card-soft stack-sm"><h3>Спорт и ограничения</h3><div class="small">Виды спорта: <b>${esc((d.sports||[]).join(", ")||"Не указано")}</b></div><div class="small">Направления: <b>${esc((d.directions||[]).join(", ")||"Не указано")}</b></div>${showRestr?`<div class="small">Ограничения по брендам: <b>${esc(d.brandPolicy==="EXCLUDE"?(d.restrictions||[]).join(", "):d.brandPolicy==="NONE"?"Без ограничений":"Не указано")}</b></div>`:""}</div>
@@ -900,7 +900,7 @@
           <button type="button" class="btn btn-sm" onclick="closeLkOfferEditPage()">← Мои предложения</button>
           <div style="min-width:0">
             <h1 style="font-size:21px">${d.id ? "Редактирование <span>предложения</span>" : "Новое <span>предложение</span>"}</h1>
-            <div class="muted">${isLive ? "Опубликованное предложение: изменения снова уйдут на модерацию, «Черновик» снимет с сайта." : "Заполните разделы по шагам и посмотрите предпросмотр перед отправкой на проверку."}</div>
+            <div class="muted">${isLive ? "Опубликованное предложение: правки сохраняются и публикуются сразу и фиксируются в журнале правок." : "Заполните разделы по шагам и посмотрите предпросмотр перед отправкой на проверку."}</div>
           </div>
         </div>
         <div class="flex" style="gap:6px">
@@ -916,8 +916,9 @@
             ${!isPreview && curIdx < tabOrder.length - 1 ? `<button type="button" class="btn btn-sm" onclick="setLkOfferTab('${tabOrder[curIdx+1]}')">Далее →</button>` : ""}
           </div>
           <div class="flex" style="gap:8px">
-            <button type="button" class="btn btn-sm" onclick="saveLkOffer('DRAFT')">${isLive?"Снять в черновик":"Сохранить черновик"}</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveLkOffer('PENDING_REVIEW')">${isLive?"Отправить изменения на проверку":"Отправить на проверку"}</button>
+            ${isLive
+              ? `<button type="button" class="btn btn-sm" onclick="closeLkOfferEditPage()">Отмена</button><button type="button" class="btn btn-primary btn-sm" onclick="saveLkOffer('APPROVED')">Сохранить изменения</button>`
+              : `<button type="button" class="btn btn-sm" onclick="saveLkOffer('DRAFT')">Сохранить черновик</button><button type="button" class="btn btn-primary btn-sm" onclick="saveLkOffer('PENDING_REVIEW')">Отправить на проверку</button>`}
           </div>
         </div>
       </div>
@@ -982,7 +983,9 @@
   };
   window.saveLkOffer = function (st, opts) {
     syncLkDraft(); const d = window._lkDraft;
-    if (d && d.id) { const curEx = getOffers().find(x => x.id === d.id); if (curEx && curEx.status === "PENDING_REVIEW") return toast("Предложение на модерации — редактирование заблокировано"); }
+    const curEx = (d && d.id) ? getOffers().find(x => x.id === d.id) : null;
+    if (curEx && curEx.status === "PENDING_REVIEW") return toast("Предложение на модерации — редактирование заблокировано");
+    if (st === "APPROVED" && !(curEx && curEx.status === "APPROVED")) st = "PENDING_REVIEW";
     const mode = (opts && opts.mode) || "";
     if (st === "PENDING_REVIEW" && !mode) {
       const filled = getOfferFilledTypes(d);
@@ -1002,7 +1005,7 @@
     if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
-    if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальную дату");
+    if((st==="PENDING_REVIEW"||st==="APPROVED") && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальную дату");
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
     const cleanPrice = d.noPrice ? "" : d.price.trim();
     const priceNum = !d.noPrice && window.RSO_RULES ? RSO_RULES.parseStructuredPrice(cleanPrice) : null;
@@ -1052,9 +1055,9 @@
         if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
         else arr.unshift({ id: "o" + Date.now() + (idx ? "_" + idx : ""), version: 1, createdAt: "2026-12-26", publishedAt: "", ...payload });
       });
-    }, d.id ? "Изменение предложения" : "Создание предложения", `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    }, st === "APPROVED" ? "Правка опубликованного предложения (журнал правок)" : (d.id ? "Изменение предложения" : "Создание предложения"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeLkOfferEditPage();
-    toast(st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Отправлено на проверку") : "Черновик сохранён");
+    toast(st === "APPROVED" ? "Изменения сохранены и опубликованы" : (st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Отправлено на проверку") : "Черновик сохранён"));
   };
   window.setLkOfferStatus = function (id, st) { let t = ""; updateOffers(arr => { const o = arr.find(x => x.id === id); if (o) { o.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") o.rejectReason = ""; t = o.title; } }, "OFFER_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Скрыто" : st === "APPROVED" ? "Опубликовано" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
   window.deleteLkOffer = function (id) { let t = ""; updateOffers(arr => { const o = arr.find(x => x.id === id); if (o) { o.status = "DELETED"; o.deletedAt = "24.12.2026"; t = o.title; } }, "OFFER_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };

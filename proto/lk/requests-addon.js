@@ -414,7 +414,7 @@
         </div>
       </div>`;
     } else {
-      body = `<div class="stack"><div class="notice notice-info">Предпросмотр запроса перед отправкой <b>на проверку</b>.</div>
+      body = `<div class="stack"><div class="notice notice-info">${isLive ? "Предпросмотр запроса. Изменения сохраняются сразу и фиксируются в журнале правок." : "Предпросмотр запроса перед отправкой <b>на проверку</b>."}</div>
         <div class="card-soft stack-sm" style="border-left:4px solid #047857;padding:16px">
           <div class="row"><div class="flex" style="gap:6px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Лично"}</span><span class="badge b-ok">${esc(RSO_D04.getItem("PublicationType",d.reqType)?.name||d.reqType)}</span></div><b style="font-size:15px">${esc(d.noBudget?"Без бюджета":(d.budget||"Без бюджета"))}</b></div>
           <div style="font-size:17px;font-weight:700">${esc(d.title||"Без заголовка")}</div>
@@ -428,7 +428,7 @@
         <div class="flex" style="gap:10px;min-width:0">
           <button type="button" class="btn btn-sm" onclick="closeLkReqEditPage()">← Мои запросы</button>
           <div style="min-width:0"><h1 style="font-size:21px">${d.id ? "Редактирование <span>запроса</span>" : "Новый <span>запрос</span>"}</h1>
-            <div class="muted">${isLive ? "Опубликованный запрос: правки уйдут на проверку, «Черновик» снимет с сайта." : "Разделённая форма запроса: заполните разделы и проверьте вид перед публикацией."}</div></div>
+            <div class="muted">${isLive ? "Опубликованный запрос: правки сохраняются и публикуются сразу и фиксируются в журнале правок." : "Разделённая форма запроса: заполните разделы и проверьте вид перед публикацией."}</div></div>
         </div>
         <div class="flex" style="gap:6px">
           <button type="button" class="btn btn-sm ${isPreview?"btn-primary":""}" onclick="toggleLkReqPreview()">${isPreview?"← Вернуться к форме":"👁 Предпросмотр"}</button>
@@ -443,8 +443,9 @@
             ${!isPreview && curIdx < tabOrder.length - 1 ? `<button type="button" class="btn btn-sm" onclick="setLkReqTab('${tabOrder[curIdx+1]}')">Далее →</button>` : ""}
           </div>
           <div class="flex" style="gap:8px">
-            <button type="button" class="btn btn-sm" onclick="saveLkReq('DRAFT')">${isLive?"Снять в черновик":"Сохранить черновик"}</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveLkReq('PENDING_REVIEW')">${isLive?"Отправить изменения на проверку":"Отправить на проверку"}</button>
+            ${isLive
+              ? `<button type="button" class="btn btn-sm" onclick="closeLkReqEditPage()">Отмена</button><button type="button" class="btn btn-primary btn-sm" onclick="saveLkReq('APPROVED')">Сохранить изменения</button>`
+              : `<button type="button" class="btn btn-sm" onclick="saveLkReq('DRAFT')">Сохранить черновик</button><button type="button" class="btn btn-primary btn-sm" onclick="saveLkReq('PENDING_REVIEW')">Отправить на проверку</button>`}
           </div>
         </div>
       </div>
@@ -498,7 +499,9 @@
   };
   window.saveLkReq = function (st, opts) {
     syncLkReqDraft(); const d = window._lkReqDraft;
-    if (d && d.id) { const curEx = getReqs().find(x => x.id === d.id); if (curEx && curEx.status === "PENDING_REVIEW") return toast("Запрос на модерации — редактирование заблокировано"); }
+    const curEx = (d && d.id) ? getReqs().find(x => x.id === d.id) : null;
+    if (curEx && curEx.status === "PENDING_REVIEW") return toast("Запрос на модерации — редактирование заблокировано");
+    if (st === "APPROVED" && !(curEx && curEx.status === "APPROVED")) st = "PENDING_REVIEW";
     const mode = (opts && opts.mode) || "";
     if (st === "PENDING_REVIEW" && !mode) {
       const filled = getReqFilledTypes(d);
@@ -509,8 +512,8 @@
     if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkReqModal(); return toast("Заполните «Заголовок запроса» и «Требования»"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
-    if(st==="PENDING_REVIEW" && !d.deadline) {setLkReqTab("terms");return toast("Для публикации запроса укажите срок приёма откликов");}
-    if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") {setLkReqTab("terms");return toast("Укажите актуальный срок приёма откликов");}
+    if((st==="PENDING_REVIEW"||st==="APPROVED") && !d.deadline) {setLkReqTab("terms");return toast("Для публикации запроса укажите срок приёма откликов");}
+    if((st==="PENDING_REVIEW"||st==="APPROVED") && d.deadline && d.deadline<"2026-12-24") {setLkReqTab("terms");return toast("Укажите актуальный срок приёма откликов");}
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
     const link=(d.media.refUrl || "").trim();
     if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ setLkReqTab("media"); return toast("Проверьте ссылку HTTPS") }}
@@ -552,9 +555,9 @@
         if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
         else arr.unshift({ id: "r" + Date.now() + (idx ? "_" + idx : ""), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-26", responsesCnt: 0, ...payload });
       });
-    }, d.id ? "Изменение запроса" : "Создание запроса", `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    }, st === "APPROVED" ? "Правка опубликованного запроса (журнал правок)" : (d.id ? "Изменение запроса" : "Создание запроса"), `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeLkReqEditPage();
-    toast(st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Запрос отправлен на проверку") : "Черновик сохранён");
+    toast(st === "APPROVED" ? "Изменения сохранены и опубликованы" : (st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Запрос отправлен на проверку") : "Черновик сохранён"));
   };
   window.setLkReqStatus = function (id, st) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") r.rejectReason = ""; t = r.title; } }, "REQ_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Запрос скрыт" : st === "APPROVED" ? "Запрос опубликован" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
   window.deleteLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DELETED"; r.deletedAt = "24.12.2026"; t = r.title; } }, "REQ_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };

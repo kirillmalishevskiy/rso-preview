@@ -162,14 +162,14 @@ function render() {
     else html = renderAdminOverview();
   } else if (r.area === "offers") {
     setActiveNav("offers");
-    if (r.params && r.params.has("author")) S.catOfferAuthor = r.params.get("author") || null;
+    S.catOfferAuthor = (r.params && r.params.has("author")) ? (r.params.get("author") || null) : null;
     html = renderOffersCatalog();
   } else if (r.area === "offer_detail") {
     setActiveNav("offers");
     html = renderOfferDetail(r.sub);
   } else if (r.area === "requests") {
     setActiveNav("requests");
-    if (r.params && r.params.has("author")) S.catReqAuthor = r.params.get("author") || null;
+    S.catReqAuthor = (r.params && r.params.has("author")) ? (r.params.get("author") || null) : null;
     html = renderRequestsCatalog();
   } else if (r.area === "req_detail") {
     setActiveNav("requests");

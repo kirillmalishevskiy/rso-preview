@@ -1415,9 +1415,9 @@ function renderProfilePage() {
         : "Ваш профиль, специализация, профессиональные интересы, контакты и безопасность аккаунта.";
   const authorParam = encodeURIComponent(u.handle || u.id || "a_sokolov");
   const platformBtn = S.profileTab === "offers"
-    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso16#/offers?author=${authorParam}">Смотреть на платформе ↗</a>`
+    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso43#/offers">Смотреть на платформе ↗</a>`
     : S.profileTab === "requests"
-      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso16#/requests?author=${authorParam}">Смотреть на платформе ↗</a>`
+      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso43#/requests">Смотреть на платформе ↗</a>`
       : S.profileTab === "applications"
         ? ""
         : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`;
@@ -2976,8 +2976,8 @@ render();
 </script>
 <script src="../core-rules.js?v=rso12"></script>
 <script src="offers-data.js?v=rso35"></script>
-<script src="offers-addon.js?v=rso41"></script>
-<script src="requests-addon.js?v=rso39"></script>
+<script src="offers-addon.js?v=rso42"></script>
+<script src="requests-addon.js?v=rso40"></script>
 <script src="applications-addon.js?v=rso11"></script>
 <script src="org-addon.js?v=rso36"></script>
 </body>
