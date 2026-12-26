@@ -188,9 +188,12 @@ function renderCompanyPage(idRaw) {
           </div></details>` : ""}
         </section>
 
-        ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="card stack-sm">
-          <div class="row">
-            <h2>Предложения компании (${orgOffers.length})</h2>
+        ${(orgOffers.length || canManage) ? `<section id="sec-co-offers" class="cat-cross co-offers-blue">
+          <div class="cat-cross-head">
+            <div>
+              <div class="cat-cross-kicker">Витрина компании</div>
+              <h2 class="cat-cross-title" style="margin:0;color:#fff">Предложения компании (${orgOffers.length})</h2>
+            </div>
             <div class="flex">
               <button type="button" class="btn btn-sm" onclick="S.catOfferOrgId=${o.id};S.catOfferOwner='ORG';go('#/offers')">Все предложения компании</button>
               <a class="btn btn-sm" href="#/offers" onclick="S.catOfferOrgId=null;S.catOfferOwner='ALL'">Весь рынок ↗</a>
@@ -202,21 +205,27 @@ function renderCompanyPage(idRaw) {
             const lim = S.coOffersLimit || 4;
             const vis = filtered.slice(0, lim);
             const kinds = [...new Set(orgOffers.map(x => x.kind))];
-            return `${kinds.length > 1 ? `<div class="chips" style="margin-bottom:4px">${[["ALL","Все"],...kinds.map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l])=>`<button type="button" class="chip chip-btn ${coFlt===k?"active":""}" onclick="S.coOfferFilter='${k}';render()">${esc(l)}</button>`).join("")}</div>` : ""}<div class="offer-grid-2">${vis.map(x => {
+            return `${kinds.length > 1 ? `<div class="chips">${[["ALL","Все"],...kinds.map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l])=>`<button type="button" class="chip chip-btn ${coFlt===k?"active":""}" onclick="S.coOfferFilter='${k}';render()">${esc(l)}</button>`).join("")}</div>` : ""}<div class="offer-grid-2">${vis.map(x => {
               const km = RSO_RULES.OFFER_KIND_COPY[x.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[x.kind]) ? CAT_OFFER_META[x.kind].svg : "";
               const xm = x.media || {};
-              return `<a href="#/offers/${esc(x.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
-                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${xm.photo?"#0f172a":km.grad}">
-                  ${xm.photo ? `<img src="${esc(xm.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
+              const xPhoto = xm.photo ? String(xm.photo).replace(/^\.\.\/img\//, "img/") : "";
+              const rb = (x.rsoBenefit && x.rsoBenefit.enabled) ? x.rsoBenefit : null;
+              const showRb = rb && !isGuest;
+              const priceHtml = showRb && rb.specialPrice
+                ? `<b class="num" style="font-size:13px;white-space:nowrap;color:#047857">${esc(rb.specialPrice)}</b>`
+                : `<b class="num" style="font-size:13px;white-space:nowrap">${esc((x.price&&String(x.price).trim())||"Без цены")}</b>`;
+              return `<a href="#/offers/${esc(x.id)}" class="co-offer-card">
+                <div style="width:84px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 84px;display:grid;place-items:center;background:${xPhoto?"#0f172a":km.grad}">
+                  ${xPhoto ? `<img src="${esc(xPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
                 <div style="min-width:0;flex:1;display:grid;gap:3px">
-                  <div class="row"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span><b class="num" style="font-size:13px;white-space:nowrap">${esc(x.price)}</b></div>
+                  <div class="row" style="gap:6px"><div class="flex" style="gap:4px;min-width:0"><span class="badge ${km.badge}" style="font-size:10.5px">${esc(km.short)}</span>${rb?`<span class="rso-benefit-pill" style="font-size:10px;padding:1px 6px">★ ${showRb?esc(rb.badge||"Условия РСО"):"Условия РСО"}</span>`:""}</div>${priceHtml}</div>
                   <div style="font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
-                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.desc || x.format || "")}</div>
+                  <div class="small" style="color:#475569;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.shortDesc || x.desc || x.format || "")}</div>
                 </div>
               </a>`;
-            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.coOffersLimit=(S.coOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}`;
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" style="align-self:flex-start;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff" onclick="S.coOffersLimit=(S.coOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}`;
           })() : `<div class="notice">Опубликованных предложений пока нет. ${canManage?`<a href="lk/index.html?tab=offers"><b>Добавить первое предложение →</b></a>`:""}</div>`}
         </section>` : ""}
 
@@ -291,16 +300,16 @@ function renderCompanyPage(idRaw) {
 
         <section id="sec-co-legal" class="card stack-sm">
           <h2>Об организации</h2>
-          <div class="grid-2">
+          <div class="grid-2 legal-grid">
             <div>
-              <div class="fact-row"><span class="muted">Юридическое название</span><b>${esc(o.legalName)}</b></div>
-              <div class="fact-row"><span class="muted">ИНН</span><b class="num">${esc(o.inn)}</b></div>
-              <div class="fact-row"><span class="muted">КПП / ОГРН</span><span class="num">${esc(o.kpp||"—")} / ${esc(o.ogrn||"—")}</span></div>
+              <div class="legal-row"><span class="muted">Юридическое название</span><b>${esc(o.legalName)}</b></div>
+              <div class="legal-row"><span class="muted">ИНН</span><b class="num">${esc(o.inn)}</b></div>
+              <div class="legal-row"><span class="muted">КПП / ОГРН</span><span class="num">${esc(o.kpp||"—")} / ${esc(o.ogrn||"—")}</span></div>
             </div>
             <div>
-              <div class="fact-row"><span class="muted">Основной ОКВЭД</span><span>${esc(o.okved||"—")}</span></div>
-              <div class="fact-row"><span class="muted">Юридический адрес</span><span style="text-align:right">${esc(o.legalAddr||"—")}</span></div>
-              <div class="fact-row"><span class="muted">Проверка данных ФНС</span><span>${o.fnsChecked ? `Подтверждена ${esc(o.fnsCheckedAt||"")}` : "Не проводилась"}</span></div>
+              <div class="legal-row"><span class="muted">Основной ОКВЭД</span><span>${esc(o.okved||"—")}</span></div>
+              <div class="legal-row"><span class="muted">Юридический адрес</span><span>${esc(o.legalAddr||"—")}</span></div>
+              <div class="legal-row"><span class="muted">Проверка данных ФНС</span><span>${o.fnsChecked ? `Подтверждена ${esc(o.fnsCheckedAt||"")}` : "Не проводилась"}</span></div>
             </div>
           </div>
           <div class="small">Банковские реквизиты и служебный адрес уведомлений скрыты из публичного доступа.</div>
@@ -312,7 +321,7 @@ function renderCompanyPage(idRaw) {
           <h3>Связаться с компанией</h3>
           ${!isGuest && recipient ? (() => {
             const ru = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === recipient.handle || Number(p.id) === Number(recipient.userId)));
-            const av = ru && ru.avatarData ? `<img class="avatar-xs" src="${esc(ru.avatarData)}" alt="${esc(recipient.name)}">` : `<div class="avatar-xs">${esc(recipient.name.slice(0,2).toUpperCase())}</div>`;
+            const av = ru && ru.avatarData ? `<img class="avatar-xs" src="${esc(String(ru.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(recipient.name)}">` : `<div class="avatar-xs">${esc(recipient.name.slice(0,2).toUpperCase())}</div>`;
             return `<div class="card-soft flex" style="gap:10px;align-items:center">${av}<div><div class="small">Получатель обращений</div><b>${esc(recipient.name)}</b><div class="small">${esc(recipient.jobTitle)}</div></div></div>`;
           })() : ""}
           <button type="button" class="btn btn-primary" style="width:100%" onclick="openWriteCompanyInquiry(${o.id})">${isGuest ? "Войдите, чтобы написать" : "Написать компании"}</button>
@@ -332,7 +341,7 @@ function renderCompanyPage(idRaw) {
           <h3>Команда (${pubTeam.length})</h3>
           ${pubTeam.map(t => {
             const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
-            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(tu.avatarData)}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
+            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(String(tu.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
             const inner = `<div class="flex" style="gap:10px;align-items:center;min-width:0">${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`;
             return t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)">${inner}<span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini">${inner}</div>`;
           }).join("")}

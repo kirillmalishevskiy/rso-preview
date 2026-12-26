@@ -399,4 +399,15 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 @media(max-width:860px){.cat-cross-grid,.cat-cross-grid.cols-2{grid-template-columns:1fr}.cat-cross-row{flex-wrap:wrap}.cat-cross-row-side{justify-items:start;text-align:left;width:100%;display:flex;align-items:center;justify-content:space-between}.req-foot-row{flex-wrap:wrap}}
 
 .offer-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.co-offers-blue .chip-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff}
+.co-offers-blue .chip-btn.active{background:#fff;border-color:#fff;color:var(--navy)}
+.co-offers-blue .notice{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.co-offers-blue .notice a{color:#fef08a}
+.co-offer-card{display:flex;gap:10px;align-items:flex-start;padding:11px;background:#fff;border:0;border-radius:12px;color:var(--ink);text-decoration:none;box-shadow:0 4px 14px rgba(7,18,48,.16);transition:transform .12s,box-shadow .12s}
+.co-offer-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(7,18,48,.26)}
+.legal-grid{gap:10px 28px}
+.legal-row{display:grid;grid-template-columns:minmax(125px,155px) minmax(0,1fr);gap:8px 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.legal-row:last-child{border-bottom:0}
+.legal-row>:last-child{text-align:right;overflow-wrap:anywhere}
+@media(max-width:600px){.legal-row{grid-template-columns:minmax(0,1fr);gap:2px}.legal-row>:last-child{text-align:left}}
 @media(max-width:760px){.offer-grid-2{grid-template-columns:1fr}}

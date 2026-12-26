@@ -113,13 +113,13 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
     <section class="profile-hero-card">
       <div class="profile-cover">
-        <img src="${esc(rawU.coverImg || "img/cover-person.jpg")}" alt="">
+        <img src="${esc(String(rawU.coverImg || "img/cover-person.jpg").replace(/^\.\.\/img\//, "img/"))}" alt="">
       </div>
       <div class="profile-hero-body">
         <div class="profile-hero-left">
           <div class="profile-avatar-wrap">
             ${rawU.avatarData
-              ? `<img class="profile-avatar-photo" src="${esc(rawU.avatarData)}" alt="${esc(fullName(rawU))}">`
+              ? `<img class="profile-avatar-photo" src="${esc(String(rawU.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(fullName(rawU))}">`
               : `<div class="profile-avatar-photo" style="display:grid;place-items:center;background:#16337f;color:#fff;font-size:32px;font-weight:800">${esc(((rawU.firstName||"")[0]||"")+((rawU.lastName||"")[0]||""))}</div>`}
           </div>
           <div class="profile-hero-info">
@@ -257,7 +257,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             const pCo = (S.companies || []).find(c => !c.deleted && (c.team || []).some(t => Number(t.userId) === Number(p.id) && t.active !== false));
             return `<div class="rec-person-card">
               <div class="rec-person-head">
-                <a href="#/people/${esc(p.handle)}">${p.avatarData ? `<img class="rec-person-photo" src="${esc(p.avatarData)}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}</a>
+                <a href="#/people/${esc(p.handle)}">${p.avatarData ? `<img class="rec-person-photo" src="${esc(String(p.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(fullName(p))}">` : `<div class="rec-person-photo">${esc(((p.firstName||"")[0]||"")+((p.lastName||"")[0]||""))}</div>`}</a>
                 <div style="min-width:0">
                   <a href="#/people/${esc(p.handle)}" style="font-weight:700;font-size:14.5px;line-height:1.25;color:var(--ink);display:block">${esc(fullName(p))}</a>
                   ${pCo ? `<a href="#/companies/${pCo.id}" class="small" style="margin-top:2px;display:block;color:var(--navy)">${esc(pCo.name)}</a>` : ""}

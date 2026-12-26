@@ -673,10 +673,12 @@ function hydrateState(saved) {
   const base = defaultState();
   if (!saved || typeof saved !== "object" || !saved.user) return base;
   const out = { ...base, ...saved };
+  const normImg = s => typeof s === "string" ? s.replace(/^\.\.\/img\//, "img/") : s;
   out.schemaVersion = SCHEMA_VERSION;
   if (out.pvRole === "MEMBER") out.pvRole = "AUTH";
   if (out.pvRole === "ADMIN_MOD" || out.pvRole === "SUPERADMIN") out.pvRole = "OWNER";
   out.user = { ...base.user, ...saved.user };
+  if (out.user.handle === "a_sokolov" && Number(out.user.id) !== 4082) out.user.id = 4082;
   out.user.privacy = { ...base.user.privacy, ...(saved.user.privacy || {}) };
   out.user.contacts = { ...base.user.contacts, ...(saved.user.contacts || {}) };
   out.user.visContacts = { ...base.user.visContacts, ...(saved.user.visContacts || {}) };
@@ -699,6 +701,7 @@ function hydrateState(saved) {
       if (!b) return o;
       const m = { ...(b.media || {}), ...(o.media || {}) };
       if (!m.photo && b.media && b.media.photo) m.photo = b.media.photo;
+      if (m.photo) m.photo = normImg(m.photo);
       const rb = (o.rsoBenefit && o.rsoBenefit.enabled)
         ? { ...o.rsoBenefit, scope: "AUTH", badge: String(o.rsoBenefit.badge || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО"), text: String(o.rsoBenefit.text || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО") }
         : (b.rsoBenefit || o.rsoBenefit);
@@ -710,8 +713,8 @@ function hydrateState(saved) {
       if (!out.user.offers.some(o => o.id === bo.id)) out.user.offers.push(bo);
     }
   }
-  if (!out.user.avatarData && base.user.avatarData) out.user.avatarData = base.user.avatarData;
-  if (!out.user.coverImg && base.user.coverImg) out.user.coverImg = base.user.coverImg;
+  out.user.avatarData = normImg(out.user.avatarData) || base.user.avatarData;
+  out.user.coverImg = normImg(out.user.coverImg) || base.user.coverImg;
   if (!Array.isArray(out.user.publicInterests) || !out.user.publicInterests.length) out.user.publicInterests = base.user.publicInterests;
   if (!Array.isArray(out.user.requests)) out.user.requests = base.user.requests;
   else {
@@ -734,9 +737,9 @@ function hydrateState(saved) {
     out.companies = out.companies.map(c => {
       const b = baseCoMap.get(c.id);
       if (!b) return c;
-      const gal = (Array.isArray(c.gallery) && c.gallery.length && c.gallery.some(g => g.img)) ? c.gallery : b.gallery;
-      const nws = (Array.isArray(c.news) && c.news.length && c.news.some(n => n.img)) ? c.news : b.news;
-      return { ...b, ...c, coverImg: c.coverImg || b.coverImg, audience: (c.audience && c.audience.length) ? c.audience : b.audience, gallery: gal, news: nws, reviews: (c.reviews && c.reviews.length) ? c.reviews : b.reviews };
+      const gal = (Array.isArray(c.gallery) && c.gallery.length && c.gallery.some(g => g.img)) ? c.gallery.map(g => g.img ? { ...g, img: normImg(g.img) } : g) : b.gallery;
+      const nws = (Array.isArray(c.news) && c.news.length && c.news.some(n => n.img)) ? c.news.map(n => n.img ? { ...n, img: normImg(n.img) } : n) : b.news;
+      return { ...b, ...c, coverImg: normImg(c.coverImg) || b.coverImg, audience: (c.audience && c.audience.length) ? c.audience : b.audience, gallery: gal, news: nws, reviews: (c.reviews && c.reviews.length) ? c.reviews : b.reviews };
     });
     for (const bc of base.companies) {
       if (!out.companies.some(c => c.id === bc.id)) out.companies.push(bc);
@@ -748,7 +751,7 @@ function hydrateState(saved) {
     const baseUMap = new Map(base.otherUsers.map(u => [u.id, u]));
     out.otherUsers = out.otherUsers.map(u => {
       const b = baseUMap.get(u.id);
-      return b ? { ...b, ...u, avatarData: u.avatarData || b.avatarData, coverImg: u.coverImg || b.coverImg } : u;
+      return b ? { ...b, ...u, avatarData: normImg(u.avatarData) || b.avatarData, coverImg: normImg(u.coverImg) || b.coverImg } : { ...u, avatarData: normImg(u.avatarData), coverImg: normImg(u.coverImg) };
     });
     for (const bu of base.otherUsers) {
       if (!out.otherUsers.some(u => u.id === bu.id)) out.otherUsers.push(bu);

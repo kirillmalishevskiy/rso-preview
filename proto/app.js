@@ -68,7 +68,7 @@ function renderLkSidebar(route) {
 
   return `<aside class="lk-sb" aria-label="Меню личного кабинета РСО">
     <a class="lk-sb-user" href="lk/index.html">
-      ${u.avatarData ? `<img class="lk-sb-av" src="${esc(u.avatarData)}" alt="${esc(fullName(u))}">` : `<div class="lk-sb-av" style="display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:800;font-size:13px">${esc(((u.firstName||"")[0]||"")+((u.lastName||"")[0]||""))}</div>`}
+      ${u.avatarData ? `<img class="lk-sb-av" src="${esc(String(u.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(fullName(u))}">` : `<div class="lk-sb-av" style="display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:800;font-size:13px">${esc(((u.firstName||"")[0]||"")+((u.lastName||"")[0]||""))}</div>`}
       <div style="min-width:0">
         <div style="font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(fullName(u))}</div>
         <div class="small" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.city || "Личный кабинет")}</div>

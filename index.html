@@ -61,13 +61,13 @@ summary{cursor:pointer;font-weight:600}
   </div>
   <nav class="pb-nav" id="pb-nav">
     <a href="proto/admin/index.html?v=rso42">Админка</a>
-    <a href="proto/?v=rso42#/admin/settings">Справочники</a>
+    <a href="proto/?v=rso46#/admin/settings">Справочники</a>
     <a href="proto/lk/index.html?v=rso42">ЛК</a>
     <a href="auction.html?v=rso11#/lots">Аукционы</a>
-    <a href="proto/?v=rso42#/offers">Предложения</a>
-    <a href="proto/?v=rso42#/requests">Запросы</a>
-    <a href="proto/?v=rso42#/companies/101">Компания</a>
-    <a href="proto/?v=rso42#/people/a_sokolov">Пользователь</a>
+    <a href="proto/?v=rso46#/offers">Предложения</a>
+    <a href="proto/?v=rso46#/requests">Запросы</a>
+    <a href="proto/?v=rso46#/companies/101">Компания</a>
+    <a href="proto/?v=rso46#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');localStorage.removeItem('rso.company.custom.v11');localStorage.removeItem('rso.company.skills.v10');}catch(e){}location.reload()">Сбросить демо</button>
@@ -94,7 +94,7 @@ summary{cursor:pointer;font-weight:600}
         </div>
         <div class="item-right"><span class="b b-ok">Утверждено</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso42#/admin/settings">
+      <a class="item" href="proto/?v=rso46#/admin/settings">
         <div class="item-main">
           <div class="item-title">Справочники и управление <span class="code-tag">/admin/settings</span></div>
           <div class="item-sub">15 справочников (260 значений, D04-v12): Category с галочками «Товар / Услуга», PublicationType (7 в Offer / 8 в Request), AccessRule с описаниями + реестр «Роли и идентификаторы» (RSO-ROLES)</div>
@@ -163,31 +163,31 @@ summary{cursor:pointer;font-weight:600}
   <section>
     <h2><span>3. Предложения и запросы (витрины и карточки)</span><span class="tz-ref">ТЗ 05 · ТЗ 06 · ТЗ 08 · RSO-09</span></h2>
     <div class="list">
-      <a class="item" href="proto/?v=rso42#/offers">
+      <a class="item" href="proto/?v=rso46#/offers">
         <div class="item-main">
           <div class="item-title">Каталог предложений <span class="code-tag">/offers</span></div>
           <div class="item-sub">7 типов (без «Специалисты»), адаптивные фильтры GOOD/SERVICE, сортировка по цене и дате, «Плитка / Список», обложки 16:9</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso45#/offers/o7">
+      <a class="item" href="proto/?v=rso46#/offers/o7">
         <div class="item-main">
           <div class="item-title">Карточка предложения <span class="code-tag">/offers/:id</span></div>
-          <div class="item-sub">Компактная обложка с плашкой заголовка и краткого текста, полное описание ниже, зелёная спеццена РСО. Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso45#/offers/o1'">аудит</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso45#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso45#/offers/o9'">франшиза</span></div>
+          <div class="item-sub">Компактная обложка с плашкой заголовка и краткого текста, полное описание ниже, зелёная спеццена РСО. Примеры: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso46#/offers/o1'">аудит</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso46#/offers/o8'">ПО</span> · <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso46#/offers/o9'">франшиза</span></div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso42#/requests">
+      <a class="item" href="proto/?v=rso46#/requests">
         <div class="item-main">
           <div class="item-title">Каталог запросов и тендеров <span class="code-tag">/requests</span></div>
           <div class="item-sub">8 типов (вкл. «Специалисты»), адаптивные фильтры GOOD/SERVICE, «Список / Плитка», чистый вид без картинок в списке</div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso45#/requests/r1">
+      <a class="item" href="proto/?v=rso46#/requests/r1">
         <div class="item-main">
           <div class="item-title">Карточка запроса <span class="code-tag">/requests/:id</span></div>
-          <div class="item-sub">Обложка/градиент с плашкой заголовка, краткого текста и хода сделки, 3 роли (Гость / Участник / Владелец), отклики. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso45#/requests/r4'">Завершённый пример</span></div>
+          <div class="item-sub">Обложка/градиент с плашкой заголовка, краткого текста и хода сделки, 3 роли (Гость / Участник / Владелец), отклики. <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/?v=rso46#/requests/r4'">Завершённый пример</span></div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
@@ -197,14 +197,14 @@ summary{cursor:pointer;font-weight:600}
   <section>
     <h2><span>4. Компании и пользователи (публичные страницы)</span><span class="tz-ref">ТЗ 07 · ТЗ 08 · RSO-09</span></h2>
     <div class="list">
-      <a class="item" href="proto/?v=rso11#/people/a_sokolov">
+      <a class="item" href="proto/?v=rso46#/people/a_sokolov">
         <div class="item-main">
           <div class="item-title">Страница пользователя <span class="code-tag">/people/:handle</span></div>
           <div class="item-sub">Профиль, личные предложения 16:9, отзывы, приватность, контакты. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/people/d_krylova'">Дарья Крылова</span></div>
         </div>
         <div class="item-right"><span class="b b-warn">На утверждении</span><span class="arrow">→</span></div>
       </a>
-      <a class="item" href="proto/?v=rso11#/companies/101">
+      <a class="item" href="proto/?v=rso46#/companies/101">
         <div class="item-main">
           <div class="item-title">Страница компании <span class="code-tag">/companies/:id</span></div>
           <div class="item-sub">Позиционирование, предложения 16:9, запросы, кейсы, документы, отзывы, новости, сравнение. Ещё: <span style="text-decoration:underline" onclick="event.preventDefault();location.href='proto/#/companies/102'">СпортТех Сенсор</span></div>
