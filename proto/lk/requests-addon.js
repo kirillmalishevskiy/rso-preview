@@ -336,8 +336,9 @@
         const on = (d.directions || []).includes(item.name);
         return `<button type="button" title="${esc(item.name)}" onclick="toggleLkReqDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
       }).join("")}</div>`);
+      const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Где нужно выполнить задачу (необязательно)", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${esc(d.geo)}<button type="button" title="Убрать" onclick="syncLkReqDraft();window._lkReqDraft.geo='';renderLkReqModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftGeoPicker('_lkReqDraft','renderLkReqModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
       const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkReqDraft","renderLkReqModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
-      body = `<div class="stack" style="gap:10px">${d.reqType==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${sportBox}</div>`;
+      body = `<div class="stack" style="gap:10px">${d.reqType==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${geoBox}${sportBox}</div>`;
     } else if (curTab === "terms") {
       const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       body = `<div class="stack">
@@ -349,11 +350,8 @@
           <div class="field"><label for="lkr-deadline">Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
           <div class="field"><label for="lkr-exec-dl">Срок исполнения</label><input type="date" id="lkr-exec-dl" value="${esc(d.executionDeadline||"")}"></div>
         </div>
-        <div class="grid-2" style="gap:12px">
-          <div class="field"><label>Формат работы <span class="small" style="font-weight:400;color:#64748b">(можно выбрать оба)</span></label>
-            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkReqWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
-          </div>
-          <div class="field"><label>Где нужно выполнить задачу?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+        <div class="field"><label>Формат работы <span class="small" style="font-weight:400;color:#64748b">(можно выбрать оба)</span></label>
+          <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkReqWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
         </div>
         <div class="card-soft stack-sm" style="padding:14px">
           <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>

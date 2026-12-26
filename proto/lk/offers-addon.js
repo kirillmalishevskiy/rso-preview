@@ -252,12 +252,16 @@
     const q = p.q.trim().toLowerCase();
     const cur = (window[p.targetObjName] && window[p.targetObjName].geo) || "";
     const allCities = (typeof DICTS !== "undefined" && Array.isArray(DICTS.cities)) ? DICTS.cities : [{ city:"Москва", region:"г. Москва", country:"Россия" }];
-    const scopes = ["Вся Россия","Россия и СНГ","По всему миру",...RSO_D04.byDict("Country").map(x=>x.name).filter(x=>!["Россия","Другая страна"].includes(x)),...new Set(allCities.filter(c=>c.country==="Россия" && c.region!==("г. "+c.city)).map(c=>c.region).filter(Boolean))].filter(s => !q || s.toLowerCase().includes(q));
+    const quickScopes = ["Вся Россия","Россия и СНГ","По всему миру"].filter(s => !q || s.toLowerCase().includes(q));
+    const countryItems = RSO_D04.byDict("Country").map(x=>x.name).filter(x=>x!=="Другое" && x!=="Другая страна" && (!q || x.toLowerCase().includes(q)));
+    const regionItems = q ? [...new Set(allCities.filter(c=>c.country==="Россия" && c.region!==("г. "+c.city)).map(c=>c.region).filter(Boolean))].filter(s => s.toLowerCase().includes(q)) : [];
     const cities = allCities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q));
-    openM(p.targetObjName==="_lkReqDraft"?"Где нужно выполнить задачу?":"Где вы работаете?", `<div class="stack">
-      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Город, регион или страна" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
+    openM(p.targetObjName==="_lkReqDraft"?"Где нужно выполнить задачу?":"Страны, регионы и города", `<div class="stack">
+      <input type="text" id="dgp-q" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Страна, регион или город" oninput="window._dgp.q=this.value;renderDraftGeoPicker()">
       <div class="pick-list-box">
-        ${scopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны и регионы</div><div class="flex" style="gap:6px">${scopes.slice(0,q?scopes.length:3).map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
+        ${quickScopes.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Охват</div><div class="flex" style="gap:6px">${quickScopes.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
+        ${countryItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Страны</div><div class="flex" style="gap:6px">${countryItems.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
+        ${regionItems.length ? `<div><div class="small" style="font-weight:700;margin-bottom:5px">Регионы</div><div class="flex" style="gap:6px">${regionItems.map(s=>`<button type="button" class="off-btn ${cur===s?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(s)}')">${esc(s)}</button>`).join("")}</div></div>` : ""}
         <div><div class="small" style="font-weight:700;margin-bottom:5px">Города</div><div class="flex" style="gap:6px">${cities.map(c=>`<button type="button" class="off-btn ${cur===c.city?"prim":""}" style="height:26px;font-size:12px;font-weight:500" onclick="pickDraftGeo('${esc(c.city)}')">${esc(c.city)}</button>`).join("")}</div></div>
       </div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад</button>${cur?`<button type="button" class="off-btn dang" onclick="pickDraftGeo('')">Очистить</button>`:""}</div>
@@ -674,9 +678,10 @@
         return `<button type="button" title="${esc(item.name)}" onclick="toggleLkOfferDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
       }).join("")}</div>`);
       const audBox = rsoStepBox("🏢", "Кому подходит предложение?", "Типы организаций или «Частные лица»", rsoChipsView("_lkDraft","renderLkOfferModal","audience",d.audience,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','audience','Для кого (типы организаций и частные лица)',window._rsoAudGroups,RSO_D04.limits.Offer.audienceCodes)">${(d.audience||[]).length?"Изменить":"Выбрать"}</button>`);
+      const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Где действует предложение (необязательно)", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${esc(d.geo)}<button type="button" title="Убрать" onclick="syncLkDraft();window._lkDraft.geo='';renderLkOfferModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftGeoPicker('_lkDraft','renderLkOfferModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
       const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkDraft","renderLkOfferModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
       const restrBox = showRestr ? rsoStepBox("🚫", "Ограничения по брендам", "Если нельзя размещать отдельные категории брендов", `<div class="stack-sm"><select id="lko-bpol" style="max-width:340px" onchange="syncLkDraft();renderLkOfferModal()"><option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option><option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option><option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option></select>${d.brandPolicy==="EXCLUDE"?`<div class="row" style="align-items:center;gap:8px">${rsoChipsView("_lkDraft","renderLkOfferModal","restrictions",d.restrictions,"Не выбрано")}<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','restrictions','Исключаемые категории',window._rsoRestrGroups,5)">Выбрать</button></div>`:""}</div>`) : "";
-      body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${sportBox}${restrBox}</div>`;
+      body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${geoBox}${sportBox}${restrBox}</div>`;
     } else if (curTab === "price") {
       const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       body = `<div class="stack">
@@ -685,15 +690,14 @@
             <div class="row" style="gap:8px;align-items:center"><label for="lko-price">Стоимость / условия</label><label class="rso-chk-inline"><input type="checkbox" id="lko-no-price" ${d.noPrice?"checked":""} onchange="toggleLkOfferNoPrice(this.checked)"><span>Без цены</span></label></div>
             <input type="text" id="lko-price" value="${esc(d.noPrice?"Без цены":d.price)}" placeholder="от 100 000 ₽ / бартер / по договорённости" ${d.noPrice?"disabled style='background:#f1f5f9;color:#64748b'":""}>
           </div>
-          <div class="field"><label for="lko-dl">Срок действия предложения</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"><div class="small">Оставьте пустым, если предложение бессрочное.</div></div>
+          <div class="field"><label for="lko-dl">Срок действия предложения</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"><div class="small">Оставьте пустым, если предложение бессрочное (на списке показывается как «до ДД.ММ.ГГГГ»).</div></div>
         </div>
         <div class="grid-2">
           <div class="field"><label>Формат работы <span class="small" style="font-weight:400;color:#64748b">(можно выбрать оба)</span></label>
             <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkOfferWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
           </div>
-          <div class="field"><label>Где вы работаете?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
+          <div class="field"><label for="lko-breq">Условия сделки (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: предоплата 30%, договор с юрлицом, мин. заказ от 50 шт."></div>
         </div>
-        <div class="field"><label for="lko-breq">Условия сделки (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: предоплата 30%, договор с юрлицом, мин. заказ от 50 шт."></div>
       </div>`;
     } else if (curTab === "benefit") {
       const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
