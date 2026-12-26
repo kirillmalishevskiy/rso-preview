@@ -223,18 +223,18 @@ body.embed-mode .shell{padding-top:12px}
 
 <header class="proto-bar">
   <div class="pb-left">
-    <a class="pb-hub" href="../../index.html?v=rso51">← Хаб прототипов</a>
+    <a class="pb-hub" href="../../index.html?v=rso52">← Хаб прототипов</a>
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
-    <a href="../admin/index.html?v=rso51">Админка</a>
-    <a href="../?v=rso49#/admin/settings">Справочники</a>
+    <a href="../admin/index.html?v=rso52">Админка</a>
+    <a href="../?v=rso52#/admin/settings">Справочники</a>
     <button type="button" class="active" data-nav="lk" onclick="goProfileTab('main')">ЛК</button>
     <a href="../../auction.html?v=rso11#/lots">Аукционы</a>
-    <a href="../?v=rso49#/offers">Предложения</a>
-    <a href="../?v=rso49#/requests">Запросы</a>
-    <a href="../?v=rso49#/companies/101">Компания</a>
-    <a href="../?v=rso49#/people/a_sokolov">Пользователь</a>
+    <a href="../?v=rso52#/offers">Предложения</a>
+    <a href="../?v=rso52#/requests">Запросы</a>
+    <a href="../?v=rso52#/companies/101">Компания</a>
+    <a href="../?v=rso52#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button>
@@ -1420,9 +1420,9 @@ function renderProfilePage() {
         : "Ваш профиль, специализация, профессиональные интересы, контакты и безопасность аккаунта.";
   const authorParam = encodeURIComponent(u.handle || u.id || "a_sokolov");
   const platformBtn = S.profileTab === "offers"
-    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso49#/offers">Смотреть на платформе ↗</a>`
+    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso52#/offers">Смотреть на платформе ↗</a>`
     : S.profileTab === "requests"
-      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso49#/requests">Смотреть на платформе ↗</a>`
+      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso52#/requests">Смотреть на платформе ↗</a>`
       : S.profileTab === "applications"
         ? ""
         : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`;
@@ -1911,7 +1911,7 @@ function renderCompList(myOrgs) {
           <button type="button" class="chip ${o.isPrimary?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px;${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"★ Основная":"Сделать основной"}</button>
           <span style="width:1px;height:20px;background:#e2e8f0;margin:0 2px" aria-hidden="true"></span>
           <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})" title="${o.modStatus==="PENDING_REVIEW"?"На модерации — только просмотр (отзовите заявку для правки)":"Открыть настройки компании"}">${o.modStatus==="PENDING_REVIEW"?"🔒 Просмотр":"Править"}</button>
-          <a class="btn btn-sm" href="../?v=rso49#/companies/${o.id}">Открыть ↗</a>
+          <a class="btn btn-sm" href="../?v=rso52#/companies/${o.id}">Открыть ↗</a>
           <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
         </div>
       </div>
@@ -1981,10 +1981,10 @@ function renderCompInvites() {
           <span class="badge ${i.status==="PENDING"?"b-warn":i.status==="ACCEPTED"?"b-ok":""}">${i.status==="PENDING"?"Ожидает вашего ответа":i.status==="ACCEPTED"?"Принято":"Отклонено"}</span>
         </div>
         <div class="small" style="margin-top:4px">Предлагаемая должность: <b>${esc(i.jobTitle)}</b> · Роль: <b>${esc(DICTS.orgRoles[i.role])}</b> · действует до ${esc(i.expires)}</div>
-        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso49#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
+        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso52#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
       </div>
       <div class="flex" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
-        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso49#/companies/${i.orgId}">Компания ↗</a>` : ""}
+        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso52#/companies/${i.orgId}">Компания ↗</a>` : ""}
         ${i.status==="PENDING"?`<button type="button" class="btn btn-ok btn-sm" onclick="acceptInvite('${i.id}')">Принять</button><button type="button" class="btn btn-sm btn-red" onclick="declineInvite('${i.id}')">Отклонить</button>`:""}
       </div>
     </div>
@@ -2001,14 +2001,14 @@ function renderCompRequests() {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div style="min-width:250px;flex:1">
           <div class="flex" style="gap:6px;flex-wrap:wrap">
-            <a href="../?v=rso49#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
+            <a href="../?v=rso52#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
             <span class="badge ${r.status==="PENDING"?"b-warn":r.status==="APPROVED"?"b-ok":"b-err"}">${r.status==="PENDING"?"Ждёт вашего решения":r.status==="APPROVED"?"Доступ выдан":"Отклонён"}</span>
           </div>
           <div class="small" style="margin-top:3px">Просит доступ в компанию <b>${esc(r.orgName)}</b> · должность: <b>${esc(r.jobTitle)}</b> · ${esc(r.date)}</div>
           <div class="small" style="margin-top:4px;color:#334155">«${esc(r.msg)}»</div>
         </div>
         <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso49#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
+          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso52#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
           ${r.status==="PENDING" ? `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-size:12px" onchange="(S.incomingRequests.find(x=>x.id==='${r.id}')||{}).grantRole=this.value">
             <option value="MANAGER" ${(r.grantRole||"MANAGER")==="MANAGER"?"selected":""}>Сотрудник</option>
             <option value="ADMIN" ${r.grantRole==="ADMIN"?"selected":""}>Администратор</option>
@@ -2026,7 +2026,7 @@ function renderCompRequests() {
         <div class="small" style="margin-top:3px;color:#334155">«${esc(r.msg)}»</div>
       </div>
       <div class="flex" style="gap:6px">
-        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso49#/companies/${r.orgId}">Компания ↗</a>` : ""}
+        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso52#/companies/${r.orgId}">Компания ↗</a>` : ""}
         <button type="button" class="btn btn-sm btn-red" onclick="cancelAccessReq('${r.id}')">Отозвать</button>
       </div>
     </div>`).join("") : `<div class="card muted">Отправленных запросов доступа пока нет.</div>`}
@@ -2058,7 +2058,7 @@ function renderOrgCardPage() {
   <div class="row">
     <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
     <div class="flex">
-      <a class="btn btn-primary btn-sm" href="../?v=rso49#/companies/${o.id}">Смотреть на платформе ↗</a>
+      <a class="btn btn-primary btn-sm" href="../?v=rso52#/companies/${o.id}">Смотреть на платформе ↗</a>
     </div>
   </div>
   <div class="card stack-sm" style="padding:14px 16px">

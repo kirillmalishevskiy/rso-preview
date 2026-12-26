@@ -149,21 +149,44 @@ function offerStatusBadge(st) {
 }
 
 function openAnalyticsBannerModal(title) {
-  openM("Аналитика РСО · Годовой обзор", `<div class="stack-sm">
-    <div class="notice">${esc(title)} — статичный годовой баннер-отчёт по виду спорта. На рабочей платформе баннер загружается в админке раз в год и ведёт на страницу исследования или PDF.</div>
+  openM("Аналитика РСО · " + title, `<div class="stack-sm">
+    <div class="notice"><b>${esc(title)}</b> — действующий раздел отраслевой аналитики на платформе РСО. По мере запуска новых исследований в админке сюда можно добавлять баннеры по другим видам спорта и направлениям.</div>
     <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="closeM()">Закрыть</button></div>
   </div>`);
 }
 
+function openPlatformFeedbackModal() {
+  openM("Обратная связь", `<div class="stack-sm">
+    <div class="field"><label>Тема обращения</label>
+      <select id="pfb-kind">
+        <option value="idea">Идея по развитию</option>
+        <option value="ux">Замечание по интерфейсу</option>
+        <option value="feature">Предложение по функционалу</option>
+        <option value="other">Другое</option>
+      </select>
+    </div>
+    <div class="field"><label>Сообщение *</label><textarea id="pfb-txt" rows="4" placeholder="Опишите идею, замечание или предложение по платформе…"></textarea></div>
+    <div class="small">Обращение попадает в очередь команды РСО (та же очередь, что и из ЛК; в демо — локально в этом браузере).</div>
+    <div class="flex"><button type="button" class="btn btn-primary" onclick="submitPlatformFeedback()">Отправить</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </div>`);
+}
+
+function submitPlatformFeedback() {
+  const txt = ($("pfb-txt")?.value || "").trim();
+  if (txt.length < 5) return toast("Напишите минимум 5 символов");
+  const kind = $("pfb-kind")?.value || "idea";
+  try {
+    const key = "rso_lk_feedback_v1";
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    list.unshift({ id: "fb-" + Date.now(), kind, text: txt, user: (window.S && S.user) ? fullName(S.user) : "Гость", createdAt: new Date().toISOString(), status: "NEW" });
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch (e) {}
+  closeM();
+  toast("Спасибо! Обратная связь отправлена команде РСО");
+}
+
 function renderProfilePromoWidgets(sportCodes) {
-  const sc = Array.isArray(sportCodes) ? sportCodes : [];
-  const anMap = {
-    icehockey: { title: "Рынок хоккея РФ · Обзор 2026", sub: "Арены, лиги, спонсоры и билетные сборы", img: "img/cover-arena.jpg" },
-    football: { title: "Рынок футбола РФ · Обзор 2026", sub: "Клубы, академии, медиаправа и партнёрства", img: "img/cover-person.jpg" },
-    basketball: { title: "Рынок баскетбола РФ · Обзор 2026", sub: "Инфраструктура, турниры и бренды", img: "img/cover-arena.jpg" }
-  };
-  const key = sc.find(c => anMap[c]);
-  const an = key ? anMap[key] : { title: "Индустрия спорта РФ · Обзор 2026", sub: "Ключевые цифры, тренды и сделки года", img: "img/offer-tech.jpg" };
+  const an = { title: "Рынок фитнеса в России", sub: "Ключевые показатели, клубы и тренды отрасли", img: "img/cover-sporttech.jpg" };
   let aucLot = { id: "1", title: "Индивидуальная тренировка с капитаном клуба на льду", price: 90000, photo: "img/auc-lot-01.jpg" };
   try {
     const rawAuc = JSON.parse(localStorage.getItem("rso_auction_v2_demo") || "null");
@@ -177,31 +200,37 @@ function renderProfilePromoWidgets(sportCodes) {
   const aucPriceFmt = Math.round(aucLot.price).toLocaleString("ru-RU") + " ₽";
   return `
   <section class="card stack-sm promo-auc-card">
-    <div class="row" style="gap:6px"><h3>Благотворительный аукцион</h3><span class="badge b-ok" style="font-size:10px">80% в фонд</span></div>
+    <div class="row" style="gap:6px"><h3>Благотворительный аукцион</h3><a href="../auction.html#/lots" class="small" style="font-weight:600;color:var(--navy)">Все →</a></div>
     <a href="../auction.html#/lot/${esc(aucLot.id)}" class="promo-auc-media">
       <img src="${esc(aucLot.photo)}" alt="Лот благотворительного аукциона">
+      <div class="promo-auc-plate">
+        <div class="promo-auc-plate-title">${esc(aucLot.title)}</div>
+        <div class="promo-auc-plate-price num">${esc(aucPriceFmt)}</div>
+      </div>
     </a>
-    <div style="font-weight:700;font-size:13.2px;line-height:1.3;color:var(--ink)">${esc(aucLot.title)}</div>
-    <div class="row" style="align-items:baseline;gap:6px">
-      <span class="small">Последняя ставка</span>
-      <b class="num" style="font-size:17px;color:var(--navy)">${esc(aucPriceFmt)}</b>
-    </div>
     <a href="../auction.html#/lot/${esc(aucLot.id)}" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
   </section>
 
   <section class="card stack-sm">
     <div class="row"><h3>Календарь месяца</h3><a href="../events.html#/calendar" class="small" style="font-weight:600;color:var(--navy)">Весь →</a></div>
-    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>18</b><span>мар</span></div><div style="min-width:0"><div class="promo-cal-title">Форум «СпортБизнес 2027»</div><div class="small">Москва · деловая программа</div></div></a>
-    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>24</b><span>мая</span></div><div style="min-width:0"><div class="promo-cal-title">Демо-день спортивных технологий</div><div class="small">Санкт-Петербург · питчи</div></div></a>
-    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>09</b><span>июн</span></div><div style="min-width:0"><div class="promo-cal-title">Конференция по аренам и ФОКам</div><div class="small">Казань · операторы объектов</div></div></a>
+    <div class="small" style="margin-top:-4px">Ключевые события РСО и по виду спорта на текущий месяц</div>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>16</b><span>янв</span></div><div style="min-width:0"><div class="promo-cal-title">Форум «СпортБизнес 2027»</div><div class="small">Москва · деловой форум</div></div></a>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>22</b><span>янв</span></div><div style="min-width:0"><div class="promo-cal-title">Выставка спортивной индустрии</div><div class="small">Санкт-Петербург · выставка</div></div></a>
+    <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>29</b><span>янв</span></div><div style="min-width:0"><div class="promo-cal-title">Конференция по аренам и ФОКам</div><div class="small">Казань · конференция</div></div></a>
   </section>
 
   <button type="button" class="promo-an-banner" onclick="openAnalyticsBannerModal('${esc(an.title)}')">
     <img src="${esc(an.img)}" alt="${esc(an.title)}">
     <div class="promo-an-overlay">
-      <span class="badge" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:10px;width:fit-content">Годовой отчёт</span>
+      <span class="badge" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:10px;width:fit-content">Аналитика РСО</span>
       <b>${esc(an.title)}</b>
-      <span>${esc(an.sub)} · Открыть →</span>
+      <span>${esc(an.sub)} · Смотреть →</span>
     </div>
-  </button>`;
+  </button>
+
+  <section class="promo-fb-card">
+    <div style="font-size:13.5px;font-weight:700;color:var(--navy)">💡 Обратная связь</div>
+    <div class="small" style="color:#334155;line-height:1.4">Есть идея, замечание или предложение по платформе? Напишите команде РСО.</div>
+    <button type="button" class="btn btn-sm btn-primary" style="width:100%" onclick="openPlatformFeedbackModal()">Написать команде</button>
+  </section>`;
 }
