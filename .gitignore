@@ -1,0 +1,7 @@
+node_modules/
+tz/screenshots/*.png
+_tmp_*
+*.zip
+*.log
+.DS_Store
+Thumbs.db

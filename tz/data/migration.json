@@ -1,0 +1,1743 @@
+[
+  {
+    "source": "OrgType",
+    "old": "Всероссийская федерация",
+    "action": "map",
+    "target": "federation",
+    "note": "Общая роль федерации. Уровень остаётся в исходных данных."
+  },
+  {
+    "source": "OrgType",
+    "old": "Региональная федерация",
+    "action": "map",
+    "target": "federation",
+    "note": "Общая роль федерации. Уровень остаётся в исходных данных."
+  },
+  {
+    "source": "OrgType",
+    "old": "Лига",
+    "action": "map",
+    "target": "league",
+    "note": "league"
+  },
+  {
+    "source": "OrgType",
+    "old": "Клуб / команда",
+    "action": "map",
+    "target": "club",
+    "note": "club"
+  },
+  {
+    "source": "OrgType",
+    "old": "Школа / академия / секция",
+    "action": "map",
+    "target": "school_academy",
+    "note": "school_academy"
+  },
+  {
+    "source": "OrgType",
+    "old": "Стадион / арена / объект",
+    "action": "map",
+    "target": "venue",
+    "note": "venue"
+  },
+  {
+    "source": "OrgType",
+    "old": "Фитнес-клуб / сеть",
+    "action": "map",
+    "target": "fitness",
+    "note": "fitness"
+  },
+  {
+    "source": "OrgType",
+    "old": "Орган власти",
+    "action": "map",
+    "target": "gov_body",
+    "note": "gov_body"
+  },
+  {
+    "source": "OrgType",
+    "old": "Госучреждение",
+    "action": "map",
+    "target": "gov_institution",
+    "note": "gov_institution"
+  },
+  {
+    "source": "OrgType",
+    "old": "Ассоциация / союз",
+    "action": "map",
+    "target": "association",
+    "note": "association"
+  },
+  {
+    "source": "OrgType",
+    "old": "Фонд",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить назначение. Инвестиционный фонд нельзя автоматически относить к НКО."
+  },
+  {
+    "source": "OrgType",
+    "old": "Производитель",
+    "action": "map",
+    "target": "manufacturer",
+    "note": "manufacturer"
+  },
+  {
+    "source": "OrgType",
+    "old": "Поставщик / дистрибьютор",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Агентство / организатор",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "IT-компания / платформа",
+    "action": "review",
+    "target": "",
+    "note": "Проверить основную роль, сохранить сферу деятельности отдельно."
+  },
+  {
+    "source": "OrgType",
+    "old": "Медиа / СМИ",
+    "action": "review",
+    "target": "",
+    "note": "Проверить основную роль, сохранить сферу деятельности отдельно."
+  },
+  {
+    "source": "OrgType",
+    "old": "Образовательная организация",
+    "action": "map",
+    "target": "education_org",
+    "note": "education_org"
+  },
+  {
+    "source": "OrgType",
+    "old": "Корпорация / бренд",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Банк / инвестор",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Букмекер",
+    "action": "review",
+    "target": "",
+    "note": "Проверить основную роль, сохранить сферу деятельности отдельно."
+  },
+  {
+    "source": "Category",
+    "old": "Проектирование и архитектура объектов",
+    "action": "map",
+    "target": "design",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Строительство и девелопмент объектов",
+    "action": "map",
+    "target": "build",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Управление и эксплуатация объектов",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Экипировка, одежда и атрибутика",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Инвентарь, оборудование и награды",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Спортивные технологии и IT",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Маркетинг, реклама и спонсорство",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Медиа, контент и трансляции",
+    "action": "map",
+    "target": "media",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Мероприятия и соревнования",
+    "action": "map",
+    "target": "events",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Логистика и транспорт",
+    "action": "map",
+    "target": "transport",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Гостиницы, туризм и сборы",
+    "action": "map",
+    "target": "travel",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Кейтеринг и питание на событиях",
+    "action": "map",
+    "target": "food",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Медицина и реабилитация",
+    "action": "map",
+    "target": "health",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Спортивное питание и фармацевтика",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "Спортивная психология",
+    "action": "map",
+    "target": "psych",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Инвестиции и ГЧП",
+    "action": "map",
+    "target": "capital",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Банки и финансы",
+    "action": "map",
+    "target": "finance",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Страхование",
+    "action": "map",
+    "target": "insurance",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Букмекерство и беттинг",
+    "action": "map",
+    "target": "betting",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Консалтинг и аудит",
+    "action": "map",
+    "target": "consult",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Юридические услуги",
+    "action": "map",
+    "target": "law",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "HR и подбор персонала",
+    "action": "map",
+    "target": "staff",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Охрана и безопасность",
+    "action": "map",
+    "target": "security",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Образование и обучение",
+    "action": "map",
+    "target": "education",
+    "note": ""
+  },
+  {
+    "source": "Category",
+    "old": "Корпоративный спорт",
+    "action": "transfer",
+    "target": "SportDirection.corporate",
+    "note": "Отрасль не назначать"
+  },
+  {
+    "source": "Category",
+    "old": "Другое",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить уточнение и предложить выбрать значение"
+  },
+  {
+    "source": "Specialization",
+    "old": "Руководитель / директор / владелец",
+    "action": "review",
+    "target": "lead",
+    "note": "Владение не означает управленческую функцию"
+  },
+  {
+    "source": "Specialization",
+    "old": "Спортивный директор / функционер",
+    "action": "map",
+    "target": "sportlead",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Управление проектами (PM)",
+    "action": "map",
+    "target": "pm",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Управляющий объектом / фитнес-клубом",
+    "action": "map",
+    "target": "facility",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Администрирование и АХО",
+    "action": "map",
+    "target": "office",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Продажи и работа с клиентами",
+    "action": "map",
+    "target": "sales",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Развитие бизнеса и партнёрств",
+    "action": "map",
+    "target": "bizdev",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Спонсорство и фандрайзинг",
+    "action": "map",
+    "target": "fund",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Закупки и тендеры",
+    "action": "map",
+    "target": "buy",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Маркетинг и бренд",
+    "action": "map",
+    "target": "brand",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "PR и работа со СМИ",
+    "action": "map",
+    "target": "pr",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "SMM и контент",
+    "action": "map",
+    "target": "brand",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Журналистика и редактура",
+    "action": "map",
+    "target": "editor",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Креатив и дизайн",
+    "action": "map",
+    "target": "design",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Фото, видео и продакшн",
+    "action": "map",
+    "target": "video",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Организация мероприятий (Event)",
+    "action": "map",
+    "target": "event",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Тренер / инструктор",
+    "action": "map",
+    "target": "coach",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Преподаватель / методист",
+    "action": "map",
+    "target": "teach",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Судейство и проведение соревнований",
+    "action": "review",
+    "target": "ref|event",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Агент и скаутинг",
+    "action": "review",
+    "target": "agent|scout",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Спортивная аналитика",
+    "action": "map",
+    "target": "analysis",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Спортивная медицина и реабилитация",
+    "action": "review",
+    "target": "med|rehab",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Нутрициология и питание",
+    "action": "map",
+    "target": "diet",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Спортивная психология",
+    "action": "map",
+    "target": "mental",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Архитектура и проектирование",
+    "action": "map",
+    "target": "architect",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Строительство и инженерия",
+    "action": "map",
+    "target": "engineer",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Эксплуатация и тех. обеспечение",
+    "action": "map",
+    "target": "ops",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "IT, разработка и продукт",
+    "action": "review",
+    "target": "dev|product",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Данные, BI и автоматизация",
+    "action": "map",
+    "target": "data",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Юриспруденция и право",
+    "action": "map",
+    "target": "legal",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Финансы и бухгалтерия",
+    "action": "review",
+    "target": "accounting|fin",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Инвестиции и ГЧП",
+    "action": "map",
+    "target": "invest",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "HR и подбор персонала",
+    "action": "map",
+    "target": "hr",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Безопасность и охрана",
+    "action": "map",
+    "target": "guard",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Консалтинг и стратегия",
+    "action": "map",
+    "target": "strategy",
+    "note": ""
+  },
+  {
+    "source": "Specialization",
+    "old": "Логистика и travel-менеджмент",
+    "action": "review",
+    "target": "logistics|travel",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Бадминтон",
+    "action": "map",
+    "target": "badminton",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Баскетбол",
+    "action": "map",
+    "target": "basketball",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Бейсбол",
+    "action": "map",
+    "target": "baseball",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Бокс",
+    "action": "map",
+    "target": "boxing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Борьба",
+    "action": "map",
+    "target": "wrestling",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Брейкинг",
+    "action": "map",
+    "target": "breaking",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Велосипедный спорт",
+    "action": "map",
+    "target": "cycling",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Водное поло",
+    "action": "map",
+    "target": "waterpolo",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Волейбол",
+    "action": "map",
+    "target": "volleyball",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гандбол",
+    "action": "map",
+    "target": "handball",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гольф",
+    "action": "map",
+    "target": "golf",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гребля на байдарках и каноэ",
+    "action": "map",
+    "target": "canoe",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гребной слалом",
+    "action": "map",
+    "target": "slalom",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гребной спорт",
+    "action": "map",
+    "target": "rowing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Дзюдо",
+    "action": "map",
+    "target": "judo",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Карате",
+    "action": "map",
+    "target": "karate",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Конный спорт",
+    "action": "map",
+    "target": "equestrian",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Лёгкая атлетика",
+    "action": "map",
+    "target": "athletics",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Настольный теннис",
+    "action": "map",
+    "target": "tabletennis",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Парусный спорт",
+    "action": "map",
+    "target": "sailing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Плавание",
+    "action": "map",
+    "target": "swimming",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Прыжки в воду",
+    "action": "map",
+    "target": "diving",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Прыжки на батуте",
+    "action": "map",
+    "target": "trampoline",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Регби",
+    "action": "map",
+    "target": "rugby",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Сёрфинг",
+    "action": "map",
+    "target": "surfing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Синхронное плавание",
+    "action": "map",
+    "target": "synchro",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Скалолазание",
+    "action": "map",
+    "target": "climbing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Сквош",
+    "action": "map",
+    "target": "squash",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Скейтбординг",
+    "action": "map",
+    "target": "skate",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Современное пятиборье",
+    "action": "map",
+    "target": "pentathlon",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Софтбол",
+    "action": "map",
+    "target": "softball",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Спортивная гимнастика",
+    "action": "map",
+    "target": "gymnastics",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Стрельба",
+    "action": "map",
+    "target": "shooting",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Стрельба из лука",
+    "action": "map",
+    "target": "archery",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Теннис",
+    "action": "map",
+    "target": "tennis",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Триатлон",
+    "action": "map",
+    "target": "triathlon",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Тхэквондо",
+    "action": "map",
+    "target": "taekwondo",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Тяжёлая атлетика",
+    "action": "map",
+    "target": "weightlifting",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Фехтование",
+    "action": "map",
+    "target": "fencing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Футбол",
+    "action": "map",
+    "target": "football",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Хоккей на траве",
+    "action": "map",
+    "target": "fieldhockey",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Художественная гимнастика",
+    "action": "map",
+    "target": "rhythmic",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Альпинизм",
+    "action": "map",
+    "target": "mountaineering",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Биатлон",
+    "action": "map",
+    "target": "biathlon",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Бобслей",
+    "action": "map",
+    "target": "bobsleigh",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Горнолыжный спорт",
+    "action": "map",
+    "target": "alpine",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Кёрлинг",
+    "action": "map",
+    "target": "curling",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Конькобежный спорт",
+    "action": "map",
+    "target": "skating",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Лыжное двоеборье",
+    "action": "map",
+    "target": "nordic",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Лыжные гонки",
+    "action": "map",
+    "target": "skiing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Прыжки на лыжах с трамплина",
+    "action": "map",
+    "target": "jumping",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Санный спорт",
+    "action": "map",
+    "target": "luge",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Скелетон",
+    "action": "map",
+    "target": "skeleton",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Сноуборд",
+    "action": "map",
+    "target": "snowboard",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Фигурное катание",
+    "action": "map",
+    "target": "figureskating",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Фристайл",
+    "action": "map",
+    "target": "freestyle",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Хоккей",
+    "action": "map",
+    "target": "icehockey",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Шорт-трек",
+    "action": "map",
+    "target": "shorttrack",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Автоспорт",
+    "action": "map",
+    "target": "racing",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Боулинг",
+    "action": "map",
+    "target": "bowling",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Единоборства (MMA / рукопашный бой)",
+    "action": "review",
+    "target": "mma|combat",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Падел",
+    "action": "map",
+    "target": "padel",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Самбо",
+    "action": "map",
+    "target": "sambo",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Танцевальный спорт",
+    "action": "map",
+    "target": "dance",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Фитнес",
+    "action": "map",
+    "target": "fitness",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Футзал (мини-футбол)",
+    "action": "map",
+    "target": "futsal",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Шахматы",
+    "action": "map",
+    "target": "chess",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Киберспорт (общее)",
+    "action": "transfer",
+    "target": "esports",
+    "note": "Сохранить исходную дисциплину отдельно"
+  },
+  {
+    "source": "Sport",
+    "old": "CS2 / шутеры",
+    "action": "transfer",
+    "target": "esports",
+    "note": "Сохранить исходную дисциплину отдельно"
+  },
+  {
+    "source": "Sport",
+    "old": "Dota 2 / MOBA и спортивные симуляторы (FC)",
+    "action": "transfer",
+    "target": "esports",
+    "note": "Сохранить исходную дисциплину отдельно"
+  },
+  {
+    "source": "Sport",
+    "old": "Паралимпийские дисциплины",
+    "action": "transfer",
+    "target": "SportDirection.adaptive",
+    "note": "Сохранить исходную дисциплину отдельно"
+  },
+  {
+    "source": "Sport",
+    "old": "Сурдлимпийские дисциплины",
+    "action": "transfer",
+    "target": "SportDirection.adaptive",
+    "note": "Сохранить исходную дисциплину отдельно"
+  },
+  {
+    "source": "Sport",
+    "old": "Все виды спорта",
+    "action": "transfer",
+    "target": "sportScope.ALL",
+    "note": ""
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Услуга",
+    "action": "map",
+    "target": "PublicationType.service_product.options.service_product_service",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Товар / оборудование",
+    "action": "map",
+    "target": "PublicationType.goods.options.service_product_goods",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "ПО / SaaS",
+    "action": "map",
+    "target": "PublicationType.service_product.options.service_product_software",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Аренда (площадка / техника)",
+    "action": "review",
+    "target": "PublicationType.service_product.options.service_product_venue|PublicationType.service_product.options.service_product_equipment",
+    "note": ""
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Обучение / курс",
+    "action": "map",
+    "target": "PublicationType.service_product.options.service_product_training",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Комплексное решение",
+    "action": "map",
+    "target": "PublicationType.goods.options.service_product_bundle",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Титульное / генеральное партнёрство",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_title",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Интеграция на мероприятии",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_placement",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Форма и экипировка",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_apparel",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "LED / баннеры / поверхности",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_outdoor",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Нейминг",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_naming",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Цифровой / соцсети / медиа",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_digital",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Амбассадор / участие звезды",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_ambassador",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Спецпроект / активация",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_activation",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Грант / финансирование",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_grant",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "КСО / спонсорство",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_csr",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Товарная / бартерная помощь",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_barter",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Инфоподдержка",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_info",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Волонтёрство / участие людей",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_volunteer",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Выступление / спикер",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Исходный код expert_offer_talk сохранён в legacyConditionCode; в редакции 11 объединён с «Разовая работа».",
+    "legacyCode": "expert_offer_talk"
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Консалтинг / аудит",
+    "action": "review",
+    "target": "",
+    "note": "Неоднозначное значение (expert_offer_advisory): сохранить исходник и требовать ручного уточнения типа/условия.",
+    "legacyCode": "expert_offer_advisory"
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Мастер-класс / тренинг",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Исходный код expert_offer_workshop сохранён в legacyConditionCode; в редакции 11 объединён с «Разовая работа».",
+    "legacyCode": "expert_offer_workshop"
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Менторство / наставничество",
+    "action": "review",
+    "target": "",
+    "note": "Неоднозначное значение (expert_offer_mentoring): сохранить исходник и требовать ручного уточнения типа/условия.",
+    "legacyCode": "expert_offer_mentoring"
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Комментарий для СМИ",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Исходный код expert_offer_comment сохранён в legacyConditionCode; в редакции 11 объединён с «Разовая работа».",
+    "legacyCode": "expert_offer_comment"
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Проектная работа",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_project",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Долевое участие (Equity)",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_equity",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Займ / финансирование",
+    "action": "map",
+    "target": "PublicationType.funding.options.investment_deal_loan",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "ГЧП / концессия",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_ppp",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Совместное предприятие (JV)",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_venture",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Продажа бизнеса / актива",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_sale",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Мастер-франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_master",
+    "note": "Перенесено во вложенные условия типа PublicationType (редакция 11)."
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Региональная / моно-точка",
+    "action": "review",
+    "target": "",
+    "note": ""
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Сублицензия / партнёрский филиал",
+    "action": "review",
+    "target": "",
+    "note": ""
+  },
+  {
+    "source": "OfferFormat",
+    "old": "Спортшкола / секция под брендом",
+    "action": "review",
+    "target": "",
+    "note": ""
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Клубы и лиги",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Федерации и ассоциации",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Госорганы и учреждения",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Объекты и фитнес",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Бизнес / бренды / спонсоры",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Детско-юношеский спорт и школы",
+    "action": "review",
+    "target": "schools",
+    "note": ""
+  },
+  {
+    "source": "TargetAudience",
+    "old": "Частные лица / болельщики (B2C)",
+    "action": "review",
+    "target": "",
+    "note": "Проверить получателей вручную. Для частных лиц использовать individuals."
+  },
+  {
+    "source": "BrandRestriction",
+    "old": "Без ограничений",
+    "action": "transfer",
+    "target": "brandPolicy.NONE",
+    "note": ""
+  },
+  {
+    "source": "BrandRestriction",
+    "old": "Алкоголь",
+    "action": "map",
+    "target": "alcohol",
+    "note": ""
+  },
+  {
+    "source": "BrandRestriction",
+    "old": "Табак / вейпы",
+    "action": "map",
+    "target": "tobacco",
+    "note": ""
+  },
+  {
+    "source": "BrandRestriction",
+    "old": "Беттинг / букмекеры",
+    "action": "map",
+    "target": "betting",
+    "note": ""
+  },
+  {
+    "source": "BrandRestriction",
+    "old": "Крипта / 18+",
+    "action": "review",
+    "target": "crypto|adult",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Киберспорт",
+    "action": "map",
+    "target": "esports",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Гимнастика",
+    "action": "review",
+    "target": "gymnastics|rhythmic",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Единоборства",
+    "action": "review",
+    "target": "combat|mma|boxing|wrestling",
+    "note": ""
+  },
+  {
+    "source": "Sport",
+    "old": "Мини-футбол",
+    "action": "map",
+    "target": "futsal",
+    "note": ""
+  },
+  {
+    "source": "OrgType",
+    "old": "Федерация",
+    "action": "map",
+    "target": "federation",
+    "note": "Общая роль федерации. Уровень остаётся в исходных данных."
+  },
+  {
+    "source": "OrgType",
+    "old": "Спортивный клуб",
+    "action": "map",
+    "target": "club",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "Фитнес-клуб или сеть",
+    "action": "map",
+    "target": "fitness",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "Стадион или спортивный объект",
+    "action": "map",
+    "target": "venue",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "Организатор соревнований",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Корпорация",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Инвестор",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить фактический тип организации. Не выводить из роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Благотворительный фонд",
+    "action": "map",
+    "target": "nonprofit",
+    "note": "НКО, если нет более точной роли."
+  },
+  {
+    "source": "OrgType",
+    "old": "Коммерческая компания",
+    "action": "review",
+    "target": "",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "Организация",
+    "action": "review",
+    "target": "",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "ИП",
+    "action": "review",
+    "target": "",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "OrgType",
+    "old": "Другое",
+    "action": "review",
+    "target": "",
+    "note": "Сопоставление старой платформы. ИП — форма реквизитов"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-1",
+    "action": "review",
+    "target": "build|design",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-2",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-3",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-4",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-5",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-6",
+    "action": "review",
+    "target": "",
+    "note": "Сохранить исходную запись и уточнить товар или услугу."
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-7",
+    "action": "map",
+    "target": "media",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-8",
+    "action": "map",
+    "target": "events",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-9",
+    "action": "review",
+    "target": "transport|travel|food",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-10",
+    "action": "review",
+    "target": "health|nutrition",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-11",
+    "action": "map",
+    "target": "psych",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-12",
+    "action": "review",
+    "target": "capital|finance|insurance|betting",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-13",
+    "action": "review",
+    "target": "consult|education|law|staff|security",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "Category",
+    "old": "legacy-group-14",
+    "action": "review",
+    "target": "",
+    "note": "Номер из §5.3 исходного ТЗ, не ID базы"
+  },
+  {
+    "source": "CompanySize",
+    "old": "1–10 сотрудников",
+    "action": "map",
+    "target": "s1",
+    "note": ""
+  },
+  {
+    "source": "CompanySize",
+    "old": "11–50 сотрудников",
+    "action": "map",
+    "target": "s2",
+    "note": ""
+  },
+  {
+    "source": "CompanySize",
+    "old": "51–200 сотрудников",
+    "action": "map",
+    "target": "s3",
+    "note": ""
+  },
+  {
+    "source": "CompanySize",
+    "old": "201–1000 сотрудников",
+    "action": "map",
+    "target": "s4",
+    "note": ""
+  },
+  {
+    "source": "CompanySize",
+    "old": "более 1000 сотрудников",
+    "action": "map",
+    "target": "s5",
+    "note": ""
+  },
+  {
+    "source": "CompanyAge",
+    "old": "Стартап (0–3 года)",
+    "action": "review",
+    "target": "",
+    "note": "Пересчитать по дате, при отсутствии сохранить старую подпись для проверки"
+  },
+  {
+    "source": "CompanyAge",
+    "old": "Молодая компания (3–5 лет)",
+    "action": "review",
+    "target": "",
+    "note": "Пересчитать по дате, при отсутствии сохранить старую подпись для проверки"
+  },
+  {
+    "source": "CompanyAge",
+    "old": "Давно в бизнесе (5+ лет)",
+    "action": "review",
+    "target": "",
+    "note": "Пересчитать по дате, при отсутствии сохранить старую подпись для проверки"
+  },
+  {
+    "source": "VenueType",
+    "old": "Конференц-зал",
+    "action": "review",
+    "target": "",
+    "note": "Вне спортивных объектов VenueType редакции 11. Сохранить исходное значение."
+  },
+  {
+    "source": "VenueType",
+    "old": "Бассейн",
+    "action": "map",
+    "target": "VenueType.pool",
+    "note": "Редакция 11: только для оператора спортивного объекта (OrgType=venue), 0–5."
+  },
+  {
+    "source": "VenueType",
+    "old": "Тренировочный зал",
+    "action": "review",
+    "target": "VenueType.hall|VenueType.base",
+    "note": "Уточнить вид объекта для оператора."
+  },
+  {
+    "source": "VenueType",
+    "old": "Спортивный зал",
+    "action": "map",
+    "target": "VenueType.hall",
+    "note": "Редакция 11: только для оператора спортивного объекта (OrgType=venue), 0–5."
+  },
+  {
+    "source": "VenueType",
+    "old": "Ледовая арена",
+    "action": "map",
+    "target": "VenueType.ice",
+    "note": "Редакция 11: только для оператора спортивного объекта (OrgType=venue), 0–5."
+  },
+  {
+    "source": "VenueType",
+    "old": "Открытое поле / корт",
+    "action": "review",
+    "target": "VenueType.outdoor|VenueType.racket",
+    "note": "Уточнить вид открытой площадки."
+  },
+  {
+    "source": "VenueAmenity",
+    "old": "Трибуны / вместимость",
+    "action": "review",
+    "target": "stands",
+    "note": ""
+  },
+  {
+    "source": "VenueAmenity",
+    "old": "Раздевалки",
+    "action": "review",
+    "target": "",
+    "note": "Вне текущей версии. Сохранить исходное значение."
+  },
+  {
+    "source": "VenueAmenity",
+    "old": "Парковка",
+    "action": "review",
+    "target": "",
+    "note": "Вне текущей версии. Сохранить исходное значение."
+  }
+]

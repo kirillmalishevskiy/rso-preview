@@ -1,0 +1,6103 @@
+[
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "fed_national",
+    "name": "Общероссийская федерация",
+    "action": "map",
+    "target": "OrgType.federation"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "fed_regional",
+    "name": "Региональная федерация",
+    "action": "map",
+    "target": "OrgType.federation"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "league",
+    "name": "Лига",
+    "action": "map",
+    "target": "OrgType.league"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "club",
+    "name": "Спортивный клуб или команда",
+    "action": "map",
+    "target": "OrgType.club"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "school_academy",
+    "name": "Спортивная школа или секция",
+    "action": "map",
+    "target": "OrgType.school_academy"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "venue",
+    "name": "Оператор спортивного объекта",
+    "action": "map",
+    "target": "OrgType.venue"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "fitness",
+    "name": "Фитнес-клуб или сеть",
+    "action": "map",
+    "target": "OrgType.fitness"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "gov_body",
+    "name": "Орган власти",
+    "action": "map",
+    "target": "OrgType.gov_body"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "gov_institution",
+    "name": "Государственное или муниципальное учреждение",
+    "action": "map",
+    "target": "OrgType.gov_institution"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "association",
+    "name": "Ассоциация или союз",
+    "action": "map",
+    "target": "OrgType.association"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "foundation",
+    "name": "Некоммерческий фонд",
+    "action": "map",
+    "target": "OrgType.nonprofit"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "manufacturer",
+    "name": "Производитель",
+    "action": "map",
+    "target": "OrgType.manufacturer"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "supplier",
+    "name": "Поставщик или дистрибьютор",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "agency",
+    "name": "Агентство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "it_platform",
+    "name": "Технологическая компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "media",
+    "name": "Редакция или медиакомпания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "education_org",
+    "name": "Вуз, колледж или учебный центр",
+    "action": "map",
+    "target": "OrgType.education_org"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "corporation",
+    "name": "Корпорация или бренд",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "bank",
+    "name": "Банк",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "bookmaker",
+    "name": "Букмекер",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "organizer",
+    "name": "Организатор мероприятий",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "contractor",
+    "name": "Подрядчик или сервисная компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "clinic",
+    "name": "Медицинская организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "research_org",
+    "name": "Научная организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "investor",
+    "name": "Инвестиционная организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "insurer",
+    "name": "Страховая организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "ngo",
+    "name": "Иная некоммерческая организация",
+    "action": "map",
+    "target": "OrgType.nonprofit"
+  },
+  {
+    "version": "D02",
+    "source": "OrgType",
+    "code": "other",
+    "name": "Другая организация",
+    "action": "map",
+    "target": "OrgType.other"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "sport",
+    "name": "Клубный спорт и деятельность лиг",
+    "action": "map",
+    "target": "Category.sport"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "fitness",
+    "name": "Фитнес и оздоровительные программы",
+    "action": "map",
+    "target": "Category.fitness"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "training",
+    "name": "Спортивная подготовка",
+    "action": "map",
+    "target": "Category.training"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "governance",
+    "name": "Управление и развитие спорта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "design",
+    "name": "Проектирование спортивных объектов",
+    "action": "map",
+    "target": "Category.design"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "build",
+    "name": "Строительство и реконструкция",
+    "action": "map",
+    "target": "Category.build"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "venues",
+    "name": "Эксплуатация и аренда объектов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "apparel",
+    "name": "Экипировка и атрибутика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "equipment",
+    "name": "Инвентарь, оборудование и награды",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "tech",
+    "name": "Спортивные технологии и ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "marketing",
+    "name": "Реклама, маркетинг и спонсорство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "media",
+    "name": "Медиа и трансляции",
+    "action": "map",
+    "target": "Category.media"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "events",
+    "name": "Организация и обслуживание мероприятий",
+    "action": "map",
+    "target": "Category.events"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "transport",
+    "name": "Транспорт и логистика",
+    "action": "map",
+    "target": "Category.transport"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "travel",
+    "name": "Туризм, размещение и сборы",
+    "action": "map",
+    "target": "Category.travel"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "food",
+    "name": "Кейтеринг и питание на мероприятиях",
+    "action": "map",
+    "target": "Category.food"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "health",
+    "name": "Спортивная медицина и реабилитация",
+    "action": "map",
+    "target": "Category.health"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "nutrition",
+    "name": "Спортивное питание и фармацевтика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "psych",
+    "name": "Спортивная психология",
+    "action": "map",
+    "target": "Category.psych"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "capital",
+    "name": "Инвестиционные проекты и ГЧП",
+    "action": "map",
+    "target": "Category.capital"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "finance",
+    "name": "Банковские услуги и финансирование",
+    "action": "map",
+    "target": "Category.finance"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "insurance",
+    "name": "Страхование рисков",
+    "action": "map",
+    "target": "Category.insurance"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "betting",
+    "name": "Букмекерские услуги",
+    "action": "map",
+    "target": "Category.betting"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "consult",
+    "name": "Консалтинг и аудит",
+    "action": "map",
+    "target": "Category.consult"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "law",
+    "name": "Правовые услуги",
+    "action": "map",
+    "target": "Category.law"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "staff",
+    "name": "Кадровые услуги",
+    "action": "map",
+    "target": "Category.staff"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "security",
+    "name": "Охранные услуги",
+    "action": "map",
+    "target": "Category.security"
+  },
+  {
+    "version": "D02",
+    "source": "Category",
+    "code": "education",
+    "name": "Образование и повышение квалификации",
+    "action": "map",
+    "target": "Category.education"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "professional",
+    "name": "Профессиональный спорт",
+    "action": "map",
+    "target": "SportDirection.professional"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "mass",
+    "name": "Массовый и любительский спорт",
+    "action": "map",
+    "target": "SportDirection.mass"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "youth",
+    "name": "Детско-юношеский спорт",
+    "action": "map",
+    "target": "SportDirection.youth"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "student",
+    "name": "Студенческий спорт",
+    "action": "map",
+    "target": "SportDirection.student"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "corporate",
+    "name": "Корпоративный спорт",
+    "action": "map",
+    "target": "SportDirection.corporate"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "adaptive",
+    "name": "Адаптивный спорт",
+    "action": "map",
+    "target": "SportDirection.adaptive"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "elite",
+    "name": "Спорт высших достижений",
+    "action": "map",
+    "target": "SportDirection.professional"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "school",
+    "name": "Школьный спорт",
+    "action": "map",
+    "target": "SportDirection.youth"
+  },
+  {
+    "version": "D02",
+    "source": "SportContext",
+    "code": "senior",
+    "name": "Спорт старшего поколения",
+    "action": "map",
+    "target": "SportDirection.senior"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "lead",
+    "name": "Управление организацией",
+    "action": "map",
+    "target": "Specialization.lead"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "sportlead",
+    "name": "Управление спортивной деятельностью",
+    "action": "map",
+    "target": "Specialization.sportlead"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "pm",
+    "name": "Управление проектами",
+    "action": "map",
+    "target": "Specialization.pm"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "facility",
+    "name": "Управление объектом или клубом",
+    "action": "map",
+    "target": "Specialization.facility"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "office",
+    "name": "Административная работа",
+    "action": "map",
+    "target": "Specialization.office"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "sales",
+    "name": "Продажи и ведение клиентов",
+    "action": "map",
+    "target": "Specialization.sales"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "bizdev",
+    "name": "Развитие партнёрств",
+    "action": "map",
+    "target": "Specialization.bizdev"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "fund",
+    "name": "Привлечение спонсоров и средств",
+    "action": "map",
+    "target": "Specialization.fund"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "buy",
+    "name": "Проведение закупок",
+    "action": "map",
+    "target": "Specialization.buy"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "brand",
+    "name": "Продвижение бренда",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "pr",
+    "name": "Связи с общественностью",
+    "action": "map",
+    "target": "Specialization.pr"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "smm",
+    "name": "Ведение соцсетей",
+    "action": "map",
+    "target": "Specialization.brand"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "editor",
+    "name": "Журналистика и редактура",
+    "action": "map",
+    "target": "Specialization.editor"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "design",
+    "name": "Графический дизайн",
+    "action": "map",
+    "target": "Specialization.design"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "video",
+    "name": "Фото- и видеопроизводство",
+    "action": "map",
+    "target": "Specialization.video"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "event",
+    "name": "Подготовка мероприятий",
+    "action": "map",
+    "target": "Specialization.event"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "coach",
+    "name": "Тренерская работа",
+    "action": "map",
+    "target": "Specialization.coach"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "teach",
+    "name": "Преподавание и методическая работа",
+    "action": "map",
+    "target": "Specialization.teach"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "ref",
+    "name": "Судейство",
+    "action": "map",
+    "target": "Specialization.ref"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "agent",
+    "name": "Представление интересов спортсменов",
+    "action": "map",
+    "target": "Specialization.agent"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "analysis",
+    "name": "Анализ спортивных результатов",
+    "action": "map",
+    "target": "Specialization.analysis"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "med",
+    "name": "Медицинское сопровождение",
+    "action": "map",
+    "target": "Specialization.med"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "diet",
+    "name": "Разработка рационов питания",
+    "action": "map",
+    "target": "Specialization.diet"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "mental",
+    "name": "Психологическое сопровождение",
+    "action": "map",
+    "target": "Specialization.mental"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "architect",
+    "name": "Архитектурное проектирование",
+    "action": "map",
+    "target": "Specialization.architect"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "engineer",
+    "name": "Строительная инженерия",
+    "action": "map",
+    "target": "Specialization.engineer"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "ops",
+    "name": "Техническая эксплуатация",
+    "action": "map",
+    "target": "Specialization.ops"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "dev",
+    "name": "Разработка ПО",
+    "action": "map",
+    "target": "Specialization.dev"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "data",
+    "name": "Анализ данных и автоматизация",
+    "action": "map",
+    "target": "Specialization.data"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "legal",
+    "name": "Правовое сопровождение",
+    "action": "map",
+    "target": "Specialization.legal"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "accounting",
+    "name": "Бухгалтерский учёт",
+    "action": "map",
+    "target": "Specialization.accounting"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "invest",
+    "name": "Анализ инвестиционных проектов",
+    "action": "map",
+    "target": "Specialization.invest"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "hr",
+    "name": "Подбор персонала",
+    "action": "map",
+    "target": "Specialization.hr"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "guard",
+    "name": "Обеспечение безопасности",
+    "action": "map",
+    "target": "Specialization.guard"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "strategy",
+    "name": "Стратегическое консультирование",
+    "action": "map",
+    "target": "Specialization.strategy"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "logistics",
+    "name": "Организация перевозок",
+    "action": "map",
+    "target": "Specialization.logistics"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "scout",
+    "name": "Поиск и оценка спортсменов",
+    "action": "map",
+    "target": "Specialization.scout"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "rehab",
+    "name": "Физическая реабилитация",
+    "action": "map",
+    "target": "Specialization.rehab"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "athlete",
+    "name": "Выступление в качестве спортсмена",
+    "action": "map",
+    "target": "Specialization.athlete"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "product",
+    "name": "Управление цифровым продуктом",
+    "action": "map",
+    "target": "Specialization.product"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "fin",
+    "name": "Финансовое планирование",
+    "action": "map",
+    "target": "Specialization.fin"
+  },
+  {
+    "version": "D02",
+    "source": "Specialization",
+    "code": "travel",
+    "name": "Организация выездов и сборов",
+    "action": "map",
+    "target": "Specialization.travel"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "badminton",
+    "name": "Бадминтон",
+    "action": "map",
+    "target": "Sport.badminton"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "basketball",
+    "name": "Баскетбол",
+    "action": "map",
+    "target": "Sport.basketball"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "baseball",
+    "name": "Бейсбол",
+    "action": "map",
+    "target": "Sport.baseball"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "boxing",
+    "name": "Бокс",
+    "action": "map",
+    "target": "Sport.boxing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "wrestling",
+    "name": "Борьба",
+    "action": "map",
+    "target": "Sport.wrestling"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "breaking",
+    "name": "Брейкинг",
+    "action": "map",
+    "target": "Sport.breaking"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "cycling",
+    "name": "Велосипедный спорт",
+    "action": "map",
+    "target": "Sport.cycling"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "waterpolo",
+    "name": "Водное поло",
+    "action": "map",
+    "target": "Sport.waterpolo"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "volleyball",
+    "name": "Волейбол",
+    "action": "map",
+    "target": "Sport.volleyball"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "handball",
+    "name": "Гандбол",
+    "action": "map",
+    "target": "Sport.handball"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "golf",
+    "name": "Гольф",
+    "action": "map",
+    "target": "Sport.golf"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "canoe",
+    "name": "Гребля на байдарках и каноэ",
+    "action": "map",
+    "target": "Sport.canoe"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "slalom",
+    "name": "Гребной слалом",
+    "action": "map",
+    "target": "Sport.slalom"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "rowing",
+    "name": "Гребной спорт",
+    "action": "map",
+    "target": "Sport.rowing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "judo",
+    "name": "Дзюдо",
+    "action": "map",
+    "target": "Sport.judo"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "karate",
+    "name": "Карате",
+    "action": "map",
+    "target": "Sport.karate"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "equestrian",
+    "name": "Конный спорт",
+    "action": "map",
+    "target": "Sport.equestrian"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "athletics",
+    "name": "Лёгкая атлетика",
+    "action": "map",
+    "target": "Sport.athletics"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "tabletennis",
+    "name": "Настольный теннис",
+    "action": "map",
+    "target": "Sport.tabletennis"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "sailing",
+    "name": "Парусный спорт",
+    "action": "map",
+    "target": "Sport.sailing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "swimming",
+    "name": "Плавание",
+    "action": "map",
+    "target": "Sport.swimming"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "diving",
+    "name": "Прыжки в воду",
+    "action": "map",
+    "target": "Sport.diving"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "trampoline",
+    "name": "Прыжки на батуте",
+    "action": "map",
+    "target": "Sport.trampoline"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "rugby",
+    "name": "Регби",
+    "action": "map",
+    "target": "Sport.rugby"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "surfing",
+    "name": "Сёрфинг",
+    "action": "map",
+    "target": "Sport.surfing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "synchro",
+    "name": "Синхронное плавание",
+    "action": "map",
+    "target": "Sport.synchro"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "climbing",
+    "name": "Скалолазание",
+    "action": "map",
+    "target": "Sport.climbing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "squash",
+    "name": "Сквош",
+    "action": "map",
+    "target": "Sport.squash"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "skate",
+    "name": "Скейтбординг",
+    "action": "map",
+    "target": "Sport.skate"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "pentathlon",
+    "name": "Современное пятиборье",
+    "action": "map",
+    "target": "Sport.pentathlon"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "softball",
+    "name": "Софтбол",
+    "action": "map",
+    "target": "Sport.softball"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "gymnastics",
+    "name": "Спортивная гимнастика",
+    "action": "map",
+    "target": "Sport.gymnastics"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "shooting",
+    "name": "Спортивная стрельба",
+    "action": "map",
+    "target": "Sport.shooting"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "archery",
+    "name": "Стрельба из лука",
+    "action": "map",
+    "target": "Sport.archery"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "tennis",
+    "name": "Теннис",
+    "action": "map",
+    "target": "Sport.tennis"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "triathlon",
+    "name": "Триатлон",
+    "action": "map",
+    "target": "Sport.triathlon"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "taekwondo",
+    "name": "Тхэквондо",
+    "action": "map",
+    "target": "Sport.taekwondo"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "weightlifting",
+    "name": "Тяжёлая атлетика",
+    "action": "map",
+    "target": "Sport.weightlifting"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "fencing",
+    "name": "Фехтование",
+    "action": "map",
+    "target": "Sport.fencing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "football",
+    "name": "Футбол",
+    "action": "map",
+    "target": "Sport.football"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "fieldhockey",
+    "name": "Хоккей на траве",
+    "action": "map",
+    "target": "Sport.fieldhockey"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "rhythmic",
+    "name": "Художественная гимнастика",
+    "action": "map",
+    "target": "Sport.rhythmic"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "mountaineering",
+    "name": "Альпинизм",
+    "action": "map",
+    "target": "Sport.mountaineering"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "biathlon",
+    "name": "Биатлон",
+    "action": "map",
+    "target": "Sport.biathlon"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "bobsleigh",
+    "name": "Бобслей",
+    "action": "map",
+    "target": "Sport.bobsleigh"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "alpine",
+    "name": "Горнолыжный спорт",
+    "action": "map",
+    "target": "Sport.alpine"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "curling",
+    "name": "Кёрлинг",
+    "action": "map",
+    "target": "Sport.curling"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "skating",
+    "name": "Конькобежный спорт",
+    "action": "map",
+    "target": "Sport.skating"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "nordic",
+    "name": "Лыжное двоеборье",
+    "action": "map",
+    "target": "Sport.nordic"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "skiing",
+    "name": "Лыжные гонки",
+    "action": "map",
+    "target": "Sport.skiing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "jumping",
+    "name": "Прыжки на лыжах с трамплина",
+    "action": "map",
+    "target": "Sport.jumping"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "luge",
+    "name": "Санный спорт",
+    "action": "map",
+    "target": "Sport.luge"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "skeleton",
+    "name": "Скелетон",
+    "action": "map",
+    "target": "Sport.skeleton"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "snowboard",
+    "name": "Сноуборд",
+    "action": "map",
+    "target": "Sport.snowboard"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "figureskating",
+    "name": "Фигурное катание",
+    "action": "map",
+    "target": "Sport.figureskating"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "freestyle",
+    "name": "Фристайл",
+    "action": "map",
+    "target": "Sport.freestyle"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "icehockey",
+    "name": "Хоккей с шайбой",
+    "action": "map",
+    "target": "Sport.icehockey"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "shorttrack",
+    "name": "Шорт-трек",
+    "action": "map",
+    "target": "Sport.shorttrack"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "racing",
+    "name": "Автоспорт",
+    "action": "map",
+    "target": "Sport.racing"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "bowling",
+    "name": "Боулинг",
+    "action": "map",
+    "target": "Sport.bowling"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "mma",
+    "name": "Смешанные единоборства (ММА)",
+    "action": "map",
+    "target": "Sport.mma"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "padel",
+    "name": "Падел",
+    "action": "map",
+    "target": "Sport.padel"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "sambo",
+    "name": "Самбо",
+    "action": "map",
+    "target": "Sport.sambo"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "dance",
+    "name": "Танцевальный спорт",
+    "action": "map",
+    "target": "Sport.dance"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "fitness",
+    "name": "Фитнес",
+    "action": "map",
+    "target": "Sport.fitness"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "futsal",
+    "name": "Футзал (мини-футбол)",
+    "action": "map",
+    "target": "Sport.futsal"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "chess",
+    "name": "Шахматы",
+    "action": "map",
+    "target": "Sport.chess"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "combat",
+    "name": "Рукопашный бой",
+    "action": "map",
+    "target": "Sport.combat"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "esports",
+    "name": "Киберспорт",
+    "action": "map",
+    "target": "Sport.esports"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "bandy",
+    "name": "Хоккей с мячом",
+    "action": "map",
+    "target": "Sport.bandy"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "beachvolley",
+    "name": "Пляжный волейбол",
+    "action": "map",
+    "target": "Sport.beachvolley"
+  },
+  {
+    "version": "D02",
+    "source": "Sport",
+    "code": "cheer",
+    "name": "Чирлидинг",
+    "action": "map",
+    "target": "Sport.cheer"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "RU",
+    "name": "Россия",
+    "action": "map",
+    "target": "Country.RU"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "BY",
+    "name": "Беларусь",
+    "action": "map",
+    "target": "Country.BY"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "KZ",
+    "name": "Казахстан",
+    "action": "map",
+    "target": "Country.KZ"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "AZ",
+    "name": "Азербайджан",
+    "action": "map",
+    "target": "Country.AZ"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "AM",
+    "name": "Армения",
+    "action": "map",
+    "target": "Country.AM"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "GE",
+    "name": "Грузия",
+    "action": "map",
+    "target": "Country.GE"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "CN",
+    "name": "Китай",
+    "action": "map",
+    "target": "Country.CN"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "KG",
+    "name": "Кыргызстан",
+    "action": "map",
+    "target": "Country.KG"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "AE",
+    "name": "ОАЭ",
+    "action": "map",
+    "target": "Country.AE"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "PK",
+    "name": "Пакистан",
+    "action": "map",
+    "target": "Country.PK"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "SA",
+    "name": "Саудовская Аравия",
+    "action": "map",
+    "target": "Country.SA"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "RS",
+    "name": "Сербия",
+    "action": "map",
+    "target": "Country.RS"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "TM",
+    "name": "Туркменистан",
+    "action": "map",
+    "target": "Country.TM"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "TR",
+    "name": "Турция",
+    "action": "map",
+    "target": "Country.TR"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "UZ",
+    "name": "Узбекистан",
+    "action": "map",
+    "target": "Country.UZ"
+  },
+  {
+    "version": "D02",
+    "source": "Country",
+    "code": "OTHER",
+    "name": "Другое",
+    "action": "map",
+    "target": "Country.OTHER"
+  },
+  {
+    "version": "D02",
+    "source": "CompanySize",
+    "code": "s1",
+    "name": "1–10",
+    "action": "map",
+    "target": "CompanySize.s1"
+  },
+  {
+    "version": "D02",
+    "source": "CompanySize",
+    "code": "s2",
+    "name": "11–50",
+    "action": "map",
+    "target": "CompanySize.s2"
+  },
+  {
+    "version": "D02",
+    "source": "CompanySize",
+    "code": "s3",
+    "name": "51–200",
+    "action": "map",
+    "target": "CompanySize.s3"
+  },
+  {
+    "version": "D02",
+    "source": "CompanySize",
+    "code": "s4",
+    "name": "201–1000",
+    "action": "map",
+    "target": "CompanySize.s4"
+  },
+  {
+    "version": "D02",
+    "source": "CompanySize",
+    "code": "s5",
+    "name": "Более 1000",
+    "action": "map",
+    "target": "CompanySize.s5"
+  },
+  {
+    "version": "D02",
+    "source": "CompanyAge",
+    "code": "young",
+    "name": "Менее 3 лет",
+    "action": "map",
+    "target": "CompanyAge.young"
+  },
+  {
+    "version": "D02",
+    "source": "CompanyAge",
+    "code": "growing",
+    "name": "От 3 до менее чем 5 лет",
+    "action": "map",
+    "target": "CompanyAge.growing"
+  },
+  {
+    "version": "D02",
+    "source": "CompanyAge",
+    "code": "mature",
+    "name": "5 лет и более",
+    "action": "map",
+    "target": "CompanyAge.mature"
+  },
+  {
+    "version": "D02",
+    "source": "WorkFormat",
+    "code": "online",
+    "name": "Онлайн",
+    "action": "map",
+    "target": "WorkFormat.online"
+  },
+  {
+    "version": "D02",
+    "source": "WorkFormat",
+    "code": "offline",
+    "name": "На месте",
+    "action": "map",
+    "target": "WorkFormat.offline"
+  },
+  {
+    "version": "D02",
+    "source": "WorkFormat",
+    "code": "hybrid",
+    "name": "Онлайн и на месте",
+    "action": "map",
+    "target": "WorkFormat.hybrid"
+  },
+  {
+    "version": "D02",
+    "source": "GeoScope",
+    "code": "city",
+    "name": "Город",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "GeoScope",
+    "code": "region",
+    "name": "Регион",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "GeoScope",
+    "code": "country",
+    "name": "Страна",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "GeoScope",
+    "code": "cis",
+    "name": "Россия и СНГ",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "GeoScope",
+    "code": "world",
+    "name": "По всему миру",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "service_product",
+    "name": "Товары и услуги",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "sponsor_inventory",
+    "name": "Рекламные возможности",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "project_initiative",
+    "name": "Проект или инициатива",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "expert_offer",
+    "name": "Экспертиза",
+    "action": "map",
+    "target": "PublicationType.expert_offer"
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "investment_deal",
+    "name": "Инвестиционное предложение",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "OfferKind",
+    "code": "franchise",
+    "name": "Франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise"
+  },
+  {
+    "version": "D02",
+    "source": "RequestType",
+    "code": "procurement_rfq",
+    "name": "Закупка или тендер",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "RequestType",
+    "code": "sponsorship_brief",
+    "name": "Бриф бренда",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D02",
+    "source": "RequestType",
+    "code": "grant_call",
+    "name": "Грант или конкурс",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "RequestType",
+    "code": "job_vacancy",
+    "name": "Вакансия или поиск эксперта",
+    "action": "map",
+    "target": "PublicationType.expert_offer"
+  },
+  {
+    "version": "D02",
+    "source": "RequestType",
+    "code": "investor_mandate",
+    "name": "Поиск проектов для инвестирования",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_service",
+    "name": "Услуга",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_goods",
+    "name": "Товар / оборудование",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_software",
+    "name": "ПО / SaaS",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_venue",
+    "name": "Аренда площадки",
+    "action": "map",
+    "target": "PublicationType.service_product.options.service_product_venue",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_equipment",
+    "name": "Аренда техники и инвентаря",
+    "action": "map",
+    "target": "PublicationType.service_product.options.service_product_equipment",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_training",
+    "name": "Обучение / курс",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "service_product_bundle",
+    "name": "Комплексное решение",
+    "action": "map",
+    "target": "PublicationType.goods.options.service_product_bundle",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_title",
+    "name": "Титульное или генеральное партнёрство",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_title",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_placement",
+    "name": "Интеграция на мероприятии",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_placement",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_apparel",
+    "name": "Реклама на форме и экипировке",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_apparel",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_outdoor",
+    "name": "LED / баннеры / поверхности",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_outdoor",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_naming",
+    "name": "Нейминг",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_naming",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_digital",
+    "name": "Цифровой / соцсети / медиа",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_digital",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_ambassador",
+    "name": "Амбассадор / участие звезды",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_ambassador",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_activation",
+    "name": "Спецпроект / активация",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_activation",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "project_initiative_grant",
+    "name": "Грант / финансирование",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_grant",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "project_initiative_csr",
+    "name": "КСО / спонсорство",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_csr",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "project_initiative_barter",
+    "name": "Товарная / бартерная помощь",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_barter",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "project_initiative_info",
+    "name": "Инфоподдержка",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_info",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "project_initiative_volunteer",
+    "name": "Волонтёрство / участие людей",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_volunteer",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_talk",
+    "name": "Выступление / спикер",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "v11: expert_offer_talk объединён с expert_offer_once (исходник сохранять)."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_advisory",
+    "name": "Консалтинг / аудит",
+    "action": "review",
+    "target": null,
+    "note": "v11: неоднозначное значение expert_offer_advisory, сохранить исходник и уточнить вручную."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_workshop",
+    "name": "Мастер-класс / тренинг",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "v11: expert_offer_workshop объединён с expert_offer_once (исходник сохранять)."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_mentoring",
+    "name": "Менторство / наставничество",
+    "action": "review",
+    "target": null,
+    "note": "v11: неоднозначное значение expert_offer_mentoring, сохранить исходник и уточнить вручную."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_comment",
+    "name": "Комментарий для СМИ",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "v11: expert_offer_comment объединён с expert_offer_once (исходник сохранять)."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "expert_offer_project",
+    "name": "Проектная работа",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_project",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "investment_deal_equity",
+    "name": "Долевое участие (Equity)",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_equity",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "investment_deal_loan",
+    "name": "Заём или финансирование",
+    "action": "map",
+    "target": "PublicationType.funding.options.investment_deal_loan",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "investment_deal_ppp",
+    "name": "ГЧП / концессия",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_ppp",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "investment_deal_venture",
+    "name": "Совместное предприятие (JV)",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_venture",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "investment_deal_sale",
+    "name": "Продажа бизнеса / актива",
+    "action": "map",
+    "target": "PublicationType.investment_deal.options.investment_deal_sale",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "franchise_master",
+    "name": "Мастер-франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_master",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "franchise_single",
+    "name": "Франшиза одной точки",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_single",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "franchise_branch",
+    "name": "Партнёрский филиал",
+    "action": "review",
+    "target": "",
+    "note": "Уточнить число точек и право на субфранчайзинг."
+  },
+  {
+    "version": "D02",
+    "source": "OfferFormat",
+    "code": "franchise_regional",
+    "name": "Региональная франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_regional",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "clubs",
+    "name": "Клубы и лиги",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "fed",
+    "name": "Федерации и ассоциации",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "gov",
+    "name": "Органы власти и учреждения",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "venues",
+    "name": "Объекты и фитнес-клубы",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "brands",
+    "name": "Бизнес и бренды",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "schools",
+    "name": "Спортивные школы и академии",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "TargetAudience",
+    "code": "people",
+    "name": "Частные лица",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "BrandRestriction",
+    "code": "alcohol",
+    "name": "Алкоголь",
+    "action": "map",
+    "target": "BrandRestriction.alcohol"
+  },
+  {
+    "version": "D02",
+    "source": "BrandRestriction",
+    "code": "tobacco",
+    "name": "Табак и вейпы",
+    "action": "map",
+    "target": "BrandRestriction.tobacco"
+  },
+  {
+    "version": "D02",
+    "source": "BrandRestriction",
+    "code": "betting",
+    "name": "Букмекеры",
+    "action": "map",
+    "target": "BrandRestriction.betting"
+  },
+  {
+    "version": "D02",
+    "source": "BrandRestriction",
+    "code": "crypto",
+    "name": "Криптовалюты",
+    "action": "map",
+    "target": "BrandRestriction.crypto"
+  },
+  {
+    "version": "D02",
+    "source": "BrandRestriction",
+    "code": "adult",
+    "name": "Продукция для взрослых",
+    "action": "map",
+    "target": "BrandRestriction.adult"
+  },
+  {
+    "version": "D02",
+    "source": "RespondentType",
+    "code": "any",
+    "name": "Любой авторизованный пользователь",
+    "action": "map",
+    "target": "AccessRule.any"
+  },
+  {
+    "version": "D02",
+    "source": "RespondentType",
+    "code": "org",
+    "name": "Только представитель компании",
+    "action": "map",
+    "target": "AccessRule.org"
+  },
+  {
+    "version": "D02",
+    "source": "RespondentType",
+    "code": "verified",
+    "name": "Представитель компании или подтверждённый эксперт",
+    "action": "map",
+    "target": "AccessRule.verified"
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "conference",
+    "name": "Конференц-зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "pool",
+    "name": "Бассейн",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "gym",
+    "name": "Тренажёрный зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "hall",
+    "name": "Спортивный зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "ice",
+    "name": "Ледовая арена",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "field",
+    "name": "Поле",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "court",
+    "name": "Корт",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueType",
+    "code": "other",
+    "name": "Другая площадка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueAmenity",
+    "code": "stands",
+    "name": "Трибуны",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueAmenity",
+    "code": "changing",
+    "name": "Раздевалки",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "VenueAmenity",
+    "code": "parking",
+    "name": "Парковка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "vip",
+    "name": "VIP",
+    "action": "map",
+    "target": "UserTag.vip"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "speaker",
+    "name": "Спикер",
+    "action": "map",
+    "target": "UserTag.speaker"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "expert",
+    "name": "Эксперт / ментор",
+    "action": "map",
+    "target": "UserTag.expert"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "investor",
+    "name": "Инвестор / ЛПР",
+    "action": "map",
+    "target": "UserTag.investor"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "leader",
+    "name": "Лидер региона",
+    "action": "map",
+    "target": "UserTag.leader"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "payment",
+    "name": "Ждём оплату РСО",
+    "action": "map",
+    "target": "UserTag.payment"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "media",
+    "name": "СМИ / блогер",
+    "action": "map",
+    "target": "UserTag.media"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "forum",
+    "name": "Участник форума",
+    "action": "map",
+    "target": "UserTag.forum"
+  },
+  {
+    "version": "D02",
+    "source": "UserTag",
+    "code": "contact",
+    "name": "Требуется связь",
+    "action": "map",
+    "target": "UserTag.contact"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "vip",
+    "name": "VIP / Ключевой партнёр",
+    "action": "map",
+    "target": "OrgTag.vip"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "forum",
+    "name": "Партнёр форума",
+    "action": "map",
+    "target": "OrgTag.forum"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "payment",
+    "name": "Ждём оплату РСО",
+    "action": "map",
+    "target": "OrgTag.payment"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "checked",
+    "name": "Проверен вживую",
+    "action": "map",
+    "target": "OrgTag.checked"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "sponsor",
+    "name": "Потенциальный спонсор",
+    "action": "map",
+    "target": "OrgTag.sponsor"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "media",
+    "name": "Инфопартнёр / СМИ",
+    "action": "map",
+    "target": "OrgTag.media"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "case",
+    "name": "Кейс для витрины",
+    "action": "map",
+    "target": "OrgTag.case"
+  },
+  {
+    "version": "D02",
+    "source": "OrgTag",
+    "code": "update",
+    "name": "Обновить профиль",
+    "action": "map",
+    "target": "OrgTag.update"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "fed_national",
+    "name": "Общероссийская федерация",
+    "action": "map",
+    "target": "OrgType.federation"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "fed_regional",
+    "name": "Региональная федерация",
+    "action": "map",
+    "target": "OrgType.federation"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "league",
+    "name": "Лига",
+    "action": "map",
+    "target": "OrgType.league"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "club",
+    "name": "Спортивный клуб",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "school_academy",
+    "name": "Спортивная школа",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "venue",
+    "name": "Оператор спортивного объекта",
+    "action": "map",
+    "target": "OrgType.venue"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "fitness",
+    "name": "Фитнес-клуб",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "gov_body",
+    "name": "Орган власти",
+    "action": "map",
+    "target": "OrgType.gov_body"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "gov_institution",
+    "name": "Государственное или муниципальное учреждение",
+    "action": "map",
+    "target": "OrgType.gov_institution"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "association",
+    "name": "Ассоциация (союз)",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "foundation",
+    "name": "Некоммерческий фонд",
+    "action": "map",
+    "target": "OrgType.nonprofit"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "manufacturer",
+    "name": "Производитель",
+    "action": "map",
+    "target": "OrgType.manufacturer"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "supplier",
+    "name": "Дистрибьютор",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "agency",
+    "name": "Рекламное агентство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "it_platform",
+    "name": "Технологическая компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "media",
+    "name": "Медиакомпания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "education_org",
+    "name": "Учебный центр",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "bank",
+    "name": "Банк",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "bookmaker",
+    "name": "Букмекер",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "organizer",
+    "name": "Событийное агентство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "clinic",
+    "name": "Медицинская организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "research_org",
+    "name": "Научная организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "insurer",
+    "name": "Страховая организация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "ngo",
+    "name": "Иная некоммерческая организация",
+    "action": "map",
+    "target": "OrgType.nonprofit"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "other",
+    "name": "Другая организация",
+    "action": "map",
+    "target": "OrgType.other"
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "fund",
+    "name": "Инвестиционный фонд",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "fund_manager",
+    "name": "Управляющая компания инвестиционных фондов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "team",
+    "name": "Спортивная команда",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "section",
+    "name": "Спортивная секция",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "university",
+    "name": "Вуз",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "college",
+    "name": "Колледж",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "retail",
+    "name": "Розничная торговая компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "builder",
+    "name": "Строительная компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "legal_firm",
+    "name": "Юридическая фирма",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "consultancy",
+    "name": "Консалтинговая компания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "transport",
+    "name": "Перевозчик",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "hotel",
+    "name": "Гостиница",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "recruiter",
+    "name": "Кадровое агентство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "pr_agency",
+    "name": "PR-агентство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "rental",
+    "name": "Пункт проката",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "design_bureau",
+    "name": "Проектное бюро",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgType",
+    "code": "production",
+    "name": "Студия медиапроизводства",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "sport",
+    "name": "Клубный спорт и деятельность лиг",
+    "action": "map",
+    "target": "Category.sport"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "fitness",
+    "name": "Фитнес-индустрия",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "training",
+    "name": "Спортивная подготовка",
+    "action": "map",
+    "target": "Category.training"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "governance",
+    "name": "Управление и развитие спорта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "design",
+    "name": "Проектирование спортивных объектов",
+    "action": "map",
+    "target": "Category.design"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "build",
+    "name": "Строительство и реконструкция",
+    "action": "map",
+    "target": "Category.build"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "venues",
+    "name": "Спортивные объекты",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "apparel",
+    "name": "Экипировка и атрибутика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "equipment",
+    "name": "Инвентарь, оборудование и награды",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "tech",
+    "name": "Спортивные технологии и ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "marketing",
+    "name": "Спортивный маркетинг",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "media",
+    "name": "Медиа и трансляции",
+    "action": "map",
+    "target": "Category.media"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "events",
+    "name": "Событийная индустрия",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "transport",
+    "name": "Транспорт и логистика",
+    "action": "map",
+    "target": "Category.transport"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "travel",
+    "name": "Спортивный туризм",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "food",
+    "name": "Общественное питание",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "health",
+    "name": "Спортивная медицина и реабилитация",
+    "action": "map",
+    "target": "Category.health"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "nutrition",
+    "name": "Спортивное питание",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "psych",
+    "name": "Спортивная психология",
+    "action": "map",
+    "target": "Category.psych"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "capital",
+    "name": "Инвестиции",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "finance",
+    "name": "Банковское дело",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "insurance",
+    "name": "Страхование",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "betting",
+    "name": "Букмекерская деятельность",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "consult",
+    "name": "Управленческий консалтинг",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "law",
+    "name": "Право",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "staff",
+    "name": "Рынок труда",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "security",
+    "name": "Безопасность",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "education",
+    "name": "Образование и повышение квалификации",
+    "action": "map",
+    "target": "Category.education"
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "pharma",
+    "name": "Фармацевтика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Category",
+    "code": "audit",
+    "name": "Бухгалтерский учёт и аудит",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "lead",
+    "name": "Управление организацией",
+    "action": "map",
+    "target": "Specialization.lead"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "sportlead",
+    "name": "Управление спортивной деятельностью",
+    "action": "map",
+    "target": "Specialization.sportlead"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "pm",
+    "name": "Управление проектами",
+    "action": "map",
+    "target": "Specialization.pm"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "facility",
+    "name": "Управление спортивным объектом",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "office",
+    "name": "Административная работа",
+    "action": "map",
+    "target": "Specialization.office"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "sales",
+    "name": "Продажи и ведение клиентов",
+    "action": "map",
+    "target": "Specialization.sales"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "bizdev",
+    "name": "Развитие партнёрств",
+    "action": "map",
+    "target": "Specialization.bizdev"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "fund",
+    "name": "Привлечение спонсоров и средств",
+    "action": "map",
+    "target": "Specialization.fund"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "buy",
+    "name": "Проведение закупок",
+    "action": "map",
+    "target": "Specialization.buy"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "brand",
+    "name": "Маркетинг",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "pr",
+    "name": "Связи с общественностью",
+    "action": "map",
+    "target": "Specialization.pr"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "smm",
+    "name": "Ведение соцсетей",
+    "action": "map",
+    "target": "Specialization.brand"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "editor",
+    "name": "Редактирование материалов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "design",
+    "name": "Графический дизайн",
+    "action": "map",
+    "target": "Specialization.design"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "video",
+    "name": "Видеопроизводство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "event",
+    "name": "Подготовка мероприятий",
+    "action": "map",
+    "target": "Specialization.event"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "coach",
+    "name": "Тренерская работа",
+    "action": "map",
+    "target": "Specialization.coach"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "teach",
+    "name": "Преподавание",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "ref",
+    "name": "Судейство",
+    "action": "map",
+    "target": "Specialization.ref"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "agent",
+    "name": "Представление интересов спортсменов",
+    "action": "map",
+    "target": "Specialization.agent"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "analysis",
+    "name": "Анализ спортивных результатов",
+    "action": "map",
+    "target": "Specialization.analysis"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "med",
+    "name": "Медицинское сопровождение",
+    "action": "map",
+    "target": "Specialization.med"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "diet",
+    "name": "Разработка рационов питания",
+    "action": "map",
+    "target": "Specialization.diet"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "mental",
+    "name": "Психологическое сопровождение",
+    "action": "map",
+    "target": "Specialization.mental"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "architect",
+    "name": "Архитектурное проектирование",
+    "action": "map",
+    "target": "Specialization.architect"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "engineer",
+    "name": "Строительная инженерия",
+    "action": "map",
+    "target": "Specialization.engineer"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "ops",
+    "name": "Техническая эксплуатация",
+    "action": "map",
+    "target": "Specialization.ops"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "dev",
+    "name": "Разработка ПО",
+    "action": "map",
+    "target": "Specialization.dev"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "data",
+    "name": "Анализ данных",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "legal",
+    "name": "Правовое сопровождение",
+    "action": "map",
+    "target": "Specialization.legal"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "accounting",
+    "name": "Бухгалтерский учёт",
+    "action": "map",
+    "target": "Specialization.accounting"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "invest",
+    "name": "Анализ инвестиционных проектов",
+    "action": "map",
+    "target": "Specialization.invest"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "hr",
+    "name": "Подбор персонала",
+    "action": "map",
+    "target": "Specialization.hr"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "guard",
+    "name": "Обеспечение безопасности",
+    "action": "map",
+    "target": "Specialization.guard"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "strategy",
+    "name": "Стратегическое консультирование",
+    "action": "map",
+    "target": "Specialization.strategy"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "logistics",
+    "name": "Организация перевозок",
+    "action": "map",
+    "target": "Specialization.logistics"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "scout",
+    "name": "Поиск и оценка спортсменов",
+    "action": "map",
+    "target": "Specialization.scout"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "rehab",
+    "name": "Физическая реабилитация",
+    "action": "map",
+    "target": "Specialization.rehab"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "athlete",
+    "name": "Выступление в качестве спортсмена",
+    "action": "map",
+    "target": "Specialization.athlete"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "product",
+    "name": "Управление цифровым продуктом",
+    "action": "map",
+    "target": "Specialization.product"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "fin",
+    "name": "Финансовое планирование",
+    "action": "map",
+    "target": "Specialization.fin"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "travel",
+    "name": "Организация выездов и сборов",
+    "action": "map",
+    "target": "Specialization.travel"
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "photo",
+    "name": "Фотосъёмка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "journalism",
+    "name": "Журналистика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "ads",
+    "name": "Настройка рекламы",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "method",
+    "name": "Методическая работа",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Specialization",
+    "code": "automation",
+    "name": "Автоматизация процессов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "badminton",
+    "name": "Бадминтон",
+    "action": "map",
+    "target": "Sport.badminton"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "basketball",
+    "name": "Баскетбол",
+    "action": "map",
+    "target": "Sport.basketball"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "baseball",
+    "name": "Бейсбол",
+    "action": "map",
+    "target": "Sport.baseball"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "boxing",
+    "name": "Бокс",
+    "action": "map",
+    "target": "Sport.boxing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "wrestling",
+    "name": "Борьба",
+    "action": "map",
+    "target": "Sport.wrestling"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "breaking",
+    "name": "Брейкинг",
+    "action": "map",
+    "target": "Sport.breaking"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "cycling",
+    "name": "Велосипедный спорт",
+    "action": "map",
+    "target": "Sport.cycling"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "waterpolo",
+    "name": "Водное поло",
+    "action": "map",
+    "target": "Sport.waterpolo"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "volleyball",
+    "name": "Волейбол",
+    "action": "map",
+    "target": "Sport.volleyball"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "handball",
+    "name": "Гандбол",
+    "action": "map",
+    "target": "Sport.handball"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "golf",
+    "name": "Гольф",
+    "action": "map",
+    "target": "Sport.golf"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "canoe",
+    "name": "Гребля на байдарках и каноэ",
+    "action": "map",
+    "target": "Sport.canoe"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "slalom",
+    "name": "Гребной слалом",
+    "action": "map",
+    "target": "Sport.slalom"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "rowing",
+    "name": "Гребной спорт",
+    "action": "map",
+    "target": "Sport.rowing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "judo",
+    "name": "Дзюдо",
+    "action": "map",
+    "target": "Sport.judo"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "karate",
+    "name": "Карате",
+    "action": "map",
+    "target": "Sport.karate"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "equestrian",
+    "name": "Конный спорт",
+    "action": "map",
+    "target": "Sport.equestrian"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "athletics",
+    "name": "Лёгкая атлетика",
+    "action": "map",
+    "target": "Sport.athletics"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "tabletennis",
+    "name": "Настольный теннис",
+    "action": "map",
+    "target": "Sport.tabletennis"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "sailing",
+    "name": "Парусный спорт",
+    "action": "map",
+    "target": "Sport.sailing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "swimming",
+    "name": "Плавание",
+    "action": "map",
+    "target": "Sport.swimming"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "diving",
+    "name": "Прыжки в воду",
+    "action": "map",
+    "target": "Sport.diving"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "trampoline",
+    "name": "Прыжки на батуте",
+    "action": "map",
+    "target": "Sport.trampoline"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "rugby",
+    "name": "Регби",
+    "action": "map",
+    "target": "Sport.rugby"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "surfing",
+    "name": "Сёрфинг",
+    "action": "map",
+    "target": "Sport.surfing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "synchro",
+    "name": "Синхронное плавание",
+    "action": "map",
+    "target": "Sport.synchro"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "climbing",
+    "name": "Скалолазание",
+    "action": "map",
+    "target": "Sport.climbing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "squash",
+    "name": "Сквош",
+    "action": "map",
+    "target": "Sport.squash"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "skate",
+    "name": "Скейтбординг",
+    "action": "map",
+    "target": "Sport.skate"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "pentathlon",
+    "name": "Современное пятиборье",
+    "action": "map",
+    "target": "Sport.pentathlon"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "softball",
+    "name": "Софтбол",
+    "action": "map",
+    "target": "Sport.softball"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "gymnastics",
+    "name": "Спортивная гимнастика",
+    "action": "map",
+    "target": "Sport.gymnastics"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "shooting",
+    "name": "Спортивная стрельба",
+    "action": "map",
+    "target": "Sport.shooting"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "archery",
+    "name": "Стрельба из лука",
+    "action": "map",
+    "target": "Sport.archery"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "tennis",
+    "name": "Теннис",
+    "action": "map",
+    "target": "Sport.tennis"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "triathlon",
+    "name": "Триатлон",
+    "action": "map",
+    "target": "Sport.triathlon"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "taekwondo",
+    "name": "Тхэквондо",
+    "action": "map",
+    "target": "Sport.taekwondo"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "weightlifting",
+    "name": "Тяжёлая атлетика",
+    "action": "map",
+    "target": "Sport.weightlifting"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "fencing",
+    "name": "Фехтование",
+    "action": "map",
+    "target": "Sport.fencing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "football",
+    "name": "Футбол",
+    "action": "map",
+    "target": "Sport.football"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "fieldhockey",
+    "name": "Хоккей на траве",
+    "action": "map",
+    "target": "Sport.fieldhockey"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "rhythmic",
+    "name": "Художественная гимнастика",
+    "action": "map",
+    "target": "Sport.rhythmic"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "mountaineering",
+    "name": "Альпинизм",
+    "action": "map",
+    "target": "Sport.mountaineering"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "biathlon",
+    "name": "Биатлон",
+    "action": "map",
+    "target": "Sport.biathlon"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "bobsleigh",
+    "name": "Бобслей",
+    "action": "map",
+    "target": "Sport.bobsleigh"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "alpine",
+    "name": "Горнолыжный спорт",
+    "action": "map",
+    "target": "Sport.alpine"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "curling",
+    "name": "Кёрлинг",
+    "action": "map",
+    "target": "Sport.curling"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "skating",
+    "name": "Конькобежный спорт",
+    "action": "map",
+    "target": "Sport.skating"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "nordic",
+    "name": "Лыжное двоеборье",
+    "action": "map",
+    "target": "Sport.nordic"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "skiing",
+    "name": "Лыжные гонки",
+    "action": "map",
+    "target": "Sport.skiing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "jumping",
+    "name": "Прыжки на лыжах с трамплина",
+    "action": "map",
+    "target": "Sport.jumping"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "luge",
+    "name": "Санный спорт",
+    "action": "map",
+    "target": "Sport.luge"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "skeleton",
+    "name": "Скелетон",
+    "action": "map",
+    "target": "Sport.skeleton"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "snowboard",
+    "name": "Сноуборд",
+    "action": "map",
+    "target": "Sport.snowboard"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "figureskating",
+    "name": "Фигурное катание",
+    "action": "map",
+    "target": "Sport.figureskating"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "freestyle",
+    "name": "Фристайл",
+    "action": "map",
+    "target": "Sport.freestyle"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "icehockey",
+    "name": "Хоккей с шайбой",
+    "action": "map",
+    "target": "Sport.icehockey"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "shorttrack",
+    "name": "Шорт-трек",
+    "action": "map",
+    "target": "Sport.shorttrack"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "racing",
+    "name": "Автоспорт",
+    "action": "map",
+    "target": "Sport.racing"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "bowling",
+    "name": "Боулинг",
+    "action": "map",
+    "target": "Sport.bowling"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "mma",
+    "name": "Смешанные единоборства (ММА)",
+    "action": "map",
+    "target": "Sport.mma"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "padel",
+    "name": "Падел",
+    "action": "map",
+    "target": "Sport.padel"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "sambo",
+    "name": "Самбо",
+    "action": "map",
+    "target": "Sport.sambo"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "dance",
+    "name": "Танцевальный спорт",
+    "action": "map",
+    "target": "Sport.dance"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "fitness",
+    "name": "Фитнес",
+    "action": "map",
+    "target": "Sport.fitness"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "futsal",
+    "name": "Футзал (мини-футбол)",
+    "action": "map",
+    "target": "Sport.futsal"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "chess",
+    "name": "Шахматы",
+    "action": "map",
+    "target": "Sport.chess"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "combat",
+    "name": "Рукопашный бой",
+    "action": "map",
+    "target": "Sport.combat"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "esports",
+    "name": "Киберспорт",
+    "action": "map",
+    "target": "Sport.esports"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "bandy",
+    "name": "Хоккей с мячом",
+    "action": "map",
+    "target": "Sport.bandy"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "beachvolley",
+    "name": "Пляжный волейбол",
+    "action": "map",
+    "target": "Sport.beachvolley"
+  },
+  {
+    "version": "D03",
+    "source": "Sport",
+    "code": "cheer",
+    "name": "Чирлидинг",
+    "action": "map",
+    "target": "Sport.cheer"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "RU",
+    "name": "Россия",
+    "action": "map",
+    "target": "Country.RU"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "BY",
+    "name": "Беларусь",
+    "action": "map",
+    "target": "Country.BY"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "KZ",
+    "name": "Казахстан",
+    "action": "map",
+    "target": "Country.KZ"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "AZ",
+    "name": "Азербайджан",
+    "action": "map",
+    "target": "Country.AZ"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "AM",
+    "name": "Армения",
+    "action": "map",
+    "target": "Country.AM"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "GE",
+    "name": "Грузия",
+    "action": "map",
+    "target": "Country.GE"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "CN",
+    "name": "Китай",
+    "action": "map",
+    "target": "Country.CN"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "KG",
+    "name": "Кыргызстан",
+    "action": "map",
+    "target": "Country.KG"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "AE",
+    "name": "ОАЭ",
+    "action": "map",
+    "target": "Country.AE"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "PK",
+    "name": "Пакистан",
+    "action": "map",
+    "target": "Country.PK"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "SA",
+    "name": "Саудовская Аравия",
+    "action": "map",
+    "target": "Country.SA"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "RS",
+    "name": "Сербия",
+    "action": "map",
+    "target": "Country.RS"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "TM",
+    "name": "Туркменистан",
+    "action": "map",
+    "target": "Country.TM"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "TR",
+    "name": "Турция",
+    "action": "map",
+    "target": "Country.TR"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "UZ",
+    "name": "Узбекистан",
+    "action": "map",
+    "target": "Country.UZ"
+  },
+  {
+    "version": "D03",
+    "source": "Country",
+    "code": "OTHER",
+    "name": "Другое",
+    "action": "map",
+    "target": "Country.OTHER"
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "zero",
+    "name": "Нет сотрудников",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "s1",
+    "name": "1–10",
+    "action": "map",
+    "target": "CompanySize.s1"
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "s2",
+    "name": "11–50",
+    "action": "map",
+    "target": "CompanySize.s2"
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "s3",
+    "name": "51–200",
+    "action": "map",
+    "target": "CompanySize.s3"
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "s4",
+    "name": "201–1000",
+    "action": "map",
+    "target": "CompanySize.s4"
+  },
+  {
+    "version": "D03",
+    "source": "CompanySize",
+    "code": "s5",
+    "name": "Более 1000",
+    "action": "map",
+    "target": "CompanySize.s5"
+  },
+  {
+    "version": "D03",
+    "source": "CompanyAge",
+    "code": "young",
+    "name": "Менее 3 лет",
+    "action": "map",
+    "target": "CompanyAge.young"
+  },
+  {
+    "version": "D03",
+    "source": "CompanyAge",
+    "code": "growing",
+    "name": "От 3 до менее чем 5 лет",
+    "action": "map",
+    "target": "CompanyAge.growing"
+  },
+  {
+    "version": "D03",
+    "source": "CompanyAge",
+    "code": "mature",
+    "name": "5 лет и более",
+    "action": "map",
+    "target": "CompanyAge.mature"
+  },
+  {
+    "version": "D03",
+    "source": "WorkFormat",
+    "code": "online",
+    "name": "Онлайн",
+    "action": "map",
+    "target": "WorkFormat.online"
+  },
+  {
+    "version": "D03",
+    "source": "WorkFormat",
+    "code": "offline",
+    "name": "На месте",
+    "action": "map",
+    "target": "WorkFormat.offline"
+  },
+  {
+    "version": "D03",
+    "source": "WorkFormat",
+    "code": "hybrid",
+    "name": "Онлайн и на месте",
+    "action": "map",
+    "target": "WorkFormat.hybrid"
+  },
+  {
+    "version": "D03",
+    "source": "GeoScope",
+    "code": "city",
+    "name": "Город",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "GeoScope",
+    "code": "region",
+    "name": "Регион",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "GeoScope",
+    "code": "country",
+    "name": "Страна",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "GeoScope",
+    "code": "countries",
+    "name": "Несколько стран",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "GeoScope",
+    "code": "world",
+    "name": "По всему миру",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "service_product",
+    "name": "Товары и услуги",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "sponsor_inventory",
+    "name": "Рекламные возможности",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "project_initiative",
+    "name": "Проект или инициатива",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "expert_offer",
+    "name": "Экспертиза",
+    "action": "map",
+    "target": "PublicationType.expert_offer"
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "investment_deal",
+    "name": "Инвестиционное предложение",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D03",
+    "source": "OfferKind",
+    "code": "franchise",
+    "name": "Франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise"
+  },
+  {
+    "version": "D03",
+    "source": "RequestType",
+    "code": "procurement_rfq",
+    "name": "Закупка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "RequestType",
+    "code": "sponsorship_brief",
+    "name": "Бриф бренда",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D03",
+    "source": "RequestType",
+    "code": "grant_call",
+    "name": "Конкурс на получение поддержки",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "RequestType",
+    "code": "job_vacancy",
+    "name": "Поиск специалиста",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "RequestType",
+    "code": "investor_mandate",
+    "name": "Поиск проектов для инвестирования",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "service_product_service",
+    "name": "Услуга",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "service_product_goods",
+    "name": "Продажа товара",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "service_product_software",
+    "name": "Право использования ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "service_product_bundle",
+    "name": "Комплексное решение",
+    "action": "map",
+    "target": "PublicationType.goods.options.service_product_bundle",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_title",
+    "name": "Статус генерального партнёра",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_placement",
+    "name": "Право на присутствие на мероприятии",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_apparel",
+    "name": "Реклама на форме и экипировке",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory.options.sponsor_inventory_apparel",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_outdoor",
+    "name": "Реклама на физических носителях",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_naming",
+    "name": "Право на название",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_digital",
+    "name": "Реклама в цифровых каналах",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_ambassador",
+    "name": "Участие амбассадора",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_activation",
+    "name": "Активация бренда",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_grant",
+    "name": "Финансовая поддержка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_csr",
+    "name": "Участие в социальной программе",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_barter",
+    "name": "Помощь товарами",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_info",
+    "name": "Инфоподдержка",
+    "action": "map",
+    "target": "PublicationType.project_initiative.options.project_initiative_info",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_volunteer",
+    "name": "Волонтёрская помощь",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_talk",
+    "name": "Выступление",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_advisory",
+    "name": "Консультация",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_workshop",
+    "name": "Мастер-класс",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_mentoring",
+    "name": "Наставничество",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_comment",
+    "name": "Комментарий для СМИ",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "v11: expert_offer_comment объединён с expert_offer_once (исходник сохранять)."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_project",
+    "name": "Проектная работа",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_project",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "investment_deal_equity",
+    "name": "Долевое участие",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "investment_deal_loan",
+    "name": "Заём",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "investment_deal_ppp",
+    "name": "Государственно-частное партнёрство",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "investment_deal_venture",
+    "name": "Совместное предприятие",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "investment_deal_sale",
+    "name": "Продажа бизнеса",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "franchise_master",
+    "name": "Мастер-франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_master",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "franchise_single",
+    "name": "Франшиза одной точки",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_single",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "franchise_regional",
+    "name": "Региональная франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise.options.franchise_regional",
+    "note": "v11: перенесено во вложенные условия PublicationType."
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "sponsor_inventory_title_rights",
+    "name": "Статус титульного партнёра",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "project_initiative_exchange",
+    "name": "Бартер",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OfferFormat",
+    "code": "expert_offer_audit",
+    "name": "Экспертная оценка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "clubs",
+    "name": "Клубы и лиги",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "fed",
+    "name": "Федерации и ассоциации",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "gov",
+    "name": "Органы власти и учреждения",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "venues",
+    "name": "Объекты и фитнес-клубы",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "brands",
+    "name": "Бизнес и бренды",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "schools",
+    "name": "Спортивные школы и академии",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "TargetAudience",
+    "code": "people",
+    "name": "Частные лица",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "BrandRestriction",
+    "code": "alcohol",
+    "name": "Алкоголь",
+    "action": "map",
+    "target": "BrandRestriction.alcohol"
+  },
+  {
+    "version": "D03",
+    "source": "BrandRestriction",
+    "code": "tobacco",
+    "name": "Табак и вейпы",
+    "action": "map",
+    "target": "BrandRestriction.tobacco"
+  },
+  {
+    "version": "D03",
+    "source": "BrandRestriction",
+    "code": "betting",
+    "name": "Букмекеры",
+    "action": "map",
+    "target": "BrandRestriction.betting"
+  },
+  {
+    "version": "D03",
+    "source": "BrandRestriction",
+    "code": "crypto",
+    "name": "Криптовалюты",
+    "action": "map",
+    "target": "BrandRestriction.crypto"
+  },
+  {
+    "version": "D03",
+    "source": "BrandRestriction",
+    "code": "adult",
+    "name": "Продукция для взрослых",
+    "action": "map",
+    "target": "BrandRestriction.adult"
+  },
+  {
+    "version": "D03",
+    "source": "RespondentType",
+    "code": "any",
+    "name": "Любой авторизованный пользователь",
+    "action": "map",
+    "target": "AccessRule.any"
+  },
+  {
+    "version": "D03",
+    "source": "RespondentType",
+    "code": "org",
+    "name": "Только представитель компании",
+    "action": "map",
+    "target": "AccessRule.org"
+  },
+  {
+    "version": "D03",
+    "source": "RespondentType",
+    "code": "verified",
+    "name": "Представитель компании или подтверждённый эксперт",
+    "action": "map",
+    "target": "AccessRule.verified"
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "conference",
+    "name": "Конференц-зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "pool",
+    "name": "Бассейн",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "gym",
+    "name": "Тренажёрный зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "hall",
+    "name": "Универсальный спортивный зал",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "ice",
+    "name": "Ледовая арена",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "field",
+    "name": "Поле",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "court",
+    "name": "Корт",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueType",
+    "code": "other",
+    "name": "Другая площадка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueAmenity",
+    "code": "stands",
+    "name": "Трибуны",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueAmenity",
+    "code": "changing",
+    "name": "Раздевалки",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "VenueAmenity",
+    "code": "parking",
+    "name": "Парковка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "vip",
+    "name": "VIP",
+    "action": "map",
+    "target": "UserTag.vip"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "speaker",
+    "name": "Спикер",
+    "action": "map",
+    "target": "UserTag.speaker"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "expert",
+    "name": "Эксперт",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "investor",
+    "name": "Инвестор",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "leader",
+    "name": "Лидер региона",
+    "action": "map",
+    "target": "UserTag.leader"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "payment",
+    "name": "Ждём оплату РСО",
+    "action": "map",
+    "target": "UserTag.payment"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "media",
+    "name": "Представитель СМИ",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "forum",
+    "name": "Участник форума",
+    "action": "map",
+    "target": "UserTag.forum"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "contact",
+    "name": "Требуется связь",
+    "action": "map",
+    "target": "UserTag.contact"
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "mentor",
+    "name": "Наставник",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "decision",
+    "name": "Лицо, принимающее решение",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "UserTag",
+    "code": "blogger",
+    "name": "Блогер",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "vip",
+    "name": "VIP",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "forum",
+    "name": "Партнёр форума",
+    "action": "map",
+    "target": "OrgTag.forum"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "payment",
+    "name": "Ждём оплату РСО",
+    "action": "map",
+    "target": "OrgTag.payment"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "checked",
+    "name": "Проверен вживую",
+    "action": "map",
+    "target": "OrgTag.checked"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "sponsor",
+    "name": "Потенциальный спонсор",
+    "action": "map",
+    "target": "OrgTag.sponsor"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "media",
+    "name": "Информационный партнёр",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "case",
+    "name": "Кейс для витрины",
+    "action": "map",
+    "target": "OrgTag.case"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "update",
+    "name": "Обновить профиль",
+    "action": "map",
+    "target": "OrgTag.update"
+  },
+  {
+    "version": "D03",
+    "source": "OrgTag",
+    "code": "partner",
+    "name": "Ключевой партнёр",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "professional",
+    "name": "Профессиональный спорт",
+    "action": "map",
+    "target": "SportDirection.professional"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "mass",
+    "name": "Массовый спорт",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "youth",
+    "name": "Детско-юношеский спорт",
+    "action": "map",
+    "target": "SportDirection.youth"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "student",
+    "name": "Студенческий спорт",
+    "action": "map",
+    "target": "SportDirection.student"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "corporate",
+    "name": "Корпоративный спорт",
+    "action": "map",
+    "target": "SportDirection.corporate"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "adaptive",
+    "name": "Адаптивный спорт",
+    "action": "map",
+    "target": "SportDirection.adaptive"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "elite",
+    "name": "Спорт высших достижений",
+    "action": "map",
+    "target": "SportDirection.professional"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "school",
+    "name": "Школьный спорт",
+    "action": "map",
+    "target": "SportDirection.youth"
+  },
+  {
+    "version": "D03",
+    "source": "SportDirection",
+    "code": "senior",
+    "name": "Спорт для людей старшего возраста",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Engagement",
+    "code": "job",
+    "name": "Работа в штате",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "Engagement",
+    "code": "project",
+    "name": "Разовая или проектная работа",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "network",
+    "name": "Знакомиться с организациями",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "hire",
+    "name": "Найти исполнителя услуги",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "orders",
+    "name": "Найти заказы на услуги",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "job",
+    "name": "Найти работу в штате",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "projects",
+    "name": "Найти проектную работу",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "InterestGoal",
+    "code": "topic",
+    "name": "Следить за темой",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rent_venue",
+    "name": "Аренда площадки",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rent_equipment",
+    "name": "Аренда техники",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rent_gear",
+    "name": "Прокат инвентаря",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "campaign",
+    "name": "Разработка рекламной кампании",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "ad_buy",
+    "name": "Размещение рекламы у третьих лиц",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "sponsor",
+    "name": "Поиск спонсоров",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "pr",
+    "name": "Связи с общественностью",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "social",
+    "name": "Ведение соцсетей",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "identity",
+    "name": "Разработка фирменного стиля",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "coaching",
+    "name": "Проведение тренировок",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "referee",
+    "name": "Судейство соревнований",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "testing",
+    "name": "Тестирование спортивной подготовки",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "fitness",
+    "name": "Проведение фитнес-занятий",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "course",
+    "name": "Проведение учебного курса",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "training_program",
+    "name": "Разработка учебной программы",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "event",
+    "name": "Организация мероприятия",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rigging",
+    "name": "Монтаж оборудования на мероприятии",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "tickets",
+    "name": "Организация продажи билетов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "catering",
+    "name": "Организация питания",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "guard",
+    "name": "Охрана мероприятия",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "broadcast",
+    "name": "Организация трансляции",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "photo",
+    "name": "Фотосъёмка мероприятия",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "video",
+    "name": "Создание видеоролика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "dev",
+    "name": "Заказная разработка ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "deploy",
+    "name": "Внедрение ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "support",
+    "name": "Техническая поддержка ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "design",
+    "name": "Проектирование объекта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "build",
+    "name": "Строительство объекта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rebuild",
+    "name": "Реконструкция объекта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "ops",
+    "name": "Обслуживание объекта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "repair",
+    "name": "Ремонт оборудования",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "passengers",
+    "name": "Перевозка пассажиров",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "freight",
+    "name": "Перевозка грузов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "hotel",
+    "name": "Размещение участников",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "camp",
+    "name": "Организация выездных сборов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "medical",
+    "name": "Медицинское сопровождение",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "rehab",
+    "name": "Реабилитация спортсменов",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "psych",
+    "name": "Психологическая подготовка",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "diet",
+    "name": "Составление рациона",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "recruit",
+    "name": "Подбор персонала",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "legal",
+    "name": "Юридическое сопровождение",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "accounting",
+    "name": "Ведение бухгалтерского учёта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "audit",
+    "name": "Финансовый аудит",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "strategy",
+    "name": "Разработка стратегии",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "credit",
+    "name": "Кредитование",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "payments",
+    "name": "Приём платежей",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "insurance",
+    "name": "Страхование участников",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "valuation",
+    "name": "Оценка инвестиционного проекта",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D03",
+    "source": "ServiceType",
+    "code": "other",
+    "name": "Другая услуга",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "sport",
+    "name": "Спортивные соревнования",
+    "action": "map",
+    "target": "Category.sport"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "training",
+    "name": "Подготовка спортсменов",
+    "action": "map",
+    "target": "Category.training"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "governance",
+    "name": "Управление спортом",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "fitness",
+    "name": "Фитнес и оздоровление",
+    "action": "map",
+    "target": "Category.fitness"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "education",
+    "name": "Профессиональное образование",
+    "action": "map",
+    "target": "Category.education"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "design",
+    "name": "Архитектура и проектирование",
+    "action": "map",
+    "target": "Category.design"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "build",
+    "name": "Спортивное строительство",
+    "action": "map",
+    "target": "Category.build"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "venues",
+    "name": "Спортивная недвижимость",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "apparel",
+    "name": "Экипировка и атрибутика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "equipment",
+    "name": "Спортивный инвентарь и оборудование",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "tech",
+    "name": "Спортивные технологии и ПО",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "marketing",
+    "name": "Спортивный маркетинг и реклама",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "media",
+    "name": "Спортивные медиа и трансляции",
+    "action": "map",
+    "target": "Category.media"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "events",
+    "name": "Событийная индустрия",
+    "action": "map",
+    "target": "Category.events"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "transport",
+    "name": "Транспорт и логистика",
+    "action": "map",
+    "target": "Category.transport"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "travel",
+    "name": "Спортивный туризм и размещение",
+    "action": "map",
+    "target": "Category.travel"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "food",
+    "name": "Общественное питание",
+    "action": "map",
+    "target": "Category.food"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "health",
+    "name": "Спортивная медицина и реабилитация",
+    "action": "map",
+    "target": "Category.health"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "nutrition",
+    "name": "Спортивное питание и фармацевтика",
+    "action": "review",
+    "target": null
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "psych",
+    "name": "Спортивная психология",
+    "action": "map",
+    "target": "Category.psych"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "capital",
+    "name": "Инвестиции в спорт",
+    "action": "map",
+    "target": "Category.capital"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "finance",
+    "name": "Банковское дело",
+    "action": "map",
+    "target": "Category.finance"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "insurance",
+    "name": "Страхование",
+    "action": "map",
+    "target": "Category.insurance"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "betting",
+    "name": "Букмекерство",
+    "action": "map",
+    "target": "Category.betting"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "consult",
+    "name": "Консалтинг и аудит",
+    "action": "map",
+    "target": "Category.consult"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "law",
+    "name": "Юриспруденция",
+    "action": "map",
+    "target": "Category.law"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "staff",
+    "name": "Кадровое дело",
+    "action": "map",
+    "target": "Category.staff"
+  },
+  {
+    "version": "D04-v7",
+    "source": "Category",
+    "code": "security",
+    "name": "Охрана и безопасность",
+    "action": "map",
+    "target": "Category.security"
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "procurement_rfq",
+    "name": "Товары и услуги",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "job_vacancy",
+    "name": "Специалисты",
+    "action": "map",
+    "target": "PublicationType.expert_offer"
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "sponsorship_brief",
+    "name": "Реклама и спонсорство",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "grant_call",
+    "name": "Помощь и партнёрство",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "investor_mandate",
+    "name": "Финансирование и инвестиции",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "RequestType",
+    "code": "franchise_search",
+    "name": "Франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise"
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "service_product",
+    "name": "Товары и услуги",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "expert_offer",
+    "name": "Специалисты",
+    "action": "map",
+    "target": "PublicationType.expert_offer"
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "sponsor_inventory",
+    "name": "Реклама и спонсорство",
+    "action": "map",
+    "target": "PublicationType.sponsor_inventory"
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "project_initiative",
+    "name": "Помощь и партнёрство",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "investment_deal",
+    "name": "Финансирование и инвестиции",
+    "action": "review",
+    "target": null,
+    "note": "Взять тип по предмету. Без предмета сохранить исходник до уточнения."
+  },
+  {
+    "version": "D04-v9",
+    "source": "OfferKind",
+    "code": "franchise",
+    "name": "Франшиза",
+    "action": "map",
+    "target": "PublicationType.franchise"
+  },
+  {
+    "version": "D04-v11",
+    "source": "OrgType",
+    "code": "media_org",
+    "name": "СМИ или медиаплатформа",
+    "action": "add",
+    "target": "OrgType.media_org",
+    "note": "16-е значение OrgType в редакции 11."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "stadium",
+    "name": "Стадион",
+    "action": "add",
+    "target": "VenueType.stadium",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "pool",
+    "name": "Бассейн",
+    "action": "add",
+    "target": "VenueType.pool",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "ice",
+    "name": "Ледовая арена",
+    "action": "add",
+    "target": "VenueType.ice",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "manege",
+    "name": "Манеж",
+    "action": "add",
+    "target": "VenueType.manege",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "hall",
+    "name": "Спортивный зал",
+    "action": "add",
+    "target": "VenueType.hall",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "outdoor",
+    "name": "Открытая спортивная площадка",
+    "action": "add",
+    "target": "VenueType.outdoor",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "complex",
+    "name": "Многофункциональный спорткомплекс",
+    "action": "add",
+    "target": "VenueType.complex",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "ski",
+    "name": "Горнолыжный комплекс",
+    "action": "add",
+    "target": "VenueType.ski",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "base",
+    "name": "Тренировочная база",
+    "action": "add",
+    "target": "VenueType.base",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "racket",
+    "name": "Центр ракеточных видов спорта",
+    "action": "add",
+    "target": "VenueType.racket",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "horse",
+    "name": "Конноспортивный комплекс",
+    "action": "add",
+    "target": "VenueType.horse",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "VenueType",
+    "code": "fitness",
+    "name": "Фитнес-центр",
+    "action": "add",
+    "target": "VenueType.fitness",
+    "note": "Только для OrgType=venue (0–5)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "ice_eq",
+    "name": "Оборудование ледовых арен",
+    "action": "add",
+    "target": "Category.ice_eq",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "pool_eq",
+    "name": "Оборудование бассейнов",
+    "action": "add",
+    "target": "Category.pool_eq",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "automation",
+    "name": "Автоматизация спортивных объектов",
+    "action": "add",
+    "target": "Category.automation",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "timing",
+    "name": "Системы хронометража",
+    "action": "add",
+    "target": "Category.timing",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "higher",
+    "name": "Высшее образование",
+    "action": "add",
+    "target": "Category.higher",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "retraining",
+    "name": "Переподготовка и повышение квалификации",
+    "action": "add",
+    "target": "Category.retraining",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "av",
+    "name": "Звуковое и видеооборудование",
+    "action": "add",
+    "target": "Category.av",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "med_eq",
+    "name": "Медицинское оборудование",
+    "action": "add",
+    "target": "Category.med_eq",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "franchise_support",
+    "name": "Разработка и сопровождение франшиз",
+    "action": "add",
+    "target": "Category.franchise_support",
+    "note": "Добавлено в редакции 11 (всего 50)."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "scoreboards",
+    "name": "Табло и системы хронометража",
+    "action": "review",
+    "target": "Category.scoreboards|Category.timing",
+    "note": "Разделено на Спортивные табло и Системы хронометража; старое название требует ручного уточнения."
+  },
+  {
+    "version": "D04-v11",
+    "source": "Category",
+    "code": "education",
+    "name": "Курсы и обучение специалистов",
+    "action": "review",
+    "target": "Category.education|Category.retraining|Category.higher",
+    "note": "Разделено на Курсы и семинары, Переподготовка и повышение квалификации, Высшее образование; старое название требует ручного уточнения."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "*",
+    "name": "Отдельный справочник предметов (38 значений)",
+    "action": "deprecate",
+    "target": "PublicationType.*.options.*",
+    "note": "Убран в редакции 11; 34 актуальных условия вложены в 8 типов PublicationType, 3 объединены в expert_offer_once, 2 требуют ручного уточнения."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "expert_offer_advisory",
+    "name": "Консультация или аудит",
+    "action": "review",
+    "target": null,
+    "note": "Сохранить исходник в legacyCondition/legacyConditionCode, needsTypeReview=true."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "expert_offer_mentoring",
+    "name": "Наставничество",
+    "action": "review",
+    "target": null,
+    "note": "Сохранить исходник в legacyCondition/legacyConditionCode, needsTypeReview=true."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "expert_offer_talk",
+    "name": "expert_offer_talk",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Сохранить исходник в legacyCondition/legacyConditionCode."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "expert_offer_comment",
+    "name": "expert_offer_comment",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Сохранить исходник в legacyCondition/legacyConditionCode."
+  },
+  {
+    "version": "D04-v11",
+    "source": "OfferFormat",
+    "code": "expert_offer_workshop",
+    "name": "expert_offer_workshop",
+    "action": "map",
+    "target": "PublicationType.expert_offer.options.expert_offer_once",
+    "note": "Сохранить исходник в legacyCondition/legacyConditionCode."
+  }
+]
