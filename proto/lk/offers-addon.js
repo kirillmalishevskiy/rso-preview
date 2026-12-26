@@ -831,12 +831,12 @@
         <div class="stack-sm" style="padding:14px 16px;border:1.5px solid ${en?"#f59e0b":"var(--line)"};border-radius:12px;background:${en?"#fffbeb":"#f8fafc"};gap:10px">
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0">
             <input type="checkbox" id="lko-rb-en" ${en?"checked":""} style="width:16px;height:16px;min-width:16px;accent-color:#d97706;margin:0;cursor:pointer;flex:0 0 16px" onchange="syncLkDraft();renderLkOfferModal()">
-            <div><b style="font-size:14px;color:#0f172a">★ Спецусловия для участников РСО</b><div class="small" style="color:#64748b">Выделяет карточку в каталоге и поднимает её в сортировке «Рекомендованные». Гости видят только бейдж без спеццены и деталей.</div></div>
+            <div><b style="font-size:14px;color:#0f172a">★ Спецусловия для всех пользователей РСО</b><div class="small" style="color:#64748b">Выделяет карточку в каталоге и поднимает её в сортировке «Рекомендованные». Гости видят только бейдж без спеццены и деталей.</div></div>
           </label>
           ${en ? `<div class="stack-sm" style="gap:10px;padding-top:8px;border-top:1px solid #fde68a">
             <div class="grid-3">
-              <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" selected>Участники платформы РСО</option></select></div>
-              <div class="field"><label>Короткий бейдж (до 28 зн.)</label><input type="text" id="lko-rb-badge" maxlength="28" value="${esc(d.rsoBenefit.badge||"")}" placeholder="−15% для РСО"></div>
+              <div class="field"><label>Кому доступно</label><select id="lko-rb-scope" onchange="syncLkDraft()"><option value="AUTH" selected>Для всех пользователей РСО</option></select></div>
+              <div class="field"><label>Короткий бейдж (до 28 зн.)</label><input type="text" id="lko-rb-badge" maxlength="28" value="${esc(d.rsoBenefit.badge||"")}" placeholder="−15% для всех в РСО"></div>
               <div class="field"><label>Спеццена (необязательно)</label><input type="text" id="lko-rb-price" value="${esc(d.rsoBenefit.specialPrice||"")}" placeholder="от 127 500 ₽"></div>
             </div>
             <div class="field"><label>Описание преимущества (до 240 зн.)</label><textarea id="lko-rb-text" rows="2" maxlength="240" placeholder="Скидка, бесплатный пилот, приоритетный слот, бонусные опции…">${esc(d.rsoBenefit.text||"")}</textarea></div>

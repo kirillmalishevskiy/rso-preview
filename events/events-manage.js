@@ -180,7 +180,7 @@ function evRenderMgmtGeneralTab(e) {
           <div class="field"><label>Дата окончания</label><input id="mg-date-to" type="date" value="${evEsc(e.dateTo||e.dateFrom||"2027-06-24")}"></div>
           <div class="field"><label>Отображаемая строка дат</label><input id="mg-date-lbl" value="${evEsc(e.dateLabel||"")}"></div>
           <div class="field"><label>Адрес / площадка / эфир</label><input id="mg-addr" value="${evEsc(e.address||"")}"></div>
-          <div class="field"><label>Бейдж «★ Условия РСО»</label><input id="mg-rso" value="${evEsc(e.rsoBenefitBadge||"")}" placeholder="Скидка −20% участникам РСО"></div>
+          <div class="field"><label>Бейдж «★ Условия РСО»</label><input id="mg-rso" value="${evEsc(e.rsoBenefitBadge||"")}" placeholder="Скидка −20% пользователям РСО"></div>
         </div>
         <div class="field"><label>Политика возвратов</label><input id="mg-refund" value="${evEsc(e.refundPolicy||"")}"></div>
       </div>

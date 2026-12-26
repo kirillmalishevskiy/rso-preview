@@ -265,7 +265,7 @@ function renderOffersCatalog() {
     <section class="cat-hero">
       <div>
         <h1>Каталог предложений <span style="opacity:.7;font-size:18px">(${base.length})</span></h1>
-        <p>Что предлагают участники РСО — товары, услуги, работу специалистов, рекламу, помощь, инвестиции и франшизы.</p>
+        <p>Что предлагают пользователи РСО — товары, услуги, рекламу, партнёрство, финансирование, инвестиции и франшизы.</p>
       </div>
       <div class="flex">${isGuest
         ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`
@@ -346,7 +346,7 @@ function renderOffersCatalog() {
                   <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc((o.price&&String(o.price).trim())||"Без цены")}</b></div>
                   <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
                   <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
-                  ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
+                  ${rb ? `<div class="rso-benefit-strip"><b>★ Для всех пользователей РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
                   <div class="row"><div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}<span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(fmtRuDateDetail(o.deadline))}`:""}</span></div><span class="btn btn-sm btn-primary">Подробнее →</span></div>
                 </div>
               </a>`;
@@ -362,7 +362,7 @@ function renderOffersCatalog() {
                 <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span></div>
                 <div class="cat-title">${esc(o.title)}</div>
                 <div class="cat-desc">${esc(o.desc)}</div>
-                ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
+                ${rb ? `<div class="rso-benefit-strip"><b>★ Для всех пользователей РСО:</b> <span>${showRb ? `${rb.specialPrice ? `<b style="color:#047857">${esc(rb.specialPrice)}</b> · ` : ""}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
                 <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
               </div>
               <div class="cat-foot"><span class="small">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary">Подробнее →</span></div>
@@ -442,7 +442,7 @@ function renderRequestsCatalog() {
     <section class="cat-hero" style="background:linear-gradient(125deg,#0d2158 0%,#16337f 66%,#047857 100%)">
       <div>
         <h1>Тендеры и запросы <span style="opacity:.7;font-size:18px">(${reqs.length})</span></h1>
-        <p>Что ищут участники РСО — от поставщика формы и тренера до партнёра турнира и финансирования.</p>
+        <p>Что ищут пользователи РСО — от поставщика формы и тренера до партнёра турнира и финансирования.</p>
       </div>
       <div class="flex">${isGuest
         ? `<button type="button" class="btn btn-red" onclick="S.pvRole='AUTH';saveState();render()">Войти и разместить</button>`

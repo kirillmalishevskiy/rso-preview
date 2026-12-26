@@ -1525,7 +1525,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Запросить расчёт"
       },
       {
         "code": "service_product",
@@ -1588,7 +1589,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Запросить расчёт"
       },
       {
         "code": "expert_offer",
@@ -1627,7 +1629,8 @@
         ],
         "sides": [
           "REQUEST"
-        ]
+        ],
+        "cta": "Обсудить формат работы"
       },
       {
         "code": "sponsor_inventory",
@@ -1700,7 +1703,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Запросить медиакит"
       },
       {
         "code": "project_initiative",
@@ -1761,7 +1765,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Обсудить участие"
       },
       {
         "code": "funding",
@@ -1805,7 +1810,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Уточнить условия"
       },
       {
         "code": "investment_deal",
@@ -1858,7 +1864,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Запросить материалы"
       },
       {
         "code": "franchise",
@@ -1897,7 +1904,8 @@
         "sides": [
           "OFFER",
           "REQUEST"
-        ]
+        ],
+        "cta": "Запросить условия"
       }
     ],
     "VenueType": [

@@ -179,15 +179,16 @@ const _d04OfferFormats = () => {
   for (const k of _D04.byDict("PublicationType")) out[k.code] = _D04.formatsFor(k.code).map(x => x.name);
   return out;
 };
+const _d04Cta = (c, fb) => (_D04 && _D04.getItem("PublicationType", c)?.cta) || fb;
 const _d04KindMeta = {
-  expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:"Обсудить формат работы"},
-  sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:"Запросить медиакит"},
-  project_initiative:{lbl:"Партнёрство и благотворительность", cls:"kind-project", badge:"b-ok", cta:"Обсудить участие"},
-  goods:{lbl:"Товары", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  service_product:{lbl:"Услуги и аренда", cls:"kind-expert", badge:"b-navy", cta:"Запросить расчёт"},
-  funding:{lbl:"Финансирование", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
-  investment_deal:{lbl:"Инвестиции", cls:"kind-project", badge:"b-warn", cta:"Запросить материалы"},
-  franchise:{lbl:"Франшизы", cls:"kind-sponsor", badge:"b-info", cta:"Запросить условия"}
+  expert_offer:{lbl:"Специалисты", cls:"kind-expert", badge:"b-info", cta:_d04Cta("expert_offer","Обсудить формат работы")},
+  sponsor_inventory:{lbl:"Реклама и спонсорство", cls:"kind-sponsor", badge:"b-err", cta:_d04Cta("sponsor_inventory","Запросить медиакит")},
+  project_initiative:{lbl:"Партнёрство и благотворительность", cls:"kind-project", badge:"b-ok", cta:_d04Cta("project_initiative","Обсудить участие")},
+  goods:{lbl:"Товары", cls:"kind-expert", badge:"b-navy", cta:_d04Cta("goods","Запросить расчёт")},
+  service_product:{lbl:"Услуги и аренда", cls:"kind-expert", badge:"b-navy", cta:_d04Cta("service_product","Запросить расчёт")},
+  funding:{lbl:"Финансирование", cls:"kind-project", badge:"b-warn", cta:_d04Cta("funding","Уточнить условия")},
+  investment_deal:{lbl:"Инвестиции", cls:"kind-project", badge:"b-warn", cta:_d04Cta("investment_deal","Запросить материалы")},
+  franchise:{lbl:"Франшизы", cls:"kind-sponsor", badge:"b-info", cta:_d04Cta("franchise","Запросить условия")}
 };
 
 const DICTS = {

@@ -258,7 +258,7 @@ function defaultOffers() {
       whatExcluded: ["Прямые продажи спонсорских контрактов", "Разработка нового сайта"],
       buyerReq: "Доступ к статистике продаж за прошлый сезон и календарю мероприятий.",
       price: "от 150 000 ₽", priceMin: 150000, priceUnit: "за проект", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", deadline: "2027-06-30",
-      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для участников РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
+      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для пользователей РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для всех пользователей РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "+28% выручка",
       kpis: [["12 лет", "опыт работы с аренами", "2014–2026"], ["+28%", "ср. рост спонсорской выручки", "3 кейса 2025–2026"], ["14 дней", "срок проведения аудита", "по договору"]],
       offerFormatCode: "service_product_service", workFormatCode: "hybrid", geoScopeCode: "cis",
@@ -334,7 +334,7 @@ function defaultOffers() {
       whatExcluded: ["Индивидуальная застройка сцены", "Питание и трансфер участников"],
       buyerReq: "Техническое задание и схема застройки за 21 день до события.",
       price: "от 450 000 ₽", priceMin: 450000, priceUnit: "за день", workFormat: "На месте", geo: "Москва", deadline: "2027-12-31", mode: "На месте · Москва",
-      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−10% · приоритет дат", specialPrice: "от 405 000 ₽", text: "Скидка 10% на аренду конференц-зала и приоритетное бронирование дат для мероприятий участников РСО." },
+      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−10% · приоритет дат", specialPrice: "от 405 000 ₽", text: "Скидка 10% на аренду конференц-зала и приоритетное бронирование дат для мероприятий всех пользователей РСО." },
       kpiText: "до 7 500 мест",
       kpis: [["7 500", "вместимость трибун", "паспорт объекта"], ["600", "паркомест", "охраняемая зона"], ["4 зала", "конференц-блок", "от 50 до 400 чел."]],
       workFormatCode: "offline", geoScopeCode: "city",
@@ -354,7 +354,7 @@ function defaultOffers() {
       whatExcluded: ["Интеграция с кастомной 1С клуба"],
       buyerReq: "Стабильный Wi-Fi или LTE на тренировочной базе.",
       price: "от 90 000 ₽/мес", priceMin: 90000, priceUnit: "в месяц", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", deadline: "2027-12-31",
-      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−20% + пилот 14 дней", specialPrice: "от 72 000 ₽/мес", text: "Скидка 20% на первый год лицензии и бесплатный 14-дневный пилот для всех участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
+      rsoBenefit: { enabled: true, scope: "AUTH", badge: "−20% + пилот 14 дней", specialPrice: "от 72 000 ₽/мес", text: "Скидка 20% на первый год лицензии и бесплатный 14-дневный пилот для всех пользователей РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "Запуск 14 дней",
       kpis: [["14 дней", "срок внедрения", "типовой пилот"], ["−22%", "снижение травм", "кейс академии 2026"], ["4", "академии", "действующие клиенты"]],
       workFormatCode: "hybrid", geoScopeCode: "cis",
@@ -684,7 +684,7 @@ function hydrateState(saved) {
       const m = { ...(b.media || {}), ...(o.media || {}) };
       if (!m.photo && b.media && b.media.photo) m.photo = b.media.photo;
       const rb = (o.rsoBenefit && o.rsoBenefit.enabled)
-        ? { ...o.rsoBenefit, scope: "AUTH", badge: String(o.rsoBenefit.badge || "").replace(/членов РСО/gi, "участников РСО"), text: String(o.rsoBenefit.text || "").replace(/членов РСО/gi, "участников РСО") }
+        ? { ...o.rsoBenefit, scope: "AUTH", badge: String(o.rsoBenefit.badge || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО"), text: String(o.rsoBenefit.text || "").replace(/членов РСО|участников РСО/gi, "пользователей РСО") }
         : (b.rsoBenefit || o.rsoBenefit);
       const merged = { ...b, ...o, media: m, rsoBenefit: rb };
       if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.format = "Работы или услуги"; }

@@ -90,7 +90,7 @@ function evCreateNewEvent() {
     status: "PENDING_REVIEW", featured: false,
     summary: (ev$("ne-sum")?.value || "Новое мероприятие, созданное через кабинет организатора РСО.").trim(),
     refundPolicy: "100% возврат за 7+ дней до начала.",
-    rsoBenefitBadge: price > 0 ? "Скидка −10% участникам РСО" : "",
+    rsoBenefitBadge: price > 0 ? "Скидка −10% пользователям РСО" : "",
     tiers: [{ id: "t-n-" + Date.now(), name: (ev$("ne-tier")?.value || "Основной билет / слот").trim(), price, rsoPrice: price > 0 ? Math.round(price * 0.9) : 0, quota: Math.max(10, Number(ev$("ne-quota").value || 100)), sold: 0, desc: "Создано в мастере организатора" }],
     promoCodes: [], customFields: [],
     packages: pkgTitle ? [{ id: "pkg-n-" + Date.now(), offerId: "o2", kind: "sponsor_inventory", title: pkgTitle, price: pkgPrice || 250000, rsoPrice: Math.round((pkgPrice || 250000) * 0.9), slots: "Доступен", deliverables: "Пакет партнёрства, привязанный к событию и каталогу /offers" }] : [],

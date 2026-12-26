@@ -71,7 +71,7 @@
   for(const t of RSO_D04.byDict("PublicationType")){
     const copy=OFFER_KIND_COPY[t.code] ||= {...OFFER_KIND_COPY[t.code==="goods"?"service_product":"investment_deal"]};
     copy.lbl=copy.short=t.name;
-    if(t.code==="funding")copy.cta="Уточнить условия";
+    if(t.cta)copy.cta=t.cta;
   }
   const REQ_TYPE_COPY=Object.fromEntries(RSO_D04.byDict("PublicationType").map(t=>[t.code,{...OFFER_KIND_COPY[t.code],fieldsHint:t.prompt}]));
 

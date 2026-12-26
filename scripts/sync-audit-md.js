@@ -60,6 +60,7 @@ for (const [code, title] of ORDER) {
       lines.push(`- **Группа:** ${pt.group || '—'} · **Разделы:** ${scopeSides} · **Поле условий:** ${pt.optionLabel || 'Условие'} · **Стороны:** ${sides}`);
       if (pt.requestLabel) lines.push(`- **Ищу:** ${pt.requestLabel}${pt.requestExample ? ` (пример: ${pt.requestExample})` : ''}`);
       if (pt.offerLabel) lines.push(`- **Предлагаю:** ${pt.offerLabel}${pt.offerExample ? ` (пример: ${pt.offerExample})` : ''}`);
+      if (pt.cta) lines.push(`- **Кнопка CTA (Offer):** «${pt.cta}»`);
       if (pt.hint) lines.push(`- **Подсказка:** ${pt.hint}`);
       lines.push(`- **Категории товаров/услуг (0–5):** ${catTypes.has(pt.code) ? (pt.code === 'goods' ? 'Да (товары)' : 'Да (услуги)') : 'Нет'}`);
       lines.push(`- **Целевая аудитория (0–18):** ${audTypes.has(pt.code) ? 'Да' : 'Нет'}`);
