@@ -329,7 +329,7 @@ function renderOffersCatalog() {
   if (wf !== "ALL") ac.push([wf, "S.catOfferWf='ALL';render()"]);
   if (geo !== "ALL") ac.push([geo, "S.catOfferGeo='ALL';render()"]);
   if (withMedia) ac.push(["С презентацией или видео", "S.catOfferMedia=false;render()"]);
-  if (onlyRso) ac.push(["★ Условия для РСО", "S.catOfferRsoOnly=false;render()"]);
+  if (onlyRso) ac.push(["★ Специальные условия для РСО", "S.catOfferRsoOnly=false;render()"]);
   selInd.forEach(x => ac.push([x, `toggleMselVal('catOfferInd','${esc(x)}')`]));
   selSpec.forEach(x => ac.push([x, `toggleMselVal('catOfferSpec','${esc(x)}')`]));
   selAud.forEach(x => ac.push([x, `toggleMselVal('catOfferAud','${esc(x)}')`]));
@@ -369,7 +369,7 @@ function renderOffersCatalog() {
         </div>
         <div class="flt-sec">
           <button type="button" class="flt-benefit-btn ${onlyRso?"active":""}" onclick="S.catOfferRsoOnly=!S.catOfferRsoOnly;render()">
-            <span>★ Условия для РСО</span>
+            <span>★ Специальные условия для РСО</span>
             <span class="num">${base.filter(x=>x.rsoBenefit && x.rsoBenefit.enabled).length}</span>
           </button>
         </div>
@@ -477,7 +477,7 @@ function renderRequestsCatalog() {
     return `<div class="card stack-sm"><h2>Раздел «Тендеры и запросы» временно закрыт</h2><div class="small">Витрина включается флагом запуска в настройках админки после приёмки допуска и модерации.</div></div>`;
   }
   const reqs = getCatalogRequests();
-  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", authorFilter = S.catReqAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), st = S.catReqStatus || "ALL", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
+  const f = S.catReqKind || "ALL", ow = S.catReqOwner || "ALL", authorFilter = S.catReqAuthor || null, authorPerson = resolveCatalogAuthor(authorFilter), st = S.catReqStatus || "APPROVED", wf = S.catReqWf || "ALL", geo = S.catReqGeo || "ALL", rawSort = S.catReqSort || "new", view = S.catReqView || "list", withDoc = !!S.catReqDoc, q = (S.catReqQ || "").trim().toLowerCase();
   const sort = (S.pvRole === "GUEST" && rawSort === "resp") ? "new" : rawSort;
   const limit = S.catReqLimit || 12;
   if (f!=="ALL" && !RSO_D04.hasSpecs(f)) S.catReqSpec=[];
@@ -504,7 +504,7 @@ function renderRequestsCatalog() {
   const ac = [];
   if (authorPerson) ac.push([`Автор: ${fullName(authorPerson)}`, "clearCatalogAuthorFilter('requests')"]);
   if (f !== "ALL") ac.push([CAT_REQ_META[f].lbl, "S.catReqKind='ALL';render()"]);
-  if (st !== "ALL") ac.push([st==="COMPLETED"?"Приём завершён":"Опубликовано", "S.catReqStatus='ALL';render()"]);
+  if (st !== "APPROVED") ac.push([st==="COMPLETED"?"Приём завершён":"Все статусы", "S.catReqStatus='APPROVED';render()"]);
   if (ow !== "ALL") ac.push([ow==="ORG"?"От компаний":"Личные", "S.catReqOwner='ALL';render()"]);
   if (wf !== "ALL") ac.push([wf, "S.catReqWf='ALL';render()"]);
   if (geo !== "ALL") ac.push([geo, "S.catReqGeo='ALL';render()"]);
@@ -546,7 +546,7 @@ function renderRequestsCatalog() {
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Статус</div>
-          <div class="chips">${[["ALL","Все"],["APPROVED","Опубликовано"],["COMPLETED","Завершено"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${st===k?"active":""}" onclick="S.catReqStatus='${k}';render()">${l}</button>`).join("")}</div>
+          <div class="chips">${[["APPROVED","Опубликовано"],["COMPLETED","Завершено"],["ALL","Все"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${st===k?"active":""}" onclick="S.catReqStatus='${k}';render()">${l}</button>`).join("")}</div>
         </div>
         <div class="flt-sec">
           <div class="flt-lbl">Что вы ищете?</div>
@@ -572,7 +572,7 @@ function renderRequestsCatalog() {
             <div class="chips">${[["ALL","Все"],["USER","Личные"],["ORG","Компании"]].map(([k,l])=>`<button type="button" class="chip chip-btn ${ow===k?"active":""}" onclick="S.catReqOwner='${k}';render()">${l}</button>`).join("")}</div>
           </div>
         </details>
-        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqDir=[];S.catReqSport=[];S.catReqSubj='';S.catReqStatus='ALL';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
+        <button type="button" class="btn btn-sm" onclick="S.catReqKind='ALL';S.catReqOwner='ALL';S.catReqInd=[];S.catReqSpec=[];S.catReqDir=[];S.catReqSport=[];S.catReqSubj='';S.catReqStatus='APPROVED';S.catReqWf='ALL';S.catReqGeo='ALL';S.catReqDoc=false;S.catReqQ='';S.catReqSort='new';S.catReqLimit=12;window._openMsel=null;render()">Сбросить все фильтры</button>
       </aside>
 
       <div class="stack-sm">

@@ -211,8 +211,9 @@ a.tag-soft:hover{background:#dbeafe;color:#16337f}
 .rso-benefit-box h4{margin:0;font-size:13px;color:#78350f;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rso-benefit-price-old{font-size:13px;color:#94a3b8;text-decoration:line-through;font-weight:600}
 .rso-benefit-price-new{font-size:21px;font-weight:800;color:#047857;font-variant-numeric:tabular-nums}
-.flt-benefit-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid #f59e0b;background:#fffbeb;color:#78350f;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .12s,color .12s}
-.flt-benefit-btn.active{background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border-color:#b45309}
+.flt-benefit-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-size:12.5px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;transition:background .12s,color .12s}
+.flt-benefit-btn:hover{background:#d1fae5;border-color:#059669}
+.flt-benefit-btn.active{background:linear-gradient(135deg,#047857,#059669);color:#fff;border-color:#047857}
 /* Photo overlays & Bottom Discovery Grids */
 .cat-cover::after,.det-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.22) 0%,rgba(15,23,42,.04) 45%,rgba(15,23,42,.48) 100%);pointer-events:none}
 .cat-cover>*:not(img),.det-cover>*:not(img){position:relative;z-index:2}

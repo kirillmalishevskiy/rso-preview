@@ -706,6 +706,9 @@ function hydrateState(saved) {
       if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.format = "Работы или услуги"; }
       return merged;
     });
+    for (const bo of base.user.offers) {
+      if (!out.user.offers.some(o => o.id === bo.id)) out.user.offers.push(bo);
+    }
   }
   if (!out.user.avatarData && base.user.avatarData) out.user.avatarData = base.user.avatarData;
   if (!out.user.coverImg && base.user.coverImg) out.user.coverImg = base.user.coverImg;
