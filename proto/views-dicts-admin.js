@@ -133,10 +133,56 @@ function openPubTypeOptionsModal(code) {
     </div>`);
 }
 
+function renderRolesRegistryHtml() {
+  const mkTbl = (headers, rows) => `<div class="table-wrap"><table class="tbl"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' style="white-space:nowrap"':''}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const viewRoles = [
+    ["<code>GUEST</code>", "<b>Гость</b>", "Неавторизованный посетитель. Видит APPROVED-карточки, PUBLIC-контакты, общие контакты компании и тизер ★ Условия РСО. Скрыты AUTH/NONE-контакты, заказчик/ТЗ запроса и счётчики откликов."],
+    ["<code>AUTH</code>", "<b>Участник</b>", "Вошедший пользователь. Видит PUBLIC и AUTH-контакты, полные ★ Условия РСО и ТЗ, пишет сообщения (при AUTH), отзывы, обращения Inquiry и откликается по AccessRule."],
+    ["<code>OWNER</code>", "<b>Владелец страницы</b>", "Автор профиля / публикации или представитель компании. Видит кнопки перехода в ЛК и NONE-поля. В PENDING_REVIEW правка заблокирована до отзыва в DRAFT."],
+    ["<code>ADMIN_MOD</code>", "<b>Модератор</b>", "Админка: очередь PENDING_REVIEW, одобрение/отклонение с причиной, просмотр скрытых/удалённых записей и обращений."],
+    ["<code>SUPERADMIN</code>", "<b>Суперадминистратор</b>", "Полный доступ: справочники, флаги разделов, права админов, выдача isVerifiedExpert / isMember, обход кулдауна handle (72 ч) с причиной в AuditLog."]
+  ];
+  const flags = [
+    ["<code>emailVerified</code>", "Подтверждённый Email", "Обязателен к релизу для публикаций/откликов. Не даёт verified и прав админа."],
+    ["<code>tgLinked</code> / <code>vkId</code> / <code>yaId</code> / <code>maxId</code>", "Каналы входа", "Telegram работает; VK ID, Yandex ID и MAX — статус «Скоро»."],
+    ["<code>isMember</code>", "Член РСО", "Бейдж членства в профиле. <b>Не даёт</b> допуск verified и прав админа."],
+    ["<code>isVerifiedExpert</code>", "Подтверждённый эксперт", "Выдаётся вручную в админке. Разрешает <b>личный</b> отклик при AccessRule = verified."],
+    ["<code>openToOffers</code>", "Открыт к предложениям", "Публичный статус «Открыт к работе · SportHunter» в шапке профиля."],
+    ["<code>inCatalog</code> / <code>noIndex</code>", "Видимость и SEO", "Скрытие из /people (доступ только по прямой ссылке) и запрет индексации роботами."],
+    ["<code>blocked</code> / <code>isTest</code>", "Служебные флаги", "blocked запрещает вход и действия; isTest исключает из каталога и выгрузок."],
+    ["<code>UserTag</code>", "Внутренние теги", "Видны только админам. Тег «Эксперт / ментор» <b>не даёт</b> допуск verified."]
+  ];
+  const orgRoles = [
+    ["<code>OWNER</code>", "<b>Владелец</b> (1 активный)", "Полный доступ: профиль, деятельность, медиа, контакты, реквизиты, удаление компании, передача OWNER, команда (вкл. jobTitle всех), публикации, выбор победителя."],
+    ["<code>ADMIN</code>", "<b>Администратор</b>", "Профиль, деятельность, медиа, контакты, команда (только MANAGER и своя jobTitle), публикации, выбор победителя. Без реквизитов, удаления и передачи OWNER."],
+    ["<code>MANAGER</code>", "<b>Сотрудник</b>", "Предложения, запросы, портфолио, мероприятия, переписка. Без настроек профиля, команды и выбора победителя. В публичной «Команде» роль скрыта — видна только должность."]
+  ];
+  const accRows = (window.RSO_D04 ? RSO_D04.byDict("AccessRule") : []).map(x => [`<code>${esc(x.code)}</code>`, `<b>${esc(x.name)}</b>`, esc(x.desc || "—")]);
+  const ids = [
+    ["<code>User.id</code> / <code>handle</code>", "Пользователь", "Стабильный ID + уникальный alias для /people/:handle (кулдаун 72 ч). loginEmail и phone — строго приватные."],
+    ["<code>Organization.id</code> / <code>slug</code>", "Компания", "Маршрут /companies/:id (slug — к релизу). Дубли ищутся по form (LEGAL/IP/FOREIGN) и ИНН → accessRequest."],
+    ["<code>Offer.id</code> / <code>Request.id</code>", "Публикации", "Поля ownerType (USER|ORG), ownerUserId/ownerOrgId (ровно один), version, status. В PENDING_REVIEW → 409 Conflict."],
+    ["<code>Response.id</code> / <code>Inquiry.id</code>", "Отклики и обращения", "Response уникален на requestId + сторона (включает requestVersion). Inquiry адресный (OFFER|ORG), не создаёт Request."],
+    ["<code>RSO-D04 code</code>", "Справочники", "15 словарей / 260 значений / 38 условий. В БД хранятся коды, в UI выводятся name. См. tz/specs/RSO-ROLES.md."]
+  ];
+  return `<div class="stack" style="gap:14px">
+    <div style="background:#eef3fc;border:1px solid #c7d7fb;border-radius:10px;padding:10px 14px">
+      <b style="font-size:15px;color:var(--navy)">Реестр ролей, статусов доступа и идентификаторов платформы</b>
+      <div class="small" style="color:#334155;margin-top:3px">Единый справочник (SSOT в документации: <code>tz/specs/RSO-ROLES.md</code>). Независимые флаги, роли в компании, членство РСО и права админки никогда не смешиваются.</div>
+    </div>
+    <div><h3 style="margin-bottom:6px">1. Режимы и роли просмотра (pvRole)</h3>${mkTbl(["Код","Роль","Что означает и что видит"], viewRoles)}</div>
+    <div><h3 style="margin-bottom:6px">2. Независимые флаги аккаунта (User)</h3>${mkTbl(["Флаг","Название","Смысл и права"], flags)}</div>
+    <div><h3 style="margin-bottom:6px">3. Роли в компании (Membership.role)</h3>${mkTbl(["Код","Роль","Права (core-rules.js)"], orgRoles)}</div>
+    <div><h3 style="margin-bottom:6px">4. Правила допуска к отклику (AccessRule)</h3>${mkTbl(["Код","Правило","Кто может откликнуться"], accRows)}</div>
+    <div><h3 style="margin-bottom:6px">5. Идентификаторы и ключи сущностей</h3>${mkTbl(["Поле / ID","Сущность","Формат и назначение"], ids)}</div>
+  </div>`;
+}
+
 function renderAdminSettings() {
   document.title = "Настройки · Справочники · РСО";
   const st = getAdminDictsStore();
   const defs = getDictDefinitions();
+  const isRolesView = st.tab === "roles";
   const cur = defs.find(d => d.key === st.tab) || defs[0];
   const isReadonly = cur.mode === "system";
   const q = (st.q || "").trim().toLowerCase();
@@ -145,7 +191,9 @@ function renderAdminSettings() {
   const reqEnabled = !(S.featureFlags && S.featureFlags.requestsPublic === false);
 
   let bodyHtml = "";
-  if (cur.isGeo) {
+  if (isRolesView) {
+    bodyHtml = renderRolesRegistryHtml();
+  } else if (cur.isGeo) {
     const fCountries = DICTS.countries.filter(c => !q || c.toLowerCase().includes(q));
     const fCities = DICTS.cities.filter(c => !q || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
     bodyHtml = `<div class="stack-sm">
@@ -235,7 +283,7 @@ function renderAdminSettings() {
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
         <div class="small">Редакция 12 · 15 справочников · 260 значений</div>
       </div>
-      <button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap;margin-top:14px" href="admin/index.html?v=rso11">← Единая панель управления</a>
+      <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="btn btn-sm ${isRolesView?"btn-primary":""}" type="button" onclick="const s=getAdminDictsStore();s.tab=s.tab==='roles'?'OrgType':'roles';render()">Роли и идентификаторы</button><button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap" href="admin/index.html?v=rso11">← Единая панель управления</a></div>
     </div>
 
     <div class="card stack-sm">

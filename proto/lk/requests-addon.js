@@ -317,7 +317,7 @@
     if (!window._lkReqDraft) window.openLkReqModal(null);
     const d = window._lkReqDraft, orgs = getUserOrgs(), orgObj = orgs.find(o => o.id === d.ownerOrgId);
     const isLive = d.id && (getReqs().find(x => x.id === d.id)?.status === "APPROVED");
-    const tabs = [["main", "1. Основное"], ["cat", "2. Категории и спорт"], ["terms", "3. Бюджет, сроки и доступ"], ["media", "4. Файлы и схемы"]];
+    const tabs = [["main", "1. Основное"], ["cat", "2. Категории и спорт"], ["terms", "3. Бюджет, сроки и доступ"], ["media", "4. Файлы и спецификации"]];
     const tabOrder = tabs.map(t => t[0]);
     const curTab = d.tab === "more" ? "media" : d.tab;
     const curIdx = tabOrder.indexOf(curTab);
@@ -391,7 +391,7 @@
           <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkReqWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
         </div>
         <div class="card-soft stack-sm" style="padding:14px">
-          <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+          <div class="field"><label>Кто может откликаться</label><select id="lkr-resp" onchange="syncLkReqDraft();renderLkReqModal()">${RESP_OPTS.map(x => `<option ${d.respondentType===x?"selected":""}>${esc(x)}</option>`).join("")}</select>${(()=>{const c=window.RSO_D04?RSO_D04.codeOf("AccessRule",d.respondentType):"";const it=c&&window.RSO_D04?RSO_D04.getItem("AccessRule",c):null;return it&&it.desc?`<div class="small" style="color:#475569;margin-top:4px;line-height:1.4">${esc(it.desc)}</div>`:"";})()}</div>
           <label style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;cursor:pointer"><input type="checkbox" id="lkr-show-guest" ${d.showCustomerToGuests?"checked":""} onchange="syncLkReqDraft()"><span>Показывать заказчика гостям (по умолчанию имя и компания видны только после входа)</span></label>
         </div>
       </div>`;
