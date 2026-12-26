@@ -98,7 +98,7 @@
           <div class="off-body">
             <div class="off-top">
               <div class="flex" style="gap:6px"><span class="off-tag" style="${isOrg?"background:#e8eefc;color:var(--navy);border-color:#c7d7fb":""}">${isOrg ? esc(r.ownerOrgName) : "Личное"}</span><span class="badge ${rm.badge}" style="padding:1px 7px;font-size:11px">${esc(rm.lbl)}</span>${r.deadline?`<span class="small">${esc(C.fmtDateRu(r.deadline))}</span>`:""}</div>
-              <div class="flex" style="gap:8px"><span class="off-price">${esc(r.budget)}</span>${stBadge(r.status)}</div>
+              <div class="flex" style="gap:8px"><span class="off-price">${esc((r.budget&&String(r.budget).trim())||"Без бюджета")}</span>${stBadge(r.status)}</div>
             </div>
             <button type="button" class="off-title-btn" title="Редактировать запрос" onclick="openLkReqModal('${esc(r.id)}')">${esc(r.title)}</button>
             <div class="off-desc">${esc(r.desc || "")}</div>
@@ -148,9 +148,19 @@
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
       reqType: ex ? ex.reqType : "goods", needsTypeReview:!!ex?.needsTypeReview,
       subjectCode: ex ? (ex.subjectCode || "") : "",
+      subjectCodes: ex ? (Array.isArray(ex.subjectCodes) && ex.subjectCodes.length ? [...ex.subjectCodes] : [ex.subjectCode].filter(Boolean)) : [],
       title: ex ? ex.title : "", desc: ex ? (ex.desc || "") : "",
-      budget: ex ? (ex.budget || "") : "", deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
+      budget: ex ? (ex.budget || "") : "",
+      noBudget: ex ? (!!ex.noBudget || (ex.budget === "" && !!ex.id)) : false,
+      deadline: ex ? (ex.deadline || "") : "", executionDeadline: ex ? (ex.executionDeadline || "") : "",
       workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
+      workFormats: (() => {
+        const wf = ex ? (ex.workFormat || "") : "Онлайн и на месте";
+        const wfc = ex ? (ex.workFormatCode || "") : "hybrid";
+        if (wfc === "hybrid" || (wf.includes("Онлайн") && wf.includes("На месте")) || wf.includes("Онлайн и на месте")) return ["Онлайн", "На месте"];
+        const out = []; if (wfc === "online" || wf.includes("Онлайн")) out.push("Онлайн"); if (wfc === "offline" || wf.includes("На месте")) out.push("На месте");
+        return out;
+      })(),
       geo: ex ? (ex.geo || "") : "",
       respondentType: ex ? (ex.respondentType || RESP_OPTS[0]) : RESP_OPTS[0],
       showCustomerToGuests: ex ? !!ex.showCustomerToGuests : false,
@@ -172,7 +182,8 @@
   window.syncLkReqDraft = function () {
     const d = window._lkReqDraft; if (!d) return; const g = id => document.getElementById(id);
     if (g("lkr-title")) d.title = g("lkr-title").value; if (g("lkr-desc")) d.desc = g("lkr-desc").value;
-    if (g("lkr-budget")) d.budget = g("lkr-budget").value; if (g("lkr-deadline")) d.deadline = g("lkr-deadline").value;
+    if (g("lkr-no-budget")) d.noBudget = !!g("lkr-no-budget").checked;
+    if (g("lkr-budget") && !d.noBudget) d.budget = g("lkr-budget").value; if (g("lkr-deadline")) d.deadline = g("lkr-deadline").value;
     if (g("lkr-exec-dl")) d.executionDeadline = g("lkr-exec-dl").value;
     if (g("lkr-wf")) d.workFormat = g("lkr-wf").value; if (g("lkr-resp")) d.respondentType = g("lkr-resp").value;
     if (g("lkr-show-guest")) d.showCustomerToGuests = !!g("lkr-show-guest").checked;
@@ -204,22 +215,45 @@
     draft.byType = draft.byType || {};
     draft.byType[draft.reqType] = {
       subjectCode: draft.subjectCode || "",
+      subjectCodes: [...(draft.subjectCodes || [])],
       specs: [...(draft.specs || [])]
     };
     const prev = draft.byType[k];
     draft.reqType = k;
     if (prev) {
-      draft.subjectCode = prev.subjectCode || "";
+      draft.subjectCodes = Array.isArray(prev.subjectCodes) ? [...prev.subjectCodes] : [prev.subjectCode].filter(Boolean);
+      draft.subjectCode = draft.subjectCodes[0] || "";
       draft.specs = [...(prev.specs || [])];
     } else {
-      draft.subjectCode = "";
+      draft.subjectCodes = []; draft.subjectCode = "";
       draft.specs = [];
     }
     renderLkReqModal();
   };
   window.pickLkReqCond = function (code) {
     syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
-    d.subjectCode = (d.subjectCode === code) ? "" : code;
+    const arr = Array.isArray(d.subjectCodes) ? d.subjectCodes : (d.subjectCodes = [d.subjectCode].filter(Boolean));
+    const i = arr.indexOf(code); if (i >= 0) arr.splice(i, 1); else arr.push(code);
+    d.subjectCode = arr[0] || "";
+    renderLkReqModal();
+  };
+  window.toggleLkReqWorkFormat = function (wf) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
+    const arr = Array.isArray(d.workFormats) ? d.workFormats : (d.workFormats = []);
+    const i = arr.indexOf(wf); if (i >= 0) arr.splice(i, 1); else arr.push(wf);
+    Object.assign(d, rsoWorkFormatToFields(arr));
+    renderLkReqModal();
+  };
+  window.toggleLkReqNoBudget = function (chk) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d) return;
+    d.noBudget = !!chk; if (d.noBudget) d.budget = "";
+    renderLkReqModal();
+  };
+  window.toggleLkReqDirection = function (code) {
+    syncLkReqDraft(); const d = window._lkReqDraft; if (!d || !window.RSO_D04) return;
+    const name = RSO_D04.nameOf("SportDirection", code);
+    const arr = d.directions || (d.directions = []);
+    const i = arr.indexOf(name); if (i >= 0) arr.splice(i, 1); else arr.push(name);
     renderLkReqModal();
   };
   window.setLkReqWorkFormat = function (wf) {
@@ -282,7 +316,7 @@
         <div class="field"><label>Что вы ищете? *</label>
           ${rsoRenderTypeGrid("request", d.reqType, d.ownerType, "pickLkReqType", orgs.length > 0)}
         </div>
-        ${rsoRenderCondPicker(d.reqType, d.subjectCode, false, "pickLkReqCond", "setLkReqTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.reqType))}
+        ${rsoRenderCondPicker(d.reqType, d.subjectCodes, false, "pickLkReqCond")}
         ${d.needsTypeReview?'<div class="notice">В старом запросе требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
         <div class="field"><label for="lkr-title">Заголовок запроса *</label><input type="text" id="lkr-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.reqType)?.requestExample||"")}"></div>
         <div class="field">
@@ -292,25 +326,32 @@
         </div>
       </div>`;
     } else if (curTab === "cat") {
-      const catPick = pick("🛠️ Товары и услуги (до 5)", "Конкретная предметная область из справочника 48 категорий (форма, табло, стройка, маркетинг и др.).", "segments", d.segments, "Товары и услуги", "DICTS.categoryGroups", 5);
-      const specPick = RSO_D04.hasSpecs(d.reqType)
-        ? pick("🧭 Специализации (до 3)", "Какие профессиональные функции и навыки нужны?", "specs", d.specs, "Специализации", "DICTS.specGroups", 3)
-        : `<div class="card-soft small" style="padding:12px">🧭 Специализации заполняются только для типов «Специалисты», «Услуги и аренда» и «Партнёрство и благотворительность».</div>`;
-      body = `<div class="grid-2" style="gap:14px;align-items:start">
-        ${d.reqType === "expert_offer" ? specPick + catPick : catPick + specPick}
-        ${pick("⚽ Виды спорта (до 15)", "Или отметьте «Все виды спорта».", "sports", d.sports, "Виды спорта", "DICTS.sportGroups", 15)}
-        ${pick("🎯 Для какой аудитории (0–7)", "Направления спорта (детско-юношеский, массовый, корпоративный и др.).", "directions", d.directions, "Направления спорта", "DICTS.directionGroups", 7)}
-      </div>`;
+      const catBox = rsoStepBox("🛠️", "Какие товары и услуги нужны?", "Предметная область из справочника (до 5)", rsoChipsView("_lkReqDraft","renderLkReqModal","segments",d.segments,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
+      const specBox = RSO_D04.hasSpecs(d.reqType)
+        ? rsoStepBox("🧭", "Какие специалисты нужны?", "Профессиональные функции (до 3)", rsoChipsView("_lkReqDraft","renderLkReqModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
+        : "";
+      const allDirs = window.RSO_D04 ? RSO_D04.grouped("SportDirection").flatMap(g => g.items) : [];
+      const shortDir = (typeof DIR_SHORT_LABEL === "object" && DIR_SHORT_LABEL) || {};
+      const dirBox = rsoStepBox("🎯", "Для какого сегмента спорта?", "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
+        const on = (d.directions || []).includes(item.name);
+        return `<button type="button" title="${esc(item.name)}" onclick="toggleLkReqDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
+      }).join("")}</div>`);
+      const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkReqDraft","renderLkReqModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkReqDraft();openDraftDictPicker('_lkReqDraft','renderLkReqModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
+      body = `<div class="stack" style="gap:10px">${d.reqType==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${sportBox}</div>`;
     } else if (curTab === "terms") {
+      const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       body = `<div class="stack">
         <div class="grid-3" style="gap:12px">
-          <div class="field"><label for="lkr-budget">${RSO_D04.requestTerms(d)}</label><input type="text" id="lkr-budget" value="${esc(d.budget)}" placeholder="${RSO_D04.requestTerms(d)==="Объём помощи"?"Укажите необходимый вклад":"до 500 000 ₽"}"></div>
+          <div class="field">
+            <div class="row" style="gap:8px;align-items:center"><label for="lkr-budget">${RSO_D04.requestTerms(d)}</label><label class="rso-chk-inline"><input type="checkbox" id="lkr-no-budget" ${d.noBudget?"checked":""} onchange="toggleLkReqNoBudget(this.checked)"><span>Без бюджета</span></label></div>
+            <input type="text" id="lkr-budget" value="${esc(d.noBudget?"Без бюджета":d.budget)}" placeholder="${RSO_D04.requestTerms(d)==="Объём помощи"?"Укажите необходимый вклад":"до 500 000 ₽"}" ${d.noBudget?"disabled style='background:#f1f5f9;color:#64748b'":""}>
+          </div>
           <div class="field"><label for="lkr-deadline">Приём откликов до (МСК) *</label><input type="date" id="lkr-deadline" value="${esc(d.deadline||"")}"></div>
           <div class="field"><label for="lkr-exec-dl">Срок исполнения</label><input type="date" id="lkr-exec-dl" value="${esc(d.executionDeadline||"")}"></div>
         </div>
         <div class="grid-2" style="gap:12px">
-          <div class="field"><label>Формат работы</label>
-            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${C.WORK_FORMATS.map(x => `<button type="button" class="rso-cond-chip ${d.workFormat===x?"active":""}" onclick="setLkReqWorkFormat('${esc(x)}')">${d.workFormat===x?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+          <div class="field"><label>Формат работы <span class="small" style="font-weight:400;color:#64748b">(можно выбрать оба)</span></label>
+            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkReqWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
           </div>
           <div class="field"><label>Где нужно выполнить задачу?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkReqDraft','renderLkReqModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
@@ -340,7 +381,7 @@
     } else {
       body = `<div class="stack"><div class="notice notice-info">Предпросмотр запроса перед отправкой <b>на проверку</b>.</div>
         <div class="card-soft stack-sm" style="border-left:4px solid #047857;padding:16px">
-          <div class="row"><div class="flex" style="gap:6px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Лично"}</span><span class="badge b-ok">${esc(RSO_D04.getItem("PublicationType",d.reqType)?.name||d.reqType)}</span></div><b style="font-size:15px">${esc(d.budget||"по договорённости")}</b></div>
+          <div class="row"><div class="flex" style="gap:6px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Лично"}</span><span class="badge b-ok">${esc(RSO_D04.getItem("PublicationType",d.reqType)?.name||d.reqType)}</span></div><b style="font-size:15px">${esc(d.noBudget?"Без бюджета":(d.budget||"Без бюджета"))}</b></div>
           <div style="font-size:17px;font-weight:700">${esc(d.title||"Без заголовка")}</div>
           <div class="small" style="color:#334155;white-space:pre-line">${esc(d.desc||"Требования не заполнены")}</div>
           <div class="small">Приём откликов до: <b>${esc(d.deadline||"—")}</b> · Формат: <b>${esc(d.workFormat||"—")}</b> · Гео: <b>${esc(d.geo||"—")}</b> · Доступ: <b>${esc(d.respondentType||"—")}</b></div>
@@ -375,25 +416,105 @@
     </div>`;
   };
 
-  window.saveLkReq = function (st) {
+  function getReqFilledTypes(d) {
+    d.byType = d.byType || {};
+    d.byType[d.reqType] = { subjectCode: d.subjectCode || "", subjectCodes: [...(d.subjectCodes || [])], specs: [...(d.specs || [])] };
+    return Object.entries(d.byType).filter(([, t]) => ((t.subjectCodes||[]).length || !!t.subjectCode || (t.specs||[]).length)).map(([reqType, data]) => ({ reqType, data }));
+  }
+  window.openReqMultiSubmitModal = function () {
+    const d = window._lkReqDraft; if (!d) return;
+    const filled = getReqFilledTypes(d);
+    if (filled.length <= 1) { closeModal(); saveLkReq("PENDING_REVIEW", { mode: "single" }); return; }
+    const n = filled.length;
+    openM(`Заполнено: ${n} ${rsoPluralType(n)}`, `<div class="stack-sm">
+      <div class="notice notice-info" style="font-size:13px">У вас заполнены <b>${n} ${rsoPluralType(n)}</b>. Отправить все на проверку или только текущую? Лишние можно удалить прямо здесь.</div>
+      <div class="stack-sm" style="gap:6px">${filled.map(({ reqType, data }) => {
+        const pt = RSO_D04.getItem("PublicationType", reqType);
+        const conds = (data.subjectCodes||[]).map(c => RSO_D04.conditionName(c)).filter(Boolean);
+        const info = [conds.length ? conds.join(", ") : "", (data.specs||[]).length ? `спец.: ${data.specs.length}` : ""].filter(Boolean).join(" · ") || "заполнено";
+        const isCur = reqType === d.reqType;
+        return `<div class="card-soft row" style="padding:9px 12px;align-items:center;gap:8px;${isCur?"border-color:var(--navy);background:#eef3fc":""}">
+          <div style="min-width:0;flex:1"><b>${rsoPubTypeEmoji(reqType)} ${esc(pt?pt.name:reqType)}</b> ${isCur?`<span class="badge b-navy" style="font-size:10px">Текущая</span>`:""}<div class="small" style="color:#475569">${esc(info)}</div></div>
+          <div class="flex" style="gap:5px;flex-shrink:0">
+            ${!isCur ? `<button type="button" class="off-btn" onclick="closeModal();pickLkReqType('${reqType}')">Перейти</button>` : ""}
+            <button type="button" class="off-btn dang" onclick="removeReqFilledType('${reqType}')">Удалить</button>
+          </div>
+        </div>`;
+      }).join("")}</div>
+      <div class="row" style="padding-top:10px;border-top:1px solid var(--line);gap:6px">
+        <button type="button" class="btn btn-sm" onclick="closeModal()">Отмена</button>
+        <div class="flex" style="gap:6px">
+          <button type="button" class="btn btn-sm" onclick="closeModal();saveLkReq('PENDING_REVIEW',{mode:'single'})">Только текущую</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeModal();saveLkReq('PENDING_REVIEW',{mode:'all'})">Отправить все (${n})</button>
+        </div>
+      </div>
+    </div>`);
+  };
+  window.removeReqFilledType = function (reqType) {
+    const d = window._lkReqDraft; if (!d) return;
+    if (d.byType) delete d.byType[reqType];
+    if (d.reqType === reqType) {
+      d.subjectCodes = []; d.subjectCode = ""; d.specs = [];
+      const left = Object.keys(d.byType || {}).filter(k => k !== reqType && ((d.byType[k].subjectCodes||[]).length || (d.byType[k].specs||[]).length));
+      if (left[0]) pickLkReqType(left[0]);
+    }
+    renderLkReqModal();
+    openReqMultiSubmitModal();
+  };
+  window.saveLkReq = function (st, opts) {
     syncLkReqDraft(); const d = window._lkReqDraft;
+    const mode = (opts && opts.mode) || "";
+    if (st === "PENDING_REVIEW" && !mode) {
+      const filled = getReqFilledTypes(d);
+      if (filled.length > 1) return openReqMultiSubmitModal();
+    }
+    const wfObj = rsoWorkFormatToFields(Array.isArray(d.workFormats) ? d.workFormats : []);
+    d.workFormat = wfObj.workFormat; d.workFormatCode = wfObj.workFormatCode;
     if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkReqModal(); return toast("Заполните «Заголовок запроса» и «Требования»"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
-    if(st!=="DRAFT"&&d.needsTypeReview&&!RSO_D04.validSubject(d.reqType,d.subjectCode)){setLkReqTab("main");return toast("Уточните условия старого запроса")}
     if(st==="PENDING_REVIEW" && !d.deadline) {setLkReqTab("terms");return toast("Для публикации запроса укажите срок приёма откликов");}
     if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") {setLkReqTab("terms");return toast("Укажите актуальный срок приёма откликов");}
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
     const link=(d.media.refUrl || "").trim();
     if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ setLkReqTab("media"); return toast("Проверьте ссылку HTTPS") }}
-    const budgetMax = RSO_D04.requestTerms(d)!=="Объём помощи" && window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.budget) : null;
+    const cleanBudget = d.noBudget ? "" : d.budget.trim();
+    const budgetMax = !d.noBudget && RSO_D04.requestTerms(d)!=="Объём помощи" && window.RSO_RULES ? RSO_RULES.parseStructuredPrice(cleanBudget) : null;
     const rsArr = Array.isArray(d.sports) ? d.sports : [];
     const rSportScope = rsArr.includes("Все виды спорта") ? "ALL" : (rsArr.length ? "SELECTED" : "UNSPECIFIED");
     const rSportCodes = rSportScope === "SELECTED" ? rsArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
     const rDirCodes = (d.directions||[]).map(n => window.RSO_D04 ? RSO_D04.codeOf("SportDirection", n) : "").filter(Boolean);
-        const payload = { needsTypeReview:d.needsTypeReview&&!RSO_D04.validSubject(d.reqType,d.subjectCode), sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr, directionCodes: rDirCodes, directions: [...(d.directions||[])], ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", reqType: d.reqType, title: d.title.trim(), desc: d.desc.trim(), budget: d.budget.trim() || "по договорённости", budgetMax, deadline: d.deadline, executionDeadline: d.executionDeadline || "", workFormat: d.workFormat, geo: d.geo, mode: modeCombined, subjectCode: RSO_D04.validSubject(d.reqType,d.subjectCode) ? d.subjectCode : "", respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("AccessRule", d.respondentType) || "any") : "any", showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specializationCodes:RSO_D04.hasSpecs(d.reqType)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], specs: RSO_D04.hasSpecs(d.reqType) ? [...d.specs] : [], media: { ...d.media }, status: st, rejectReason: "", deletedAt: "" };
-    updateReqs(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "r" + Date.now(), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-24", responsesCnt: 0, ...payload }); }, d.id ? "Изменение запроса" : "Создание запроса", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
-    closeLkReqEditPage(); toast(st === "PENDING_REVIEW" ? "Запрос отправлен на проверку" : "Черновик сохранён");
+    const targets = (st === "PENDING_REVIEW" && mode === "all")
+      ? getReqFilledTypes(d)
+      : [{ reqType: d.reqType, data: { subjectCodes: d.subjectCodes || [], subjectCode: d.subjectCode || "", specs: d.specs || [] } }];
+    const payloads = targets.map(t => {
+      const codes = Array.isArray(t.data.subjectCodes) && t.data.subjectCodes.length ? t.data.subjectCodes : [t.data.subjectCode].filter(Boolean);
+      const hasSp = RSO_D04.hasSpecs(t.reqType);
+      return {
+        reqType: t.reqType,
+        needsTypeReview: d.needsTypeReview && !codes.every(c => RSO_D04.validSubject(t.reqType, c)),
+        sportScope: rSportScope, sportCodes: rSportCodes, sports: rSportScope==="ALL"?["Все виды спорта"]:rsArr,
+        directionCodes: rDirCodes, directions: [...(d.directions||[])],
+        ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "",
+        title: d.title.trim(), desc: d.desc.trim(), budget: cleanBudget, noBudget: !!d.noBudget, budgetMax,
+        deadline: d.deadline, executionDeadline: d.executionDeadline || "",
+        workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, mode: modeCombined,
+        subjectCode: codes.find(c => RSO_D04.validSubject(t.reqType, c)) || "", subjectCodes: codes.filter(c => RSO_D04.validSubject(t.reqType, c)),
+        respondentType: d.respondentType, respondentTypeCode: window.RSO_D04 ? (RSO_D04.codeOf("AccessRule", d.respondentType) || "any") : "any",
+        showCustomerToGuests: !!d.showCustomerToGuests, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean),
+        specializationCodes: hasSp ? (t.data.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean) : [],
+        specs: hasSp ? [...(t.data.specs||[])] : [],
+        media: { ...d.media }, status: st, rejectReason: "", deletedAt: ""
+      };
+    });
+    updateReqs(arr => {
+      payloads.forEach((payload, idx) => {
+        if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
+        else arr.unshift({ id: "r" + Date.now() + (idx ? "_" + idx : ""), version: 1, intakeStatus: "OPEN", outcome: "NONE", createdAt: "2026-12-26", responsesCnt: 0, ...payload });
+      });
+    }, d.id ? "Изменение запроса" : "Создание запроса", `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    closeLkReqEditPage();
+    toast(st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Запрос отправлен на проверку") : "Черновик сохранён");
   };
   window.setLkReqStatus = function (id, st) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") r.rejectReason = ""; t = r.title; } }, "REQ_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Запрос скрыт" : st === "APPROVED" ? "Запрос опубликован" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
   window.deleteLkReq = function (id) { let t = ""; updateReqs(arr => { const r = arr.find(x => x.id === id); if (r) { r.status = "DELETED"; r.deletedAt = "24.12.2026"; t = r.title; } }, "REQ_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };

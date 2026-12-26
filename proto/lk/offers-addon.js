@@ -41,6 +41,8 @@
       .off-upload-lbl input{display:none}
       .dlg-body .field input,.dlg-body .field select,.dlg-body .field textarea,
       .rso-edit-page .field input,.rso-edit-page .field select,.rso-edit-page .field textarea{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;width:100%;box-sizing:border-box;color:var(--ink);font-family:inherit}
+      .dlg-body .field input[type=checkbox],.rso-edit-page .field input[type=checkbox]{width:16px!important;height:16px!important;min-width:16px!important;padding:0!important;border-radius:4px;flex:0 0 16px;accent-color:var(--navy);cursor:pointer;margin:0}
+      .rso-chk-inline{display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;font-weight:600;color:#334155;font-size:12px;margin:0}
       .dlg-body .field textarea,.rso-edit-page .field textarea{height:auto;min-height:92px;padding:9px 11px;line-height:1.45;resize:vertical}
       .dlg-body .field input:focus,.dlg-body .field select:focus,.dlg-body .field textarea:focus,
       .rso-edit-page .field input:focus,.rso-edit-page .field select:focus,.rso-edit-page .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
@@ -278,9 +280,19 @@
       kind: ex ? ex.kind : "expert_offer",
       needsTypeReview: !!(ex && ex.needsTypeReview),
       offerFormatCode: ex ? (ex.offerFormatCode || RSO_D04.conditionCode(ex.format)) : "",
+      offerFormatCodes: ex ? (Array.isArray(ex.offerFormatCodes) && ex.offerFormatCodes.length ? [...ex.offerFormatCodes] : [ex.offerFormatCode || RSO_D04.conditionCode(ex.format)].filter(Boolean)) : [],
       format: ex ? ex.format : "",
-      title: ex ? ex.title : "", desc: ex ? ex.desc : "", price: ex ? ex.price : "",
+      title: ex ? ex.title : "", desc: ex ? ex.desc : "",
+      price: ex ? ex.price : "",
+      noPrice: ex ? (!!ex.noPrice || (ex.price === "" && !!ex.id)) : false,
       workFormat: ex ? (ex.workFormat || "Онлайн и на месте") : "Онлайн и на месте",
+      workFormats: (() => {
+        const wf = ex ? (ex.workFormat || "") : "Онлайн и на месте";
+        const wfc = ex ? (ex.workFormatCode || "") : "hybrid";
+        if (wfc === "hybrid" || (wf.includes("Онлайн") && wf.includes("На месте")) || wf.includes("Онлайн и на месте")) return ["Онлайн", "На месте"];
+        const out = []; if (wfc === "online" || wf.includes("Онлайн")) out.push("Онлайн"); if (wfc === "offline" || wf.includes("На месте")) out.push("На месте");
+        return out;
+      })(),
       geo: ex ? (ex.geo || "") : "",
       deadline: ex ? (ex.deadline || "") : "",
       kpiText: ex ? (ex.kpiText || "") : "",
@@ -314,7 +326,9 @@
   window.syncLkDraft = function () {
     const d = window._lkDraft; if (!d) return; const g = id => document.getElementById(id);
     if (g("lko-title")) d.title = g("lko-title").value; if (g("lko-desc")) d.desc = g("lko-desc").value;
-    if (g("lko-price")) d.price = g("lko-price").value; if (g("lko-wf")) d.workFormat = g("lko-wf").value;
+    if (g("lko-no-price")) d.noPrice = !!g("lko-no-price").checked;
+    if (g("lko-price") && !d.noPrice) d.price = g("lko-price").value;
+    if (g("lko-wf")) d.workFormat = g("lko-wf").value;
     if (g("lko-dl")) d.deadline = g("lko-dl").value;
     if (g("lko-kpi")) d.kpiText = g("lko-kpi").value; if (g("lko-video")) d.media.videoUrl = g("lko-video").value;
     if (g("lko-design-det")) d.designOpen = !!g("lko-design-det").open;
@@ -399,6 +413,7 @@
     d.byType = d.byType || {};
     d.byType[d.kind] = {
       offerFormatCode: d.offerFormatCode || "",
+      offerFormatCodes: [...(d.offerFormatCodes || [])],
       format: d.format || "",
       specs: [...(d.specs || [])],
       brandPolicy: d.brandPolicy || "UNSPECIFIED",
@@ -407,13 +422,14 @@
     const prev = d.byType[k];
     d.kind = k;
     if (prev) {
-      d.offerFormatCode = prev.offerFormatCode || "";
+      d.offerFormatCodes = Array.isArray(prev.offerFormatCodes) ? [...prev.offerFormatCodes] : [prev.offerFormatCode].filter(Boolean);
+      d.offerFormatCode = d.offerFormatCodes[0] || "";
       d.format = prev.format || "";
       d.specs = [...(prev.specs || [])];
       d.brandPolicy = prev.brandPolicy || "UNSPECIFIED";
       d.restrictions = [...(prev.restrictions || [])];
     } else {
-      d.offerFormatCode = ""; d.format = "";
+      d.offerFormatCodes = []; d.offerFormatCode = ""; d.format = "";
       d.specs = [];
       d.brandPolicy = "UNSPECIFIED"; d.restrictions = [];
     }
@@ -422,8 +438,37 @@
   window.pickLkOfferType = function (k) { setLkDraftKind(k, true, true); };
   window.pickLkOfferCond = function (code) {
     syncLkDraft(); const d = window._lkDraft; if (!d) return;
-    d.offerFormatCode = code;
-    d.format = window.RSO_D04 ? RSO_D04.conditionName(code) : code;
+    const arr = Array.isArray(d.offerFormatCodes) ? d.offerFormatCodes : (d.offerFormatCodes = [d.offerFormatCode].filter(Boolean));
+    const i = arr.indexOf(code);
+    if (i >= 0) arr.splice(i, 1); else arr.push(code);
+    d.offerFormatCode = arr[0] || "";
+    d.format = arr.map(c => window.RSO_D04 ? RSO_D04.conditionName(c) : c).filter(Boolean).join(", ");
+    renderLkOfferModal();
+  };
+  window.rsoWorkFormatToFields = function (arr) {
+    const hasOn = arr.includes("Онлайн"), hasOff = arr.includes("На месте");
+    if (hasOn && hasOff) return { workFormatCode: "hybrid", workFormat: "Онлайн и на месте" };
+    if (hasOn) return { workFormatCode: "online", workFormat: "Онлайн" };
+    if (hasOff) return { workFormatCode: "offline", workFormat: "На месте" };
+    return { workFormatCode: "", workFormat: "" };
+  };
+  window.toggleLkOfferWorkFormat = function (wf) {
+    syncLkDraft(); const d = window._lkDraft; if (!d) return;
+    const arr = Array.isArray(d.workFormats) ? d.workFormats : (d.workFormats = []);
+    const i = arr.indexOf(wf); if (i >= 0) arr.splice(i, 1); else arr.push(wf);
+    Object.assign(d, rsoWorkFormatToFields(arr));
+    renderLkOfferModal();
+  };
+  window.toggleLkOfferNoPrice = function (chk) {
+    syncLkDraft(); const d = window._lkDraft; if (!d) return;
+    d.noPrice = !!chk; if (d.noPrice) d.price = "";
+    renderLkOfferModal();
+  };
+  window.toggleLkOfferDirection = function (code) {
+    syncLkDraft(); const d = window._lkDraft; if (!d || !window.RSO_D04) return;
+    const name = RSO_D04.nameOf("SportDirection", code);
+    const arr = d.directions || (d.directions = []);
+    const i = arr.indexOf(name); if (i >= 0) arr.splice(i, 1); else arr.push(name);
     renderLkOfferModal();
   };
   window.setLkOfferWorkFormat = function (wf) {
@@ -457,30 +502,46 @@
       </button>`;
     }).join("")}</div>`;
   };
-  window.rsoRenderCondPicker = function (typeCode, selectedCode, required, onPickFn, catJumpTab, catLen, specJumpHas) {
+  window.rsoStepBox = function (ico, title, sub, bodyHtml, actBtn) {
+    return `<div style="padding:14px 16px;border:1px solid #e2e8f0;border-radius:12px;background:#fff">
+      <div class="row" style="align-items:flex-start;margin-bottom:8px">
+        <div style="min-width:0;flex:1">
+          <div style="font-size:15px;font-weight:700;color:#0f172a">${ico} ${title}</div>
+          <div class="small" style="color:#64748b;margin-top:2px">${sub}</div>
+        </div>
+        ${actBtn || ""}
+      </div>
+      ${bodyHtml}
+    </div>`;
+  };
+  window.rsoChipsView = function (targetName, rerenderName, field, arr, empty) {
+    const syncFn = targetName === "_lkReqDraft" ? "syncLkReqDraft" : "syncLkDraft";
+    return `<div class="flex" style="gap:6px;flex-wrap:wrap">${(arr||[]).length ? arr.map((x,i)=>`<span class="off-chip-x">${esc(x)}<button type="button" title="Убрать" onclick="if(window.${syncFn})window.${syncFn}();window.${targetName}.${field}.splice(${i},1);window.${rerenderName}()">×</button></span>`).join("") : `<span class="small" style="color:#94a3b8">${empty||"Не выбрано"}</span>`}</div>`;
+  };
+  window.rsoRenderCondPicker = function (typeCode, selectedCodes, required, onPickFn) {
     const R = window.RSO_D04; if (!R) return "";
     const pt = R.getItem("PublicationType", typeCode);
     const menu = R.subjectMenu(typeCode);
-    const curObj = selectedCode ? R.condition(selectedCode) : null;
+    const selSet = new Set(Array.isArray(selectedCodes) ? selectedCodes : (selectedCodes ? [selectedCodes] : []));
     const renderBtn = it => {
-      const on = it.code === selectedCode;
+      const on = selSet.has(it.code);
       return `<button type="button" class="rso-cond-chip ${on?"active":""}" title="${esc(it.desc||"")}" onclick="${onPickFn}('${it.code}')">${on?"✓ ":""}${esc(it.name)}</button>`;
     };
     const body = menu.some(e => e.kind === "group")
       ? menu.map(e => `<div><div class="rso-cond-grp">${esc(e.label)}</div><div class="flex" style="gap:6px;flex-wrap:wrap">${e.items.map(renderBtn).join("")}</div></div>`).join("")
       : `<div class="flex" style="gap:6px;flex-wrap:wrap">${menu.map(e => renderBtn(e.item)).join("")}</div>`;
-    const extraTip = typeCode === "service_product" || typeCode === "goods"
-      ? `Конкретную категорию (табло, форма, строительство, маркетинг и др. из справочника 48 позиций) выберите на вкладке <button type="button" class="pick-link" style="padding:0" onclick="${catJumpTab}">«2. Категории»${catLen?` (${catLen})`:""} →</button>.`
-      : specJumpHas
-        ? `Конкретную специальность (справочник 43 специализации) выберите на вкладке <button type="button" class="pick-link" style="padding:0" onclick="${catJumpTab}">«2. Категории» →</button>.`
-        : "";
     return `<div class="rso-cond-box">
-      <div class="row" style="gap:8px"><b style="font-size:13px;color:#0f172a">${esc(pt ? pt.field : "Формат / условия")} ${required ? "*" : `<span style="font-weight:400;color:#64748b">(необязательно — повторный клик снимает)</span>`}</b></div>
+      <div class="row" style="gap:8px"><b style="font-size:13px;color:#0f172a">${esc(pt ? pt.field : "Формат / условия")} ${required ? "*" : ""} <span style="font-weight:400;color:#64748b;font-size:12px">(можно выбрать несколько)</span></b></div>
       ${body}
-      ${curObj && curObj.desc ? `<div class="small" style="color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px">${esc(curObj.desc)}</div>` : ""}
-      ${extraTip ? `<div class="small" style="color:#64748b">${extraTip}</div>` : ""}
     </div>`;
   };
+  window.rsoPluralType = n => {
+    const m = n % 10, h = n % 100;
+    if (m === 1 && h !== 11) return "категория";
+    if (m >= 2 && m <= 4 && (h < 12 || h > 14)) return "категории";
+    return "категорий";
+  };
+  window.rsoPubTypeEmoji = c => PUB_TYPE_EMOJI[c] || "•";
   window.onLkFmtChange = function () {
     syncLkDraft();
     renderLkOfferModal();
@@ -575,7 +636,7 @@
       ["cat", "2. Категории и аудитория"],
       ["price", "3. Стоимость и сроки"],
       ["benefit", d.rsoBenefit && d.rsoBenefit.enabled ? "4. ★ Спецусловия РСО ✓" : "4. ★ Спецусловия РСО"],
-      ["media", "5. Контент и файлы"]
+      ["media", "5. Оформление и контент"]
     ];
     const tabOrder = tabs.map(t => t[0]);
     const curTab = d.tab === "seg" ? "cat" : d.tab;
@@ -592,7 +653,7 @@
         <div class="field"><label>Что вы предлагаете? *</label>
           ${rsoRenderTypeGrid("offer", d.kind, d.ownerType, "pickLkOfferType", orgs.length > 0)}
         </div>
-        ${rsoRenderCondPicker(d.kind, d.offerFormatCode, true, "pickLkOfferCond", "setLkOfferTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.kind))}
+        ${rsoRenderCondPicker(d.kind, d.offerFormatCodes, true, "pickLkOfferCond")}
         ${d.needsTypeReview?'<div class="notice">В старом предложении требуется уточнение. Проверьте тип и условия перед публикацией.</div>':""}
         <div class="field"><label for="lko-title">Заголовок предложения *</label><input type="text" id="lko-title" value="${esc(d.title)}" placeholder="${esc(RSO_D04.getItem("PublicationType",d.kind).example)}"></div>
         <div class="field">
@@ -602,42 +663,37 @@
         </div>
       </div>`;
     } else if (curTab === "cat") {
-      const catPick = renderSelPickRow("_lkDraft","renderLkOfferModal","segments","🛠️ Товары и услуги (до 5)","Конкретная предметная область из справочника 48 категорий (форма, табло, стройка, маркетинг и др.).","Не выбрано","Товары и услуги","DICTS.categoryGroups",5,d.segments);
-      const specPick = RSO_D04.hasSpecs(d.kind)
-        ? renderSelPickRow("_lkDraft","renderLkOfferModal","specs","🧭 Специализации (до 3)","Какие профессиональные функции и навыки предлагаете?","Не выбрано","Специализации","DICTS.specGroups",3,d.specs)
-        : `<div class="card-soft small" style="padding:12px">🧭 Специализации заполняются только для типов «Специалисты», «Услуги и аренда» и «Партнёрство и благотворительность».</div>`;
-      body = `<div class="stack">
-        <div class="grid-2" style="gap:14px;align-items:start">
-          ${d.kind === "expert_offer" ? specPick + catPick : catPick + specPick}
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","sports","⚽ Виды спорта (до 15)","Выберите до 15 видов спорта или отметьте «Все виды спорта».","Не выбрано","Виды спорта","DICTS.sportGroups",15,d.sports||[])}
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","directions","🎯 Для какой аудитории (0–7)","Направления спорта (детско-юношеский, массовый, корпоративный и др.).","Не выбрано","Направления спорта","DICTS.directionGroups",7,d.directions||[])}
-        </div>
-        <div class="grid-2" style="gap:14px;align-items:start">
-          ${renderSelPickRow("_lkDraft","renderLkOfferModal","audience","🏢 Кому подходит предложение","Типы организаций из единого справочника или «Частные лица».","Не выбрано","Для кого (типы организаций и частные лица)","window._rsoAudGroups",RSO_D04.limits.Offer.audienceCodes,d.audience)}
-          ${showRestr ? `<div class="field"><label for="lko-bpol">Ограничения по брендам</label>
-            <select id="lko-bpol" onchange="syncLkDraft();renderLkOfferModal()">
-              <option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option>
-              <option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option>
-              <option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option>
-            </select>
-            <div class="small">Доступно для рекламы/спонсорства и специалистов.</div>
-          </div>` : `<div></div>`}
-        </div>
-        ${showRestr && d.brandPolicy === "EXCLUDE" ? renderSelPickRow("_lkDraft","renderLkOfferModal","restrictions","Исключаемые категории брендов","Выберите от 1 до 5 категорий.","Не выбрано","Исключаемые категории","window._rsoRestrGroups",5,d.restrictions) : ""}
-      </div>`;
+      const catBox = rsoStepBox("🛠️", "Что именно предлагаете?", "Товары и услуги из справочника (до 5)", rsoChipsView("_lkDraft","renderLkOfferModal","segments",d.segments,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
+      const specBox = RSO_D04.hasSpecs(d.kind)
+        ? rsoStepBox("🧭", "Какие задачи и специализации?", "Профессиональные функции (до 3)", rsoChipsView("_lkDraft","renderLkOfferModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
+        : "";
+      const allDirs = window.RSO_D04 ? RSO_D04.grouped("SportDirection").flatMap(g => g.items) : [];
+      const shortDir = (typeof DIR_SHORT_LABEL === "object" && DIR_SHORT_LABEL) || {};
+      const dirBox = rsoStepBox("🎯", "Для какого сегмента спорта?", "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
+        const on = (d.directions || []).includes(item.name);
+        return `<button type="button" title="${esc(item.name)}" onclick="toggleLkOfferDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
+      }).join("")}</div>`);
+      const audBox = rsoStepBox("🏢", "Кому подходит предложение?", "Типы организаций или «Частные лица»", rsoChipsView("_lkDraft","renderLkOfferModal","audience",d.audience,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','audience','Для кого (типы организаций и частные лица)',window._rsoAudGroups,RSO_D04.limits.Offer.audienceCodes)">${(d.audience||[]).length?"Изменить":"Выбрать"}</button>`);
+      const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkDraft","renderLkOfferModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
+      const restrBox = showRestr ? rsoStepBox("🚫", "Ограничения по брендам", "Если нельзя размещать отдельные категории брендов", `<div class="stack-sm"><select id="lko-bpol" style="max-width:340px" onchange="syncLkDraft();renderLkOfferModal()"><option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option><option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option><option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option></select>${d.brandPolicy==="EXCLUDE"?`<div class="row" style="align-items:center;gap:8px">${rsoChipsView("_lkDraft","renderLkOfferModal","restrictions",d.restrictions,"Не выбрано")}<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','restrictions','Исключаемые категории',window._rsoRestrGroups,5)">Выбрать</button></div>`:""}</div>`) : "";
+      body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${sportBox}${restrBox}</div>`;
     } else if (curTab === "price") {
+      const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       body = `<div class="stack">
         <div class="grid-2">
-          <div class="field"><label for="lko-price">Стоимость / условия</label><input type="text" id="lko-price" value="${esc(d.price)}" placeholder="от 100 000 ₽ / бартер / по договорённости"><div class="small">Числовое значение автоматически используется в сортировке и фильтрах каталога.</div></div>
+          <div class="field">
+            <div class="row" style="gap:8px;align-items:center"><label for="lko-price">Стоимость / условия</label><label class="rso-chk-inline"><input type="checkbox" id="lko-no-price" ${d.noPrice?"checked":""} onchange="toggleLkOfferNoPrice(this.checked)"><span>Без цены</span></label></div>
+            <input type="text" id="lko-price" value="${esc(d.noPrice?"Без цены":d.price)}" placeholder="от 100 000 ₽ / бартер / по договорённости" ${d.noPrice?"disabled style='background:#f1f5f9;color:#64748b'":""}>
+          </div>
           <div class="field"><label for="lko-dl">Срок действия предложения</label><input type="date" id="lko-dl" value="${esc(d.deadline||"")}"><div class="small">Оставьте пустым, если предложение бессрочное.</div></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Формат работы</label>
-            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${C.WORK_FORMATS.map(x => `<button type="button" class="rso-cond-chip ${d.workFormat===x?"active":""}" onclick="setLkOfferWorkFormat('${esc(x)}')">${d.workFormat===x?"✓ ":""}${esc(x)}</button>`).join("")}</div>
+          <div class="field"><label>Формат работы <span class="small" style="font-weight:400;color:#64748b">(можно выбрать оба)</span></label>
+            <div class="flex" style="gap:6px;flex-wrap:wrap;min-height:38px;align-items:center">${["Онлайн","На месте"].map(x => `<button type="button" class="rso-cond-chip ${wfs.includes(x)?"active":""}" onclick="toggleLkOfferWorkFormat('${x}')">${wfs.includes(x)?"✓ ":""}${x}</button>`).join("")}</div>
           </div>
           <div class="field"><label>Где вы работаете?</label><button type="button" class="rso-geo-btn" onclick="openDraftGeoPicker('_lkDraft','renderLkOfferModal')"><span>${d.geo?esc(d.geo):"Выбрать город…"}</span><span class="small">Изменить</span></button></div>
         </div>
-        <div class="field"><label for="lko-breq">Требования к заказчику (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: согласование ТЗ за 14 дней, предоплата 30%"></div>
+        <div class="field"><label for="lko-breq">Условия сделки (по желанию)</label><input type="text" id="lko-breq" value="${esc(d.buyerReq || "")}" placeholder="Например: предоплата 30%, договор с юрлицом, мин. заказ от 50 шт."></div>
       </div>`;
     } else if (curTab === "benefit") {
       const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
@@ -739,19 +795,89 @@
     </div>`;
   };
 
-  window.saveLkOffer = function (st) {
+  function getOfferFilledTypes(d) {
+    d.byType = d.byType || {};
+    d.byType[d.kind] = {
+      offerFormatCode: d.offerFormatCode || "",
+      offerFormatCodes: [...(d.offerFormatCodes || [])],
+      format: d.format || "",
+      specs: [...(d.specs || [])],
+      brandPolicy: d.brandPolicy || "UNSPECIFIED",
+      restrictions: [...(d.restrictions || [])]
+    };
+    return Object.entries(d.byType).filter(([, t]) => {
+      const hasCond = (Array.isArray(t.offerFormatCodes) && t.offerFormatCodes.length) || !!t.offerFormatCode;
+      return hasCond || (t.specs && t.specs.length) || (t.brandPolicy && t.brandPolicy !== "UNSPECIFIED") || (t.restrictions && t.restrictions.length);
+    }).map(([kind, data]) => ({ kind, data }));
+  }
+  window.openOfferMultiSubmitModal = function () {
+    const d = window._lkDraft; if (!d) return;
+    const filled = getOfferFilledTypes(d);
+    if (filled.length <= 1) { closeModal(); saveLkOffer("PENDING_REVIEW", { mode: "single" }); return; }
+    const n = filled.length;
+    openM(`Заполнено: ${n} ${rsoPluralType(n)}`, `<div class="stack-sm">
+      <div class="notice notice-info" style="font-size:13px">У вас заполнены <b>${n} ${rsoPluralType(n)}</b>. Отправить все на проверку или только текущую? Лишние можно удалить прямо здесь.</div>
+      <div class="stack-sm" style="gap:6px">${filled.map(({ kind, data }) => {
+        const pt = RSO_D04.getItem("PublicationType", kind);
+        const conds = (data.offerFormatCodes || []).map(c => RSO_D04.conditionName(c)).filter(Boolean);
+        const info = [conds.length ? conds.join(", ") : "", (data.specs||[]).length ? `спец.: ${data.specs.length}` : ""].filter(Boolean).join(" · ") || "заполнено";
+        const isCur = kind === d.kind;
+        return `<div class="card-soft row" style="padding:9px 12px;align-items:center;gap:8px;${isCur?"border-color:var(--navy);background:#eef3fc":""}">
+          <div style="min-width:0;flex:1"><b>${rsoPubTypeEmoji(kind)} ${esc(pt?pt.name:kind)}</b> ${isCur?`<span class="badge b-navy" style="font-size:10px">Текущая</span>`:""}<div class="small" style="color:#475569">${esc(info)}</div></div>
+          <div class="flex" style="gap:5px;flex-shrink:0">
+            ${!isCur ? `<button type="button" class="off-btn" onclick="closeModal();pickLkOfferType('${kind}')">Перейти</button>` : ""}
+            <button type="button" class="off-btn dang" onclick="removeOfferFilledType('${kind}')">Удалить</button>
+          </div>
+        </div>`;
+      }).join("")}</div>
+      <div class="row" style="padding-top:10px;border-top:1px solid var(--line);gap:6px">
+        <button type="button" class="btn btn-sm" onclick="closeModal()">Отмена</button>
+        <div class="flex" style="gap:6px">
+          <button type="button" class="btn btn-sm" onclick="closeModal();saveLkOffer('PENDING_REVIEW',{mode:'single'})">Только текущую</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeModal();saveLkOffer('PENDING_REVIEW',{mode:'all'})">Отправить все (${n})</button>
+        </div>
+      </div>
+    </div>`);
+  };
+  window.removeOfferFilledType = function (kind) {
+    const d = window._lkDraft; if (!d) return;
+    if (d.byType) delete d.byType[kind];
+    if (d.kind === kind) {
+      d.offerFormatCodes = []; d.offerFormatCode = ""; d.format = "";
+      d.specs = []; d.brandPolicy = "UNSPECIFIED"; d.restrictions = [];
+      const left = Object.keys(d.byType || {}).filter(k => k !== kind && ((d.byType[k].offerFormatCodes||[]).length || (d.byType[k].specs||[]).length));
+      if (left[0]) pickLkOfferType(left[0]);
+    }
+    renderLkOfferModal();
+    openOfferMultiSubmitModal();
+  };
+  window.saveLkOffer = function (st, opts) {
     syncLkDraft(); const d = window._lkDraft;
-    if(st!=="DRAFT" && RSO_D04.condition(d.offerFormatCode)?.group!==d.kind){d.tab="main";renderLkOfferModal();return toast("Уточните условия предложения");}
+    const mode = (opts && opts.mode) || "";
+    if (st === "PENDING_REVIEW" && !mode) {
+      const filled = getOfferFilledTypes(d);
+      if (filled.length > 1) return openOfferMultiSubmitModal();
+    }
+    const wfObj = rsoWorkFormatToFields(Array.isArray(d.workFormats) ? d.workFormats : []);
+    d.workFormat = wfObj.workFormat; d.workFormatCode = wfObj.workFormatCode;
+    const targets = (st === "PENDING_REVIEW" && mode === "all")
+      ? getOfferFilledTypes(d)
+      : [{ kind: d.kind, data: { offerFormatCodes: d.offerFormatCodes || [], offerFormatCode: d.offerFormatCode || "", format: d.format || "", specs: d.specs || [], brandPolicy: d.brandPolicy || "UNSPECIFIED", restrictions: d.restrictions || [] } }];
+    if (st !== "DRAFT") {
+      for (const t of targets) {
+        const codes = Array.isArray(t.data.offerFormatCodes) && t.data.offerFormatCodes.length ? t.data.offerFormatCodes : [t.data.offerFormatCode].filter(Boolean);
+        if (!codes.length || !codes.every(c => RSO_D04.condition(c)?.group === t.kind)) { pickLkOfferType(t.kind); return toast("Уточните условия предложения для «" + (RSO_D04.getItem("PublicationType", t.kind)?.name || t.kind) + "»"); }
+      }
+    }
     if (st!=="DRAFT" && (!d.title.trim() || !d.desc.trim())) { d.tab = "main"; renderLkOfferModal(); return toast("Заполните заголовок и описание"); }
     const orgs = getUserOrgs(), orgObj = d.ownerType === "ORG" ? (orgs.find(o => o.id === d.ownerOrgId)) : null;
     if(d.ownerType==="ORG" && !orgObj) return toast("Выберите доступную компанию");
     if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") return toast("Укажите актуальную дату");
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
-    const priceNum = window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.price) : null;
+    const cleanPrice = d.noPrice ? "" : d.price.trim();
+    const priceNum = !d.noPrice && window.RSO_RULES ? RSO_RULES.parseStructuredPrice(cleanPrice) : null;
     const vid = window.RSO_RULES ? RSO_RULES.validateVideoUrl(d.media.videoUrl || "") : { ok: true, url: d.media.videoUrl || "" };
     if (!vid.ok) { d.tab="media"; renderLkOfferModal(); return toast(vid.msg); }
-    const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(d.kind, d.brandPolicy, d.restrictions) : { ok: true, policy: d.brandPolicy || "UNSPECIFIED", codes: [] };
-    if (!bp.ok) { d.tab = "cat"; renderLkOfferModal(); return toast(bp.msg); }
     const sArr = Array.isArray(d.sports) ? d.sports : [];
     const sportScope = sArr.includes("Все виды спорта") ? "ALL" : (sArr.length ? "SELECTED" : "UNSPECIFIED");
     const sportCodes = sportScope === "SELECTED" ? sArr.map(n => window.RSO_D04 ? RSO_D04.codeOf("Sport", n) : "").filter(Boolean) : [];
@@ -761,9 +887,38 @@
     const whatIncluded = (d.whatIncludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const whatExcluded = (d.whatExcludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const buyerReq = (d.buyerReq || "").trim();
-    const payload = { needsTypeReview: !!(d.needsTypeReview && !RSO_D04.validSubject(d.kind, d.offerFormatCode)), offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim(), priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:RSO_D04.hasSpecs(d.kind)?[...d.specs]:[], specializationCodes:RSO_D04.hasSpecs(d.kind)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
-    updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
-    closeLkOfferEditPage(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
+    const payloads = [];
+    for (const t of targets) {
+      const bp = window.RSO_RULES && RSO_RULES.validateBrandPolicy ? RSO_RULES.validateBrandPolicy(t.kind, t.data.brandPolicy, t.data.restrictions) : { ok: true, policy: t.data.brandPolicy || "UNSPECIFIED", codes: [] };
+      if (!bp.ok) { pickLkOfferType(t.kind); d.tab = "cat"; renderLkOfferModal(); return toast(bp.msg); }
+      const codes = Array.isArray(t.data.offerFormatCodes) && t.data.offerFormatCodes.length ? t.data.offerFormatCodes : [t.data.offerFormatCode].filter(Boolean);
+      const fmtStr = codes.map(c => RSO_D04.conditionName(c)).filter(Boolean).join(", ");
+      const hasSp = RSO_D04.hasSpecs(t.kind);
+      payloads.push({
+        kind: t.kind,
+        needsTypeReview: !!(d.needsTypeReview && !codes.every(c => RSO_D04.validSubject(t.kind, c))),
+        offerFormatCode: codes[0] || "", offerFormatCodes: codes, format: fmtStr,
+        sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])],
+        brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean,
+        ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "",
+        title: d.title.trim(), desc: d.desc.trim(), price: cleanPrice, noPrice: !!d.noPrice, priceMin: priceNum,
+        workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined,
+        kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq,
+        segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean),
+        specs: hasSp ? [...(t.data.specs||[])] : [], specializationCodes: hasSp ? (t.data.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean) : [],
+        audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience),
+        restrictions: ["expert_offer","sponsor_inventory"].includes(t.kind) ? [...(t.data.restrictions||[])] : [],
+        media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: ""
+      });
+    }
+    updateOffers(arr => {
+      payloads.forEach((payload, idx) => {
+        if (idx === 0 && d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; }
+        else arr.unshift({ id: "o" + Date.now() + (idx ? "_" + idx : ""), version: 1, createdAt: "2026-12-26", publishedAt: "", ...payload });
+      });
+    }, d.id ? "Изменение предложения" : "Создание предложения", `${d.title.trim()} (${payloads.length} шт.) → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
+    closeLkOfferEditPage();
+    toast(st === "PENDING_REVIEW" ? (payloads.length > 1 ? `Отправлено на проверку: ${payloads.length} шт.` : "Отправлено на проверку") : "Черновик сохранён");
   };
   window.setLkOfferStatus = function (id, st) { let t = ""; updateOffers(arr => { const o = arr.find(x => x.id === id); if (o) { o.status = st; if (st === "PENDING_REVIEW" || st === "APPROVED") o.rejectReason = ""; t = o.title; } }, "OFFER_STATUS", `${t} → ${st}`); render(); toast(st === "HIDDEN" ? "Скрыто" : st === "APPROVED" ? "Опубликовано" : st === "PENDING_REVIEW" ? "Отправлено на проверку" : "В черновиках"); };
   window.deleteLkOffer = function (id) { let t = ""; updateOffers(arr => { const o = arr.find(x => x.id === id); if (o) { o.status = "DELETED"; o.deletedAt = "24.12.2026"; t = o.title; } }, "OFFER_SOFT_DELETE", t); render(); toast("Перенесено в «Удалённые»"); };
