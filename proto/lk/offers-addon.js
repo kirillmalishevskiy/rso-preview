@@ -76,11 +76,13 @@
       .rso-geo-btn:hover{border-color:#94a3b8;background:#f8fafc}
       .rso-edit-card{padding:16px 18px;gap:12px}
       .rso-step-nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-      .rso-aud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-      .rso-aud-col{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#f8fafc;display:grid;gap:4px;align-content:start}
-      .rso-aud-grp{font-size:11px;font-weight:700;color:#475569;margin-bottom:2px}
-      .rso-aud-chk{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.3;color:#1e293b;cursor:pointer;font-weight:500;padding:2px 0;margin:0}
-      .rso-aud-chk input{width:14px!important;height:14px!important;min-width:14px!important;margin:1px 0 0;accent-color:var(--navy);cursor:pointer;flex:0 0 14px}
+      .rso-aud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      .rso-aud-col{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;display:grid;gap:2px;align-content:start}
+      .rso-aud-grp{font-size:13px;font-weight:700;color:var(--ink);padding-bottom:6px;margin-bottom:3px;border-bottom:1px solid #f1f5f9;line-height:1.3}
+      .rso-aud-chk{display:flex;align-items:flex-start;gap:7px;font:500 13px/1.32 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e293b;cursor:pointer;padding:4px 6px;margin:0;border-radius:8px;border:1px solid transparent;transition:all .12s}
+      .rso-aud-chk:hover{background:#f8fafc}
+      .rso-aud-chk.checked{background:#eef3fc;border-color:#c7d7fb;color:var(--navy);font-weight:600}
+      .rso-aud-chk input{width:16px!important;height:16px!important;min-width:16px!important;margin:1px 0 0;accent-color:var(--navy);cursor:pointer;flex:0 0 16px}
       .rso-geo-flag-btn{display:inline-flex!important;align-items:center;gap:5px}
       .rso-geo-subbox{max-height:102px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;padding:6px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc}
       @media(max-width:1080px){.rso-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rso-aud-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -477,6 +479,7 @@
       offerFormatCode: d.offerFormatCode || "",
       offerFormatCodes: [...(d.offerFormatCodes || [])],
       format: d.format || "",
+      segments: [...(d.segments || [])],
       specs: [...(d.specs || [])],
       brandPolicy: d.brandPolicy || "UNSPECIFIED",
       restrictions: [...(d.restrictions || [])]
@@ -487,11 +490,13 @@
       d.offerFormatCodes = Array.isArray(prev.offerFormatCodes) ? [...prev.offerFormatCodes] : [prev.offerFormatCode].filter(Boolean);
       d.offerFormatCode = d.offerFormatCodes[0] || "";
       d.format = prev.format || "";
+      d.segments = Array.isArray(prev.segments) ? [...prev.segments] : [];
       d.specs = [...(prev.specs || [])];
       d.brandPolicy = prev.brandPolicy || "UNSPECIFIED";
       d.restrictions = [...(prev.restrictions || [])];
     } else {
       d.offerFormatCodes = []; d.offerFormatCode = ""; d.format = "";
+      d.segments = [];
       d.specs = [];
       d.brandPolicy = "UNSPECIFIED"; d.restrictions = [];
     }
@@ -638,7 +643,7 @@
           if (!items.length) return "";
           return `<div class="rso-aud-col"><div class="rso-aud-grp">${esc(g.group)}</div>${items.map(it => {
             const on = p.sel.includes(it);
-            return `<label class="rso-aud-chk"><input type="checkbox" ${on?"checked":""} onchange="toggleDraftDictItem('${esc(it)}')"><span>${esc(it)}</span></label>`;
+            return `<label class="rso-aud-chk ${on?"checked":""}"><input type="checkbox" ${on?"checked":""} onchange="toggleDraftDictItem('${esc(it)}')"><span>${esc(it)}</span></label>`;
           }).join("")}</div>`;
         }).filter(Boolean).join("");
         return cols ? `<div class="rso-aud-grid">${cols}</div>` : `<div class="notice notice-info">Ничего не найдено</div>`;
@@ -653,7 +658,7 @@
       }).join("") || `<div class="notice notice-info">Ничего не найдено</div>`);
     openM(p.title, `<div class="stack">
       <div class="row" style="gap:8px"><input type="text" id="ddp-q" style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px" value="${esc(p.q)}" placeholder="Поиск по списку…" oninput="window._ddp.q=this.value;renderDraftDictPicker()"><span class="badge b-info">${p.sel.length} / ${p.maxCount}</span></div>
-      <div class="pick-list-box" ${p.field==="audience"?'style="max-height:min(62vh,540px)"':""}>${listHtml}${refOther(p.field)}</div>
+      <div class="pick-list-box" ${p.field==="audience"?'style="max-height:min(68vh,630px)"':""}>${listHtml}${refOther(p.field)}</div>
       <div class="row" style="padding-top:8px;border-top:1px solid var(--line)"><button type="button" class="off-btn" onclick="modalBack()">← Назад без сохранения</button><button type="button" class="off-btn prim" onclick="applyDraftDictPicker()">Применить (${p.sel.length})</button></div>
     </div>`);
     setTimeout(() => { const el = document.getElementById("ddp-q"); if (el) { el.focus(); const l = el.value.length; el.setSelectionRange(l, l); } }, 15);
@@ -722,7 +727,9 @@
     if (!window._lkDraft) window.openLkOfferModal(null);
     const d = window._lkDraft, orgs = getUserOrgs(), al = d.ownerType === "ORG" ? C.ORG_KINDS : C.USER_KINDS;
     const km = C.KIND_META[d.kind] || C.KIND_META.expert_offer, orgObj = orgs.find(o => o.id === d.ownerOrgId);
-    const showRestr = d.kind === "sponsor_inventory" || d.kind === "expert_offer";
+    const showCat = window.RSO_D04 && RSO_D04.hasCategory ? RSO_D04.hasCategory(d.kind) : ["goods","service_product"].includes(d.kind);
+    const showAud = window.RSO_D04 && RSO_D04.hasAudience ? RSO_D04.hasAudience(d.kind) : d.kind !== "expert_offer";
+    const showRestr = window.RSO_D04 && RSO_D04.hasBrandRestrictions ? RSO_D04.hasBrandRestrictions(d.kind) : d.kind === "sponsor_inventory";
     const isLive = d.id && (getOffers().find(x => x.id === d.id)?.status === "APPROVED");
     const tabs = [
       ["main", "1. Основное"],
@@ -755,27 +762,47 @@
         </div>
       </div>`;
     } else if (curTab === "cat") {
-      const quickCats = (typeof DICTS !== "undefined" && Array.isArray(DICTS.categoryGroups))
-        ? DICTS.categoryGroups.slice(0, 6).map(g => g.items && g.items[0]).filter(Boolean)
-        : [];
-      const catBody = (d.segments || []).length
-        ? rsoChipsView("_lkDraft","renderLkOfferModal","segments",d.segments,"Не выбрано")
+      const catGroups = showCat ? ((window.RSO_D04 && RSO_D04.categoryGroupsForType) ? RSO_D04.categoryGroupsForType(d.kind) : DICTS.categoryGroups) : [];
+      const catAllowedSet = new Set(catGroups.flatMap(g => g.items));
+      const catSelected = showCat ? (d.segments || []).filter(n => catAllowedSet.has(n)) : [];
+      if (showCat && catSelected.length !== (d.segments || []).length) d.segments = catSelected;
+      const quickCats = showCat ? (() => {
+        const targetKind = d.kind === "goods" ? "GOOD" : "SERVICE";
+        const pool = (window.RSO_D04 && RSO_D04.categoriesForType) ? RSO_D04.categoriesForType(d.kind).filter(x => x.kind === targetKind) : [];
+        const picked = [], seenGrp = new Set();
+        for (const it of pool) { if (!seenGrp.has(it.group)) { picked.push(it.name); seenGrp.add(it.group); } if (picked.length >= 6) break; }
+        for (const it of pool) { if (picked.length >= 6) break; if (!picked.includes(it.name)) picked.push(it.name); }
+        return picked;
+      })() : [];
+      const catTitle = d.kind === "goods" ? "Какие товары предлагаете?" : "Какие услуги или аренду предлагаете?";
+      const catSub = d.kind === "goods" ? "Только товары из справочника (до 5)" : "Услуги, аренда и комплексные решения из справочника (до 5)";
+      window._rsoCurCatGroups = catGroups;
+      const catBody = catSelected.length
+        ? rsoChipsView("_lkDraft","renderLkOfferModal","segments",catSelected,"Не выбрано")
         : `<div class="stack-sm" style="gap:6px"><span class="small" style="color:#94a3b8">Пока не выбрано</span>${quickCats.length ? `<div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small" style="color:#64748b">Быстрый выбор:</span>${quickCats.map(nm => `<button type="button" class="rso-cond-chip" style="padding:3px 9px;font-size:11.5px" onclick="toggleLkOfferSegment('${esc(nm)}')">+ ${esc(nm)}</button>`).join("")}</div>` : ""}</div>`;
-      const catBox = rsoStepBox("🛠️", "Что вы предлагаете?", "Товары и услуги из справочника (до 5)", catBody, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','Товары и услуги',DICTS.categoryGroups,5)">${(d.segments||[]).length?"Изменить":"Выбрать"}</button>`);
+      const catBox = showCat ? rsoStepBox("🛠️", catTitle, catSub, catBody, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','${catTitle}',window._rsoCurCatGroups,5)">${catSelected.length?"Изменить":"Выбрать"}</button>`) : "";
+      const specTitle = d.kind === "expert_offer" ? "Какие задачи решаете?" : "Какие задачи и специализации?";
       const specBox = RSO_D04.hasSpecs(d.kind)
-        ? rsoStepBox("🧭", "Какие задачи и специализации?", "Профессиональные функции (до 3)", rsoChipsView("_lkDraft","renderLkOfferModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
+        ? rsoStepBox("🧭", specTitle, "Профессиональные специализации (до 3)", rsoChipsView("_lkDraft","renderLkOfferModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
         : "";
       const allDirs = window.RSO_D04 ? RSO_D04.grouped("SportDirection").flatMap(g => g.items) : [];
       const shortDir = (typeof DIR_SHORT_LABEL === "object" && DIR_SHORT_LABEL) || {};
-      const dirBox = rsoStepBox("🎯", "Для какого сегмента спорта?", "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
+      const dirTitle = d.kind === "investment_deal" ? "В какие сегменты спорта?" : "Для какого сегмента спорта?";
+      const dirBox = rsoStepBox("🎯", dirTitle, "Отметьте подходящие направления в 1 клик (0–7)", `<div style="display:flex;flex-wrap:wrap;gap:6px">${allDirs.map(item => {
         const on = (d.directions || []).includes(item.name);
         return `<button type="button" title="${esc(item.name)}" onclick="toggleLkOfferDirection('${item.code}')" style="font-size:12px;line-height:1.25;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid ${on?"#16337f":"#cbd5e1"};background:${on?"#16337f":"#f8fafc"};color:${on?"#fff":"#1e293b"};font-weight:${on?"600":"500"}">${on?"✓ ":""}${esc(shortDir[item.code]||item.name)}</button>`;
       }).join("")}</div>`);
-      const audBox = rsoStepBox("🏢", "Кому подходит предложение?", "Типы организаций или «Частные лица»", rsoChipsView("_lkDraft","renderLkOfferModal","audience",d.audience,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','audience','Для кого (типы организаций и частные лица)',window._rsoAudGroups,RSO_D04.limits.Offer.audienceCodes)">${(d.audience||[]).length?"Изменить":"Выбрать"}</button>`);
+      const audMeta = {
+        project_initiative: ["Кому подходит партнёрство?", "Типы организаций или «Частные лица»"],
+        funding: ["Кому доступно финансирование?", "Кто может подать заявку или получить средства"],
+        investment_deal: ["Какие организации интересуют?", "Типы компаний, проектов или «Частные лица»"],
+        franchise: ["Кому подходит франшиза?", "Потенциальные партнёры: типы организаций или «Частные лица»"]
+      }[d.kind] || ["Кому подходит предложение?", "Типы организаций или «Частные лица»"];
+      const audBox = showAud ? rsoStepBox("🏢", audMeta[0], audMeta[1], rsoChipsView("_lkDraft","renderLkOfferModal","audience",d.audience,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','audience','Для кого (типы организаций и частные лица)',window._rsoAudGroups,RSO_D04.limits.Offer.audienceCodes)">${(d.audience||[]).length?"Изменить":"Выбрать"}</button>`) : "";
       const geoBox = rsoStepBox("🌍", "Страны, регионы и города", "Сначала выберите охват или страну — затем появятся регионы и города", `<div class="flex" style="gap:6px;flex-wrap:wrap">${d.geo ? `<span class="off-chip-x">${window.rsoGeoFlagHtml(d.geo)}<span>${esc(d.geo)}</span><button type="button" title="Убрать" onclick="syncLkDraft();window._lkDraft.geo='';renderLkOfferModal()">×</button></span>` : `<span class="small" style="color:#94a3b8">Не выбрано</span>`}</div>`, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftGeoPicker('_lkDraft','renderLkOfferModal')">${d.geo?"Изменить":"Выбрать"}</button>`);
       const sportBox = rsoStepBox("⚽", "В каких видах спорта?", "До 15 дисциплин или «Все виды спорта»", rsoChipsView("_lkDraft","renderLkOfferModal","sports",d.sports,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','sports','Виды спорта',DICTS.sportGroups,15)">${(d.sports||[]).length?"Изменить":"Выбрать"}</button>`);
       const restrBox = showRestr ? rsoStepBox("🚫", "Ограничения по брендам", "Если нельзя размещать отдельные категории брендов", `<div class="stack-sm"><select id="lko-bpol" style="max-width:340px" onchange="syncLkDraft();renderLkOfferModal()"><option value="UNSPECIFIED" ${d.brandPolicy==="UNSPECIFIED"?"selected":""}>Не указано</option><option value="NONE" ${d.brandPolicy==="NONE"?"selected":""}>Без ограничений</option><option value="EXCLUDE" ${d.brandPolicy==="EXCLUDE"?"selected":""}>Есть ограничения (выбрать 1–5)</option></select>${d.brandPolicy==="EXCLUDE"?`<div class="row" style="align-items:center;gap:8px">${rsoChipsView("_lkDraft","renderLkOfferModal","restrictions",d.restrictions,"Не выбрано")}<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','restrictions','Исключаемые категории',window._rsoRestrGroups,5)">Выбрать</button></div>`:""}</div>`) : "";
-      body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox + catBox : catBox + specBox}${dirBox}${audBox}${geoBox}${sportBox}${restrBox}</div>`;
+      body = `<div class="stack" style="gap:10px">${d.kind==="expert_offer" ? specBox : catBox + specBox}${dirBox}${audBox}${geoBox}${sportBox}${restrBox}</div>`;
     } else if (curTab === "price") {
       const wfs = Array.isArray(d.workFormats) ? d.workFormats : [];
       const en = !!(d.rsoBenefit && d.rsoBenefit.enabled);
@@ -989,6 +1016,12 @@
       const codes = Array.isArray(t.data.offerFormatCodes) && t.data.offerFormatCodes.length ? t.data.offerFormatCodes : [t.data.offerFormatCode].filter(Boolean);
       const fmtStr = codes.map(c => RSO_D04.conditionName(c)).filter(Boolean).join(", ");
       const hasSp = RSO_D04.hasSpecs(t.kind);
+      const hasCat = RSO_D04.hasCategory ? RSO_D04.hasCategory(t.kind) : ["goods","service_product"].includes(t.kind);
+      const hasAud = RSO_D04.hasAudience ? RSO_D04.hasAudience(t.kind) : t.kind !== "expert_offer";
+      const hasRestr = RSO_D04.hasBrandRestrictions ? RSO_D04.hasBrandRestrictions(t.kind) : t.kind === "sponsor_inventory";
+      const rawSegs = hasCat ? (Array.isArray(t.data.segments) ? t.data.segments : d.segments) : [];
+      const allowedNames = hasCat && RSO_D04.categoriesForType ? new Set(RSO_D04.categoriesForType(t.kind).map(x => x.name)) : null;
+      const cleanSegs = allowedNames ? rawSegs.filter(n => allowedNames.has(n)) : rawSegs;
       payloads.push({
         kind: t.kind,
         needsTypeReview: !!(d.needsTypeReview && !codes.every(c => RSO_D04.validSubject(t.kind, c))),
@@ -999,10 +1032,10 @@
         title: d.title.trim(), desc: d.desc.trim(), price: cleanPrice, noPrice: !!d.noPrice, priceMin: priceNum,
         workFormatCode: d.workFormatCode, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined,
         kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq,
-        segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean),
+        segments: hasCat ? [...cleanSegs] : [], categoryCodes: hasCat ? cleanSegs.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean) : [],
         specs: hasSp ? [...(t.data.specs||[])] : [], specializationCodes: hasSp ? (t.data.specs||[]).map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean) : [],
-        audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience),
-        restrictions: ["expert_offer","sponsor_inventory"].includes(t.kind) ? [...(t.data.restrictions||[])] : [],
+        audience: hasAud ? [...d.audience] : [], audienceCodes: hasAud ? RSO_D04.recipientCodes(d.audience) : [],
+        restrictions: hasRestr ? [...(t.data.restrictions||[])] : [],
         media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: ""
       });
     }

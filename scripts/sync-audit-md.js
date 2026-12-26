@@ -43,6 +43,9 @@ lines.push(`| **Итого** | **${ORDER.length}** | **${totalItems}** |`);
 
 const specTypes = new Set((ref.conditions && ref.conditions['Offer.specializationCodes']) || []);
 const brandTypes = new Set((ref.conditions && ref.conditions['Offer.brandRestrictionCodes']) || []);
+const catTypes = new Set((ref.conditions && ref.conditions['Offer.categoryCodes']) || ['goods', 'service_product']);
+const audTypes = new Set((ref.conditions && ref.conditions['Offer.audienceCodes']) || []);
+const CAT_KIND_LBL = { GOOD: 'Товар', SERVICE: 'Услуга', BOTH: 'Товар и услуга' };
 
 for (const [code, title] of ORDER) {
   const arr = ref.items[code] || [];
@@ -57,6 +60,8 @@ for (const [code, title] of ORDER) {
       if (pt.requestLabel) lines.push(`- **Ищу:** ${pt.requestLabel}${pt.requestExample ? ` (пример: ${pt.requestExample})` : ''}`);
       if (pt.offerLabel) lines.push(`- **Предлагаю:** ${pt.offerLabel}${pt.offerExample ? ` (пример: ${pt.offerExample})` : ''}`);
       if (pt.hint) lines.push(`- **Подсказка:** ${pt.hint}`);
+      lines.push(`- **Категории товаров/услуг (0–5):** ${catTypes.has(pt.code) ? (pt.code === 'goods' ? 'Да (товары)' : 'Да (услуги)') : 'Нет'}`);
+      lines.push(`- **Целевая аудитория (0–18):** ${audTypes.has(pt.code) ? 'Да' : 'Нет'}`);
       lines.push(`- **Специализации (0–3):** ${specTypes.has(pt.code) ? 'Да' : 'Нет'}`);
       lines.push(`- **Ограничения брендов:** ${brandTypes.has(pt.code) ? 'Да' : 'Нет'}`);
       lines.push('');
@@ -72,6 +77,12 @@ for (const [code, title] of ORDER) {
     lines.push('|---|---|---|---|');
     for (const it of arr) {
       lines.push(`| ${it.name} | \`${it.code}\` | ${it.capital || '—'} | ${it.requiresRuRequisites ? 'Да' : 'Нет'} |`);
+    }
+  } else if (code === 'Category') {
+    lines.push('| Группа | Название | Код | Тип | Описание |');
+    lines.push('|---|---|---|---|---|');
+    for (const it of arr) {
+      lines.push(`| ${it.group || '—'} | ${it.name} | \`${it.code}\` | ${CAT_KIND_LBL[it.kind] || '—'} | ${it.desc || '—'} |`);
     }
   } else {
     lines.push('| Группа | Название | Код | Описание |');

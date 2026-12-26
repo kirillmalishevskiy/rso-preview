@@ -265,7 +265,9 @@
   }
 
   function validateBrandPolicy(kind, policy, codes) {
-    const allowed = kind === "sponsor_inventory" || kind === "expert_offer";
+    const allowed = (typeof window !== "undefined" && window.RSO_D04 && typeof window.RSO_D04.hasBrandRestrictions === "function")
+      ? window.RSO_D04.hasBrandRestrictions(kind)
+      : kind === "sponsor_inventory";
     if (!allowed) return { ok: true, policy: "UNSPECIFIED", codes: [] };
     const p = policy || "UNSPECIFIED";
     const list = [...new Set(Array.isArray(codes) ? codes.filter(Boolean) : [])];
