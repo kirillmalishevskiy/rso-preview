@@ -380,8 +380,8 @@ function renderOffersCatalog() {
         <div class="flt-sec">
           <div class="flt-lbl">Тип предложения</div>
           <div class="flt-checks">
-            <label class="flt-chk" onclick="S.catOfferKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${base.length}</span></label>
-            ${Object.entries(CAT_OFFER_META).filter(([k]) => !offerAllowed || offerAllowed.has(k)).map(([k,m])=>`<label class="flt-chk" onclick="S.catOfferKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${base.filter(x=>x.kind===k).length}</span></label>`).join("")}
+            <label class="flt-chk ${f==="ALL"?"active":""}" onclick="S.catOfferKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${base.length}</span></label>
+            ${Object.entries(CAT_OFFER_META).filter(([k]) => !offerAllowed || offerAllowed.has(k)).map(([k,m])=>`<label class="flt-chk ${f===k?"active":""}" onclick="S.catOfferKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${base.filter(x=>x.kind===k).length}</span></label>`).join("")}
           </div>
         </div>
         <div class="flt-sec">
@@ -551,8 +551,8 @@ function renderRequestsCatalog() {
         <div class="flt-sec">
           <div class="flt-lbl">Что вы ищете?</div>
           <div class="flt-checks">
-            <label class="flt-chk" onclick="S.catReqKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${reqs.length}</span></label>
-            ${Object.entries(CAT_REQ_META).map(([k,m])=>`<label class="flt-chk" onclick="S.catReqKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${reqs.filter(x=>x.reqType===k).length}</span></label>`).join("")}
+            <label class="flt-chk ${f==="ALL"?"active":""}" onclick="S.catReqKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${reqs.length}</span></label>
+            ${Object.entries(CAT_REQ_META).map(([k,m])=>`<label class="flt-chk ${f===k?"active":""}" onclick="S.catReqKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${reqs.filter(x=>x.reqType===k).length}</span></label>`).join("")}
           </div>
         </div>
         <div class="flt-sec">

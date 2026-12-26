@@ -59,13 +59,14 @@
       .rso-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
       .rso-type-card{display:flex;flex-direction:column;gap:2px;text-align:left;padding:7px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;transition:all .12s;min-width:0}
       .rso-type-card:hover{border-color:#94a3b8;background:#f8fafc}
-      .rso-type-card.active{border-color:var(--navy);background:#eef3fc;box-shadow:0 0 0 2px rgba(22,51,127,.14)}
+      .rso-type-card.active{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(22,51,127,.22)}
       .rso-type-card.is-org-only{background:#f8fafc;border-style:dashed;opacity:.82}
       .rso-type-card.is-org-only:hover{opacity:1;border-color:var(--navy);background:#f1f5f9}
       .rso-type-head{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
       .rso-type-name{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .rso-type-card.active .rso-type-name{color:var(--navy)}
+      .rso-type-card.active .rso-type-name{color:#fff}
       .rso-type-sub{font-size:11px;color:#64748b;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rso-type-card.active .rso-type-sub{color:rgba(255,255,255,.86)}
       .rso-type-lock{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;flex-shrink:0}
       .rso-cond-box{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;display:grid;gap:7px}
       .rso-cond-grp{font-size:11px;font-weight:700;color:#64748b;margin:2px 0 4px}
