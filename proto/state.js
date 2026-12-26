@@ -251,7 +251,7 @@ function defaultOtherUsers() {
 function defaultOffers() {
   return [
     {
-      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Разовая работа",
+      id: "o1", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "service_product", format: "Работы или услуги",
       title: "Аудит коммерциализации спортивного объекта или лиги",
       desc: "Комплексный разбор билетной воронки, спонсорских пакетов, загрузки площадок и план роста выручки на 12 месяцев. Включает интервью с командой, аудит прайсов, матрицу партнёрских активаций и защиту стратегии перед руководством.",
       whatIncluded: ["Интервью с руководством и коммерческим блоком", "Разбор билетной воронки и спонсорских пакетов", "План роста выручки и презентация для совета директоров"],
@@ -261,12 +261,12 @@ function defaultOffers() {
       rsoBenefit: { enabled: true, scope: "AUTH", badge: "−15% для участников РСО", specialPrice: "от 127 500 ₽", text: "Скидка 15% на аудит и бесплатный экспресс-разбор спонсорского пакета (60 мин) для участников РСО." }, mode: "Онлайн и на месте · Россия и СНГ",
       kpiText: "+28% выручка",
       kpis: [["12 лет", "опыт работы с аренами", "2014–2026"], ["+28%", "ср. рост спонсорской выручки", "3 кейса 2025–2026"], ["14 дней", "срок проведения аудита", "по договору"]],
-      offerFormatCode: "expert_offer_once", workFormatCode: "hybrid", geoScopeCode: "cis",
+      offerFormatCode: "service_product_service", workFormatCode: "hybrid", geoScopeCode: "cis",
       categoryCodes: ["consult"], segments: ["Консультации и аудит"],
       specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
       sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
       audienceCodes: ["club", "venue"], audience: ["Спортивный клуб или команда", "Оператор спортивного объекта"],
-      brandPolicy: "NONE", brandRestrictionCodes: [], restrictions: [],
+      brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
       media: { photo: "img/offer-audit.jpg", videoUrl: "https://rutube.ru/video/demo-audit", docName: "Кейс_коммерциализация_арен.pdf", docSize: "2.4 МБ" },
       status: "APPROVED", suspended: false, createdAt: "2026-12-10", publishedAt: "2026-12-10", rejectReason: "", deletedAt: ""
     },
@@ -386,7 +386,7 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
-      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_offer", format: "Разовая работа",
+      id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "service_product", offerFormatCode: "service_product_training", format: "Организация обучения",
       title: "Закрытый воркшоп по продажам абонементов (архивный)",
       desc: "Программа прошлого сезона — снята автором.",
       whatIncluded: [], whatExcluded: [], buyerReq: "",

@@ -56,7 +56,8 @@ for (const [code, title] of ORDER) {
     for (const pt of arr) {
       lines.push(`### ${pt.name} · \`${pt.code}\``);
       const sides = Array.isArray(pt.owners) ? pt.owners.join(', ') : (Array.isArray(pt.ownerTypes) ? pt.ownerTypes.join(', ') : 'USER, ORG');
-      lines.push(`- **Группа:** ${pt.group || '—'} · **Поле условий:** ${pt.optionLabel || 'Условие'} · **Стороны:** ${sides}`);
+      const scopeSides = Array.isArray(pt.sides) ? (pt.sides.length === 1 && pt.sides[0] === 'REQUEST' ? 'Только запросы (Request)' : 'Запросы и предложения') : 'Запросы и предложения';
+      lines.push(`- **Группа:** ${pt.group || '—'} · **Разделы:** ${scopeSides} · **Поле условий:** ${pt.optionLabel || 'Условие'} · **Стороны:** ${sides}`);
       if (pt.requestLabel) lines.push(`- **Ищу:** ${pt.requestLabel}${pt.requestExample ? ` (пример: ${pt.requestExample})` : ''}`);
       if (pt.offerLabel) lines.push(`- **Предлагаю:** ${pt.offerLabel}${pt.offerExample ? ` (пример: ${pt.offerExample})` : ''}`);
       if (pt.hint) lines.push(`- **Подсказка:** ${pt.hint}`);

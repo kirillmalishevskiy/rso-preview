@@ -210,7 +210,8 @@ function renderOffersCatalog() {
   if(f!=="ALL" && !RSO_D04.validSubject(f,S.catOfferSubj)) S.catOfferSubj="";
   const selInd = S.catOfferInd || [], selSpec = S.catOfferSpec || [], selAud = S.catOfferAud || [], selDir = S.catOfferDir || [], selSport = S.catOfferSport || [], selSubj = S.catOfferSubj || "";
   const audGroups = [{ group: "Типы организаций и частные лица", items: OFFER_DICTS.targetAudiences }];
-  const base = (S.user.offers || []).filter(o => RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
+  const offerAllowed = window.RSO_D04 && RSO_D04.offerKindCodes ? new Set(RSO_D04.offerKindCodes()) : null;
+  const base = (S.user.offers || []).filter(o => (!offerAllowed || offerAllowed.has(o.kind)) && RSO_RULES.canViewOffer(o, "GUEST", 0, {}) && !(o.ownerType === "ORG" && (S.deletedOrgIds || []).includes(o.ownerOrgId)));
   let list = base.filter(o =>
     (f === "ALL" || o.kind === f) && (ow === "ALL" || (o.ownerType || "USER") === ow) &&
     (!orgFilter || (o.ownerType === "ORG" && Number(o.ownerOrgId) === Number(orgFilter))) &&
@@ -291,7 +292,7 @@ function renderOffersCatalog() {
           <div class="flt-lbl">Тип предложения</div>
           <div class="flt-checks">
             <label class="flt-chk" onclick="S.catOfferKind='ALL';render()"><span class="flt-chk-l"><input type="radio" ${f==="ALL"?"checked":""} readonly> Все типы</span><span class="flt-chk-n">${base.length}</span></label>
-            ${Object.entries(CAT_OFFER_META).map(([k,m])=>`<label class="flt-chk" onclick="S.catOfferKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${base.filter(x=>x.kind===k).length}</span></label>`).join("")}
+            ${Object.entries(CAT_OFFER_META).filter(([k]) => !offerAllowed || offerAllowed.has(k)).map(([k,m])=>`<label class="flt-chk" onclick="S.catOfferKind='${k}';render()"><span class="flt-chk-l"><input type="radio" ${f===k?"checked":""} readonly> ${esc(m.lbl)}</span><span class="flt-chk-n">${base.filter(x=>x.kind===k).length}</span></label>`).join("")}
           </div>
         </div>
         <div class="flt-sec">

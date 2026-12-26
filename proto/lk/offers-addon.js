@@ -94,7 +94,13 @@
   function loadShared() {
     try {
       const raw = localStorage.getItem(C.KEY);
-      if (raw) { const p = RSO_D04.normalizeRoles(JSON.parse(raw)); if (p && p.user && Array.isArray(p.user.offers)) return p; }
+      if (raw) {
+        const p = RSO_D04.normalizeRoles(JSON.parse(raw));
+        if (p && p.user && Array.isArray(p.user.offers)) {
+          p.user.offers = p.user.offers.map(o => o && o.kind === "expert_offer" ? { ...o, kind: "service_product", offerFormatCode: "service_product_service", offerFormatCodes: ["service_product_service"], format: "Работы или услуги", needsTypeReview: true } : o);
+          return p;
+        }
+      }
     } catch (e) {}
     return { schemaVersion: 11, version: 1, user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS)), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS)), audit: [] }, notifications: [], responses: [], inquiries: [], deletedOrgIds: [] };
   }
@@ -340,7 +346,7 @@
       id: id || null, tab: "main", prevTab: "main",
       ownerType: ex ? (ex.ownerType || "USER") : "USER",
       ownerOrgId: ex && ex.ownerOrgId ? ex.ownerOrgId : (orgs[0] ? orgs[0].id : null),
-      kind: ex ? ex.kind : "expert_offer",
+      kind: ex ? (ex.kind === "expert_offer" ? "service_product" : ex.kind) : "service_product",
       needsTypeReview: !!(ex && ex.needsTypeReview),
       offerFormatCode: ex ? (ex.offerFormatCode || RSO_D04.conditionCode(ex.format)) : "",
       offerFormatCodes: ex ? (Array.isArray(ex.offerFormatCodes) && ex.offerFormatCodes.length ? [...ex.offerFormatCodes] : [ex.offerFormatCode || RSO_D04.conditionCode(ex.format)].filter(Boolean)) : [],
@@ -556,7 +562,9 @@
   };
   window.rsoRenderTypeGrid = function (side, selectedCode, ownerType, onClickFn, hasOrgs) {
     const R = window.RSO_D04; if (!R) return "";
-    const items = R.byDict("PublicationType");
+    const items = side === "offer"
+      ? (R.offerKinds ? R.offerKinds() : R.byDict("PublicationType").filter(t => t.code !== "expert_offer"))
+      : (R.requestKinds ? R.requestKinds() : R.byDict("PublicationType"));
     return `<div class="rso-type-grid">${items.map(it => {
       const act = it.code === selectedCode;
       const orgOnly = side === "offer" && ownerType === "USER" && !C.USER_KINDS.includes(it.code);

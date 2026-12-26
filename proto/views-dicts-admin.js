@@ -40,7 +40,7 @@ function getDictDefinitions() {
   const mkRows = (dict) => R.grouped(dict, true).flatMap(g => g.items.map(x => {
     let grp = g.group || "Общее";
 
-    return { name: x.name, code: x.code || "", group: grp, kind: dict === "Category" && R.categoryKind ? R.categoryKind(x) : (x.kind || ""), synonyms:x.synonyms, desc: x.desc || "", options:x.options,field:x.field,requestLabel:x.requestLabel,offerLabel:x.offerLabel };
+    return { name: x.name, code: x.code || "", group: grp, kind: dict === "Category" && R.categoryKind ? R.categoryKind(x) : (x.kind || ""), sides: x.sides, synonyms:x.synonyms, desc: x.desc || "", options:x.options,field:x.field,requestLabel:x.requestLabel,offerLabel:x.offerLabel };
   }));
   const total = (d) => R.byDict(d, true).length;
 
@@ -183,7 +183,7 @@ function renderAdminSettings() {
       const kindCell = isCatDict ? (r.isCustom ? `<td class="small" style="color:#64748b">—</td>` : `<td><div style="display:flex;gap:10px;align-items:center;white-space:nowrap;font-size:12.5px"><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0"><input type="checkbox" ${isG?"checked":""} style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer" onchange="toggleCategoryKindFlag('${esc(r.code)}','GOOD')">Товар</label><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0"><input type="checkbox" ${isS?"checked":""} style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer" onchange="toggleCategoryKindFlag('${esc(r.code)}','SERVICE')">Услуга</label></div></td>`) : "";
       return `<tr style="${off?"opacity:.55;":""}${cur.key==="PublicationType"?"cursor:pointer":""}" ${cur.key==="PublicationType"?`onclick="openPubTypeOptionsModal('${esc(r.code)}')"`:""}>
         <td class="small" style="color:#64748b">${num}</td>
-        <td><b>${esc(r.name)}</b>${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}<br><b>Предложение</b> · ${esc(r.offerLabel)}<br><b>${esc(r.field)}</b> · ${r.options.length} вар. <span style="color:var(--navy);font-weight:600">(нажмите, чтобы открыть)</span>`:esc(r.desc)}</div>` : ""}</td>
+        <td><b>${esc(r.name)}</b>${Array.isArray(r.sides)&&r.sides.length===1&&r.sides[0]==="REQUEST"?` <span class="badge b-info" style="margin-left:6px">Только запросы</span>`:""}${r.isCustom ? ` <span class="badge b-info" style="margin-left:6px">Добавлено</span>` : ""}${r.desc ? `<div class="small" style="color:#64748b;margin-top:2px;line-height:1.35">${r.requestLabel?`<b>Запрос</b> · ${esc(r.requestLabel)}${Array.isArray(r.sides)&&r.sides.length===1&&r.sides[0]==="REQUEST"?"":`<br><b>Предложение</b> · ${esc(r.offerLabel)}`}<br><b>${esc(r.field)}</b> · ${r.options.length} вар. <span style="color:var(--navy);font-weight:600">(нажмите, чтобы открыть)</span>`:esc(r.desc)}</div>` : ""}</td>
         ${useSectionHeaders ? "" : `<td><span class="tag-soft">${esc(r.group)}</span></td>`}
         ${kindCell}
         <td class="small"><code>${esc(r.code || "—")}</code></td>
