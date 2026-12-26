@@ -226,18 +226,18 @@ mark.mod-hit{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:4px}
 <body>
 <header class="proto-bar">
   <div class="pb-left">
-    <a class="pb-hub" href="../../index.html?v=rso56">← Хаб прототипов</a>
+    <a class="pb-hub" href="../../index.html?v=rso57">← Хаб прототипов</a>
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
     <button type="button" class="active" data-nav="admin_more" onclick="goView('overview')">Админка</button>
-    <a href="../?v=rso56#/admin/settings">Справочники</a>
-    <a href="../lk/index.html?v=rso56">ЛК</a>
-    <a href="../../auction.html?v=rso56#/lots">Аукционы</a>
-    <a href="../?v=rso56#/offers">Предложения</a>
-    <a href="../?v=rso56#/requests">Запросы</a>
-    <a href="../?v=rso56#/companies/101">Компания</a>
-    <a href="../?v=rso56#/people/a_sokolov">Пользователь</a>
+    <a href="../?v=rso57#/admin/settings">Справочники</a>
+    <a href="../lk/index.html?v=rso57">ЛК</a>
+    <a href="../../auction.html?v=rso57#/lots">Аукционы</a>
+    <a href="../?v=rso57#/offers">Предложения</a>
+    <a href="../?v=rso57#/requests">Запросы</a>
+    <a href="../?v=rso57#/companies/101">Компания</a>
+    <a href="../?v=rso57#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="location.reload()">Сбросить демо</button>
@@ -1190,7 +1190,8 @@ const CONTENT_ITEMS=[
   {id:"e1",type:"events",title:"Зимний кубок по плаванию",st:"Опубликован",days:1,at:"18.01.2027",by:"Кирилл",views:96,extra:"Казань · рег.: 42",url:"/events/winter-cup",evDate:"2027-01-18",evEnd:"2027-01-19",evCity:"Казань, Дворец водных видов спорта",evFmt:"Офлайн",evLink:"https://b2b.rusport.org/events/winter-cup",body:"Командные и личные старты."},
   {id:"e2",type:"events",title:"Воркшоп по маркетингу клубов",st:"Черновик",days:12,at:"04.02.2027",by:"Мария В.",views:0,extra:"Москва · рег.: 11",url:"/events/marketing-workshop",evDate:"2027-02-04",evEnd:"2027-02-04",evCity:"Москва",evFmt:"Гибрид",evLink:"",body:"Разбор кейсов привлечения спонсоров."},
   {id:"b1",type:"banners",title:"Вступите в Русское спортивное общество",st:"Включён",days:8,at:"14.12 · 09:00",by:"Кирилл",views:null,extra:"Строка сверху · порядок 1",url:"/",bFmt:"Строка сверху",bOrder:1,bLink:"https://rusport.org/society"},
-  {id:"b2",type:"banners",title:"Аукцион встреч — зимний сезон",st:"Включён",days:4,at:"18.12 · 14:00",by:"Мария В.",views:null,extra:"Квадрат в ленте · порядок 2",url:"auction.rusport.org",bFmt:"Квадрат в ленте",bOrder:2,bLink:"https://auction.rusport.org"}
+  {id:"b2",type:"banners",title:"Аукцион встреч — зимний сезон",st:"Включён",days:4,at:"18.12 · 14:00",by:"Мария В.",views:null,extra:"Квадрат в ленте · порядок 2",url:"auction.rusport.org",bFmt:"Квадрат в ленте",bOrder:2,bLink:"https://auction.rusport.org"},
+  {id:"b3",type:"banners",title:"Рынок фитнеса в России",st:"Включён",days:1,at:"26.12 · 17:00",by:"Кирилл",views:null,extra:"Баннер в профиле · порядок 1",url:"/analytics/fitness",bFmt:"Баннер в профиле",bOrder:1,bLink:"https://rusport.org/analytics/fitness",bImg:"../img/banner-fitness.jpg",bSport:"fitness"}
 ];
 const C_META={
   news:{lbl:"Новости",one:"Новость",cls:"c-news",ico:`<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/>`},
@@ -1203,7 +1204,7 @@ const cIcoSm=t=>`<span class="c-sm ${(C_META[t]||C_META.news).cls}"><svg viewBox
 function openContentEditor(type,id){
   const it=id?CONTENT_ITEMS.find(x=>x.id===id):null;
   const tp=it?it.type:type,m=C_META[tp]||C_META.news;
-  if(tp==="auction")return location.assign("../../auction.html?v=rso56#/admin");
+  if(tp==="auction")return location.assign("../../auction.html?v=rso57#/admin");
   const locked=tp==="auction"&&it&&it.bids>0;
   let extra="";
   if(tp==="news"){
@@ -1228,8 +1229,9 @@ function openContentEditor(type,id){
     <div class="field"><label><b>Описание лота (до 8 000)*</b></label><textarea id="ed-body">${esc(it?.body||"")}</textarea></div>
     <div class="small muted">Фото лота: до 10 изображений (загружаются в карточке лота).</div>`;
   }else{
-    extra=`<div class="kv-grid"><div class="field"><label><b>Формат*</b></label><select id="ed-bfmt">${["Строка сверху","Квадрат в ленте"].map(r=>`<option ${it?.bFmt===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label><b>Порядок показа</b></label><input type="text" id="ed-bord" value="${esc(it?.bOrder??1)}"></div></div>
-    <div class="kv-grid"><div class="field"><label><b>Ссылка перехода</b></label><input type="text" id="ed-blink" value="${esc(it?.bLink||"")}" placeholder="https://…"></div><div class="field"><label><b>Картинка</b></label><input type="text" id="ed-bimg" value="${esc(it?.bImg||"")}" placeholder="JPG / PNG / WebP"></div></div>`;
+    extra=`<div class="kv-grid"><div class="field"><label><b>Формат*</b></label><select id="ed-bfmt">${["Строка сверху","Квадрат в ленте","Баннер в профиле"].map(r=>`<option ${it?.bFmt===r?"selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label><b>Порядок показа</b></label><input type="text" id="ed-bord" value="${esc(it?.bOrder??1)}"></div></div>
+    <div class="kv-grid"><div class="field"><label><b>Ссылка перехода</b></label><input type="text" id="ed-blink" value="${esc(it?.bLink||"")}" placeholder="https://rusport.org/analytics/fitness"></div><div class="field"><label><b>Картинка</b></label><input type="text" id="ed-bimg" value="${esc(it?.bImg||"")}" placeholder="JPG / PNG / WebP"></div></div>
+    <div class="field"><label><b>Код вида спорта / привязка (для таргетинга в профилях, пусто = всем)</b></label><input type="text" id="ed-bsport" value="${esc(it?.bSport||"")}" placeholder="Например: fitness, icehockey, football"></div>`;
   }
   const stOpts=tp==="banners"?["Включён","Скрыт"]:tp==="auction"?["Идут торги","Завершён","Черновик"]:["Опубликован","Черновик","Скрыт"];
   openM(it?`Редактор: ${m.one}`:`Создать: ${m.one}`,`Реальная структура полей БД (${tp==="news"?"News":tp==="events"?"News + Event":tp==="auction"?"AuctionLot":"Banner"})`,`
@@ -1248,7 +1250,8 @@ function openContentPreview(id){
       ${x.lead?`<div style="font-weight:600;color:#334155">${esc(x.lead)}</div>`:""}
       <div style="font-size:13.5px;line-height:1.55">${esc(x.body||x.extra||"Контент публикации отображается в точном макете витрины РСО.")}</div>
       ${x.type==="news"?`<div class="small muted">Синхронизация кэша главной <code>rusport.org</code> после публикации: ≤60 секунд (W4).</div>`:""}
-      ${x.type==="banners"?`<div class="small muted">Целевая ссылка: <code>${esc(x.bLink||"https://rusport.org")}</code> · Клики: <b>${x.clicks||148}</b></div>`:""}
+      ${x.type==="banners"&&x.bImg?`<img src="${esc(x.bImg)}" alt="${esc(x.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:""}
+      ${x.type==="banners"?`<div class="small muted">Целевая ссылка: <code>${esc(x.bLink||"https://rusport.org")}</code>${x.bSport?` · Вид спорта: <code>${esc(x.bSport)}</code>`:""} · Клики: <b>${x.clicks||148}</b></div>`:""}
     </div>
     <div class="flex"><button class="btn btn-outline" onclick="openContentEditor('${x.type}','${x.id}')">← В редактор</button><button class="btn btn-primary" onclick="$('modal').close()">Закрыть</button></div>`);
 }
@@ -1261,12 +1264,12 @@ function saveContentEditor(tp,id){
   if(tp==="news"){it.rub=($("ed-rub")||{}).value;it.org=($("ed-org")||{}).value?.trim();it.lead=($("ed-lead")||{}).value?.trim();it.body=($("ed-body")||{}).value;it.pubDate=($("ed-pub")||{}).value;it.cover=($("ed-cov")||{}).value?.trim();it.extra=`${it.rub} · B2B`;}
   else if(tp==="events"){it.evDate=($("ed-evd")||{}).value;it.evEnd=($("ed-eve")||{}).value;it.evFmt=($("ed-evf")||{}).value;it.evLimit=Number(($("ed-evlim")||{}).value)||0;it.evCity=($("ed-evc")||{}).value?.trim();it.evLink=($("ed-evl")||{}).value?.trim();it.body=($("ed-body")||{}).value;it.extra=`${it.evCity||"—"} · ${it.evFmt}`;}
   else if(tp==="auction"){it.lotKind=($("ed-lk")||{}).value;it.person=($("ed-per")||{}).value?.trim();it.fund=($("ed-fund")||{}).value?.trim();it.provider=($("ed-prov")||{}).value?.trim();it.lotStart=($("ed-lstart")||{}).value;it.lotEnd=($("ed-lend")||{}).value;it.pay=($("ed-pay")||{}).value;it.payerReq=($("ed-payer")||{}).value?.trim();it.body=($("ed-body")||{}).value;if(!it.bids){it.startPrice=Number(($("ed-sp")||{}).value)||10000;it.step=Number(($("ed-st")||{}).value)||1000;}it.extra=`${(it.startPrice||10000).toLocaleString("ru-RU")} ₽ · ${it.fund||"—"}`;}
-  else{it.bFmt=($("ed-bfmt")||{}).value;it.bOrder=Number(($("ed-bord")||{}).value)||1;it.bLink=($("ed-blink")||{}).value?.trim();it.bImg=($("ed-bimg")||{}).value?.trim();it.extra=`${it.bFmt} · порядок ${it.bOrder}`;}
+  else{it.bFmt=($("ed-bfmt")||{}).value;it.bOrder=Number(($("ed-bord")||{}).value)||1;it.bLink=($("ed-blink")||{}).value?.trim();it.bImg=($("ed-bimg")||{}).value?.trim();it.bSport=($("ed-bsport")||{}).value?.trim();it.extra=`${it.bFmt} · порядок ${it.bOrder}`;}
   $("modal").close();toast(id?"Изменения сохранены":"Публикация добавлена");render();
 }
 function renderContentPage(){
   const t=S.contentTab||"all";
-  if(t==="auction")return `<div class="card stack"><div class="row"><div><h2 style="margin:0">Благотворительные аукционы (RSO-10 v2)</h2><div class="small muted">Справочники RSO-D04 (Sport, SportDirection, WorkFormat, OrgType=nonprofit) подключены напрямую.</div></div><div class="flex"><a class="btn btn-sm" href="../../auction.html?v=rso56#/lots">Витрина ↗</a><a class="btn btn-sm" href="../lk/index.html?v=rso56&amp;tab=applications">Мои заявки (ЛК) ↗</a><a class="btn btn-sm btn-primary" href="../../auction.html?v=rso56#/admin">Открыть отдельно ↗</a></div></div><iframe title="Управление аукционами" src="../../auction.html?v=rso56#/admin" style="border:1px solid #e2e8f0;border-radius:12px;width:100%;height:82vh"></iframe></div>`;
+  if(t==="auction")return `<div class="card stack"><div class="row"><div><h2 style="margin:0">Благотворительные аукционы (RSO-10 v2)</h2><div class="small muted">Справочники RSO-D04 (Sport, SportDirection, WorkFormat, OrgType=nonprofit) подключены напрямую.</div></div><div class="flex"><a class="btn btn-sm" href="../../auction.html?v=rso57#/lots">Витрина ↗</a><a class="btn btn-sm" href="../lk/index.html?v=rso57&amp;tab=applications">Мои заявки (ЛК) ↗</a><a class="btn btn-sm btn-primary" href="../../auction.html?v=rso57#/admin">Открыть отдельно ↗</a></div></div><iframe title="Управление аукционами" src="../../auction.html?v=rso57#/admin" style="border:1px solid #e2e8f0;border-radius:12px;width:100%;height:82vh"></iframe></div>`;
   if(t==="participants"||t==="services"||t==="talents"||t==="reviews")return renderParticipantContent(t==="participants"?(S.pcTab||"all"):t);
   const q=(S.cQ||"").trim().toLowerCase(),sf=S.cSt||"all",per=S.cPer||"7d";
   const maxD=per==="today"?0:per==="7d"?7:per==="30d"?30:999;

@@ -68,7 +68,7 @@ function evRenderStatusStrip(route) {
 function evRenderLkSidebar(route) {
   const pubCnt = EV.events.filter(e => e.status === "APPROVED").length;
   return `<aside class="lk-sb" aria-label="Меню личного кабинета РСО">
-    <a class="lk-sb-user" href="proto/lk/index.html?v=rso56">
+    <a class="lk-sb-user" href="proto/lk/index.html?v=rso57">
       <img class="lk-sb-av" src="proto/img/avatar-sokolov.jpg" alt="Александр Соколов">
       <div style="min-width:0"><div style="font-weight:700;font-size:13px">Александр Соколов</div><div class="small" style="font-size:11px">Москва · ЛК РСО</div></div>
     </a>
@@ -81,15 +81,15 @@ function evRenderLkSidebar(route) {
     </nav>
     <div class="lk-sb-grp">Платформа РСО</div>
     <nav class="lk-sb-nav">
-      <a class="lk-sb-link" href="proto/?v=rso56#/offers"><span>📦 Предложения</span></a>
-      <a class="lk-sb-link" href="proto/?v=rso56#/requests"><span>📋 Запросы и тендеры</span></a>
-      <a class="lk-sb-link" href="proto/?v=rso56#/companies/101"><span>🏢 Компании</span></a>
-      <a class="lk-sb-link" href="proto/?v=rso56#/people/a_sokolov"><span>👤 Люди и эксперты</span></a>
+      <a class="lk-sb-link" href="proto/?v=rso57#/offers"><span>📦 Предложения</span></a>
+      <a class="lk-sb-link" href="proto/?v=rso57#/requests"><span>📋 Запросы и тендеры</span></a>
+      <a class="lk-sb-link" href="proto/?v=rso57#/companies/101"><span>🏢 Компании</span></a>
+      <a class="lk-sb-link" href="proto/?v=rso57#/people/a_sokolov"><span>👤 Люди и эксперты</span></a>
     </nav>
     <div class="lk-sb-grp">Управление</div>
     <nav class="lk-sb-nav">
       <a class="lk-sb-link ${route.area==="admin"||route.area==="admin_manage"?"active":""}" href="#/admin"><span>🛡️ Админка мероприятий</span></a>
-      <a class="lk-sb-link" href="proto/admin/index.html?v=rso56"><span>⚙️ Единая админка</span></a>
+      <a class="lk-sb-link" href="proto/admin/index.html?v=rso57"><span>⚙️ Единая админка</span></a>
     </nav>
   </aside>`;
 }

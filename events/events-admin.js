@@ -70,7 +70,7 @@ function evRenderAdminPage() {
     </section>`;
   } else if (tab === "types") {
     body = `<section class="card stack-sm">
-      <div class="row"><h2>Справочник <code>EventType</code> (5 семейств / 16 типов)</h2><a class="btn btn-sm" href="proto/?v=rso56#/admin/settings">Все справочники D04 →</a></div>
+      <div class="row"><h2>Справочник <code>EventType</code> (5 семейств / 16 типов)</h2><a class="btn btn-sm" href="proto/?v=rso57#/admin/settings">Все справочники D04 →</a></div>
       <div class="table-wrap"><table class="tbl"><thead><tr><th>Код</th><th>Название типа</th><th>Семейство</th><th>В деловом календаре</th></tr></thead><tbody>
         ${EV_TYPES.map(t => {
           const fam = evFam(t.family);
@@ -95,7 +95,7 @@ function evRenderAdminPage() {
   return `<div class="stack">
     <section class="ev-page-head">
       <div><h1>Админка мероприятий</h1><p>Модерация, серии, справочник EventType и аудит.</p></div>
-      <a class="btn btn-sm" href="proto/admin/index.html?v=rso56">← Единая админка РСО</a>
+      <a class="btn btn-sm" href="proto/admin/index.html?v=rso57">← Единая админка РСО</a>
     </section>
     <div class="ev-kpi-strip">
       <button type="button" onclick="evAdminSetTab('moderation')">На модерации: <b style="color:var(--warn)">${pending.length}</b></button>

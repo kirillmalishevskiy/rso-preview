@@ -150,8 +150,13 @@ function offerStatusBadge(st) {
 
 function openAnalyticsBannerModal(title) {
   openM("Аналитика РСО · " + title, `<div class="stack-sm">
-    <div class="notice"><b>${esc(title)}</b> — действующий раздел отраслевой аналитики на платформе РСО. По мере запуска новых исследований в админке сюда можно добавлять баннеры по другим видам спорта и направлениям.</div>
-    <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="closeM()">Закрыть</button></div>
+    <img src="img/banner-fitness.jpg" alt="${esc(title)}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
+    <div class="notice"><b>${esc(title)}</b> — действующий раздел отраслевой фитнес-аналитики на платформе РСО (ключевые показатели, клубы, студии, тренды). Все баннеры (изображение, заголовок, ссылка перехода, порядок показа и привязка к виду спорта) управляются в разделе <b>«Админка → 04 · Контент → Баннеры»</b>.</div>
+    <div class="flex" style="gap:8px;flex-wrap:wrap">
+      <a class="btn btn-primary btn-sm" href="https://rusport.org/analytics/fitness" target="_blank" rel="noopener">Открыть страницу фитнес-аналитики ↗</a>
+      <a class="btn btn-sm" href="admin/index.html?v=rso57">Управление в «Баннеры»</a>
+      <button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button>
+    </div>
   </div>`);
 }
 
@@ -225,7 +230,12 @@ function renderStarPickerHtml(opts) {
 }
 
 function renderProfilePromoWidgets(sportCodes) {
-  const an = { title: "Рынок фитнеса в России", sub: "Ключевые показатели, клубы и тренды отрасли", img: "img/cover-sporttech.jpg" };
+  const an = {
+    title: "Рынок фитнеса в России",
+    sub: "Ключевые показатели, клубы и тренды отрасли",
+    img: "img/banner-fitness.jpg",
+    url: "https://rusport.org/analytics/fitness"
+  };
   let aucLot = {
     id: "1",
     supplier: "ХК «Северные Волки»",
@@ -277,14 +287,14 @@ function renderProfilePromoWidgets(sportCodes) {
     <a href="../events.html#/calendar" class="promo-cal-item"><div class="promo-cal-date"><b>29</b><span>янв</span></div><div style="min-width:0"><div class="promo-cal-title">Конференция по аренам и ФОКам</div><div class="small">Казань · конференция</div></div></a>
   </section>
 
-  <button type="button" class="promo-an-banner" onclick="openAnalyticsBannerModal('${esc(an.title)}')">
+  <a class="promo-an-banner" href="${esc(an.url)}" target="_blank" rel="noopener" onclick="event.preventDefault();openAnalyticsBannerModal('${esc(an.title)}')">
     <img src="${esc(an.img)}" alt="${esc(an.title)}">
     <div class="promo-an-overlay">
       <span class="badge" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:10px;width:fit-content">Аналитика РСО</span>
       <b>${esc(an.title)}</b>
       <span>${esc(an.sub)} · Смотреть →</span>
     </div>
-  </button>
+  </a>
 
   <section class="promo-fb-card">
     <div style="font-size:13.5px;font-weight:700;color:var(--navy)">💡 Обратная связь</div>
