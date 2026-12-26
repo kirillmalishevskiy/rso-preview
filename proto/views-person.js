@@ -233,13 +233,17 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           </section>`;
         })()}
 
-        ${reviews.length ? `<section class="card stack-sm">
+        <section class="card stack-sm">
           <div class="row">
-            <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
-            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonRateModal('${esc(rawU.handle)}')">★ Оценить</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+            <h2>${avg ? `Репутация · ★ ${avg}` : "Репутация"}</h2>
+            <span class="small">Отзывов: ${reviews.length}</span>
           </div>
-          <div class="grid-2">${reviews.map(r => `<div class="card-soft" style="padding:11px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div>${r.text?`<div style="font-size:13px;margin-top:4px;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="margin-top:4px;font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>
-        </section>` : ""}
+          <div class="rate-inline">
+            <span class="rate-inline-lbl">Ваша оценка</span>
+            ${renderStarPickerHtml({ id: `pr-inline-stars-${rawU.handle}`, score: 0, onClickFn: `openPersonRateModal('${esc(rawU.handle)}',__N__)` })}
+          </div>
+          ${reviews.length ? `<div class="grid-2">${reviews.map(r => `<div class="card-soft" style="padding:11px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div>${r.text?`<div style="font-size:13px;margin-top:4px;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="margin-top:4px;font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>` : `<div class="small">Оценок пока нет — поставьте первую.</div>`}
+        </section>
       </div>
 
       <aside class="col-1 stack">
@@ -282,16 +286,18 @@ function renderPersonPage(embedded = false, handleOverride = "") {
     })()}
   </div>`;
 }
-function openPersonRateModal(handle) {
+function openPersonRateModal(handle, initialScore = 0) {
+  const init = Number(initialScore) || 0;
   if (S.pvRole === "GUEST") {
-    return openM("Оценить участника", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы поставить оценку.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openPersonRateModal('${esc(handle)}')">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+    return openM("Оценить участника", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы поставить оценку.</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openPersonRateModal('${esc(handle)}',${init})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
   }
-  window._rateScore = 5;
-  window._prRateLabels = ["", "1 из 5 — не рекомендую", "2 из 5 — есть замечания", "3 из 5 — удовлетворительно", "4 из 5 — хорошо", "5 из 5 — отлично"];
+  const isOwn = S.pvRole === "OWNER" && S.user && S.user.handle === handle;
+  window._rateScore = init;
   openM("Оценить участника", `<div class="stack-sm">
+    ${isOwn ? `<div class="small" style="padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e">В проде нельзя оценить собственный профиль; в демо-прототипе форма открыта для проверки.</div>` : ""}
     <div class="field"><label>Ваша оценка</label>
-      <div class="star-picker" id="pr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="star-btn on" aria-label="${n} из 5" onclick="window._rateScore=${n};document.querySelectorAll('#pr-stars .star-btn').forEach((b,i)=>b.classList.toggle('on',i<${n}));const lb=$('pr-star-lbl');if(lb)lb.textContent=window._prRateLabels[${n}]">★</button>`).join("")}</div>
-      <div class="small" id="pr-star-lbl" style="font-weight:600;color:var(--navy)">5 из 5 — отлично</div>
+      ${renderStarPickerHtml({ id: "pr-stars", score: init, lg: true, labelId: "pr-star-lbl", varName: "_rateScore" })}
+      <div class="small" id="pr-star-lbl" style="font-weight:600;color:var(--navy)">${esc(RSO_RATE_LABELS[init] || RSO_RATE_LABELS[0])}</div>
     </div>
     <div class="field"><label>Отзыв (необязательно — можно просто поставить звёзды)</label><textarea id="pr-text" rows="3" placeholder="Коротко о сотрудничестве…"></textarea></div>
     <div class="flex"><button type="button" class="btn btn-primary" onclick="savePersonRate('${esc(handle)}')">Сохранить оценку</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
@@ -300,8 +306,9 @@ function openPersonRateModal(handle) {
 function savePersonRate(handle) {
   const u = (S.user && S.user.handle === handle) ? S.user : (S.otherUsers || []).find(x => x.handle === handle);
   if (!u) return closeM();
+  if (!window._rateScore) return toast("Сначала выберите оценку от 1 до 5 звёзд");
   u.reviews = u.reviews || [];
   const t = ($("pr-text")?.value || "").trim();
-  u.reviews.unshift({ id: "rv_" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", score: window._rateScore || 5, text: t, date: new Date().toLocaleDateString("ru-RU") });
+  u.reviews.unshift({ id: "rv_" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", score: window._rateScore, text: t, date: new Date().toLocaleDateString("ru-RU") });
   saveState(); closeM(); render(); toast(t ? "Оценка и отзыв сохранены" : "Оценка сохранена");
 }

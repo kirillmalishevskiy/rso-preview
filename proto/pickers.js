@@ -185,16 +185,70 @@ function submitPlatformFeedback() {
   toast("Спасибо! Обратная связь отправлена команде РСО");
 }
 
+const RSO_RATE_LABELS = ["Выберите оценку от 1 до 5", "1 из 5 — не рекомендую", "2 из 5 — есть замечания", "3 из 5 — удовлетворительно", "4 из 5 — хорошо", "5 из 5 — отлично"];
+const RSO_STAR_SVG = '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>';
+
+function rsoStarHover(id, n, labelId) {
+  const el = $(id); if (!el) return;
+  el.classList.add("is-hovering");
+  el.querySelectorAll(".star-btn").forEach((b, i) => b.classList.toggle("is-hover", i < n));
+  if (labelId) { const lb = $(labelId); if (lb) lb.textContent = RSO_RATE_LABELS[n] || ""; }
+}
+function rsoStarLeave(id, labelId) {
+  const el = $(id); if (!el) return;
+  el.classList.remove("is-hovering");
+  el.querySelectorAll(".star-btn").forEach(b => b.classList.remove("is-hover"));
+  if (labelId) {
+    const lb = $(labelId);
+    const cur = Number(el.dataset.score || 0);
+    if (lb) lb.textContent = RSO_RATE_LABELS[cur] || RSO_RATE_LABELS[0];
+  }
+}
+function rsoStarSelect(id, n, labelId, varName) {
+  const el = $(id); if (!el) return;
+  el.dataset.score = String(n);
+  if (varName) window[varName] = n;
+  el.classList.remove("is-hovering");
+  el.querySelectorAll(".star-btn").forEach((b, i) => {
+    b.classList.toggle("is-active", i < n);
+    b.classList.remove("is-hover");
+  });
+  if (labelId) { const lb = $(labelId); if (lb) lb.textContent = RSO_RATE_LABELS[n] || ""; }
+}
+function renderStarPickerHtml(opts) {
+  const { id, score = 0, lg = false, labelId = "", varName = "", onClickFn = "" } = opts || {};
+  const sc = Number(score) || 0;
+  return `<div class="star-picker${lg ? " lg" : ""}" id="${esc(id)}" data-score="${sc}">${[1,2,3,4,5].map(n => {
+    const click = onClickFn ? onClickFn.replace(/__N__/g, n) : `rsoStarSelect('${id}',${n},'${labelId}','${varName}')`;
+    return `<button type="button" class="star-btn${sc >= n ? " is-active" : ""}" aria-label="${n} из 5" onmouseenter="rsoStarHover('${id}',${n},'${labelId}')" onmouseleave="rsoStarLeave('${id}','${labelId}')" onclick="${click}">${RSO_STAR_SVG}</button>`;
+  }).join("")}</div>`;
+}
+
 function renderProfilePromoWidgets(sportCodes) {
   const an = { title: "Рынок фитнеса в России", sub: "Ключевые показатели, клубы и тренды отрасли", img: "img/cover-sporttech.jpg" };
-  let aucLot = { id: "1", title: "Индивидуальная тренировка с капитаном клуба на льду", price: 90000, photo: "img/auc-lot-01.jpg" };
+  let aucLot = {
+    id: "1",
+    supplier: "ХК «Северные Волки»",
+    title: "Индивидуальная тренировка с капитаном клуба на льду",
+    desc: "60 минут на арене · разбор катания, фото и автограф. Персональная тренировка с двукратным чемпионом лиги.",
+    price: 90000,
+    photo: "img/auc-lot-01.jpg"
+  };
   try {
     const rawAuc = JSON.parse(localStorage.getItem("rso_auction_v2_demo") || "null");
     const l1 = rawAuc && Array.isArray(rawAuc.lots) ? rawAuc.lots.find(x => String(x.id) === "1") : null;
     if (l1) {
       const ab = (l1.bids || []).filter(b => !b.removed);
       const top = ab.length ? Math.max(...ab.map(b => Number(b.sum) || 0)) : (Number(l1.s) || 90000);
-      aucLot = { id: String(l1.id), title: l1.name || aucLot.title, price: top, photo: String(l1.photo || "img/auc-lot-01.jpg").replace(/^proto\//, "") };
+      const dsc = [l1.subtitle, l1.desc].filter(Boolean).join(". ") || aucLot.desc;
+      aucLot = {
+        id: String(l1.id),
+        supplier: l1.supplier || aucLot.supplier,
+        title: l1.name || aucLot.title,
+        desc: dsc,
+        price: top,
+        photo: String(l1.photo || "img/auc-lot-01.jpg").replace(/^proto\//, "")
+      };
     }
   } catch (e) {}
   const aucPriceFmt = Math.round(aucLot.price).toLocaleString("ru-RU") + " ₽";
@@ -204,10 +258,14 @@ function renderProfilePromoWidgets(sportCodes) {
     <a href="../auction.html#/lot/${esc(aucLot.id)}" class="promo-auc-media">
       <img src="${esc(aucLot.photo)}" alt="Лот благотворительного аукциона">
       <div class="promo-auc-plate">
+        <div class="promo-auc-plate-top">
+          <span class="promo-auc-plate-org">${esc(aucLot.supplier)}</span>
+          <span class="promo-auc-plate-price num">${esc(aucPriceFmt)}</span>
+        </div>
         <div class="promo-auc-plate-title">${esc(aucLot.title)}</div>
-        <div class="promo-auc-plate-price num">${esc(aucPriceFmt)}</div>
       </div>
     </a>
+    <div class="promo-auc-desc">${esc(aucLot.desc)}</div>
     <a href="../auction.html#/lot/${esc(aucLot.id)}" class="btn btn-primary btn-sm" style="width:100%">Сделать ставку →</a>
   </section>
 

@@ -86,19 +86,19 @@ function openWriteCompanyInquiry(orgId, preselectTo) {
     <div class="flex"><button type="button" class="btn btn-primary" onclick="const m=$('ci-msg').value.trim();const to=$('ci-to')?.value||'${esc(o.name)}';if(!m)return toast('Напишите сообщение');S.inquiries.unshift({id:'inq-'+Date.now(),targetType:'COMPANY',targetId:${o.id},targetTitle:'${esc(o.name)}',fromType:'USER',fromUserId:${S.user.id},fromName:'${esc(fullName(S.user))}',toType:'ORG',toOrgId:${o.id},toName:to,message:m,status:'OPEN',createdAt:nowStamp()});pushNotification('Новое обращение: '+to,m.slice(0,90),'#/companies/${o.id}','INQUIRY');saveState();closeM();toast('Сообщение отправлено: '+to)">Отправить сообщение</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
   </div>`);
 }
-function openCompanyRateModal(orgId) {
+function openCompanyRateModal(orgId, initialScore = 0) {
   const o = getCompanyById(orgId); if (!o) return;
+  const init = Number(initialScore) || 0;
   if (S.pvRole === "GUEST") {
-    return openM("Оценить компанию", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы оценить компанию «${esc(o.name)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openCompanyRateModal(${orgId})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
+    return openM("Оценить компанию", `<div class="stack-sm"><div class="notice notice-warn">Войдите в аккаунт, чтобы оценить компанию «${esc(o.name)}».</div><div class="flex"><button type="button" class="btn btn-primary" onclick="S.pvRole='AUTH';closeM();render();openCompanyRateModal(${orgId},${init})">Войти (демо)</button><button type="button" class="btn" onclick="closeM()">Закрыть</button></div></div>`);
   }
-  if (S.pvRole === "OWNER" && getUserOrgRolesMap()[o.id]) return toast("Нельзя оценить собственную компанию.");
-  window._coRateScore = 5;
-  const labels = ["", "1 из 5 — не рекомендую", "2 из 5 — есть замечания", "3 из 5 — удовлетворительно", "4 из 5 — хорошо", "5 из 5 — отлично"];
-  window._coRateLabels = labels;
+  const isOwn = S.pvRole === "OWNER" && !!getUserOrgRolesMap()[o.id];
+  window._coRateScore = init;
   openM(`Оценить компанию · ${o.name}`, `<div class="stack-sm">
+    ${isOwn ? `<div class="small" style="padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e">В проде нельзя оценить собственную компанию; в демо-прототипе форма открыта для проверки.</div>` : ""}
     <div class="field"><label>Ваша оценка</label>
-      <div class="star-picker" id="cr-stars">${[1,2,3,4,5].map(n => `<button type="button" class="star-btn on" aria-label="${n} из 5" onclick="window._coRateScore=${n};document.querySelectorAll('#cr-stars .star-btn').forEach((b,i)=>b.classList.toggle('on',i<${n}));const lb=$('cr-star-lbl');if(lb)lb.textContent=window._coRateLabels[${n}]">★</button>`).join("")}</div>
-      <div class="small" id="cr-star-lbl" style="font-weight:600;color:var(--navy)">5 из 5 — отлично</div>
+      ${renderStarPickerHtml({ id: "cr-stars", score: init, lg: true, labelId: "cr-star-lbl", varName: "_coRateScore" })}
+      <div class="small" id="cr-star-lbl" style="font-weight:600;color:var(--navy)">${esc(RSO_RATE_LABELS[init] || RSO_RATE_LABELS[0])}</div>
     </div>
     <div class="field"><label>Отзыв (необязательно — можно просто поставить звёзды)</label><textarea id="crv-text" rows="3" placeholder="Коротко о сотрудничестве, сроках и результате…"></textarea></div>
     <div class="small">Оценка отражает личный опыт участника и не маркируется как подтверждённая сделка без сверки платформой.</div>
@@ -108,9 +108,10 @@ function openCompanyRateModal(orgId) {
 function saveCompanyRate(orgId) {
   const c = (S.companies || []).find(x => Number(x.id) === Number(orgId));
   if (!c) return closeM();
+  if (!window._coRateScore) return toast("Сначала выберите оценку от 1 до 5 звёзд");
   if (!Array.isArray(c.reviews)) c.reviews = [];
   const t = ($("crv-text")?.value || "").trim();
-  c.reviews.unshift({ id: "rv-" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", org: "", date: new Date().toLocaleDateString("ru-RU"), score: window._coRateScore || 5, text: t });
+  c.reviews.unshift({ id: "rv-" + Date.now(), author: S.user ? fullName(S.user) : "Участник РСО", org: "", date: new Date().toLocaleDateString("ru-RU"), score: window._coRateScore, text: t });
   saveState(); closeM(); render(); toast(t ? "Оценка и отзыв сохранены" : "Оценка сохранена");
 }
 function openCompanyReviewModal(orgId) { return openCompanyRateModal(orgId); }
@@ -338,13 +339,17 @@ function renderCompanyPage(idRaw) {
           <div class="small">Банковские реквизиты и служебный адрес уведомлений скрыты из публичного доступа.</div>
         </section>
 
-        ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
+        <section id="sec-co-reviews" class="card stack-sm">
           <div class="row">
             <h2>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h2>
-            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyRateModal(${o.id})">★ Оценить</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+            <span class="small">Отзывов: ${reviews.length}</span>
           </div>
-          <div class="grid-2">${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div>${r.org?`<div class="small">${esc(r.org)}</div>`:""}${r.text?`<div style="font-size:13px;color:#334155;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>
-        </section>` : ""}
+          <div class="rate-inline">
+            <span class="rate-inline-lbl">Ваша оценка</span>
+            ${renderStarPickerHtml({ id: `co-inline-stars-${o.id}`, score: 0, onClickFn: `openCompanyRateModal(${o.id},__N__)` })}
+          </div>
+          ${reviews.length ? `<div class="grid-2">${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div>${r.org?`<div class="small">${esc(r.org)}</div>`:""}${r.text?`<div style="font-size:13px;color:#334155;line-height:1.45">${esc(r.text)}</div>`:`<div class="small" style="font-style:italic">Оценка без комментария</div>`}</div>`).join("")}</div>` : `<div class="small">Оценок пока нет — поставьте первую.</div>`}
+        </section>
       </div>
 
       <aside class="col-1 stack">
