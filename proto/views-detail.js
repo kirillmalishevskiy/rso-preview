@@ -16,10 +16,11 @@ function authorBlockHtml(ownerType, ownerOrgId, ownerOrgName, ownerUserId) {
     </a>`;
   }
   const u = typeof offerOwnerUser === "function" ? offerOwnerUser({ ownerUserId }) : S.user;
+  const canSpeak = ((typeof S !== "undefined" && S.user && Array.isArray(S.user.offers)) ? S.user.offers : []).some(o => o.ownerType === "USER" && Number(o.ownerUserId) === Number(u.id) && o.kind === "expert_speaking" && o.status === "APPROVED" && !o.suspended && !RSO_RULES.isDateExpired(o.deadline));
   return `<a class="author-card" href="#/people/${esc(u.handle)}">
     ${avatarHtml(u, "avatar-sm")}
     <div style="min-width:0;flex:1">
-      <div class="flex" style="gap:5px"><b style="font-size:14px">${esc(fullName(u))}</b>${u.isMember?`<span class="badge b-warn" style="padding:1px 6px;font-size:10.5px">Член РСО</span>`:""}${u.isVerifiedExpert?`<span class="badge b-info" style="padding:1px 6px;font-size:10.5px">Эксперт</span>`:""}</div>
+      <div class="flex" style="gap:5px"><b style="font-size:14px">${esc(fullName(u))}</b>${u.isMember?`<span class="badge b-warn" style="padding:1px 6px;font-size:10.5px">Член РСО</span>`:""}${canSpeak?`<span class="badge b-info" style="padding:1px 6px;font-size:10.5px">Спикер</span>`:""}</div>
       <div class="small">${esc(u.city)} · ${esc(u.occupation)}</div>
     </div>
   </a>`;
@@ -113,7 +114,7 @@ function renderOfferDetail(id) {
         </section>` : ""}
 
         ${((showCat && (o.segments||[]).length) || (RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length) || (o.directionCodes||[]).length || (showAud && (o.audience||[]).length) || (showRestr && o.brandPolicy && o.brandPolicy!=="UNSPECIFIED")) ? `<section class="card stack-sm">
-          <h2>${showCat?(o.kind==="goods"?"Товары и аудитория":"Услуги и аудитория"):(o.kind==="expert_offer"?"Специализация и направления":"Параметры и аудитория")}</h2>
+          <h2>${showCat?(o.kind==="goods"?"Товары и аудитория":"Услуги и аудитория"):(o.kind==="expert_offer"||o.kind==="expert_speaking"?"Специализация и направления":"Параметры и аудитория")}</h2>
           ${showCat && (o.segments||[]).length ? `<div class="fact-row-inline"><span class="muted">${o.kind==="goods"?"Товары":"Услуги"}</span><div class="chips">${o.segments.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${RSO_D04.hasSpecs(o.kind) && (o.specs||[]).length ? `<div class="fact-row-inline"><span class="muted">Специализации</span><div class="chips">${o.specs.map(x=>`<a href="#/offers" class="tag-soft" onclick="S.catOfferSpec=['${esc(x)}'];S.catOfferKind='${esc(o.kind)}';S.catOfferSubj=''">${esc(x)}</a>`).join("")}</div></div>` : ""}
           ${(o.directionCodes||[]).length ? `<div class="fact-row-inline"><span class="muted">Направления спорта</span><div class="chips">${o.directionCodes.map(c=>{const n=window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c;return `<a href="#/offers" class="tag-soft" onclick="S.catOfferDir=['${esc(n)}'];S.catOfferKind='ALL'">${esc(n)}</a>`;}).join("")}</div></div>` : ""}

@@ -85,6 +85,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
 
   const profileHiddenSuspend = priv.profile === "HIDDEN";
   const allOffers = (S.user.offers || []).filter(o => o.ownerType === "USER" && Number(o.ownerUserId || 4082) === Number(rawU.id) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !profileHiddenSuspend && !o.suspended);
+  const volunteerOffer = allOffers.find(o => o.quickRole === "volunteer" || (o.kind === "project_initiative" && o.offerFormatCode === "project_initiative_volunteer"));
+  const speakingOffer = allOffers.find(o => o.quickRole === "speaking" || o.kind === "expert_speaking");
   const shownOffers = S.offerFilter === "ALL" ? allOffers : allOffers.filter(o => o.kind === S.offerFilter);
   const userReqs = (S.user.requests || []).filter(r => r.ownerType === "USER" && Number(r.ownerUserId || 4082) === Number(rawU.id) && r.status === "APPROVED" && !profileHiddenSuspend);
   const reviews = Array.isArray(rawU.reviews) ? rawU.reviews : [];
@@ -127,6 +129,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               <h1>${esc(fullName(rawU))}</h1>
               ${(() => { const rvs = rawU.reviews || []; const avg = rvs.length ? (rvs.reduce((s,r)=>s+Number(r.score||0),0)/rvs.length).toFixed(1) : ""; return `<button type="button" class="pill-soft gold" style="cursor:pointer;border:0" title="Нажмите, чтобы оценить" onclick="openPersonRateModal('${esc(rawU.handle)}')">${avg ? `★ ${avg} (${rvs.length})` : "★ Оценить"}</button>`; })()}
               ${rawU.isMember ? `<span class="pill-soft gold">Член РСО</span>` : ""}
+              ${volunteerOffer ? `<a href="#/offers/${esc(volunteerOffer.id)}" class="pill-soft ok" style="text-decoration:none" title="Открыть предложение волонтёрского участия">Готов быть волонтёром</a>` : ""}
+              ${speakingOffer ? `<a href="#/offers/${esc(speakingOffer.id)}" class="pill-soft blue" style="text-decoration:none" title="Открыть предложение экспертного выступления">Экспертное выступление</a>` : ""}
               ${rawU.openToWork ? `<span class="pill-soft" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">Открыт к работе · SportHunter</span>` : ""}
             </div>
             <div class="profile-hero-sub">${esc(rawU.occupation)}</div>
@@ -157,6 +161,28 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             ${(rawU.publicInterests||[]).length ? `<div class="fact-row-inline"><span class="muted">Сфера интересов</span><div class="chips">${rawU.publicInterests.map(x => `<a href="#/offers" class="tag-soft" onclick="S.catOfferInd=['${esc(x)}'];S.catOfferKind='ALL'">${esc(x)}</a>`).join("")}</div></div>` : ""}
           </div></details>` : ""}
         </section>
+
+        ${(volunteerOffer || speakingOffer) ? `<section class="card stack-sm" style="border-color:#93c5fd;background:linear-gradient(180deg,#f0f6ff 0%,#ffffff 100%)">
+          <div class="row">
+            <div>
+              <h3 style="margin:0;color:var(--navy)">Готовность к проектам и выступлениям</h3>
+              <div class="small">Управляется в личном кабинете через соответствующие карточки предложений</div>
+            </div>
+            ${isOwner ? `<a class="btn btn-sm" href="lk/index.html">Настроить в ЛК</a>` : ""}
+          </div>
+          <div class="grid-2">
+            ${volunteerOffer ? `<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #a7f3d0">
+              <div class="row"><span class="pill-soft ok">Готов быть волонтёром</span><a class="small" href="#/offers/${esc(volunteerOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
+              <div class="small" style="color:#334155">${esc(volunteerOffer.shortDesc || volunteerOffer.title)}</div>
+              <div><a class="btn btn-sm" href="#/requests?kind=project_initiative&subj=project_initiative_volunteer" style="border-color:#86efac;color:#065f46;background:#ecfdf5">Волонтёрские проекты в запросах →</a></div>
+            </div>` : ""}
+            ${speakingOffer ? `<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #bfdbfe">
+              <div class="row"><span class="pill-soft blue">Экспертное выступление</span><a class="small" href="#/offers/${esc(speakingOffer.id)}" style="font-weight:600;color:var(--navy)">Карточка →</a></div>
+              <div class="small" style="color:#334155">${esc(speakingOffer.shortDesc || speakingOffer.title)}</div>
+              <div><a class="btn btn-sm btn-primary" href="#/requests?kind=expert_speaking">Запросы на экспертов →</a></div>
+            </div>` : ""}
+          </div>
+        </section>` : ""}
 
         ${pubCompanies.length ? `<section class="card stack-sm">
           <h3>Компании (${pubCompanies.length})</h3>

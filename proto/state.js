@@ -185,7 +185,7 @@ function defaultOtherUsers() {
       contacts: { telegram: "@d_krylova", email: "darya@arena-pro.demo", phone: "", whatsapp: "", vk: "https://vk.com/dkrylova", max: "", site: "" },
       visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "PUBLIC", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
-      isMember: true, isVerifiedExpert: false, openToOffers: true, blocked: false, joinedAt: "18.04.2026",
+      isMember: true, openToOffers: true, blocked: false, joinedAt: "18.04.2026",
       reviews: [{ id: "rv-d1", author: "Алексей Соколов", org: "Арена Про", date: "10.12.2026", score: 5, text: "Системно ведёт все переговоры со спонсорами и сдаёт отчётность в срок." }]
     },
     {
@@ -204,7 +204,7 @@ function defaultOtherUsers() {
       contacts: { telegram: "@i_petrov", email: "igor@sporttech.demo", phone: "", whatsapp: "", vk: "", max: "", site: "https://sporttech.demo" },
       visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "PUBLIC" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
-      isMember: false, isVerifiedExpert: true, openToOffers: true, blocked: false, joinedAt: "02.06.2026",
+      isMember: false, openToOffers: true, blocked: false, joinedAt: "02.06.2026",
       reviews: []
     },
     {
@@ -223,7 +223,7 @@ function defaultOtherUsers() {
       contacts: { telegram: "@m_ivanova", email: "", phone: "", whatsapp: "", vk: "", max: "", site: "" },
       visContacts: { telegram: "PUBLIC", email: "NONE", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
-      isMember: false, isVerifiedExpert: false, openToOffers: true, blocked: false, joinedAt: "15.08.2026",
+      isMember: false, openToOffers: true, blocked: false, joinedAt: "15.08.2026",
       reviews: []
     },
     {
@@ -242,7 +242,7 @@ function defaultOtherUsers() {
       contacts: { telegram: "@d_orlov", email: "orlov@arenastroy.demo", phone: "", whatsapp: "", vk: "", max: "", site: "" },
       visContacts: { telegram: "PUBLIC", email: "PUBLIC", phone: "NONE", whatsapp: "NONE", vk: "NONE", max: "NONE", site: "NONE" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
-      isMember: true, isVerifiedExpert: true, openToOffers: true, blocked: false, joinedAt: "04.09.2026",
+      isMember: true, openToOffers: true, blocked: false, joinedAt: "04.09.2026",
       reviews: []
     }
   ];
@@ -413,6 +413,46 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-22", publishedAt: "2026-12-22", rejectReason: "", deletedAt: ""
     },
     {
+      id: "o11", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "expert_speaking", offerFormatCode: "expert_speaking_talk", format: "Выступление / лекция", quickRole: "speaking",
+      title: "Экспертное выступление: коммерциализация спортивных арен и лиг",
+      shortDesc: "Ключевой доклад, панельная дискуссия или практическая сессия для форумов, клубов и федераций.",
+      desc: "Выступление с разбором реальных кейсов по билетной воронке, работе со спонсорами и выводу спортивных объектов на операционную прибыль. Подходит для деловых форумов, конференций и внутренних стратегических сессий.",
+      whatIncluded: ["Выступление 60–90 минут с презентацией и кейсами", "Ответы на вопросы участников и разбор аудитории", "Адаптация материалов под профиль мероприятия"],
+      whatExcluded: ["Индивидуальный аудит после сессии"],
+      buyerReq: "Дата, площадка, состав аудитории и ключевой фокус дискуссии.",
+      price: "по договорённости", priceMin: null, priceUnit: "", workFormat: "Онлайн и на месте", geo: "Россия и СНГ", deadline: "2027-12-31", mode: "Онлайн и на месте · Россия и СНГ",
+      kpiText: "20+ выступлений",
+      kpis: [["20+", "форумов и конференций", "2022–2026"], ["60–90", "минут формат", "доклад / панель"], ["4", "прикладных кейса", "арены и лиги"]],
+      workFormatCode: "hybrid", geoScopeCode: "cis",
+      categoryCodes: [], segments: [],
+      specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
+      sportScope: "ALL", sportCodes: [], directionCodes: ["professional", "mass"],
+      audienceCodes: ["federation", "club", "venue"], audience: ["Спортивная федерация", "Спортивный клуб или команда", "Оператор спортивного объекта"],
+      brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
+      media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "", docSize: "" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "o12", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "project_initiative", offerFormatCode: "project_initiative_volunteer", format: "Волонтёрское участие", quickRole: "volunteer",
+      title: "Волонтёрское участие в спортивных и благотворительных проектах РСО",
+      shortDesc: "Готов участвовать как волонтёр и координатор на стартах, благотворительных забегах и детских турнирах.",
+      desc: "Открыт к участию в волонтёрских и благотворительных спортивных инициативах: помощь с организацией деловой программы, логистикой и координацией команд на площадке.",
+      whatIncluded: ["Очное участие и координация волонтёрских зон", "Помощь в логистике и работе с партнёрами проекта"],
+      whatExcluded: ["Финансовое спонсорство"],
+      buyerReq: "Даты события, локация и зона ответственности.",
+      price: "безвозмездно / волонтёрство", priceMin: null, priceUnit: "", workFormat: "На месте", geo: "Москва", deadline: "2027-12-31", mode: "На месте · Москва",
+      kpiText: "готов к участию",
+      kpis: [["pro bono", "формат участия", "волонтёрство"], ["до 2 дн.", "в месяц", "Москва и МО"]],
+      workFormatCode: "offline", geoScopeCode: "city",
+      categoryCodes: [], segments: [],
+      specializationCodes: [], specs: [],
+      sportScope: "ALL", sportCodes: [], directionCodes: ["mass", "adaptive", "youth"],
+      audienceCodes: ["federation", "charity_nko", "school_academy"], audience: ["Спортивная федерация", "Благотворительный фонд / НКО", "Спортивная школа или секция"],
+      brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
+      media: { photo: "img/req-grant.jpg", videoUrl: "", docName: "", docSize: "" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
+    },
+    {
       id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "service_product", offerFormatCode: "service_product_training", format: "Организация обучения",
       title: "Закрытый воркшоп по продажам абонементов (архивный)",
       shortDesc: "Архивная программа прошлого сезона.",
@@ -517,7 +557,7 @@ function defaultRequests() {
       budget: "от 220 000 ₽", budgetMax: 350000, budgetUnit: "за проект",
       deadline: "2027-02-15", executionDeadline: "2027-04-30",
       workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: "Москва", mode: "Онлайн и на месте · Москва",
-      respondentTypeCode: "verified", respondentType: "Представитель компании или подтверждённый эксперт",
+      respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь",
       intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
       responsesCnt: 1,
       categoryCodes: ["marketing", "consult"], segments: ["Реклама и продвижение", "Консультации и аудит"],
@@ -580,6 +620,44 @@ function defaultRequests() {
       categoryCodes: ["maintenance"], segments: ["Обслуживание спортобъектов"],
       specializationCodes: [], specs: [],
       sportScope: "SELECTED", sportCodes: ["icehockey", "figureskating"], directionCodes: ["professional", "mass"],
+      media: { files: [], photos: [] },
+      status: "APPROVED", createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r9", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
+      reqType: "project_initiative", subjectCode: "project_initiative_volunteer",
+      title: "Волонтёры и координаторы на благотворительный забег РСО",
+      shortDesc: "Набираем 25 волонтёров на навигацию, выдачу стартовых пакетов и поддержку участников.",
+      desc: "Приглашаем волонтёров и тим-лидеров на благотворительный городской забег в Москве. Обеспечиваем экипировку, питание, страхование на день старта и благодарственные письма.",
+      criteria: "Возраст 18+, готовность провести на площадке 6 часов 15 мая 2027 г.",
+      budget: "волонтёрство (pro bono)", budgetMax: null, budgetUnit: "экипировка и питание",
+      deadline: "2027-04-20", executionDeadline: "2027-05-15",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Москва", mode: "На месте · Москва",
+      respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 3,
+      categoryCodes: [], segments: [],
+      specializationCodes: [], specs: [],
+      sportScope: "SELECTED", sportCodes: ["athletics"], directionCodes: ["mass", "adaptive"],
+      media: { files: [], photos: [{ name: "Обложка", data: "img/req-grant.jpg" }] },
+      status: "APPROVED", createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
+    },
+    {
+      id: "r10", version: 1, ownerType: "ORG", ownerUserId: 4083, ownerOrgId: 103, ownerOrgName: "СпортМедиа Плюс",
+      reqType: "expert_speaking", subjectCode: "expert_speaking_panel",
+      title: "Спикер на дискуссию о коммерциализации спортивных объектов",
+      shortDesc: "Ищем практика со стадионов или арен для панельной сессии 25 мая в Москве.",
+      desc: "На отраслевой форум «СпортАрена 2027» приглашаем эксперта-спикера с живыми кейсами роста небилетной выручки и работы со спонсорами. Формат — панельная дискуссия 75 минут и ответы на вопросы аудитории.",
+      criteria: "Управленческий опыт на арене или в лиге от 3 лет, публичные кейсы 2024–2026.",
+      budget: "гонорар по договорённости", budgetMax: null, budgetUnit: "за выступление",
+      deadline: "2027-05-01", executionDeadline: "2027-05-25",
+      workFormatCode: "offline", workFormat: "На месте", geo: "Москва", mode: "На месте · Москва",
+      respondentTypeCode: "any", respondentType: "Любой авторизованный пользователь",
+      intakeStatus: "OPEN", outcome: "NONE", selectedResponseId: null, resultConfirmedAt: "", confirmedBy: "",
+      responsesCnt: 1,
+      categoryCodes: [], segments: [],
+      specializationCodes: ["fund", "strategy"], specs: ["Привлечение спонсоров и средств", "Стратегическое консультирование"],
+      sportScope: "ALL", sportCodes: [], directionCodes: ["professional"],
       media: { files: [], photos: [] },
       status: "APPROVED", createdAt: "2026-12-25", publishedAt: "2026-12-25", rejectReason: "", deletedAt: ""
     }
@@ -655,7 +733,7 @@ function defaultState() {
       visContacts: { email: "PUBLIC", phone: "NONE", telegram: "PUBLIC", whatsapp: "PUBLIC", vk: "PUBLIC", max: "NONE", site: "PUBLIC" },
       privacy: { profile: "PUBLIC", inCatalog: true, allowIndexing: true, messages: "AUTH", invites: "AUTH", reviews: "AUTH" },
       channels: { telegramBot: true, tgNotify: true, maxSoon: true, emailDigest: true, emailSystem: true },
-      inCatalog: true, openToOffers: true, isMember: true, isVerifiedExpert: true, isTest: false, blocked: false,
+      inCatalog: true, openToOffers: true, isMember: true, isTest: false, blocked: false,
       source: "Регистрация по приглашению · Форум РСО 2026",
       joinedAt: "12.03.2026", lastLogin: "24.12.2026, 13:18",
       tags: ["VIP", "Спикер", "Эксперт / ментор"],

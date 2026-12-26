@@ -142,6 +142,8 @@ function render() {
   const app = $("app");
   let html = "";
 
+  const hashChanged = window._lastAppliedHash !== location.hash;
+  window._lastAppliedHash = location.hash;
   if (r.area === "lk") {
     if (r.sub === "companies") { setActiveNav("company"); html = renderCompanyPlaceholder("companies"); }
     else if (r.sub === "offers") { location.replace("lk/index.html?tab=offers"); return; }
@@ -163,6 +165,10 @@ function render() {
   } else if (r.area === "offers") {
     setActiveNav("offers");
     S.catOfferAuthor = (r.params && r.params.has("author")) ? (r.params.get("author") || null) : null;
+    if (hashChanged && r.params) {
+      if (r.params.has("kind")) { S.catOfferKind = r.params.get("kind") || "ALL"; S.catOfferSubj = r.params.get("subj") || ""; }
+      else if (r.params.has("subj")) { S.catOfferSubj = r.params.get("subj") || ""; }
+    }
     html = renderOffersCatalog();
   } else if (r.area === "offer_detail") {
     setActiveNav("offers");
@@ -170,6 +176,11 @@ function render() {
   } else if (r.area === "requests") {
     setActiveNav("requests");
     S.catReqAuthor = (r.params && r.params.has("author")) ? (r.params.get("author") || null) : null;
+    if (hashChanged && r.params) {
+      if (r.params.has("kind")) { S.catReqKind = r.params.get("kind") || "ALL"; S.catReqSubj = r.params.get("subj") || ""; }
+      else if (r.params.has("subj")) { S.catReqSubj = r.params.get("subj") || ""; }
+      if (r.params.has("status")) { S.catReqStatus = r.params.get("status") || "APPROVED"; }
+    }
     html = renderRequestsCatalog();
   } else if (r.area === "req_detail") {
     setActiveNav("requests");

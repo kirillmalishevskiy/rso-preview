@@ -3,7 +3,7 @@
  * Быстрая детерминированная проверка консистентности репозитория rso-preview:
  * 1) синтаксис всех .js файлов (proto/, events/, scripts/);
  * 2) точное совпадение proto/reference-data.js (window.RSO_D04) и tz/data/reference.json;
- * 3) покрытие всех 260 значений и 38 условий в tz/RSO-audit.md и tz/specs/RSO-D04.md;
+ * 3) покрытие всех 260 значений и 42 условий в tz/RSO-audit.md и tz/specs/RSO-D04.md;
  * 4) идентичность tz/specs/RSO-11.md и events/RSO-11-Events-TZ.md;
  * 5) отсутствие устаревших цифр и противоречивых хвостов «Уточнение D04 · редакция 11» в действующих ТЗ.
  */
@@ -60,7 +60,7 @@ if (!d04 || !d04.rawItems) {
   }
   if (dictKeys.length !== 15) fail(`Expected 15 dictionaries, got ${dictKeys.length}`);
   if (totalItems !== 260) fail(`Expected 260 dictionary items, got ${totalItems}`);
-  if (totalConds !== 38) fail(`Expected 38 PublicationType conditions, got ${totalConds}`);
+  if (totalConds !== 42) fail(`Expected 42 PublicationType conditions, got ${totalConds}`);
 
   // 3. Check every code & condition in tz/RSO-audit.md and tz/specs/RSO-D04.md
   for (const relDoc of ['tz/RSO-audit.md', 'tz/specs/RSO-D04.md']) {
@@ -111,4 +111,4 @@ if (errors.length) {
   for (const e of errors) console.error(' - ' + e);
   process.exit(1);
 }
-console.log('VERIFY_CANON_OK: JS syntax clean, 15 dicts / 260 items / 38 conditions synced across code & TZ.');
+console.log('VERIFY_CANON_OK: JS syntax clean, 15 dicts / 260 items / 42 conditions synced across code & TZ.');

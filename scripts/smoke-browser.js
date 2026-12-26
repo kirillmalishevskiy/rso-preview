@@ -3,7 +3,7 @@
  * Живой браузерный smoke-тест прототипа РСО (Node 20+ + Chrome/Edge CDP, без npm-зависимостей).
  * Проверяет все актуальные маршруты на 1440x900, 1024x900 и 390x844:
  * - 0 ошибок JS/консоли, непустой рендер, 0 битых картинок (naturalWidth > 0), 0 горизонтального переполнения;
- * - живая проверка window.RSO_D04 (15 словарей / 260 значений / 38 условий) и гидратация localStorage.
+ * - живая проверка window.RSO_D04 (15 словарей / 260 значений / 42 условий) и гидратация localStorage.
  */
 const http = require('http');
 const fs = require('fs');
@@ -179,7 +179,7 @@ const ROUTES = [
           const conds = (r.PublicationType || []).reduce((s, x) => s + (x.options || []).length, 0);
           return { dicts, items, conds, org: (r.OrgType || []).length, cat: (r.Category || []).length };
         })()`);
-        check('runtime:RSO_D04', d04 && d04.dicts === 15 && d04.items === 260 && d04.conds === 38 && d04.org === 18 && d04.cat === 48, JSON.stringify(d04));
+        check('runtime:RSO_D04', d04 && d04.dicts === 15 && d04.items === 260 && d04.conds === 42 && d04.org === 18 && d04.cat === 48, JSON.stringify(d04));
       }
     }
 

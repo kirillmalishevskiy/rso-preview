@@ -1329,12 +1329,6 @@
         "name": "Только представитель компании",
         "group": "Условия участия",
         "desc": "Откликнуться можно только от имени действующей одобренной компании (роль OWNER, ADMIN или MANAGER). Личный отклик недоступен."
-      },
-      {
-        "code": "verified",
-        "name": "Представитель компании или подтверждённый эксперт",
-        "group": "Условия участия",
-        "desc": "Откликнуться может представитель действующей компании либо пользователь с подтверждённым флагом isVerifiedExpert = true (выдаётся админом/модератором; тег «Эксперт / ментор» и членство РСО этот допуск не дают)."
       }
     ],
     "UserTag": [
@@ -1591,6 +1585,49 @@
           "REQUEST"
         ],
         "cta": "Запросить расчёт"
+      },
+      {
+        "code": "expert_speaking",
+        "name": "Экспертное выступление",
+        "group": "Поставки и работа",
+        "owners": [
+          "USER",
+          "ORG"
+        ],
+        "field": "Формат выступления",
+        "requestLabel": "Пригласить спикера или эксперта на событие",
+        "offerLabel": "Выступить как спикер, лектор или эксперт",
+        "requestExample": "Спикер по спонсорству на форум",
+        "example": "Лекция или выступление на конференции",
+        "prompt": "Тема, формат выступления, аудитория, длительность и гонорар",
+        "desc": "Ищу — пригласить спикера или эксперта на событие. Предлагаю — выступить как спикер, лектор или эксперт.",
+        "options": [
+          {
+            "code": "expert_speaking_talk",
+            "name": "Выступление / лекция",
+            "desc": "Доклад, лекция или разбор кейса на форуме, конференции или внутри компании."
+          },
+          {
+            "code": "expert_speaking_workshop",
+            "name": "Мастер-класс / воркшоп",
+            "desc": "Практический разбор или интенсив для команды, тренеров, менеджеров или студентов."
+          },
+          {
+            "code": "expert_speaking_panel",
+            "name": "Панельная дискуссия / модерация",
+            "desc": "Участие в дискуссии, круглом столе или модерация деловой программы."
+          },
+          {
+            "code": "expert_speaking_advisory",
+            "name": "Экспертная сессия / разбор",
+            "desc": "Закрытая стратегическая сессия или разбор проекта для руководства и команды."
+          }
+        ],
+        "sides": [
+          "OFFER",
+          "REQUEST"
+        ],
+        "cta": "Пригласить эксперта"
       },
       {
         "code": "expert_offer",
@@ -2015,11 +2052,13 @@
   },
   "conditions": {
     "Offer.specializationCodes": [
-      "service_product"
+      "service_product",
+      "expert_speaking"
     ],
     "Request.specializationCodes": [
-      "expert_offer",
-      "service_product"
+      "service_product",
+      "expert_speaking",
+      "expert_offer"
     ],
     "Offer.brandRestrictionCodes": [
       "sponsor_inventory"
@@ -2027,6 +2066,7 @@
     "Request.subjectCode": [
       "goods",
       "service_product",
+      "expert_speaking",
       "expert_offer",
       "sponsor_inventory",
       "project_initiative",
@@ -2044,6 +2084,7 @@
     "Offer.audienceCodes": [
       "goods",
       "service_product",
+      "expert_speaking",
       "sponsor_inventory",
       "project_initiative",
       "funding",

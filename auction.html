@@ -909,7 +909,7 @@ function openEntityCard(id, isFund){
      </div>
      <p style="margin:0">${esc(isFund ? x.mission : 'Предоставил лот «'+x.name+'» на благотворительные торги РСО.')}</p>
      <div class="small">Целевая карточка B2B: <code>${esc(url)}</code></div>`,
-    `<a class="btn" href="proto/?v=rso57#/companies/101" onclick="closeModal()">Открыть карточку в прототипе →</a><button class="btn btn-primary" onclick="closeModal()">Понятно</button>`);
+    `<a class="btn" href="proto/?v=rso58#/companies/101" onclick="closeModal()">Открыть карточку в прототипе →</a><button class="btn btn-primary" onclick="closeModal()">Понятно</button>`);
 }
 function showHelpModal(){
   openModal('Что проверить в прототипе RSO-10 v2',
@@ -1465,7 +1465,7 @@ function renderLK(){
       statusLbl: r.status==='ACTIVE'?'На рассмотрении':r.status==='UNDER_REVIEW'?'Изучается заказчиком':r.status==='WITHDRAWN'?'Отозван':r.status,
       statusCls: r.status==='WITHDRAWN'?'':'b-info',
       valLbl:'Моё предложение', valMain:esc(r.price), foot:`Отправлено: ${esc(r.createdAt)}`,
-      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso57#/requests/${esc(r.requestId)}">Открыть запрос ↗</a>`, stepper:''
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso58#/requests/${esc(r.requestId)}">Открыть запрос ↗</a>`, stepper:''
     });
   });
 
@@ -1478,7 +1478,7 @@ function renderLK(){
       active:!done, urgent:false, title:q.targetTitle, meta:`Получатель: ${q.toName} · ${q.message}`,
       statusLbl: q.status==='OPEN'?'Ожидает ответа':'Закрыто', statusCls: q.status==='OPEN'?'b-navy':'',
       valLbl:'Исходящее', valMain:'Вопрос / КП', foot:`Отправлено: ${esc(q.createdAt)}`,
-      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso57#/offers/${esc(q.targetId)}">К предложению ↗</a>`, stepper:''
+      cta:'', open:`<a class="btn btn-sm" href="proto/?v=rso58#/offers/${esc(q.targetId)}">К предложению ↗</a>`, stepper:''
     });
   });
 
@@ -1491,10 +1491,10 @@ function renderLK(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню личного кабинета">
       <div class="snav-lbl">Личный кабинет</div>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso57"><span>Личные данные</span><span class="badge b-info">92%</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso57&tab=companies"><span>Мои компании</span><span class="badge">1</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso57&tab=offers"><span>Мои предложения</span><span class="badge">3</span></a>
-      <a class="snav-btn" href="proto/lk/index.html?v=rso57&tab=requests"><span>Мои запросы</span><span class="badge">2</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso58"><span>Личные данные</span><span class="badge b-info">92%</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso58&tab=companies"><span>Мои компании</span><span class="badge">1</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso58&tab=offers"><span>Мои предложения</span><span class="badge">3</span></a>
+      <a class="snav-btn" href="proto/lk/index.html?v=rso58&tab=requests"><span>Мои запросы</span><span class="badge">2</span></a>
       <button class="snav-btn active" onclick="go('applications')"><span>Мои заявки</span><span class="badge ${urgentCnt?'b-live':'b-navy'}">${scoped.filter(e=>e.active).length}</span></button>
     </aside>
     <div class="stack">
@@ -1679,17 +1679,17 @@ function renderAdmin(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню админки">
       <div class="snav-lbl">Единая админка РСО</div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>01 · Обзор</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>02 · Модерация</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>03 · Компании и люди</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>01 · Обзор</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>02 · Модерация</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>03 · Компании и люди</span></a>
       <button class="snav-btn active" onclick="S.adminSub='lots';render()"><span>04 · Контент</span></button>
       <div class="sub-nav">
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Обзор и новости</a>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Мероприятия</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Обзор и новости</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Мероприятия</a>
         <button class="sub-btn active"><span>Аукцион и сделки</span><span class="badge b-navy num">${liveCnt}</span></button>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Баннеры</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Баннеры</a>
       </div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>05 · Настройки</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>05 · Настройки</span></a>
     </aside>
     <div class="stack-lg">
       <div class="card row">
@@ -1889,17 +1889,17 @@ function renderAdminLotEditor(){
   return `<div class="shell">
     <aside class="sidebar" aria-label="Меню админки">
       <div class="snav-lbl">Единая админка РСО</div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>01 · Обзор</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>02 · Модерация</span></a>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>03 · Компании и люди</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>01 · Обзор</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>02 · Модерация</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>03 · Компании и люди</span></a>
       <button class="snav-btn active" onclick="S.adminSub='lots';go('admin')"><span>04 · Контент</span></button>
       <div class="sub-nav">
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Обзор и новости</a>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Мероприятия</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Обзор и новости</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Мероприятия</a>
         <button class="sub-btn active" onclick="S.adminSub='lots';go('admin')"><span>Аукцион и сделки</span><span class="badge b-navy num">${liveCnt}</span></button>
-        <a class="sub-btn" href="proto/admin/index.html?v=rso57">Баннеры</a>
+        <a class="sub-btn" href="proto/admin/index.html?v=rso58">Баннеры</a>
       </div>
-      <a class="snav-btn" href="proto/admin/index.html?v=rso57"><span>05 · Настройки</span></a>
+      <a class="snav-btn" href="proto/admin/index.html?v=rso58"><span>05 · Настройки</span></a>
     </aside>
     <div class="stack">
       <div class="row">
@@ -1934,18 +1934,18 @@ function render(){
   const bar = $('proto-bar');
   if(bar){
     bar.innerHTML = `<div class="pb-left">
-      <a class="pb-hub" href="index.html?v=rso57">Хаб прототипов</a>
+      <a class="pb-hub" href="index.html?v=rso58">Хаб прототипов</a>
       <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
     </div>
     <nav class="pb-nav" aria-label="Разделы прототипа РСО">
-      <a href="proto/admin/index.html?v=rso57">Админка</a>
-      <a href="proto/?v=rso57#/admin/settings">Справочники</a>
-      <a href="proto/lk/index.html?v=rso57">ЛК</a>
+      <a href="proto/admin/index.html?v=rso58">Админка</a>
+      <a href="proto/?v=rso58#/admin/settings">Справочники</a>
+      <a href="proto/lk/index.html?v=rso58">ЛК</a>
       <a class="active" href="#/lots" onclick="go('home');return false">Аукционы</a>
-      <a href="proto/?v=rso57#/offers">Предложения</a>
-      <a href="proto/?v=rso57#/requests">Запросы</a>
-      <a href="proto/?v=rso57#/companies/101">Компания</a>
-      <a href="proto/?v=rso57#/people/a_sokolov">Пользователь</a>
+      <a href="proto/?v=rso58#/offers">Предложения</a>
+      <a href="proto/?v=rso58#/requests">Запросы</a>
+      <a href="proto/?v=rso58#/companies/101">Компания</a>
+      <a href="proto/?v=rso58#/people/a_sokolov">Пользователь</a>
     </nav>
     <div class="pb-right"><button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button></div>`;
   }

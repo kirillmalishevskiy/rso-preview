@@ -140,17 +140,17 @@ function renderRolesRegistryHtml() {
     ["<code>AUTH</code>", "<b>Участник</b>", "Вошедший пользователь. Видит PUBLIC и AUTH-контакты, полные ★ Условия РСО и ТЗ, пишет сообщения (при AUTH), отзывы, обращения Inquiry и откликается по AccessRule."],
     ["<code>OWNER</code>", "<b>Владелец страницы</b>", "Автор профиля / публикации или представитель компании. Видит кнопки перехода в ЛК и NONE-поля. В PENDING_REVIEW правка заблокирована до отзыва в DRAFT."],
     ["<code>ADMIN_MOD</code>", "<b>Модератор</b>", "Админка: очередь PENDING_REVIEW, одобрение/отклонение с причиной, просмотр скрытых/удалённых записей и обращений."],
-    ["<code>SUPERADMIN</code>", "<b>Суперадминистратор</b>", "Полный доступ: справочники, флаги разделов, права админов, выдача isVerifiedExpert / isMember, обход кулдауна handle (72 ч) с причиной в AuditLog."]
+    ["<code>SUPERADMIN</code>", "<b>Суперадминистратор</b>", "Полный доступ: справочники, флаги разделов, права админов, выдача isMember, обход кулдауна handle (72 ч) с причиной в AuditLog."]
   ];
   const flags = [
-    ["<code>emailVerified</code>", "Подтверждённый Email", "Обязателен к релизу для публикаций/откликов. Не даёт verified и прав админа."],
+    ["<code>emailVerified</code>", "Подтверждённый Email", "Обязателен к релизу для публикаций/откликов. Не даёт прав админа."],
     ["<code>tgLinked</code> / <code>vkId</code> / <code>yaId</code> / <code>maxId</code>", "Каналы входа", "Telegram работает; VK ID, Yandex ID и MAX — статус «Скоро»."],
-    ["<code>isMember</code>", "Член РСО", "Бейдж членства в профиле. <b>Не даёт</b> допуск verified и прав админа."],
-    ["<code>isVerifiedExpert</code>", "Подтверждённый эксперт", "Выдаётся вручную в админке. Разрешает <b>личный</b> отклик при AccessRule = verified."],
+    ["<code>isMember</code>", "Член РСО", "Бейдж членства в профиле. Отдельных прав отклика и прав админа не даёт."],
+    ["<code>readyVolunteer</code> / <code>readySpeaking</code>", "Готовность в ЛК", "Быстрые чекбоксы в ЛК «Личные данные»: создают/включают личное Offer (Волонтёрское участие или Экспертное выступление) и выводят бейдж в профиле."],
     ["<code>openToOffers</code>", "Открыт к предложениям", "Публичный статус «Открыт к работе · SportHunter» в шапке профиля."],
     ["<code>inCatalog</code> / <code>noIndex</code>", "Видимость и SEO", "Скрытие из /people (доступ только по прямой ссылке) и запрет индексации роботами."],
     ["<code>blocked</code> / <code>isTest</code>", "Служебные флаги", "blocked запрещает вход и действия; isTest исключает из каталога и выгрузок."],
-    ["<code>UserTag</code>", "Внутренние теги", "Видны только админам. Тег «Эксперт / ментор» <b>не даёт</b> допуск verified."]
+    ["<code>UserTag</code>", "Внутренние теги", "Видны только админам (вкл. «Эксперт / ментор»). Наружу не отдаются и прав доступа не дают."]
   ];
   const orgRoles = [
     ["<code>OWNER</code>", "<b>Владелец</b> (1 активный)", "Полный доступ: профиль, деятельность, медиа, контакты, реквизиты, удаление компании, передача OWNER, команда (вкл. jobTitle всех), публикации, выбор победителя."],
@@ -163,7 +163,7 @@ function renderRolesRegistryHtml() {
     ["<code>Organization.id</code> / <code>slug</code>", "Компания", "Маршрут /companies/:id (slug — к релизу). Дубли ищутся по form (LEGAL/IP/FOREIGN) и ИНН → accessRequest."],
     ["<code>Offer.id</code> / <code>Request.id</code>", "Публикации", "Поля ownerType (USER|ORG), ownerUserId/ownerOrgId (ровно один), version, status. В PENDING_REVIEW → 409 Conflict."],
     ["<code>Response.id</code> / <code>Inquiry.id</code>", "Отклики и обращения", "Response уникален на requestId + сторона (включает requestVersion). Inquiry адресный (OFFER|ORG), не создаёт Request."],
-    ["<code>RSO-D04 code</code>", "Справочники", "15 словарей / 260 значений / 38 условий. В БД хранятся коды, в UI выводятся name. См. tz/specs/RSO-ROLES.md."]
+    ["<code>RSO-D04 code</code>", "Справочники", "15 словарей / 260 значений / 42 условия. В БД хранятся коды, в UI выводятся name. См. tz/specs/RSO-ROLES.md."]
   ];
   return `<div class="stack" style="gap:14px">
     <div style="background:#eef3fc;border:1px solid #c7d7fb;border-radius:10px;padding:10px 14px">
@@ -283,7 +283,7 @@ function renderAdminSettings() {
         <h1 style="margin:0;font-size:22px">05 · Настройки · Справочники</h1>
         <div class="small">Редакция 12 · 15 справочников · 260 значений</div>
       </div>
-      <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="btn btn-sm ${isRolesView?"btn-primary":""}" type="button" onclick="const s=getAdminDictsStore();s.tab=s.tab==='roles'?'OrgType':'roles';render()">Роли и идентификаторы</button><button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap" href="admin/index.html?v=rso11">← Единая панель управления</a></div>
+      <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="btn btn-sm ${isRolesView?"btn-primary":""}" type="button" onclick="const s=getAdminDictsStore();s.tab=s.tab==='roles'?'OrgType':'roles';render()">Роли и идентификаторы</button><button class="btn btn-sm" type="button" data-ref-inbox>Предложения пользователей</button><a class="btn btn-sm" style="flex-shrink:0;white-space:nowrap" href="admin/index.html?v=rso58">← Единая панель управления</a></div>
     </div>
 
     <div class="card stack-sm">

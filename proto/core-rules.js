@@ -56,6 +56,11 @@
       highlights: ["Тема и результат работы", "Длительность и формат", "Подтверждение опыта"],
       badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)"
     },
+    expert_speaking: {
+      lbl: "Экспертное выступление", short: "Экспертное выступление", cta: "Пригласить эксперта",
+      highlights: ["Тема и формат выступления", "Аудитория и тайминг", "Гонорар или условия участия"],
+      badge: "b-info", color: "#4f46e5", grad: "linear-gradient(135deg,#312e81,#4f46e5)"
+    },
     investment_deal: {
       lbl: "Финансирование и инвестиции", short: "Финансирование и инвестиции", cta: "Запросить материалы",
       highlights: ["Стадия проекта", "Объём и форма участия", "Доступ к презентации"],
@@ -242,11 +247,10 @@
 
     const opts = [];
     const rawRule = String(req.respondentTypeCode || req.respondentType || "any");
-    const legacyRules = {"Любой авторизованный пользователь":"any","Только представитель компании":"org","Представитель компании или подтверждённый эксперт":"verified"};
+    const legacyRules = {"Любой авторизованный пользователь":"any","Только представитель компании":"org","Представитель компании или подтверждённый эксперт":"any","verified":"any"};
     const rCode = Object.hasOwn(legacyRules,rawRule) ? legacyRules[rawRule] : rawRule;
-    if (!["any","org","verified"].includes(rCode)) return {options:[],blockedReason:"Уточните правило доступа к запросу."};
-    const allowPersonal = rCode === "any" || (rCode === "verified" && currentUser.isVerifiedExpert);
-    if (allowPersonal) {
+    if (!["any","org"].includes(rCode)) return {options:[],blockedReason:"Уточните правило доступа к запросу."};
+    if (rCode === "any") {
       opts.push({ value: "USER", label: `От себя — ${currentUser.firstName} ${currentUser.lastName}`, alreadySent: activeRespKeys.has("USER") });
     }
     activeMyOrgs.forEach(c => {
@@ -256,8 +260,6 @@
     if (!opts.length) {
       const msg = rCode === "org"
         ? "Для отклика нужна активная компания в вашем профиле."
-        : rCode === "verified"
-        ? "Участвовать могут представители компаний или подтверждённые платформой эксперты."
         : "Нет доступного профиля для отправки отклика.";
       return { options: [], blockedReason: msg };
     }

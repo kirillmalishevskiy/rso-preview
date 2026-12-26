@@ -4,6 +4,7 @@ const CAT_OFFER_META = {
   service_product: { lbl: "Услуги и аренда", badge: "b-navy", color: "#16337f", grad: "linear-gradient(135deg,#0d2158,#2b59c3)", svg: "<rect x='3' y='4' width='18' height='14' rx='2'/><path d='M8 21h8M12 18v3'/>" },
   sponsor_inventory: { lbl: "Реклама и спонсорство", badge: "b-err", color: "#d52b1e", grad: "linear-gradient(135deg,#991b1b,#ef4444)", svg: "<path d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z'/><path d='M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12'/>" },
   expert_offer: { lbl: "Специалисты", badge: "b-info", color: "#1d4ed8", grad: "linear-gradient(135deg,#1e3a8a,#3b82f6)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
+  expert_speaking: { lbl: "Экспертное выступление", badge: "b-info", color: "#4f46e5", grad: "linear-gradient(135deg,#312e81,#6366f1)", svg: "<path d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z'/><path d='M19 11a7 7 0 0 1-14 0M12 18v3'/>" },
   project_initiative: { lbl: "Партнёрство и благотворительность", badge: "b-ok", color: "#047857", grad: "linear-gradient(135deg,#065f46,#10b981)", svg: "<path d='M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z'/>" },
   funding: { lbl:"Финансирование", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
   investment_deal: { lbl: "Инвестиции", badge: "b-warn", color: "#b45309", grad: "linear-gradient(135deg,#78350f,#d97706)", svg: "<path d='M4 19h16M7 15l4-4 3 3 5-6'/>" },
@@ -291,8 +292,8 @@ function clearCatalogAuthorFilter(kind) {
   else { S.catReqAuthor = null; if (location.hash.includes("author=")) history.replaceState(null, "", "#/requests"); }
   render();
 }
-// Demo pictograms for selected Request types (goods, service_product, expert_offer, sponsor_inventory); TZ specifies icons for all 8 types
-const REQ_DEMO_ICONS = new Set(["goods", "service_product", "expert_offer", "sponsor_inventory"]);
+// Demo pictograms for selected Request types; TZ specifies icons for all 9 types
+const REQ_DEMO_ICONS = new Set(["goods", "service_product", "expert_offer", "expert_speaking", "sponsor_inventory"]);
 function reqTypeBadgeHtml(code, rm) {
   const ico = REQ_DEMO_ICONS.has(code) && rm.svg
     ? `<span class="req-type-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${rm.svg}</svg></span>`
@@ -472,7 +473,7 @@ function renderOffersCatalog() {
               </div>
               <div class="cat-body is-compact">
                 <div class="cat-desc">${esc(o.shortDesc || o.desc || "")}</div>
-                <div class="chips">${(o.kind==="expert_offer"&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft" style="font-size:11px;padding:2px 7px">${esc(x)}</span>`).join("")}</div>
+                <div class="chips">${((o.kind==="expert_offer"||o.kind==="expert_speaking")&&((o.specs||[]).length)?o.specs:(o.segments||[])).slice(0,1).map(x=>`<span class="tag-soft" style="font-size:11px;padding:2px 7px">${esc(x)}</span>`).join("")}</div>
               </div>
               <div class="cat-foot" style="padding:7px 12px"><span class="small" style="font-size:11.5px">${esc(o.geo||"Не указана")}${o.deadline?` · ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</span><span class="btn btn-sm btn-primary" style="height:28px;font-size:12px">Подробнее →</span></div>
             </a>`;
@@ -624,7 +625,7 @@ function renderRequestsCatalog() {
                   <b class="offer-price num" style="font-size:15.5px">${esc(r.budget)}</b>
                   <div class="cat-title" style="font-size:15.5px">${esc(r.title)}</div>
                   <div class="cat-desc">${esc(r.shortDesc||r.desc||"")}</div>
-                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${(r.reqType==="expert_offer"&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
+                  <div class="chips">${S.pvRole!=="GUEST"?`<span class="badge b-info">Откликов: ${r.responsesCnt||0}</span>`:""}${((r.reqType==="expert_offer"||r.reqType==="expert_speaking")&&((r.specs||[]).length)?r.specs:(r.segments||[])).slice(0,1).map(x=>`<span class="tag-soft">${esc(x)}</span>`).join("")}</div>
                 </div>
                 <div class="cat-foot"><span class="small">${esc(r.geo||"Не указана")}${r.deadline?` · до ${esc(RSO_RULES.fmtRuDate(r.deadline))}`:""}</span><span class="btn btn-sm ${r.status==="COMPLETED"?"":"btn-primary"}">${r.status==="COMPLETED"?"Открыть итог":"Открыть →"}</span></div>
               </a>`;

@@ -2,7 +2,7 @@
 (function () {
   const C = window.RSO_OFFER_CFG;
   const REQ_KIND_LIST = Object.keys(C.REQ_TYPES);
-  const RESP_OPTS = (window.RSO_D04 ? RSO_D04.byDict("AccessRule").map(x => x.name) : ["Любой авторизованный пользователь", "Только представитель компании", "Представитель компании или подтверждённый эксперт"]);
+  const RESP_OPTS = (window.RSO_D04 ? RSO_D04.byDict("AccessRule").map(x => x.name) : ["Любой авторизованный пользователь", "Только представитель компании"]);
 
   function loadShared() {
     try {

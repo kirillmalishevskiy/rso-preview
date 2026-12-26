@@ -549,7 +549,7 @@
     syncLkDraft(); const d = window._lkDraft; if (!d) return;
     d.workFormat = wf; renderLkOfferModal();
   };
-  const PUB_TYPE_EMOJI = { goods:"📦", service_product:"🛠️", expert_offer:"👤", sponsor_inventory:"📣", project_initiative:"🤝", funding:"💳", investment_deal:"📈", franchise:"🏪" };
+  const PUB_TYPE_EMOJI = { goods:"📦", service_product:"🛠️", expert_offer:"👤", expert_speaking:"🎤", sponsor_inventory:"📣", project_initiative:"🤝", funding:"💳", investment_deal:"📈", franchise:"🏪" };
   window.rsoRenderOwnerBar = function (opts) {
     const { isOrg, orgs, ownerOrgId, selectId, userLbl, orgLbl, onUser, onOrg, onOrgChange } = opts;
     return `<div class="rso-owner-bar">
@@ -795,7 +795,7 @@
         ? rsoChipsView("_lkDraft","renderLkOfferModal","segments",catSelected,"Не выбрано")
         : `<div class="stack-sm" style="gap:6px"><span class="small" style="color:#94a3b8">Пока не выбрано</span>${quickCats.length ? `<div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small" style="color:#64748b">Быстрый выбор:</span>${quickCats.map(nm => `<button type="button" class="rso-cond-chip" style="padding:3px 9px;font-size:11.5px" onclick="toggleLkOfferSegment('${esc(nm)}')">+ ${esc(nm)}</button>`).join("")}</div>` : ""}</div>`;
       const catBox = showCat ? rsoStepBox("🛠️", catTitle, catSub, catBody, `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','segments','${catTitle}',window._rsoCurCatGroups,5)">${catSelected.length?"Изменить":"Выбрать"}</button>`) : "";
-      const specTitle = d.kind === "expert_offer" ? "Какие задачи решаете?" : "Какие задачи и специализации?";
+      const specTitle = (d.kind === "expert_offer" || d.kind === "expert_speaking") ? "Какие темы и задачи закрываете?" : "Какие задачи и специализации?";
       const specBox = RSO_D04.hasSpecs(d.kind)
         ? rsoStepBox("🧭", specTitle, "Профессиональные специализации (до 3)", rsoChipsView("_lkDraft","renderLkOfferModal","specs",d.specs,"Не выбрано"), `<button type="button" class="off-btn" onclick="syncLkDraft();openDraftDictPicker('_lkDraft','renderLkOfferModal','specs','Специализации',DICTS.specGroups,3)">${(d.specs||[]).length?"Изменить":"Выбрать"}</button>`)
         : "";

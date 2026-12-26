@@ -138,6 +138,19 @@ h3{font-size:13.5px;margin:0;color:var(--ink)}
 .vis-summary.is-link{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
 .vis-summary.is-noindex{background:#fffbeb;color:#92400e;border-color:#fcd34d}
 .vis-summary.is-closed{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+.lk-ready-blue{background:linear-gradient(125deg,#0d2158 0%,#16337f 62%,#1d4ed8 100%);color:#fff;border-radius:var(--r);padding:15px 16px;display:grid;gap:10px;box-shadow:0 10px 26px rgba(13,33,88,.18)}
+.lk-ready-blue h3{margin:0;color:#fff;font-size:15.5px}
+.lk-ready-sub{font-size:12px;color:rgba(255,255,255,.84);line-height:1.4}
+.lk-ready-row{display:grid;gap:6px;padding:10px 11px;border-radius:11px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22)}
+.lk-ready-chk{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer}
+.lk-ready-chk input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:#fff;cursor:pointer}
+.lk-ready-title{font-size:13.2px;font-weight:700;color:#fff;line-height:1.3}
+.lk-ready-note{font-size:11.5px;color:rgba(255,255,255,.78);line-height:1.35;margin-top:2px}
+.lk-ready-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid rgba(255,255,255,.14)}
+.lk-ready-link{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;background:#fff;color:#0d2158!important;font-size:11.5px;font-weight:700;text-decoration:none}
+.lk-ready-link:hover{background:#eff6ff;text-decoration:none}
+.lk-ready-pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff}
+.lk-ready-pill.is-on{background:#10b981;color:#fff}
 .req-star{color:#d52b1e;font-weight:800;margin-left:2px;cursor:help}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--fill);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
 .chip.sel{background:var(--tint);border-color:var(--navy);color:var(--navy);font-weight:600}
@@ -223,18 +236,18 @@ body.embed-mode .shell{padding-top:12px}
 
 <header class="proto-bar">
   <div class="pb-left">
-    <a class="pb-hub" href="../../index.html?v=rso57">← Хаб прототипов</a>
+    <a class="pb-hub" href="../../index.html?v=rso58">← Хаб прототипов</a>
     <span class="pb-brand"><span class="pb-dot">РСО</span> Единый прототип</span>
   </div>
   <nav class="pb-nav" id="pb-nav">
-    <a href="../admin/index.html?v=rso57">Админка</a>
-    <a href="../?v=rso57#/admin/settings">Справочники</a>
+    <a href="../admin/index.html?v=rso58">Админка</a>
+    <a href="../?v=rso58#/admin/settings">Справочники</a>
     <button type="button" class="active" data-nav="lk" onclick="goProfileTab('main')">ЛК</button>
-    <a href="../../auction.html?v=rso57#/lots">Аукционы</a>
-    <a href="../?v=rso57#/offers">Предложения</a>
-    <a href="../?v=rso57#/requests">Запросы</a>
-    <a href="../?v=rso57#/companies/101">Компания</a>
-    <a href="../?v=rso57#/people/a_sokolov">Пользователь</a>
+    <a href="../../auction.html?v=rso58#/lots">Аукционы</a>
+    <a href="../?v=rso58#/offers">Предложения</a>
+    <a href="../?v=rso58#/requests">Запросы</a>
+    <a href="../?v=rso58#/companies/101">Компания</a>
+    <a href="../?v=rso58#/people/a_sokolov">Пользователь</a>
   </nav>
   <div class="pb-right">
     <button type="button" class="pb-reset" onclick="resetDemo()">Сбросить демо</button>
@@ -1380,6 +1393,129 @@ function renderLkSectionTabs(activeKey) {
   return `<div class="tabs" style="align-items:center">${pHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${mHtml}</div>`;
 }
 
+function getSharedCatalogStore() {
+  const C = window.RSO_OFFER_CFG || {};
+  try {
+    const raw = localStorage.getItem(C.KEY || STORAGE_KEY);
+    if (raw) {
+      const p = window.RSO_D04 && RSO_D04.normalizeRoles ? RSO_D04.normalizeRoles(JSON.parse(raw)) : JSON.parse(raw);
+      if (p && p.user) {
+        if (!Array.isArray(p.user.offers)) p.user.offers = JSON.parse(JSON.stringify(C.DEFAULT_OFFERS || []));
+        if (!Array.isArray(p.user.requests)) p.user.requests = JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS || []));
+        return p;
+      }
+    }
+  } catch (e) {}
+  return {
+    schemaVersion: 11, version: 1,
+    user: { id: 4082, offers: JSON.parse(JSON.stringify(C.DEFAULT_OFFERS || [])), requests: JSON.parse(JSON.stringify(C.DEFAULT_REQUESTS || [])), audit: [] },
+    notifications: [], responses: [], inquiries: [], deletedOrgIds: []
+  };
+}
+function findQuickRoleOffer(offers, u, roleKey) {
+  const uidSet = new Set([4082, Number((u && u.id) || 4082)]);
+  return (offers || []).find(o => o && o.ownerType === "USER" && uidSet.has(Number(o.ownerUserId || 4082)) && o.status !== "DELETED" && (
+    roleKey === "volunteer"
+      ? (o.quickRole === "volunteer" || (o.kind === "project_initiative" && o.offerFormatCode === "project_initiative_volunteer"))
+      : (o.quickRole === "speaking" || o.kind === "expert_speaking")
+  )) || null;
+}
+function toggleLkQuickParticipation(roleKey, checked) {
+  const u = S.user, store = getSharedCatalogStore(), C = window.RSO_OFFER_CFG || {};
+  const ownerUid = Number((store.user && store.user.id) || 4082);
+  let off = findQuickRoleOffer(store.user.offers, u, roleKey);
+  const targetSt = u.catalogVerified ? "APPROVED" : "PENDING_REVIEW";
+  if (checked) {
+    if (off) {
+      off.status = targetSt;
+      off.suspended = false;
+      off.quickRole = roleKey;
+    } else {
+      const nowRu = "26.12.2026";
+      const isVol = roleKey === "volunteer";
+      off = isVol ? {
+        id: "o_vol_" + Date.now().toString(36), version: 1, ownerType: "USER", ownerUserId: ownerUid, ownerOrgId: null, ownerOrgName: "",
+        kind: "project_initiative", offerFormatCode: "project_initiative_volunteer", format: "Волонтёрское участие", quickRole: "volunteer",
+        title: "Волонтёрское участие в спортивных и благотворительных проектах РСО",
+        shortDesc: "Готов участвовать как волонтёр и координатор на стартах, забегах и турнирах.",
+        desc: "Открыт к участию в волонтёрских и благотворительных инициативах на платформе РСО.",
+        price: "безвозмездно / волонтёрство", workFormatCode: "offline", workFormat: "На месте", geo: u.city || "Москва", deadline: "2027-12-31",
+        kpiText: "готов к участию", kpis: [["pro bono", "формат участия"]], categoryCodes: [], specializationCodes: [],
+        sportScope: "ALL", sportCodes: [], directionCodes: ["mass", "adaptive", "youth"],
+        audienceCodes: ["federation", "charity_nko", "school_academy"], brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [],
+        media: { photo: "img/req-grant.jpg", videoUrl: "", docName: "", docSize: "" }, status: targetSt, suspended: false, createdAt: nowRu, rejectReason: "", deletedAt: ""
+      } : {
+        id: "o_spk_" + Date.now().toString(36), version: 1, ownerType: "USER", ownerUserId: ownerUid, ownerOrgId: null, ownerOrgName: "",
+        kind: "expert_speaking", offerFormatCode: "expert_speaking_talk", format: "Выступление / лекция", quickRole: "speaking",
+        title: u.occupation ? `Экспертное выступление: ${u.occupation}` : "Экспертное выступление в спортивных проектах и форумах",
+        shortDesc: "Доклады, панельные дискуссии и практические разборы для форумов, клубов и федераций.",
+        desc: "Открыт к приглашениям на форумы, круглые столы и обучающие сессии.",
+        price: "по договорённости", workFormatCode: "hybrid", workFormat: "Онлайн и на месте", geo: u.city || "Россия и СНГ", deadline: "2027-12-31",
+        kpiText: "спикер", kpis: [["60–90", "минут формат"]], categoryCodes: [], specializationCodes: (u.specializationCodes || []).slice(0, 3),
+        sportScope: "ALL", sportCodes: [], directionCodes: (u.directionCodes || ["professional"]).slice(0, 7),
+        audienceCodes: ["federation", "club", "venue"], brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [],
+        media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "", docSize: "" }, status: targetSt, suspended: false, createdAt: nowRu, rejectReason: "", deletedAt: ""
+      };
+      store.user.offers.unshift(off);
+    }
+    toast(targetSt === "APPROVED" ? "Готовность опубликована как предложение в профиле" : "Карточка создана и отправлена на модерацию");
+  } else if (off) {
+    off.status = "HIDDEN";
+    off.suspended = true;
+    toast("Участие скрыто из профиля и витрины");
+  }
+  store.schemaVersion = 11;
+  store.version = (store.version || 0) + 1;
+  if (Array.isArray(store.user.audit)) store.user.audit.unshift({ dt: "26.12.2026", actor: fullName(u), action: checked ? "QUICK_ROLE_ON" : "QUICK_ROLE_OFF", detail: roleKey });
+  try { localStorage.setItem(C.KEY || STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  render();
+}
+function renderParticipationReadinessCard(u) {
+  const store = getSharedCatalogStore();
+  const volOff = findQuickRoleOffer(store.user.offers, u, "volunteer");
+  const spkOff = findQuickRoleOffer(store.user.offers, u, "speaking");
+  const volOn = !!(volOff && volOff.status !== "HIDDEN" && !volOff.suspended);
+  const spkOn = !!(spkOff && spkOff.status !== "HIDDEN" && !spkOff.suspended);
+  const reqs = Array.isArray(store.user.requests) ? store.user.requests : [];
+  const volCnt = reqs.filter(r => r.status === "APPROVED" && r.reqType === "project_initiative" && r.subjectCode === "project_initiative_volunteer").length;
+  const spkCnt = reqs.filter(r => r.status === "APPROVED" && r.reqType === "expert_speaking").length;
+  const stLbl = o => !o || o.status === "HIDDEN" || o.suspended ? "Не активно" : (o.status === "APPROVED" ? "Опубликовано" : "На проверке");
+  return `<div class="lk-ready-blue">
+    <div class="row"><h3>Участие в проектах РСО</h3><span class="lk-ready-pill">Чекбокс → предложение</span></div>
+    <div class="lk-ready-sub">Включение опции автоматически создаёт или активирует личное предложение и добавляет бейдж в ваш профиль на платформе.</div>
+    <div class="lk-ready-row">
+      <label class="lk-ready-chk">
+        <div>
+          <div class="lk-ready-title">Готов быть волонтёром</div>
+          <div class="lk-ready-note">Покажем вашу готовность в профиле и откроем подборку волонтёрских проектов</div>
+        </div>
+        <input type="checkbox" ${volOn ? "checked" : ""} onchange="toggleLkQuickParticipation('volunteer',this.checked)">
+      </label>
+      <div class="lk-ready-acts">
+        <span class="lk-ready-pill ${volOn ? "is-on" : ""}">${stLbl(volOff)}</span>
+        <a class="lk-ready-link" href="../?v=rso58#/requests?kind=project_initiative&subj=project_initiative_volunteer">Волонтёрские проекты (${volCnt}) →</a>
+      </div>
+    </div>
+    <div class="lk-ready-row">
+      <label class="lk-ready-chk">
+        <div>
+          <div class="lk-ready-title">Готов к экспертным выступлениям</div>
+          <div class="lk-ready-note">Создаст карточку типа «Экспертное выступление» и бейдж в публичном профиле</div>
+        </div>
+        <input type="checkbox" ${spkOn ? "checked" : ""} onchange="toggleLkQuickParticipation('speaking',this.checked)">
+      </label>
+      <div class="lk-ready-acts">
+        <span class="lk-ready-pill ${spkOn ? "is-on" : ""}">${stLbl(spkOff)}</span>
+        <a class="lk-ready-link" href="../?v=rso58#/requests?kind=expert_speaking">Запросы на экспертов (${spkCnt}) →</a>
+      </div>
+    </div>
+    <div class="row" style="padding-top:2px">
+      <span class="small" style="color:rgba(255,255,255,.78)">Редактировать детали можно в «Моих предложениях»</span>
+      <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff" onclick="goProfileTab('offers')">Мои предложения →</button>
+    </div>
+  </div>`;
+}
+
 function renderProfileProgressCard() {
   const u = S.user;
   const { pct, missing } = calcUserProfile(u);
@@ -1420,9 +1556,9 @@ function renderProfilePage() {
         : "Ваш профиль, специализация, профессиональные интересы, контакты и безопасность аккаунта.";
   const authorParam = encodeURIComponent(u.handle || u.id || "a_sokolov");
   const platformBtn = S.profileTab === "offers"
-    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso57#/offers">Смотреть на платформе ↗</a>`
+    ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso58#/offers">Смотреть на платформе ↗</a>`
     : S.profileTab === "requests"
-      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso57#/requests">Смотреть на платформе ↗</a>`
+      ? `<a class="btn btn-primary btn-sm" style="text-decoration:none" href="../?v=rso58#/requests">Смотреть на платформе ↗</a>`
       : S.profileTab === "applications"
         ? ""
         : `<button type="button" class="btn btn-primary btn-sm" onclick="goPage('full_profile')">Смотреть на платформе ↗</button>`;
@@ -1496,6 +1632,7 @@ function renderProfileMain(u) {
 
     <div class="stack">
       ${renderInterestBlocksSection(u)}
+      ${renderParticipationReadinessCard(u)}
       <div class="card stack-sm">
         <div class="row"><h3>Мой статус</h3><span class="badge num">ID #${u.id}</span></div>
         <div class="status-item"><span class="small">Статус платформы</span><span class="badge">${esc(u.platformRole||"Участник")}</span></div>
@@ -1911,7 +2048,7 @@ function renderCompList(myOrgs) {
           <button type="button" class="chip ${o.isPrimary?"sel":""}" style="margin:0;cursor:pointer;font-size:12.5px;${o.isPrimary?"background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700":""}" onclick="setPrimaryOrg(${o.id})">${o.isPrimary?"★ Основная":"Сделать основной"}</button>
           <span style="width:1px;height:20px;background:#e2e8f0;margin:0 2px" aria-hidden="true"></span>
           <button type="button" class="btn btn-primary btn-sm" onclick="openOrgCard(${o.id})" title="${o.modStatus==="PENDING_REVIEW"?"На модерации — только просмотр (отзовите заявку для правки)":"Открыть настройки компании"}">${o.modStatus==="PENDING_REVIEW"?"🔒 Просмотр":"Править"}</button>
-          <a class="btn btn-sm" href="../?v=rso57#/companies/${o.id}">Открыть ↗</a>
+          <a class="btn btn-sm" href="../?v=rso58#/companies/${o.id}">Открыть ↗</a>
           <button type="button" class="btn btn-sm btn-red" onclick="leaveOrg(${o.id})">Покинуть</button>
         </div>
       </div>
@@ -1981,10 +2118,10 @@ function renderCompInvites() {
           <span class="badge ${i.status==="PENDING"?"b-warn":i.status==="ACCEPTED"?"b-ok":""}">${i.status==="PENDING"?"Ожидает вашего ответа":i.status==="ACCEPTED"?"Принято":"Отклонено"}</span>
         </div>
         <div class="small" style="margin-top:4px">Предлагаемая должность: <b>${esc(i.jobTitle)}</b> · Роль: <b>${esc(DICTS.orgRoles[i.role])}</b> · действует до ${esc(i.expires)}</div>
-        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso57#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
+        ${i.inviterName ? `<div class="small" style="margin-top:4px">Пригласил(а): <a href="../?v=rso58#/people/${esc(i.inviterHandle||"")}" style="color:var(--link);font-weight:600;text-decoration:none">${esc(i.inviterName)} ↗</a>${i.inviterRole?` (${esc(i.inviterRole)})`:""}</div>` : ""}
       </div>
       <div class="flex" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
-        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso57#/companies/${i.orgId}">Компания ↗</a>` : ""}
+        ${i.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso58#/companies/${i.orgId}">Компания ↗</a>` : ""}
         ${i.status==="PENDING"?`<button type="button" class="btn btn-ok btn-sm" onclick="acceptInvite('${i.id}')">Принять</button><button type="button" class="btn btn-sm btn-red" onclick="declineInvite('${i.id}')">Отклонить</button>`:""}
       </div>
     </div>
@@ -2001,14 +2138,14 @@ function renderCompRequests() {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div style="min-width:250px;flex:1">
           <div class="flex" style="gap:6px;flex-wrap:wrap">
-            <a href="../?v=rso57#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
+            <a href="../?v=rso58#/people/${esc(r.personHandle||"")}" style="font-size:15px;font-weight:700;color:var(--navy);text-decoration:none">${esc(r.personName)} ↗</a>
             <span class="badge ${r.status==="PENDING"?"b-warn":r.status==="APPROVED"?"b-ok":"b-err"}">${r.status==="PENDING"?"Ждёт вашего решения":r.status==="APPROVED"?"Доступ выдан":"Отклонён"}</span>
           </div>
           <div class="small" style="margin-top:3px">Просит доступ в компанию <b>${esc(r.orgName)}</b> · должность: <b>${esc(r.jobTitle)}</b> · ${esc(r.date)}</div>
           <div class="small" style="margin-top:4px;color:#334155">«${esc(r.msg)}»</div>
         </div>
         <div class="flex" style="gap:6px;flex-wrap:wrap;align-items:center">
-          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso57#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
+          <a class="btn btn-sm" style="text-decoration:none" href="../?v=rso58#/people/${esc(r.personHandle||"")}">Профиль ↗</a>
           ${r.status==="PENDING" ? `<select style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-size:12px" onchange="(S.incomingRequests.find(x=>x.id==='${r.id}')||{}).grantRole=this.value">
             <option value="MANAGER" ${(r.grantRole||"MANAGER")==="MANAGER"?"selected":""}>Сотрудник</option>
             <option value="ADMIN" ${r.grantRole==="ADMIN"?"selected":""}>Администратор</option>
@@ -2026,7 +2163,7 @@ function renderCompRequests() {
         <div class="small" style="margin-top:3px;color:#334155">«${esc(r.msg)}»</div>
       </div>
       <div class="flex" style="gap:6px">
-        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso57#/companies/${r.orgId}">Компания ↗</a>` : ""}
+        ${r.orgId ? `<a class="btn btn-sm" style="text-decoration:none" href="../?v=rso58#/companies/${r.orgId}">Компания ↗</a>` : ""}
         <button type="button" class="btn btn-sm btn-red" onclick="cancelAccessReq('${r.id}')">Отозвать</button>
       </div>
     </div>`).join("") : `<div class="card muted">Отправленных запросов доступа пока нет.</div>`}
@@ -2058,7 +2195,7 @@ function renderOrgCardPage() {
   <div class="row">
     <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
     <div class="flex">
-      <a class="btn btn-primary btn-sm" href="../?v=rso57#/companies/${o.id}">Смотреть на платформе ↗</a>
+      <a class="btn btn-primary btn-sm" href="../?v=rso58#/companies/${o.id}">Смотреть на платформе ↗</a>
     </div>
   </div>
   <div class="card stack-sm" style="padding:14px 16px">
