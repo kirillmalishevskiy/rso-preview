@@ -124,6 +124,21 @@ h3{font-size:13.5px;margin:0;color:var(--ink)}
 .bar{height:9px;background:var(--fill-2);border-radius:999px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--navy-2));border-radius:999px;transition:width .25s}
 .chip-list{display:flex;flex-wrap:wrap;gap:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#lk-private-interests .chips{gap:8px 6px}
+.inp-invalid{border-color:#dc2626!important;background:#fef2f2!important;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
+.field-err{font-size:11.5px;color:#b91c1c;margin-top:3px;line-height:1.3;font-weight:500}
+.contact-note{font-size:12px;color:#475569;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:9px 12px;line-height:1.45}
+.vis-card{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.vis-card .vis-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vis-card .vis-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:10px;background:#fff;border:1px solid #bfdbfe}
+.vis-card .vis-row input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:#16337f;cursor:pointer}
+.vis-summary{font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:9px;border:1px solid transparent;line-height:1.4}
+.vis-summary.is-open{background:#ecfdf5;color:#065f46;border-color:#86efac}
+.vis-summary.is-link{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.vis-summary.is-noindex{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+.vis-summary.is-closed{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+.req-star{color:#d52b1e;font-weight:800;margin-left:2px;cursor:help}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--fill);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
 .chip.sel{background:var(--tint);border-color:var(--navy);color:var(--navy);font-weight:600}
 .chip-static{display:inline-flex;align-items:center;border:1px solid #dbe4f5;background:#f4f7fd;color:var(--navy);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:500}
@@ -185,7 +200,7 @@ body.embed-mode .shell{padding-top:12px}
 .tbl-aligned{table-layout:fixed;width:100%}
 .tbl-aligned th:nth-child(1),.tbl-aligned td:nth-child(1){width:250px}
 .tbl-aligned th:nth-child(2),.tbl-aligned td:nth-child(2){width:auto}
-.tbl-aligned th:nth-child(3),.tbl-aligned td:nth-child(3){width:205px}
+.tbl-aligned th:nth-child(3),.tbl-aligned td:nth-child(3){width:235px}
 .tbl-aligned input,.tbl-aligned select{width:100%;box-sizing:border-box;min-width:0!important}
 .org-pill{display:inline-flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer;line-height:1.25}
 .org-pill:hover{border-color:#2563eb;background:#eff6ff}
@@ -497,10 +512,10 @@ const DICTS = {
   workFormats: _d04Names("WorkFormat"),
   respondentTypes: _d04Names("AccessRule"),
   cities: [{"city": "Минск", "region": "Столица РБ", "country": "Беларусь"}, {"city": "Астана", "region": "Столица РК", "country": "Казахстан"}, {"city": "Баку", "region": "Столица АР", "country": "Азербайджан"}, {"city": "Ереван", "region": "Столица РА", "country": "Армения"}, {"city": "Тбилиси", "region": "Столица Грузии", "country": "Грузия"}, {"city": "Пекин", "region": "Столица КНР", "country": "Китай"}, {"city": "Бишкек", "region": "Столица КР", "country": "Кыргызстан"}, {"city": "Абу-Даби", "region": "Столица ОАЭ", "country": "ОАЭ"}, {"city": "Исламабад", "region": "Столица Пакистана", "country": "Пакистан"}, {"city": "Эр-Рияд", "region": "Столица КСА", "country": "Саудовская Аравия"}, {"city": "Белград", "region": "Столица Сербии", "country": "Сербия"}, {"city": "Ашхабад", "region": "Столица Туркменистана", "country": "Туркменистан"}, {"city": "Анкара", "region": "Столица Турции", "country": "Турция"}, {"city": "Ташкент", "region": "Столица РУз", "country": "Узбекистан"}, {"city": "Москва", "region": "г. Москва", "country": "Россия"}, {"city": "Санкт-Петербург", "region": "г. Санкт-Петербург", "country": "Россия"}, {"city": "Севастополь", "region": "г. Севастополь", "country": "Россия"}, {"city": "Майкоп", "region": "Республика Адыгея", "country": "Россия"}, {"city": "Горно-Алтайск", "region": "Республика Алтай", "country": "Россия"}, {"city": "Уфа", "region": "Республика Башкортостан", "country": "Россия"}, {"city": "Улан-Удэ", "region": "Республика Бурятия", "country": "Россия"}, {"city": "Махачкала", "region": "Республика Дагестан", "country": "Россия"}, {"city": "Донецк", "region": "ДНР", "country": "Россия"}, {"city": "Магас", "region": "Республика Ингушетия", "country": "Россия"}, {"city": "Нальчик", "region": "Кабардино-Балкарская Республика", "country": "Россия"}, {"city": "Элиста", "region": "Республика Калмыкия", "country": "Россия"}, {"city": "Черкесск", "region": "Карачаево-Черкесская Республика", "country": "Россия"}, {"city": "Петрозаводск", "region": "Республика Карелия", "country": "Россия"}, {"city": "Сыктывкар", "region": "Республика Коми", "country": "Россия"}, {"city": "Симферополь", "region": "Республика Крым", "country": "Россия"}, {"city": "Луганск", "region": "ЛНР", "country": "Россия"}, {"city": "Йошкар-Ола", "region": "Республика Марий Эл", "country": "Россия"}, {"city": "Саранск", "region": "Республика Мордовия", "country": "Россия"}, {"city": "Якутск", "region": "Республика Саха (Якутия)", "country": "Россия"}, {"city": "Владикавказ", "region": "Республика Северная Осетия", "country": "Россия"}, {"city": "Казань", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Кызыл", "region": "Республика Тыва", "country": "Россия"}, {"city": "Ижевск", "region": "Удмуртская Республика", "country": "Россия"}, {"city": "Абакан", "region": "Республика Хакасия", "country": "Россия"}, {"city": "Грозный", "region": "Чеченская Республика", "country": "Россия"}, {"city": "Чебоксары", "region": "Чувашская Республика", "country": "Россия"}, {"city": "Барнаул", "region": "Алтайский край", "country": "Россия"}, {"city": "Чита", "region": "Забайкальский край", "country": "Россия"}, {"city": "Петропавловск-Камчатский", "region": "Камчатский край", "country": "Россия"}, {"city": "Краснодар", "region": "Краснодарский край", "country": "Россия"}, {"city": "Красноярск", "region": "Красноярский край", "country": "Россия"}, {"city": "Пермь", "region": "Пермский край", "country": "Россия"}, {"city": "Владивосток", "region": "Приморский край", "country": "Россия"}, {"city": "Ставрополь", "region": "Ставропольский край", "country": "Россия"}, {"city": "Хабаровск", "region": "Хабаровский край", "country": "Россия"}, {"city": "Благовещенск", "region": "Амурская область", "country": "Россия"}, {"city": "Архангельск", "region": "Архангельская область", "country": "Россия"}, {"city": "Астрахань", "region": "Астраханская область", "country": "Россия"}, {"city": "Белгород", "region": "Белгородская область", "country": "Россия"}, {"city": "Брянск", "region": "Брянская область", "country": "Россия"}, {"city": "Владимир", "region": "Владимирская область", "country": "Россия"}, {"city": "Волгоград", "region": "Волгоградская область", "country": "Россия"}, {"city": "Вологда", "region": "Вологодская область", "country": "Россия"}, {"city": "Воронеж", "region": "Воронежская область", "country": "Россия"}, {"city": "Мелитополь", "region": "Запорожская область", "country": "Россия"}, {"city": "Иваново", "region": "Ивановская область", "country": "Россия"}, {"city": "Иркутск", "region": "Иркутская область", "country": "Россия"}, {"city": "Калининград", "region": "Калининградская область", "country": "Россия"}, {"city": "Калуга", "region": "Калужская область", "country": "Россия"}, {"city": "Кемерово", "region": "Кемеровская область", "country": "Россия"}, {"city": "Киров", "region": "Кировская область", "country": "Россия"}, {"city": "Кострома", "region": "Костромская область", "country": "Россия"}, {"city": "Курган", "region": "Курганская область", "country": "Россия"}, {"city": "Курск", "region": "Курская область", "country": "Россия"}, {"city": "Гатчина", "region": "Ленинградская область", "country": "Россия"}, {"city": "Липецк", "region": "Липецкая область", "country": "Россия"}, {"city": "Магадан", "region": "Магаданская область", "country": "Россия"}, {"city": "Красногорск", "region": "Московская область", "country": "Россия"}, {"city": "Мурманск", "region": "Мурманская область", "country": "Россия"}, {"city": "Нижний Новгород", "region": "Нижегородская область", "country": "Россия"}, {"city": "Великий Новгород", "region": "Новгородская область", "country": "Россия"}, {"city": "Новосибирск", "region": "Новосибирская область", "country": "Россия"}, {"city": "Омск", "region": "Омская область", "country": "Россия"}, {"city": "Оренбург", "region": "Оренбургская область", "country": "Россия"}, {"city": "Орёл", "region": "Орловская область", "country": "Россия"}, {"city": "Пенза", "region": "Пензенская область", "country": "Россия"}, {"city": "Псков", "region": "Псковская область", "country": "Россия"}, {"city": "Ростов-на-Дону", "region": "Ростовская область", "country": "Россия"}, {"city": "Рязань", "region": "Рязанская область", "country": "Россия"}, {"city": "Самара", "region": "Самарская область", "country": "Россия"}, {"city": "Саратов", "region": "Саратовская область", "country": "Россия"}, {"city": "Южно-Сахалинск", "region": "Сахалинская область", "country": "Россия"}, {"city": "Екатеринбург", "region": "Свердловская область", "country": "Россия"}, {"city": "Смоленск", "region": "Смоленская область", "country": "Россия"}, {"city": "Тамбов", "region": "Тамбовская область", "country": "Россия"}, {"city": "Тверь", "region": "Тверская область", "country": "Россия"}, {"city": "Томск", "region": "Томская область", "country": "Россия"}, {"city": "Тула", "region": "Тульская область", "country": "Россия"}, {"city": "Тюмень", "region": "Тюменская область", "country": "Россия"}, {"city": "Ульяновск", "region": "Ульяновская область", "country": "Россия"}, {"city": "Геническ", "region": "Херсонская область", "country": "Россия"}, {"city": "Челябинск", "region": "Челябинская область", "country": "Россия"}, {"city": "Ярославль", "region": "Ярославская область", "country": "Россия"}, {"city": "Биробиджан", "region": "Еврейская АО", "country": "Россия"}, {"city": "Нарьян-Мар", "region": "Ненецкий АО", "country": "Россия"}, {"city": "Ханты-Мансийск", "region": "ХМАО — Югра", "country": "Россия"}, {"city": "Анадырь", "region": "Чукотский АО", "country": "Россия"}, {"city": "Салехард", "region": "ЯНАО", "country": "Россия"}, {"city": "Сочи", "region": "Краснодарский край", "country": "Россия"}, {"city": "Анапа", "region": "Краснодарский край", "country": "Россия"}, {"city": "Новороссийск", "region": "Краснодарский край", "country": "Россия"}, {"city": "Тольятти", "region": "Самарская область", "country": "Россия"}, {"city": "Химки", "region": "Московская область", "country": "Россия"}, {"city": "Одинцово", "region": "Московская область", "country": "Россия"}, {"city": "Подольск", "region": "Московская область", "country": "Россия"}, {"city": "Мытищи", "region": "Московская область", "country": "Россия"}, {"city": "Балашиха", "region": "Московская область", "country": "Россия"}, {"city": "Набережные Челны", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Нижнекамск", "region": "Республика Татарстан", "country": "Россия"}, {"city": "Магнитогорск", "region": "Челябинская область", "country": "Россия"}, {"city": "Новокузнецк", "region": "Кемеровская область", "country": "Россия"}, {"city": "Череповец", "region": "Вологодская область", "country": "Россия"}],
-  visContact: [["NONE","Никому"],["PUBLIC","Всем"]],
-  visInteract: [["AUTH","Зарегистрированным"],["NONE","Никому"]],
+  visContact: [["PUBLIC","Все пользователи"],["AUTH","Только зарегистрированные"],["NONE","Никто"]],
+  visInteract: [["AUTH","Зарегистрированные"],["NONE","Никто"]],
   emailFreq: [["INSTANT","Сразу"],["DAILY","Раз в день"],["OFF","Выкл"]],
-  visLabels: {PUBLIC:"Всем",AUTH:"Зарегистрированным",HIDDEN:"Скрыт (404)",NONE:"Никому"},
+  visLabels: {PUBLIC:"Все пользователи",AUTH:"Только зарегистрированные",HIDDEN:"Скрыт (404)",NONE:"Никто"},
   orgRoles: {OWNER:"Владелец",ADMIN:"Администратор",MANAGER:"Сотрудник"},
   modLabels: {DRAFT:"Черновик",PENDING_REVIEW:"На модерации",APPROVED:"Одобрена",REJECTED:"Отклонена"}
 };
@@ -1034,12 +1049,12 @@ function openDirectionsPicker(target) {
 }
 const INTEREST_DEFS = [
   { key:"clients", label:"Клиенты и заказы", hint:"Укажите параметры — выберите подсказки по профилю или откройте справочник.", fields:["orgTypes","directions","categories","sports"] },
-  { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или подрядчики вам нужны.", fields:["categories","directions","sports"] },
-  { key:"partners", label:"Сотрудничество и партнёры", hint:"В каком формате и с кем хотите запускать совместные проекты.", fields:["partnerKinds","orgTypes","categories","sports"] },
-  { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования и от каких организаций вам интересен.", fields:["fundingFormats","orgTypes","categories"] },
+  { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или подрядчики вам нужны.", fields:["categories","sports"] },
+  { key:"partners", label:"Сотрудничество и партнёры", hint:"В каком формате и с кем хотите запускать совместные проекты.", fields:["partnerKinds","orgTypes","specs","categories","sports"] },
+  { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования вам интересен.", fields:["fundingFormats"] },
   { key:"talent", label:"Специалисты и команда", hint:"Кого вы ищете в штат или на проект.", fields:["specs","directions","sports"] },
   { key:"job_search", label:"Работа и проекты", hint:"Ищу работу или проектную занятость (с перспективой матчинга со SportHunter).", fields:["specs","orgTypes","sports","openToWork"] },
-  { key:"events_info", label:"Информация и мероприятия", hint:"Какие темы, новости, форумы и события вам интересны.", fields:["categories","directions","sports"] },
+  { key:"events_info", label:"Информация и мероприятия", hint:"Какие отрасли, темы, форумы и события вам интересны.", fields:["categories","specs","sports"] },
 ];
 const DIR_SHORT_LABEL = {
   professional:"Профессиональный", mass:"Массовый и любительский", youth:"Детско-юношеский",
@@ -1248,12 +1263,12 @@ function renderInterestBlocksSection(u) {
   </div>`;
   const FIELD_LABELS = {
     clients: { orgTypes:"Из каких организаций", directions:"Для какой аудитории", categories:"Из каких отраслей", sports:"Из каких видов спорта" },
-    goods_services: { categories:"Какие товары и услуги ищу", directions:"Для какой аудитории", sports:"По каким видам спорта" },
-    partners: { partnerKinds:"В каком формате", orgTypes:"С какими организациями", categories:"В каких отраслях", sports:"По каким видам спорта" },
-    funding: { fundingFormats:"Какой формат финансирования", orgTypes:"От каких организаций", categories:"На какие направления" },
-    talent: { specs:"Какие специалисты нужны", directions:"Для какой аудитории", sports:"По каким видам спорта" },
+    goods_services: { categories:"Какие товары и услуги ищу", sports:"По каким видам спорта" },
+    partners: { partnerKinds:"В каком формате", orgTypes:"С какими организациями", specs:"С какими людьми (специализации)", categories:"В каких отраслях", sports:"По каким видам спорта" },
+    funding: { fundingFormats:"Формат финансирования" },
+    talent: { specs:"Какие специалисты нужны", directions:"Для какой направленности", sports:"По каким видам спорта" },
     job_search: { specs:"На какие роли и задачи", orgTypes:"В каких организациях", sports:"В каких видах спорта" },
-    events_info: { categories:"Какие темы интересны", directions:"Для какой аудитории", sports:"По каким видам спорта" },
+    events_info: { categories:"Какие отрасли, товары и услуги интересны", specs:"Какие темы и специализации интересны", sports:"По каким видам спорта" },
   };
   const renderEditor = () => {
     const def = INTEREST_DEFS.find(x => x.key === activeKey); if (!def) return "";
@@ -1297,16 +1312,16 @@ function renderInterestBlocksSection(u) {
       <div class="flex" style="gap:4px;flex-shrink:0"><button type="button" class="btn btn-sm" style="padding:4px 8px" onclick="openInterestBlock('${def.key}')">✎</button><button type="button" class="btn btn-sm" style="padding:4px 8px" onclick="removeInterestBlock('${def.key}')">✕</button></div>
     </div>`;
   }).join("");
-  return `<div id="lk-private-interests" class="card stack-sm" style="padding:13px 14px;background:linear-gradient(155deg,#16337f 0%,#1e40af 100%);color:#fff;border:0;box-shadow:0 10px 26px rgba(22,51,127,.22)">
-    <div><h3 style="margin:0;color:#fff;font-size:15.5px">Профессиональные интересы · Я ищу</h3><div class="small" style="color:rgba(255,255,255,.82);font-size:11.5px;margin-top:2px">Видно только вам. Выберите направление — ниже откроются параметры.</div></div>
-    <div class="chips" style="gap:5px">${INTEREST_DEFS.map(def => {
+  return `<div id="lk-private-interests" class="card stack-sm" style="padding:14px 15px;gap:11px;background:linear-gradient(155deg,#16337f 0%,#1e40af 100%);color:#fff;border:0;box-shadow:0 10px 26px rgba(22,51,127,.22)">
+    <div><h3 style="margin:0;color:#fff;font-size:15.5px">Профессиональные интересы · Я ищу</h3><div class="small" style="color:rgba(255,255,255,.82);font-size:11.5px;margin-top:3px">Видно только вам. Выберите направление — ниже откроются параметры.</div></div>
+    <div class="chips" style="gap:8px 6px">${INTEREST_DEFS.map(def => {
       const saved = !!blocks[def.key], open = activeKey === def.key;
       const st = open
         ? "background:#fff;color:#16337f;border-color:#fff;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)"
         : saved
           ? "background:#dcfce7;color:#065f46;border-color:#86efac;font-weight:700"
           : "background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32);font-weight:600";
-      return `<button type="button" class="chip chip-btn ${open?"active":""}" onclick="openInterestBlock('${def.key}')" style="${st};font-size:11.5px;padding:3px 9px;cursor:pointer">${saved?"✓ ":""}${esc(def.label)}</button>`;
+      return `<button type="button" class="chip chip-btn ${open?"active":""}" onclick="openInterestBlock('${def.key}')" style="${st};font-size:11.5px;padding:4px 10px;cursor:pointer">${saved?"✓ ":""}${esc(def.label)}</button>`;
     }).join("")}</div>
     ${renderEditor()}
     ${savedCards ? `<div class="stack-sm" style="gap:7px;margin-top:2px">${savedCards}</div>` : ""}
@@ -1473,10 +1488,91 @@ function renderProfileMain(u) {
   </div>`;
 }
 
+const CONTACT_HINTS = {
+  phone: "Телефон РФ или международный, например: +7 900 000-00-00",
+  email: "Электронная почта, например: name@company.ru",
+  site: "Полный адрес сайта, например: https://site.ru",
+  telegram: "Ник @username (5–32 лат. символа/цифры/_) или ссылка https://t.me/username",
+  whatsapp: "Номер телефона (+7 900 000-00-00) или ссылка https://wa.me/79000000000",
+  vk: "Ссылка на профиль или сообщество, например: https://vk.com/username",
+  max: "Ник @username (3–32 лат. символа/цифры/_) или ссылка https://max.ru/username"
+};
+function validateContactField(k, raw) {
+  const v = String(raw || "").trim();
+  if (!v) return "";
+  if (k === "phone") {
+    const d = v.replace(/\D/g, "");
+    return (/^[+\d\s().-]+$/.test(v) && d.length >= 7 && d.length <= 15) ? "" : "Некорректный телефон. Пример: +7 900 000-00-00";
+  }
+  if (k === "email") {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Некорректный email. Пример: name@company.ru";
+  }
+  if (k === "site") {
+    return /^(https?:\/\/)?[a-zA-Zа-яА-Я0-9-]+(\.[a-zA-Zа-яА-Я0-9-]+)+([/?#].*)?$/.test(v) ? "" : "Укажите корректный адрес, например: https://site.ru";
+  }
+  if (k === "telegram") {
+    return (/^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(v) || /^https?:\/\/(t\.me|telegram\.me)\/[a-zA-Z0-9_]{5,32}\/?$/i.test(v)) ? "" : "Формат: @username (5–32 лат. символа) или https://t.me/username";
+  }
+  if (k === "whatsapp") {
+    const d = v.replace(/\D/g, "");
+    const okPhone = /^[+\d\s().-]+$/.test(v) && d.length >= 10 && d.length <= 15;
+    const okUrl = /^https?:\/\/(wa\.me|api\.whatsapp\.com)\/\S+$/i.test(v);
+    return (okPhone || okUrl) ? "" : "Формат: номер (+7 900 000-00-00) или ссылка https://wa.me/...";
+  }
+  if (k === "vk") {
+    return /^(https?:\/\/)?(m\.)?vk\.(com|ru)\/[a-zA-Z0-9_.-]+\/?$/i.test(v) ? "" : "Формат: ссылка https://vk.com/username";
+  }
+  if (k === "max") {
+    return (/^@[a-zA-Z0-9_.-]{3,32}$/.test(v) || /^https?:\/\/max\.ru\/[^\s]+$/i.test(v)) ? "" : "Формат: @ник или ссылка https://max.ru/...";
+  }
+  return "";
+}
+function onLkContactInput(el, k) {
+  window._contactDrafts = window._contactDrafts || {};
+  window._contactDrafts[k] = el.value;
+  const err = validateContactField(k, el.value);
+  el.classList.toggle("inp-invalid", !!err);
+  const msgEl = $("pc-err-" + k);
+  if (msgEl) { msgEl.textContent = err; msgEl.style.display = err ? "block" : "none"; }
+}
+function onLkContactChange(el, k) {
+  const err = validateContactField(k, el.value);
+  window._contactDrafts = window._contactDrafts || {};
+  if (err) {
+    window._contactDrafts[k] = el.value;
+    el.classList.add("inp-invalid");
+    const msgEl = $("pc-err-" + k);
+    if (msgEl) { msgEl.textContent = err; msgEl.style.display = "block"; }
+    toast("Проверьте формат поля — исправьте, чтобы сохранить");
+    return;
+  }
+  delete window._contactDrafts[k];
+  S.user.pubContacts[k] = el.value.trim();
+  el.classList.remove("inp-invalid");
+  const msgEl = $("pc-err-" + k);
+  if (msgEl) { msgEl.textContent = ""; msgEl.style.display = "none"; }
+  toast("Контакт сохранён");
+}
 function renderProfileContacts(u) {
   const sel = (opts, val, oc) => `<select style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:12.5px" onchange="${oc}">${opts.map(([k,l])=>`<option value="${k}" ${val===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const drafts = window._contactDrafts || {};
   const generalContacts = [["phone","Телефон","tel","+7 900 000-00-00"],["email","Email","email","name@company.ru"],["site","Сайт / портфолио","url","https://..."]];
-  const socialContacts = [["telegram","Telegram (@ник)","text","@username","tg"],["whatsapp","WhatsApp (номер или ссылка)","tel","+7 900 000-00-00","wa"],["vk","ВКонтакте (URL)","url","https://vk.com/...","vk"],["max","MAX (@ник)","text","@username","max"]];
+  const socialContacts = [["telegram","Telegram","text","@username","tg"],["whatsapp","WhatsApp","tel","+7 900 000-00-00","wa"],["vk","ВКонтакте","url","https://vk.com/...","vk"],["max","MAX","text","@username","max"]];
+  const renderInputCell = (k, tp, ph) => {
+    const val = drafts[k] !== undefined ? drafts[k] : (u.pubContacts[k] || "");
+    const err = validateContactField(k, val);
+    return `<div><input id="pc-${k}" type="${tp}" value="${esc(val)}" placeholder="${ph}" class="${err?"inp-invalid":""}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" oninput="onLkContactInput(this,'${k}')" onchange="onLkContactChange(this,'${k}')"><div id="pc-err-${k}" class="field-err" style="display:${err?"block":"none"}">${esc(err)}</div></div>`;
+  };
+  const visOf = k => { const v = u.privacy.contacts[k]; return (v === "PUBLIC" || v === "AUTH" || v === "NONE") ? v : "NONE"; };
+  const inCat = !!u.privacy.inCatalog;
+  const allowRobots = !u.privacy.noIndex;
+  const visSummary = inCat && allowRobots
+    ? { cls:"is-open", txt:"Открытый профиль: вас видят в каталоге /people, по прямой ссылке и в поиске (Яндекс, Google)." }
+    : inCat && !allowRobots
+      ? { cls:"is-noindex", txt:"В каталоге, но без поисковиков: вас найдут внутри платформы РСО и по ссылке, но Яндекс/Google не будут индексировать страницу." }
+      : !inCat && allowRobots
+        ? { cls:"is-link", txt:"Только по прямой ссылке: из каталога /people и поиска на сайте вы скрыты, но обход роботами ещё включён — если хотите полной приватности, выключите его ниже." }
+        : { cls:"is-closed", txt:"Приватный режим: профиль не попадает в каталог /people и закрыт от поисковиков (noindex, nofollow). Открыть карточку можно только по прямой ссылке." };
   return `
   <div class="stack">
     <div class="card stack-sm">
@@ -1502,23 +1598,27 @@ function renderProfileContacts(u) {
         </div>
       </div>
       <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("tg")}<div><b>Telegram</b><div class="small">Уведомления и бот-привязка (работает на платформе)</div></div></div><button type="button" class="btn btn-sm" onclick="uToggleBot()">${u.channels.telegramBot?"Подключён · Отвязать":"Привязать"}</button></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход и привязка · OAuth 2.1 + PKCE</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход и привязка · OAuth 2.0</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
-      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления и привязка · MAX Bot API</div></div></div><span class="badge b-info">В ТЗ · этап интеграций</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("vk")}<div><b>ВКонтакте ID</b><div class="small">Быстрый вход и привязка (не входит в текущий релиз)</div></div></div><span class="badge b-warn">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("ya")}<div><b>Яндекс ID</b><div class="small">Быстрый вход и привязка (не входит в текущий релиз)</div></div></div><span class="badge b-warn">Скоро</span></div>
+      <div class="switch-row"><div class="flex" style="gap:10px">${brandIcon("max")}<div><b>MAX</b><div class="small">Уведомления и привязка (не входит в текущий релиз)</div></div></div><span class="badge b-warn">Скоро</span></div>
     </div>
 
     <div class="card stack-sm">
       <h2>Общие контакты</h2>
       <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
-        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td><input id="pc-${k}" type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Контакт сохранён')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
       <h2>Соцсети и мессенджеры</h2>
       <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
-        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}</b></div></td><td><input type="${tp}" value="${esc(u.pubContacts[k]||"")}" placeholder="${ph}" style="width:100%;min-width:170px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;font-size:13px" onchange="S.user.pubContacts['${k}']=this.value.trim();toast('Соцсеть сохранена')"></td><td>${sel(DICTS.visContact, u.privacy.contacts[k]==="PUBLIC"?"PUBLIC":"NONE", `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}<span class="req-star" title="${esc(CONTACT_HINTS[k]||"")}">*</span></b></div></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
+      <div class="contact-note">
+        <b>* Как правильно заполнять:</b>
+        <span style="margin-left:4px"><b>Telegram</b> — <code>@username</code> или <code>https://t.me/username</code> · <b>WhatsApp</b> — номер <code>+7 900 000-00-00</code> или <code>https://wa.me/...</code> · <b>ВКонтакте</b> — ссылка <code>https://vk.com/...</code> · <b>MAX</b> — <code>@ник</code> или <code>https://max.ru/...</code>. Поля проверяются автоматически: при ошибке рамка станет красной.</span>
+      </div>
     </div>
 
     <div class="card stack-sm">
@@ -1528,7 +1628,21 @@ function renderProfileContacts(u) {
         <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
         <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
       </tbody></table></div>
-      <div class="switch-row"><div><b>Показывать профиль в каталоге <code>/people</code></b><div class="small">Если выключить — карточка видна только по прямой ссылке</div></div><input type="checkbox" ${u.privacy.inCatalog?"checked":""} onchange="S.user.privacy.inCatalog=this.checked;toast('Видимость в каталоге обновлена')"></div>
+      <div class="vis-card">
+        <div class="vis-head">
+          <h3 style="color:#1e3a8a;font-size:14.5px">Видимость карточки профиля</h3>
+          <span class="badge b-info" style="background:#fff">Управляется вами</span>
+        </div>
+        <div class="vis-row">
+          <div><b>Показывать профиль в каталоге <code>/people</code></b><div class="small" style="color:#334155;margin-top:2px">Если выключить — вас не будет в общем каталоге и поиске по платформе, карточка останется видна <b>только по прямой ссылке</b>.</div></div>
+          <input type="checkbox" ${inCat?"checked":""} aria-label="Показывать профиль в каталоге" onchange="S.user.privacy.inCatalog=this.checked;toast('Видимость в каталоге обновлена');render()">
+        </div>
+        <div class="vis-row">
+          <div><b>Разрешить обход поисковыми роботами (Яндекс, Google)</b><div class="small" style="color:#334155;margin-top:2px">Если выключить — страница получит метку <code>noindex, nofollow</code>, и поисковики не будут показывать профиль в результатах поиска.</div></div>
+          <input type="checkbox" ${allowRobots?"checked":""} aria-label="Разрешить обход поисковыми роботами" onchange="S.user.privacy.noIndex=!this.checked;toast('Настройка индексации обновлена');render()">
+        </div>
+        <div class="vis-summary ${visSummary.cls}">${visSummary.txt}</div>
+      </div>
     </div>
   </div>`;
 }
@@ -1540,7 +1654,7 @@ function renderProfileSecurity(u) {
   <div class="grid-2">
     <div class="card stack-sm">
       <h2>Вход и защита</h2>
-      <div class="switch-row"><span>Пароль (от 10 знаков)</span><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
+      <div class="switch-row"><b>Пароль (от 10 знаков)</b><button type="button" class="btn btn-sm" onclick="openPassModal()">Сменить пароль</button></div>
       <div class="switch-row"><div><b>Код из почты при входе</b><div class="small">Запрашивается автоматически, отключить нельзя</div></div><span class="badge b-ok">Всегда включён</span></div>
       <h3 style="margin-top:8px">Активные сессии</h3>
       ${u.sessions.map(s=>`<div class="card-soft row"><span class="small"><b>${esc(s.dev)}</b> · ${esc(s.loc)} · ${esc(s.at)}</span>${s.cur?`<span class="badge b-ok">Текущая</span>`:`<button type="button" class="btn btn-sm btn-red" onclick="S.user.sessions=S.user.sessions.filter(x=>x.id!=='${s.id}');render();toast('Сессия завершена')">Завершить</button>`}</div>`).join("")}
@@ -1549,8 +1663,8 @@ function renderProfileSecurity(u) {
       <h2>Уведомления и поддержка</h2>
       <div class="switch-row"><div><b>Сервисные уведомления</b><div class="small">Коды входа, безопасность, модерация</div></div><span class="badge b-ok">Всегда</span></div>
       <div class="switch-row"><div><b>Частота писем</b><div class="small">Как часто присылать письма о событиях</div></div>${sel(DICTS.emailFreq, ch.emailFreq||"INSTANT", `S.user.channels.emailFreq=this.value;toast('Частота писем обновлена')`)}</div>
-      <div class="switch-row"><div><span>Новости, события и рассылки</span><div class="small"><a href="https://rusport.org/mailing-consent" target="_blank" rel="noopener" style="text-decoration:underline">Согласие на получение рассылок ↗</a></div></div><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
-      <div class="switch-row"><div><span>Правила и обработка ПДн</span><div class="small"><a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение ↗</a> · <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политика конфиденциальности ↗</a></div></div><span class="badge b-ok">Принято</span></div>
+      <div class="switch-row"><div><b>Новости, события и рассылки</b><div class="small"><a href="https://rusport.org/mailing-consent" target="_blank" rel="noopener" style="text-decoration:underline">Согласие на получение рассылок ↗</a></div></div><input type="checkbox" ${ch.digest?"checked":""} onchange="S.user.channels.digest=this.checked;toast('Согласие на рассылки обновлено')"></div>
+      <div class="switch-row"><div><b>Правила и обработка ПДн</b><div class="small"><a href="https://rusport.org/terms" target="_blank" rel="noopener" style="text-decoration:underline">Пользовательское соглашение ↗</a> · <a href="https://rusport.org/privacy" target="_blank" rel="noopener" style="text-decoration:underline">Политика конфиденциальности ↗</a></div></div><span class="badge b-ok">Принято</span></div>
       <div class="flex" style="margin-top:6px"><button type="button" class="btn btn-sm" onclick="openBugReportModal()">Сообщить об ошибке</button></div>
     </div>
   </div>
@@ -1575,8 +1689,8 @@ function renderFullProfilePage() {
     { key:"vk", lbl:"ВКонтакте", ico:"vk", val:u.pubContacts.vk, href:v=>v.startsWith("http")?v:`https://${v}` },
     { key:"max", lbl:"MAX", ico:"max", val:u.pubContacts.max, href:()=>"#" }
   ];
-  const openChannels = allChannels.filter(c => c.val && u.privacy.contacts[c.key] === "PUBLIC");
-  const hiddenChannels = allChannels.filter(c => !c.val || u.privacy.contacts[c.key] !== "PUBLIC");
+  const openChannels = allChannels.filter(c => c.val && (u.privacy.contacts[c.key] === "PUBLIC" || u.privacy.contacts[c.key] === "AUTH"));
+  const hiddenChannels = allChannels.filter(c => !c.val || (u.privacy.contacts[c.key] !== "PUBLIC" && u.privacy.contacts[c.key] !== "AUTH"));
   const chIcon = k => {
     if (k==="tg"||k==="wa"||k==="vk"||k==="max") return brandIcon(k);
     if (k==="tel") return `<span class="brand-ico" style="background:#0f766e" aria-hidden="true">☎</span>`;

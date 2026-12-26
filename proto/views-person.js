@@ -91,7 +91,12 @@ function renderPersonPage(embedded = false, handleOverride = "") {
   const avg = reviews.length ? (reviews.reduce((s, r) => s + r.score, 0) / reviews.length).toFixed(1) : null;
   const canMsg = allowComm(priv.messages, role);
   const cMeta = [["telegram","Telegram"],["whatsapp","WhatsApp"],["email","Почта"],["phone","Телефон"],["vk","ВКонтакте"],["max","MAX"],["site","Сайт"]];
-  const visContacts = cMeta.filter(([k]) => (rawU.contacts || {})[k] && (isOwner || (rawU.visContacts || {})[k] === "PUBLIC"));
+  const visContacts = cMeta.filter(([k]) => {
+    if (!(rawU.contacts || {})[k]) return false;
+    const vc = (rawU.visContacts || {})[k] || "NONE";
+    return isOwner || vc === "PUBLIC" || (vc === "AUTH" && role === "AUTH");
+  });
+  const hasAuthOnlyContacts = role === "GUEST" && cMeta.some(([k]) => (rawU.contacts || {})[k] && (rawU.visContacts || {})[k] === "AUTH");
 
   return `<div class="stack">
     ${!embedded ? `<div class="row">
@@ -212,9 +217,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
       <aside class="col-1 stack">
         <section class="card stack-sm">
           <h3>Контакты и каналы</h3>
-          ${role === "GUEST"
-            ? `<div class="card-soft stack-sm" style="gap:6px"><b>Контакты скрыты для гостей</b><div class="small">Войдите в аккаунт РСО, чтобы увидеть открытые контакты специалиста и написать ему.</div><button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти</button></div>`
-            : (visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><span style="font-size:12.5px;text-align:right;word-break:break-word">${contactLinkHtml(k, rawU.contacts[k])}</span></div>`).join("") : `<div class="small">Пользователь скрыл контакты.</div>`)}
+          ${visContacts.length ? visContacts.map(([k,l]) => `<div class="fact-row"><span class="muted flex" style="gap:6px">${socBrandSvg(l)}<span>${l}</span></span><span style="font-size:12.5px;text-align:right;word-break:break-word">${contactLinkHtml(k, rawU.contacts[k])}</span></div>`).join("") : (role === "GUEST" && !hasAuthOnlyContacts ? `<div class="small">Пользователь скрыл открытые контакты.</div>` : (role !== "GUEST" ? `<div class="small">Пользователь скрыл контакты.</div>` : ""))}
+          ${hasAuthOnlyContacts ? `<div class="card-soft stack-sm" style="gap:6px"><b>Часть контактов видна после входа</b><div class="small">Войдите в аккаунт РСО, чтобы увидеть контакты для зарегистрированных участников и написать специалисту.</div><button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти</button></div>` : ""}
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Профиль ${esc(fullName(rawU))}','rusport.org/people/${esc(rawU.handle)}')">Сообщить об ошибке</button>
         </section>
 
