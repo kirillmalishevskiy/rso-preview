@@ -2491,7 +2491,7 @@ function renderOrgPage(){
       </div>
       <div class="card stack">
         <div class="spread"><h2>Команда (${ex.team.length})</h2><span class="small">Активных приглашений: ${ex.invites}</span></div>
-        ${ex.team.length?ex.team.map(m=>{const u=PEOPLE.find(x=>x.id===m.uid);const ux=u&&USER_EXTRA[u.id];if(!u)return "";return `<button class="link-row" onclick="goView('user',{userId:${u.id}})"><div class="flex" style="flex-wrap:nowrap">${userAvatar(u)}<div><b>${esc(u.name)}</b><div class="small">${esc(m.role)} · с ${esc(m.joined)}</div></div></div><div class="flex nowrap">${ux&&ux.tgBot?`<span class="delta up">TG-бот</span>`:`<span class="delta">без TG</span>`}<span class="small">Карточка →</span></div></button>`}).join(""):`<div class="muted">Пока нет привязанных пользователей${owner?` (создал: ${esc(owner.name)})`:""}.</div>`}
+        ${ex.team.length?ex.team.map(m=>{const u=PEOPLE.find(x=>x.id===m.uid);const ux=u&&USER_EXTRA[u.id];if(!u)return "";const jt=m.jobTitle||u.role||"";return `<button class="link-row" onclick="goView('user',{userId:${u.id}})"><div class="flex" style="flex-wrap:nowrap">${userAvatar(u)}<div><b>${esc(u.name)}</b><div class="small">${jt?esc(jt)+" · ":""}${esc(m.role)} · с ${esc(m.joined)}</div></div></div><div class="flex nowrap">${ux&&ux.tgBot?`<span class="delta up">TG-бот</span>`:`<span class="delta">без TG</span>`}<span class="small">Карточка →</span></div></button>`}).join(""):`<div class="muted">Пока нет привязанных пользователей${owner?` (создал: ${esc(owner.name)})`:""}.</div>`}
       </div>
       <div class="card stack">
         <div class="spread"><h2>Связанный контент</h2>

@@ -325,6 +325,7 @@ function renderCompanyPage(idRaw) {
           </div>
           ${(o.socials||[]).length ? `<div class="chips">${o.socials.map(s=>`<a class="soc-pill" href="${esc(RSO_RULES.socialHref(s.platform, s.url))}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${socBrandSvg(s.platform)}<span>${esc(s.label)}</span></a>`).join("")}</div>` : ""}
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Компания «${esc(o.name)}»','rusport.org/companies/${esc(o.slug||o.id)}')">Сообщить об ошибке</button>
+          ${!canManage ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="openCompanyAccessReqModal(${o.id})">Это моя компания · Запросить доступ</button>` : ""}
         </section>
 
         ${pubTeam.length ? `<section class="card stack-sm">
@@ -485,4 +486,27 @@ function submitCompanyRequestOffer(orgId) {
   const o = (S.companies || []).find(c => Number(c.id) === Number(orgId));
   closeM();
   toast(`Запрос на предложение отправлен в «${o ? o.name : "компанию"}»`);
+}
+function openCompanyAccessReqModal(orgId) {
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId)); if (!o) return;
+  if ((S.pvRole || "AUTH") === "GUEST") {
+    return openM("Войдите, чтобы запросить доступ", `<div class="stack-sm"><div class="notice notice-warn">Чтобы отправить запрос на присоединение к команде компании, войдите в аккаунт РСО.</div><div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="S.pvRole='AUTH';saveState();closeM();render()">Войти (демо)</button><button type="button" class="btn btn-sm" onclick="closeM()">Закрыть</button></div></div>`);
+  }
+  openM(`Запрос доступа: ${esc(o.name)}`, `<div class="stack-sm">
+    <div class="notice notice-info" style="font-size:12.5px">Заявка отправится владельцу компании <b>${esc(o.name)}</b> (ИНН ${esc(o.inn||"—")}). После одобрения вы появитесь в команде и сможете управлять страницей.</div>
+    <div class="field"><label for="car-jt">Ваша должность в компании *</label><input type="text" id="car-jt" maxlength="100" placeholder="Например: Коммерческий директор"></div>
+    <div class="field"><label for="car-msg">Комментарий</label><textarea id="car-msg" rows="3" placeholder="Коротко поясните вашу роль и полномочия…"></textarea></div>
+    <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="submitCompanyAccessReq(${o.id})">Отправить заявку</button><button type="button" class="btn btn-sm" onclick="closeM()">Отмена</button></div>
+  </div>`);
+  setTimeout(() => { const el = $("car-jt"); if (el) el.focus(); }, 20);
+}
+function submitCompanyAccessReq(orgId) {
+  const jt = ($("car-jt")?.value || "").trim();
+  if (!jt) { toast("Укажите вашу должность в компании"); return; }
+  const msg = ($("car-msg")?.value || "").trim() || "Прошу предоставить доступ к компании.";
+  const o = (S.companies || []).find(c => Number(c.id) === Number(orgId)); if (!o) return;
+  S.accessRequests = Array.isArray(S.accessRequests) ? S.accessRequests : [];
+  S.accessRequests.unshift({ id: "ar" + Date.now(), orgId: o.id, orgName: o.name, inn: o.inn || "", jobTitle: jt, msg, date: "26.12.2026", status: "PENDING" });
+  saveState(); closeM();
+  toast(`Запрос доступа в «${o.name}» отправлен`);
 }

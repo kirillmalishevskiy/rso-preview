@@ -130,7 +130,7 @@ function adminTabOffers(u) {
       return `<div class="offer-card ${km.cls}" style="${isDel?"opacity:.72;background:#f8fafc":""}">
         <div class="row">
           <div class="flex"><span class="badge ${isOrg?"b-navy":""}">${isOrg?esc(o.ownerOrgName):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${offerStatusBadge(o.status)}</div>
-          <b class="offer-price num">${esc(o.price)}</b>
+          <b class="offer-price num">${esc((o.price&&String(o.price).trim())||"Без цены")}</b>
         </div>
         <div><b>${esc(o.title)}</b><div class="small">${esc(o.desc)}</div></div>
         <div class="flex">

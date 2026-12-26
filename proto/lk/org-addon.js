@@ -383,18 +383,42 @@
         </div>
       </div>
       <div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th style="width:190px">Роль</th>${canTeam?`<th style="width:90px"></th>`:""}</tr></thead><tbody>
-        ${team.map((t,i)=>`<tr>
+        ${team.map((t,i)=>{
+          const canEditJt = isOwner || (o.role==="ADMIN" && (t.role==="MANAGER" || (t.handle && t.handle===S.user.handle) || t.name===fullName(S.user)));
+          return `<tr>
           <td>${t.handle ? `<a href="../#/people/${esc(t.handle)}" style="color:var(--navy);font-weight:700;text-decoration:underline">${esc(t.name)} ↗</a>` : `<b>${esc(t.name)}</b>`}</td>
-          <td>${esc(t.jobTitle||"—")}</td>
+          <td>${canEditJt ? `<input type="text" maxlength="100" value="${esc(t.jobTitle||"")}" placeholder="Указать должность" style="${inpCss};width:100%" onchange="updateTeamJobTitle(${o.id},${i},this.value)">` : esc(t.jobTitle||"—")}</td>
           <td>${t.role==="OWNER"
             ? `<span class="badge b-navy" style="background:var(--navy);color:#fff">✓ Владелец</span>`
             : (isOwner ? `<select style="${inpCss};width:100%" onchange="S.orgs.find(x=>x.id===${o.id}).team[${i}].role=this.value;toast('Роль обновлена: '+DICTS.orgRoles[this.value])"><option value="ADMIN" ${t.role==="ADMIN"?"selected":""}>Администратор</option><option value="MANAGER" ${t.role==="MANAGER"?"selected":""}>Менеджер</option></select>` : `<span class="badge">${esc(DICTS.orgRoles[t.role]||t.role)}</span>`)}</td>
           ${canTeam ? `<td style="text-align:right">${((isOwner && t.role!=="OWNER") || (o.role==="ADMIN" && t.role==="MANAGER"))?`<button type="button" class="off-btn dang" onclick="S.orgs.find(x=>x.id===${o.id}).team.splice(${i},1);render();toast('Сотрудник удалён')">Убрать</button>`:""}</td>` : ""}
-        </tr>`).join("")}
+        </tr>`;
+        }).join("")}
       </tbody></table></div>
-      <div class="small">Инвариант: нельзя назначить второго владельца напрямую. Чтобы сменить владельца, нажмите «Передать права владельца» — прежний владелец станет Администратором.</div>
+      <div class="small">Владелец может менять должности всех сотрудников; Администратор — свои и сотрудников. Инвариант: нельзя назначить второго владельца напрямую — используйте «Передать права владельца».</div>
     </div>`;
   }
+  window.updateTeamJobTitle = function (orgId, idx, val) {
+    const o = S.orgs.find(x => x.id === orgId); if (!o || !Array.isArray(o.team) || !o.team[idx]) return;
+    const t = o.team[idx], clean = String(val || "").trim();
+    t.jobTitle = clean;
+    if ((t.handle && t.handle === S.user.handle) || t.name === fullName(S.user)) o.jobTitle = clean;
+    try {
+      const raw = localStorage.getItem(C.KEY);
+      if (raw) {
+        const data = RSO_D04.normalizeRoles(JSON.parse(raw));
+        const dc = (data.companies || []).find(c => Number(c.id) === Number(orgId));
+        if (dc && Array.isArray(dc.team)) {
+          const dm = dc.team.find(x => (t.handle && x.handle === t.handle) || x.name === t.name);
+          if (dm) dm.jobTitle = clean;
+        }
+        data.version = (data.version || 0) + 1;
+        data.productServiceVersion = 8;
+        localStorage.setItem(C.KEY, JSON.stringify(data));
+      }
+    } catch (e) {}
+    toast("Должность обновлена");
+  };
   window.openTransferOwnerModal = function (orgId) {
     const o = S.orgs.find(x => x.id === orgId); if (!o) return;
     const candidates = (o.team || []).map((t, idx) => ({ t, idx })).filter(x => x.t.role !== "OWNER");

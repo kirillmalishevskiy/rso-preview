@@ -158,7 +158,7 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
             <div class="cat-cross-row-desc">${esc(o.ownerType==="ORG"?o.ownerOrgName:fullName(offerOwnerUser(o)))} · ${esc(o.geo||"Не указана")}${o.deadline?` · до ${esc(RSO_RULES.fmtRuDate(o.deadline))}`:""}</div>
           </div>
           <div class="cat-cross-row-side">
-            <b class="offer-price num" style="font-size:14.5px">${esc(o.price)}</b>
+            <b class="offer-price num" style="font-size:14.5px">${esc((o.price&&String(o.price).trim())||"Без цены")}</b>
             <span class="small" style="color:var(--navy);font-weight:600">Подробнее →</span>
           </div>
         </a>`;
@@ -175,7 +175,7 @@ function renderInlineOffersBlock(view, reqType, selInd, selSport) {
         <div class="cat-cross-thumb" style="background:${m.photo?"#0f172a":km.grad}">
           ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : ""}
           <span class="badge" style="left:8px;top:8px;background:rgba(255,255,255,.94);color:#0f172a;font-size:10px">${esc(km.lbl)}</span>
-          <span class="cat-cover-price" style="right:8px;bottom:8px;font-size:11px;padding:2px 7px">${esc(o.price)}</span>
+          <span class="cat-cover-price" style="right:8px;bottom:8px;font-size:11px;padding:2px 7px">${esc((o.price&&String(o.price).trim())||"Без цены")}</span>
         </div>
         <div class="cat-cross-card-body">
           <div style="font-weight:700;font-size:13px;line-height:1.3;color:var(--ink)">${esc(o.title)}</div>
@@ -342,7 +342,7 @@ function renderOffersCatalog() {
               return `<a href="#/offers/${esc(o.id)}" class="req-item" style="border-left-color:${showRb?"#f59e0b":km.color};${showRb?"background:#fffdf7;border-color:#fde68a;":""}color:var(--ink)">
                 <div class="req-cover" style="background:${m.photo?"#0f172a":km.grad}">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8">${km.svg}</svg>`}</div>
                 <div style="min-width:0;flex:1;display:grid;gap:6px">
-                  <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc(o.price)}</b></div>
+                  <div class="row"><div class="flex"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${rb?`<span class="rso-benefit-pill">★ ${showRb?esc(rb.badge||"Условия для РСО"):"Условия для РСО"}</span>`:""}${o.kpiText?`<span class="badge b-ok">${esc(o.kpiText)}</span>`:""}</div><b class="offer-price num">${esc((o.price&&String(o.price).trim())||"Без цены")}</b></div>
                   <div style="font-weight:700;font-size:15.5px">${esc(o.title)}</div>
                   <div class="small" style="color:#475569">${esc(o.desc||"")}</div>
                   ${rb ? `<div class="rso-benefit-strip"><b>★ Участникам РСО:</b> <span>${showRb ? `${esc(rb.specialPrice ? rb.specialPrice + " · " : "")}${esc(rb.badge)}` : "Войдите, чтобы открыть спецусловие"}</span></div>` : ""}
@@ -355,7 +355,7 @@ function renderOffersCatalog() {
                 ${m.photo ? `<img src="${esc(m.photo)}" alt="">` : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7">${km.svg}</svg>`}
                 <span class="cat-cover-kind badge" style="background:rgba(255,255,255,.94);color:#0f172a">${esc(km.lbl)}</span>
                 ${rb ? `<span class="rso-benefit-pill" style="position:absolute;right:10px;top:10px;box-shadow:0 4px 12px rgba(0,0,0,.18)">★ ${showRb?esc(rb.badge || "Условия РСО"):"Условия РСО"}</span>` : ""}
-                <span class="cat-cover-price">${esc(o.price)}</span>
+                <span class="cat-cover-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</span>
               </div>
               <div class="cat-body">
                 <div class="flex" style="gap:5px"><span class="badge ${isOrg?"b-navy":""}">${ownerLbl}</span></div>

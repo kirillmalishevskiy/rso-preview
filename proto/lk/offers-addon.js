@@ -46,35 +46,36 @@
       .rso-edit-page .field input:focus,.rso-edit-page .field select:focus,.rso-edit-page .field textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,51,127,.12)}
       .dlg-body select,.dlg-body input[type=date],.rso-edit-page select,.rso-edit-page input[type=date]{height:38px;padding:0 11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13.5px;color:var(--ink);font-family:inherit;box-sizing:border-box}
       .rso-edit-page select{width:100%}
-      .rso-owner-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
-      .rso-owner-seg{display:inline-flex;align-self:flex-start;padding:3px;border-radius:10px;background:#e2e8f0;gap:3px}
-      .rso-owner-seg button{border:0;background:transparent;color:#334155;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
+      .rso-owner-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc}
+      .rso-owner-lbl{font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
+      .rso-owner-seg{display:inline-flex;padding:2px;border-radius:9px;background:#e2e8f0;gap:2px}
+      .rso-owner-seg button{border:0;background:transparent;color:#334155;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
       .rso-owner-seg button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.12)}
       .rso-owner-seg button:disabled{opacity:.45;cursor:not-allowed}
-      .rso-owner-org{flex:1;min-width:220px;max-width:360px}
-      .rso-type-groups{display:grid;gap:10px}
-      .rso-type-grp-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
-      .rso-type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-      .rso-type-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;cursor:pointer;font-family:inherit;transition:all .12s;min-width:0}
+      .rso-owner-org{min-width:200px;max-width:300px;flex:0 1 260px}
+      .rso-owner-org select{height:32px!important;padding:0 9px!important;font-size:12.5px!important}
+      .rso-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+      .rso-type-card{display:flex;flex-direction:column;gap:2px;text-align:left;padding:7px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;transition:all .12s;min-width:0}
       .rso-type-card:hover{border-color:#94a3b8;background:#f8fafc}
       .rso-type-card.active{border-color:var(--navy);background:#eef3fc;box-shadow:0 0 0 2px rgba(22,51,127,.14)}
       .rso-type-card.is-org-only{background:#f8fafc;border-style:dashed;opacity:.82}
       .rso-type-card.is-org-only:hover{opacity:1;border-color:var(--navy);background:#f1f5f9}
-      .rso-type-head{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
-      .rso-type-name{font-size:13px;font-weight:700;color:#0f172a;line-height:1.25}
+      .rso-type-head{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
+      .rso-type-name{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .rso-type-card.active .rso-type-name{color:var(--navy)}
-      .rso-type-sub{font-size:11.5px;color:#64748b;line-height:1.3}
-      .rso-type-lock{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;flex-shrink:0}
-      .rso-cond-box{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;display:grid;gap:8px}
+      .rso-type-sub{font-size:11px;color:#64748b;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rso-type-lock{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;flex-shrink:0}
+      .rso-cond-box{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc;display:grid;gap:7px}
       .rso-cond-grp{font-size:11px;font-weight:700;color:#64748b;margin:2px 0 4px}
-      .rso-cond-chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;cursor:pointer;font-family:inherit;transition:all .12s}
+      .rso-cond-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;cursor:pointer;font-family:inherit;transition:all .12s}
       .rso-cond-chip:hover{border-color:#94a3b8;background:#f1f5f9}
       .rso-cond-chip.active{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
       .rso-geo-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box}
       .rso-geo-btn:hover{border-color:#94a3b8;background:#f8fafc}
-      .rso-edit-card{padding:20px;gap:16px}
+      .rso-edit-card{padding:16px 18px;gap:12px}
       .rso-step-nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}.rso-type-grid{grid-template-columns:1fr}}
+      @media(max-width:1080px){.rso-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:720px){.off-row{flex-direction:column}.off-thumb{width:100%;height:auto;flex:none}.off-acts{flex-wrap:wrap}.off-info-kv{grid-template-columns:1fr}.rso-type-grid{grid-template-columns:1fr}.rso-owner-org{max-width:100%;flex:1 1 100%}}
     `;
     document.head.appendChild(st);
   }
@@ -191,14 +192,14 @@
                 <span class="small">${esc(o.format)}</span>
               </div>
               <div class="flex" style="gap:8px">
-                <span class="off-price">${esc(o.price)}</span>
+                <span class="off-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</span>
                 ${stBadge(o.status)}
               </div>
             </div>
             <button type="button" class="off-title-btn" title="Редактировать предложение" onclick="openLkOfferModal('${esc(o.id)}')">${esc(o.title)}</button>
             <div class="off-desc">${esc(o.desc)}</div>
             ${o.rejectReason ? `<div class="notice notice-err" style="padding:5px 9px;font-size:12px"><b>Правки:</b> ${esc(o.rejectReason)}</div>` : ""}
-            <div class="off-meta" style="margin-top:2px">${seg1}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${o.mode?`<span class="small">${esc(o.mode)}</span>`:""}</div>
+            <div class="off-meta" style="margin-top:2px">${seg1}${o.deadline?`<span class="off-tag">${esc(C.fmtDateRu(o.deadline))}</span>`:""}${(()=>{const mTxt=o.mode||[o.workFormat,o.geo].filter(Boolean).join(" · ");return mTxt?`<span class="small">${esc(mTxt)}</span>`:"";})()}</div>
             <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(o, false)}</div>
           </div>
         </div>`;
@@ -220,8 +221,8 @@
       <div style="font-size:14px;line-height:1.5;color:#1e293b">${esc(o.desc)}</div>
       ${o.rejectReason ? `<div class="notice notice-err"><b>Нужны правки:</b> ${esc(o.rejectReason)}</div>` : ""}
       <div class="off-info-kv">
-        <span class="small">Стоимость / условия</span><b>${esc(o.price || "по договорённости")}</b>
-        <span class="small">Формат / география</span><span>${esc(o.mode || "Не указано")}</span>
+        <span class="small">Стоимость / условия</span><b>${esc((o.price&&String(o.price).trim())||"Без цены")}</b>
+        <span class="small">Формат / география</span><span>${esc(o.mode || [o.workFormat, o.geo].filter(Boolean).join(" · ") || "Не указано")}</span>
         ${o.kpiText ? `<span class="small">KPI / цифры</span><span>${esc(o.kpiText)}</span>` : ""}
         <span class="small">Товары и услуги</span><span>${(o.segments||[]).length ? o.segments.map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join(" ") : "—"}</span>
         ${RSO_D04.hasSpecs(o.kind)?`<span class="small">Специализации</span><span>${(o.specs||[]).length ? o.specs.map(x=>`<span class="off-tag">${esc(x)}</span>`).join(" ") : "—"}</span>`:""}
@@ -294,6 +295,7 @@
       audience: ex ? [...((ex.audience&&ex.audience.length)?ex.audience:(ex.audienceCodes||[]).map(c=>c==="individuals"?"Частные лица":(window.RSO_D04?RSO_D04.nameOf("OrgType",c):c)))] : [],
       brandPolicy: ex ? (ex.brandPolicy || "UNSPECIFIED") : "UNSPECIFIED",
       restrictions: ex ? [...((ex.restrictions&&ex.restrictions.length)?ex.restrictions:(ex.brandRestrictionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("BrandRestriction",c):c))].filter(x => x !== "Без ограничений") : [],
+      byType: {},
       rsoBenefit: ex && ex.rsoBenefit ? { ...ex.rsoBenefit } : { enabled: false, scope: "AUTH", badge: "", specialPrice: "", text: "" },
       media: ex && ex.media ? { ...ex.media } : { photo: "", videoUrl: "", docName: "", docSize: "" }
     };
@@ -393,22 +395,31 @@
       toast(`Доступно от компании — переключили на «${orgObj ? orgObj.name : "компанию"}»`);
     }
     if (k === d.kind) { renderLkOfferModal(); return; }
-    const dropCond = !!d.offerFormatCode;
-    const dropSpecs = Array.isArray(d.specs) && d.specs.length > 0 && !RSO_D04.hasSpecs(k);
-    const dropRestr = (d.brandPolicy !== "UNSPECIFIED" || (Array.isArray(d.restrictions) && d.restrictions.length > 0)) && k !== "sponsor_inventory" && k !== "expert_offer";
-    if (!skipConfirm && (dropCond || dropSpecs || dropRestr)) {
-      const lost = [dropCond && "выбранные условия", dropSpecs && "специализации", dropRestr && "ограничения брендов"].filter(Boolean).join(", ");
-      if (!confirm(`При смене типа будут сброшены: ${lost}. Остальные поля сохранятся. Продолжить?`)) {
-        renderLkOfferModal(); return;
-      }
-    }
+    // Persist per-type fields so switching types never resets or pops a confirm dialog
+    d.byType = d.byType || {};
+    d.byType[d.kind] = {
+      offerFormatCode: d.offerFormatCode || "",
+      format: d.format || "",
+      specs: [...(d.specs || [])],
+      brandPolicy: d.brandPolicy || "UNSPECIFIED",
+      restrictions: [...(d.restrictions || [])]
+    };
+    const prev = d.byType[k];
     d.kind = k;
-    d.offerFormatCode = ""; d.format = "";
-    if (!RSO_D04.hasSpecs(k)) d.specs = [];
-    if (k !== "sponsor_inventory" && k !== "expert_offer") { d.brandPolicy = "UNSPECIFIED"; d.restrictions = []; }
+    if (prev) {
+      d.offerFormatCode = prev.offerFormatCode || "";
+      d.format = prev.format || "";
+      d.specs = [...(prev.specs || [])];
+      d.brandPolicy = prev.brandPolicy || "UNSPECIFIED";
+      d.restrictions = [...(prev.restrictions || [])];
+    } else {
+      d.offerFormatCode = ""; d.format = "";
+      d.specs = [];
+      d.brandPolicy = "UNSPECIFIED"; d.restrictions = [];
+    }
     renderLkOfferModal();
   };
-  window.pickLkOfferType = function (k) { setLkDraftKind(k, false, true); };
+  window.pickLkOfferType = function (k) { setLkDraftKind(k, true, true); };
   window.pickLkOfferCond = function (code) {
     syncLkDraft(); const d = window._lkDraft; if (!d) return;
     d.offerFormatCode = code;
@@ -419,40 +430,32 @@
     syncLkDraft(); const d = window._lkDraft; if (!d) return;
     d.workFormat = wf; renderLkOfferModal();
   };
+  const PUB_TYPE_EMOJI = { goods:"📦", service_product:"🛠️", expert_offer:"👤", sponsor_inventory:"📣", project_initiative:"🤝", funding:"💳", investment_deal:"📈", franchise:"🏪" };
   window.rsoRenderOwnerBar = function (opts) {
-    const { isOrg, orgs, ownerOrgId, selectId, userLbl, orgLbl, onUser, onOrg, onOrgChange, hint } = opts;
+    const { isOrg, orgs, ownerOrgId, selectId, userLbl, orgLbl, onUser, onOrg, onOrgChange } = opts;
     return `<div class="rso-owner-bar">
-      <div class="field" style="gap:5px">
-        <label>От кого публикуете</label>
-        <div class="rso-owner-seg" role="tablist">
-          <button type="button" class="${!isOrg?"active":""}" onclick="${onUser}">${esc(userLbl)}</button>
-          <button type="button" class="${isOrg?"active":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="${onOrg}">${esc(orgLbl)}</button>
-        </div>
-        ${hint ? `<div class="small" style="color:#64748b">${hint}</div>` : ""}
+      <span class="rso-owner-lbl">От кого публикуете</span>
+      <div class="rso-owner-seg" role="tablist">
+        <button type="button" class="${!isOrg?"active":""}" onclick="${onUser}">${esc(userLbl)}</button>
+        <button type="button" class="${isOrg?"active":""}" ${!orgs.length?"disabled title='Нет доступной компании'":""} onclick="${onOrg}">${esc(orgLbl)}</button>
       </div>
-      ${isOrg && orgs.length ? `<div class="field rso-owner-org"><label for="${selectId}">Компания</label><select id="${selectId}" onchange="${onOrgChange}">${orgs.map(o => `<option value="${o.id}" ${o.id===ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select></div>` : ""}
+      ${isOrg && orgs.length ? `<div class="field rso-owner-org"><select id="${selectId}" aria-label="Компания" onchange="${onOrgChange}">${orgs.map(o => `<option value="${o.id}" ${o.id===ownerOrgId?"selected":""}>${esc(o.name)}</option>`).join("")}</select></div>` : ""}
     </div>`;
   };
   window.rsoRenderTypeGrid = function (side, selectedCode, ownerType, onClickFn, hasOrgs) {
     const R = window.RSO_D04; if (!R) return "";
-    const groups = new Map();
-    for (const x of R.byDict("PublicationType")) {
-      if (!groups.has(x.group)) groups.set(x.group, []);
-      groups.get(x.group).push(x);
-    }
-    return `<div class="rso-type-groups">${[...groups].map(([grp, items]) => `<div>
-      <div class="rso-type-grp-lbl">${esc(grp)}</div>
-      <div class="rso-type-grid">${items.map(it => {
-        const act = it.code === selectedCode;
-        const orgOnly = side === "offer" && ownerType === "USER" && !C.USER_KINDS.includes(it.code);
-        const sub = side === "offer" ? it.offerLabel : it.requestLabel;
-        const lock = orgOnly ? `<span class="rso-type-lock">${hasOrgs ? "От компании" : "Нужна компания"}</span>` : "";
-        return `<button type="button" class="rso-type-card ${act?"active":""} ${orgOnly?"is-org-only":""}" onclick="${onClickFn}('${it.code}')">
-          <div class="rso-type-head"><span class="rso-type-name">${act?"✓ ":""}${esc(it.name)}</span>${lock}</div>
-          <div class="rso-type-sub">${esc(sub)}</div>
-        </button>`;
-      }).join("")}</div>
-    </div>`).join("")}</div>`;
+    const items = R.byDict("PublicationType");
+    return `<div class="rso-type-grid">${items.map(it => {
+      const act = it.code === selectedCode;
+      const orgOnly = side === "offer" && ownerType === "USER" && !C.USER_KINDS.includes(it.code);
+      const sub = side === "offer" ? it.offerLabel : it.requestLabel;
+      const em = PUB_TYPE_EMOJI[it.code] || "•";
+      const lock = orgOnly ? `<span class="rso-type-lock">${hasOrgs ? "Компания" : "Нужна комп."}</span>` : "";
+      return `<button type="button" class="rso-type-card ${act?"active":""} ${orgOnly?"is-org-only":""}" title="${esc(it.name+" — "+sub)}" onclick="${onClickFn}('${it.code}')">
+        <div class="rso-type-head"><span class="rso-type-name">${em} ${esc(it.name)}</span>${lock}</div>
+        <div class="rso-type-sub">${esc(sub)}</div>
+      </button>`;
+    }).join("")}</div>`;
   };
   window.rsoRenderCondPicker = function (typeCode, selectedCode, required, onPickFn, catJumpTab, catLen, specJumpHas) {
     const R = window.RSO_D04; if (!R) return "";
@@ -583,11 +586,10 @@
       body = `<div class="stack">
         ${rsoRenderOwnerBar({
           isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lko-org",
-          userLbl: "Личное", orgLbl: "От компании",
-          onUser: "setLkDraftOwner('USER')", onOrg: "setLkDraftOwner('ORG')", onOrgChange: "syncLkDraft()",
-          hint: d.ownerType === "USER" ? "Лично доступны 3 типа. Остальные 5 — при публикации от компании." : "От компании доступны все 8 типов предложений."
+          userLbl: "От себя", orgLbl: "От компании",
+          onUser: "setLkDraftOwner('USER')", onOrg: "setLkDraftOwner('ORG')", onOrgChange: "syncLkDraft()"
         })}
-        <div class="field"><label>Что вы предлагаете? * <span class="small" style="font-weight:400;color:#64748b">(все 8 типов из справочника PublicationType)</span></label>
+        <div class="field"><label>Что вы предлагаете? *</label>
           ${rsoRenderTypeGrid("offer", d.kind, d.ownerType, "pickLkOfferType", orgs.length > 0)}
         </div>
         ${rsoRenderCondPicker(d.kind, d.offerFormatCode, true, "pickLkOfferCond", "setLkOfferTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.kind))}
@@ -698,7 +700,7 @@
     } else {
       body = `<div class="stack">
         <div class="notice notice-info">Так карточка будет выглядеть в каталоге. После отправки предложение уйдёт <b>на проверку</b>.</div>
-        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc(d.price||"по договорённости")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${(d.kind==="expert_offer"?[...d.specs,...d.segments]:[...d.segments,...d.specs]).slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div>
+        <div class="off-row" style="border:1px solid var(--line);border-radius:12px;border-left:4px solid ${km.color}">${thumbHtml(d, km, "")}<div class="off-body"><div class="off-top"><div class="flex" style="gap:5px"><span class="off-tag">${d.ownerType==="ORG"?esc(orgObj?orgObj.name:""):"Личное"}</span><span class="badge ${km.badge}">${esc(km.lbl)}</span>${d.rsoBenefit&&d.rsoBenefit.enabled?`<span class="badge b-warn">★ ${esc(d.rsoBenefit.badge||"Условия для РСО")}</span>`:""}</div><span class="off-price">${esc((d.price&&String(d.price).trim())||"Без цены")}</span></div><div style="font-weight:700;font-size:16px">${esc(d.title||"Без заголовка")}</div><div class="off-desc">${esc(d.desc||"Описание не заполнено")}</div><div class="off-meta">${(d.kind==="expert_offer"?[...d.specs,...d.segments]:[...d.segments,...d.specs]).slice(0,4).map(x=>`<span class="off-tag seg">${esc(x)}</span>`).join("")}${mediaTags(d)}</div></div></div>
         <div class="grid-2">
           <div class="card-soft stack-sm"><h3>Параметры публикации</h3><div class="small">Формат: <b>${esc(d.workFormat||"—")}</b> · Гео: <b>${esc(d.geo||"—")}</b></div><div class="small">Срок действия: <b>${esc(d.deadline||"Бессрочно")}</b></div><div class="small">Для кого: <b>${esc((d.audience||[]).join(", ")||"Не указано")}</b></div></div>
           <div class="card-soft stack-sm"><h3>Спорт и ограничения</h3><div class="small">Виды спорта: <b>${esc((d.sports||[]).join(", ")||"Не указано")}</b></div><div class="small">Направления: <b>${esc((d.directions||[]).join(", ")||"Не указано")}</b></div>${showRestr?`<div class="small">Ограничения по брендам: <b>${esc(d.brandPolicy==="EXCLUDE"?(d.restrictions||[]).join(", "):d.brandPolicy==="NONE"?"Без ограничений":"Не указано")}</b></div>`:""}</div>
@@ -759,7 +761,7 @@
     const whatIncluded = (d.whatIncludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const whatExcluded = (d.whatExcludedText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const buyerReq = (d.buyerReq || "").trim();
-    const payload = { needsTypeReview: !!(d.needsTypeReview && !RSO_D04.validSubject(d.kind, d.offerFormatCode)), offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim() || "по договорённости", priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:RSO_D04.hasSpecs(d.kind)?[...d.specs]:[], specializationCodes:RSO_D04.hasSpecs(d.kind)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
+    const payload = { needsTypeReview: !!(d.needsTypeReview && !RSO_D04.validSubject(d.kind, d.offerFormatCode)), offerFormatCode: d.offerFormatCode, sportScope, sportCodes, sports: sportScope==="ALL"?["Все виды спорта"]:sArr, directionCodes, directions: [...(d.directions||[])], brandPolicy: bp.policy, brandRestrictionCodes: bp.codes, rsoBenefit: rbClean, ownerType: d.ownerType, ownerUserId: 4082, ownerOrgId: orgObj ? orgObj.id : null, ownerOrgName: orgObj ? orgObj.name : "", kind: d.kind, format: d.format, title: d.title.trim(), desc: d.desc.trim(), price: d.price.trim(), priceMin: priceNum, workFormat: d.workFormat, geo: d.geo, deadline: d.deadline, mode: modeCombined, kpiText: d.kpiText.trim(), kpis: kpisClean, whatIncluded, whatExcluded, buyerReq, segments: [...d.segments], categoryCodes:d.segments.map(n=>RSO_D04.codeOf("Category",n)).filter(Boolean), specs:RSO_D04.hasSpecs(d.kind)?[...d.specs]:[], specializationCodes:RSO_D04.hasSpecs(d.kind)?d.specs.map(n=>RSO_D04.codeOf("Specialization",n)).filter(Boolean):[], audience: [...d.audience], audienceCodes: RSO_D04.recipientCodes(d.audience), restrictions: ["expert_offer","sponsor_inventory"].includes(d.kind) ? [...d.restrictions] : [], media: { ...d.media, videoUrl: vid.url }, status: st, rejectReason: "", deletedAt: "" };
     updateOffers(arr => { if (d.id) { const i = arr.findIndex(x => x.id === d.id); if (i >= 0) arr[i] = { ...arr[i], ...payload, version: (arr[i].version || 1) + 1 }; } else arr.unshift({ id: "o" + Date.now(), version: 1, createdAt: "2026-12-24", publishedAt: "", ...payload }); }, d.id ? "Изменение предложения" : "Создание предложения", `${payload.title} → ${window.RSO_RULES ? RSO_RULES.STATUS_LABELS[st] : st}`);
     closeLkOfferEditPage(); toast(st === "PENDING_REVIEW" ? "Отправлено на проверку" : "Черновик сохранён");
   };

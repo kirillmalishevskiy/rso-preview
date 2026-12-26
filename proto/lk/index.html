@@ -1048,7 +1048,7 @@ function openDirectionsPicker(target) {
     "Необязательно: отметьте направления, в которых у вас есть опыт (0–7).");
 }
 const INTEREST_DEFS = [
-  { key:"clients", label:"Клиенты и заказы", hint:"Укажите параметры — выберите подсказки по профилю или откройте справочник.", fields:["orgTypes","directions","categories","sports"] },
+  { key:"clients", label:"Клиенты и заказы", hint:"Укажите параметры — выберите подсказки по профилю или откройте справочник.", fields:["orgTypes","directions","categories","specs","sports"] },
   { key:"goods_services", label:"Товары и услуги", hint:"Какие товары, оборудование или подрядчики вам нужны.", fields:["categories","sports"] },
   { key:"partners", label:"Сотрудничество и партнёры", hint:"В каком формате и с кем хотите запускать совместные проекты.", fields:["partnerKinds","orgTypes","specs","categories","sports"] },
   { key:"funding", label:"Финансирование и инвестиции", hint:"Какой формат финансирования вам интересен.", fields:["fundingFormats"] },
@@ -1262,11 +1262,11 @@ function renderInterestBlocksSection(u) {
     }).join("")}</div>
   </div>`;
   const FIELD_LABELS = {
-    clients: { orgTypes:"Из каких организаций", directions:"Для какой аудитории", categories:"Из каких отраслей", sports:"Из каких видов спорта" },
+    clients: { orgTypes:"Из каких организаций", directions:"Для какой аудитории", categories:"Из каких отраслей / что нужно", specs:"На какие роли и ЛПР выходить", sports:"Из каких видов спорта" },
     goods_services: { categories:"Какие товары и услуги ищу", sports:"По каким видам спорта" },
     partners: { partnerKinds:"В каком формате", orgTypes:"С какими организациями", specs:"С какими людьми (специализации)", categories:"В каких отраслях", sports:"По каким видам спорта" },
     funding: { fundingFormats:"Формат финансирования" },
-    talent: { specs:"Какие специалисты нужны", directions:"Для какой направленности", sports:"По каким видам спорта" },
+    talent: { specs:"Какие специалисты нужны", directions:"В каких сегментах спорта", sports:"По каким видам спорта" },
     job_search: { specs:"На какие роли и задачи", orgTypes:"В каких организациях", sports:"В каких видах спорта" },
     events_info: { categories:"Какие отрасли, товары и услуги интересны", specs:"Какие темы и специализации интересны", sports:"По каким видам спорта" },
   };
@@ -1333,6 +1333,20 @@ function syncLkInterestsToUnified(saveProfile=false) {
     const data=raw?RSO_D04.normalizeRoles(JSON.parse(raw)):loadState();
     if(!data?.user) throw Error("profile");
     for(const k of sharedProfileFields) if(saveProfile || k.startsWith("interest")) data.user[k]=S.user[k];
+    if (saveProfile) {
+      data.user.contacts = { ...(data.user.contacts||{}), ...(S.user.pubContacts||{}) };
+      data.user.visContacts = { ...(data.user.visContacts||{}), ...(S.user.privacy?.contacts||{}) };
+      data.user.privacy = {
+        ...(data.user.privacy||{}),
+        profile: S.user.privacy?.profile || "PUBLIC",
+        inCatalog: !!S.user.privacy?.inCatalog,
+        allowIndexing: !S.user.privacy?.noIndex,
+        messages: S.user.privacy?.messages || "AUTH",
+        invites: S.user.privacy?.invites || "AUTH",
+        reviews: S.user.privacy?.reviews || "AUTH"
+      };
+      data.accessRequests = Array.isArray(S.accessRequests) ? S.accessRequests : [];
+    }
     data.version=(data.version||0)+1;
     data.productServiceVersion=8; localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
     return true;
@@ -1548,6 +1562,7 @@ function onLkContactChange(el, k) {
   }
   delete window._contactDrafts[k];
   S.user.pubContacts[k] = el.value.trim();
+  syncLkInterestsToUnified(true);
   el.classList.remove("inp-invalid");
   const msgEl = $("pc-err-" + k);
   if (msgEl) { msgEl.textContent = ""; msgEl.style.display = "none"; }
@@ -1606,14 +1621,14 @@ function renderProfileContacts(u) {
     <div class="card stack-sm">
       <h2>Общие контакты</h2>
       <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Канал</th><th>Значение</th><th>Кто видит</th></tr></thead><tbody>
-        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${generalContacts.map(([k,l,tp,ph])=>`<tr><td><b>${l}</b></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;syncLkInterestsToUnified(true);toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
     </div>
 
     <div class="card stack-sm">
       <h2>Соцсети и мессенджеры</h2>
       <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Сеть</th><th>Ссылка или ник</th><th>Кто видит</th></tr></thead><tbody>
-        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}<span class="req-star" title="${esc(CONTACT_HINTS[k]||"")}">*</span></b></div></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
+        ${socialContacts.map(([k,l,tp,ph,ico])=>`<tr><td><div class="flex" style="gap:8px;flex-wrap:nowrap">${brandIcon(ico)}<b>${l}<span class="req-star" title="${esc(CONTACT_HINTS[k]||"")}">*</span></b></div></td><td>${renderInputCell(k,tp,ph)}</td><td>${sel(DICTS.visContact, visOf(k), `S.user.privacy.contacts['${k}']=this.value;syncLkInterestsToUnified(true);toast('Видимость обновлена');render()`)}</td></tr>`).join("")}
       </tbody></table></div>
       <div class="contact-note">
         <b>* Как правильно заполнять:</b>
@@ -1624,9 +1639,9 @@ function renderProfileContacts(u) {
     <div class="card stack-sm">
       <div class="row"><h2>Функционал платформы и права общения</h2><span class="small">Гостям до входа недоступно</span></div>
       <div class="table-wrap"><table class="tbl-aligned"><thead><tr><th>Возможность</th><th>Как сейчас на платформе</th><th>Кто может</th></tr></thead><tbody>
-        <tr><td><b>Личные сообщения</b></td><td class="small">Только после входа (чаты B2B)</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;render()`)}</td></tr>
-        <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;render()`)}</td></tr>
-        <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;render()`)}</td></tr>
+        <tr><td><b>Личные сообщения</b></td><td class="small">Только после входа (чаты B2B)</td><td>${sel(DICTS.visInteract, u.privacy.messages, `S.user.privacy.messages=this.value;syncLkInterestsToUnified(true);render()`)}</td></tr>
+        <tr><td><b>Приглашения в компании</b></td><td class="small">Только после входа и подтверждения email</td><td>${sel(DICTS.visInteract, u.privacy.invites, `S.user.privacy.invites=this.value;syncLkInterestsToUnified(true);render()`)}</td></tr>
+        <tr><td><b>Отзывы о профиле</b></td><td class="small">Только после входа (не о себе)</td><td>${sel(DICTS.visInteract, u.privacy.reviews, `S.user.privacy.reviews=this.value;syncLkInterestsToUnified(true);render()`)}</td></tr>
       </tbody></table></div>
       <div class="vis-card">
         <div class="vis-head">
@@ -1635,11 +1650,11 @@ function renderProfileContacts(u) {
         </div>
         <div class="vis-row">
           <div><b>Показывать профиль в каталоге <code>/people</code></b><div class="small" style="color:#334155;margin-top:2px">Если выключить — вас не будет в общем каталоге и поиске по платформе, карточка останется видна <b>только по прямой ссылке</b>.</div></div>
-          <input type="checkbox" ${inCat?"checked":""} aria-label="Показывать профиль в каталоге" onchange="S.user.privacy.inCatalog=this.checked;toast('Видимость в каталоге обновлена');render()">
+          <input type="checkbox" ${inCat?"checked":""} aria-label="Показывать профиль в каталоге" onchange="S.user.privacy.inCatalog=this.checked;syncLkInterestsToUnified(true);toast('Видимость в каталоге обновлена');render()">
         </div>
         <div class="vis-row">
           <div><b>Разрешить обход поисковыми роботами (Яндекс, Google)</b><div class="small" style="color:#334155;margin-top:2px">Если выключить — страница получит метку <code>noindex, nofollow</code>, и поисковики не будут показывать профиль в результатах поиска.</div></div>
-          <input type="checkbox" ${allowRobots?"checked":""} aria-label="Разрешить обход поисковыми роботами" onchange="S.user.privacy.noIndex=!this.checked;toast('Настройка индексации обновлена');render()">
+          <input type="checkbox" ${allowRobots?"checked":""} aria-label="Разрешить обход поисковыми роботами" onchange="S.user.privacy.noIndex=!this.checked;syncLkInterestsToUnified(true);toast('Настройка индексации обновлена');render()">
         </div>
         <div class="vis-summary ${visSummary.cls}">${visSummary.txt}</div>
       </div>
@@ -2396,6 +2411,7 @@ function renderAddCompanyWizard() {
       <div class="flex"><button type="button" class="btn" onclick="S.addOrgStep=1;render()">← Назад</button><button type="button" class="btn btn-primary" onclick="if(!S.addOrgDraft.orgType)return toast('Выберите тип организации');if(!S.addOrgDraft.name||!S.addOrgDraft.legal||!S.addOrgDraft.leadsEmail.includes('@'))return toast('Заполните бренд, юрназвание и email заявок');S.addOrgStep=3;render()">Далее →</button></div>
     ` : `
       <h2>Шаг 3. Описание и отправка на проверку</h2>
+      <div class="field"><label for="ao-jt">Ваша должность в компании *</label><input type="text" id="ao-jt" maxlength="100" placeholder="Например: Генеральный директор или руководитель" value="${esc(d.jobTitle||"")}" oninput="S.addOrgDraft.jobTitle=this.value"></div>
       <div class="field"><label>Описание компании* (от 30 знаков)</label><textarea oninput="S.addOrgDraft.desc=this.value">${esc(d.desc)}</textarea></div>
 <details class="rso-extra" ${window._orgExtra?"open":""} ontoggle="if(this.isConnected)window._orgExtra=this.open"><summary>Спорт и группа компаний · по желанию</summary><div class="grid-2">
         <div class="field"><label>Виды спорта (необязательно)</label><button type="button" class="btn btn-sm" style="justify-content:flex-start" onclick="openSportsPicker('addOrg')">${(d.sports&&d.sports.length)?esc(d.sports.slice(0,3).join(', ')):"Не выбрано · Выбрать (до 30 или Все)"}</button></div>
@@ -2792,9 +2808,22 @@ function goAddOrgStep2() {
   S.addOrgStep = 2; render();
 }
 function sendAccessReqForDup(oid) {
-  const o = S.orgs.find(x=>x.id===oid);
-  S.accessRequests.unshift({id:"ar"+Date.now(),orgName:o.name,inn:o.inn,jobTitle:"Представитель",msg:"Прошу доступ по найденному ИНН.",date:"23.12.2026",status:"PENDING"});
-  S.compTab="requests"; S.page="companies"; render(); toast("Запрос доступа отправлен");
+  const o = S.orgs.find(x=>x.id===oid); if (!o) return;
+  openM(`Запрос доступа: ${esc(o.name)}`, `<div class="stack-sm">
+    <div class="notice notice-info" style="font-size:12.5px">Заявка уйдёт владельцу компании <b>${esc(o.name)}</b> (ИНН ${esc(o.inn||"—")}). Укажите вашу должность, чтобы владелец мог подтвердить полномочия.</div>
+    <div class="field"><label for="ar-jt">Ваша должность в компании *</label><input type="text" id="ar-jt" maxlength="100" placeholder="Например: Коммерческий директор"></div>
+    <div class="field"><label for="ar-msg">Комментарий</label><textarea id="ar-msg" rows="3" placeholder="Коротко поясните, чем вы занимаетесь в компании…"></textarea></div>
+    <div class="flex"><button type="button" class="btn btn-primary btn-sm" onclick="submitAccessReqForDup(${o.id})">Отправить запрос доступа</button><button type="button" class="btn btn-sm" onclick="closeModal()">Отмена</button></div>
+  </div>`);
+}
+function submitAccessReqForDup(oid) {
+  const o = S.orgs.find(x=>x.id===oid); if (!o) return;
+  const jt = ($("ar-jt")?.value || "").trim();
+  if (!jt) return toast("Укажите вашу должность в компании");
+  const msg = ($("ar-msg")?.value || "").trim() || "Прошу предоставить доступ к компании.";
+  S.accessRequests.unshift({id:"ar"+Date.now(),orgId:o.id,orgName:o.name,inn:o.inn,jobTitle:jt,msg,date:"26.12.2026",status:"PENDING"});
+  syncLkInterestsToUnified(true);
+  closeModal(); S.compTab="requests"; S.page="companies"; render(); toast("Запрос доступа отправлен");
 }
 function submitNewCompany() {
   if (!S.addOrgDraft.orgType) return toast("Выберите тип организации");
@@ -2816,8 +2845,8 @@ function submitNewCompany() {
     site:"", socials:{telegram:"",vk:"",max:"",youtube:"",rutube:"",dzen:""},
     inn:d.inn.replace(/\s+/g,""), kpp:d.form==="IP"?"":d.kpp.trim(), ogrn:d.ogrn.trim(), legalAddr:"", signer:"", signerRole:"",
     bank:"", bankInn:"", bik:"", rs:"", ks:"",
-    pdf:"", modStatus:"PENDING_REVIEW", fnsChecked:false, rsoMember:false, role:"OWNER", jobTitle:"Владелец", showPublicly:true, isPrimary:false,
-    projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),role:"OWNER",jobTitle:"Владелец"}]
+    pdf:"", modStatus:"PENDING_REVIEW", fnsChecked:false, rsoMember:false, role:"OWNER", jobTitle:(d.jobTitle||"").trim()||"Владелец", showPublicly:true, isPrimary:false,
+    projectIds:[], servicesCount:0, casesCount:0, team:[{name:fullName(S.user),handle:S.user.handle,role:"OWNER",jobTitle:(d.jobTitle||"").trim()||"Владелец"}]
   });
   if (d.groupId) { const g=S.groups.find(x=>x.id===d.groupId); if(g) g.members.push({orgId:id,basis:"Указано при создании (на проверке)",from:"2026-12-23",to:"",showPublicly:true,status:"DISPUTED"}); }
   saveOrgSkills(S.orgs.find(x=>x.id===id));
@@ -2905,6 +2934,31 @@ try {
   }
   if (localStorage.getItem(STORAGE_KEY) && existing.user) {
     for (const key of sharedProfileFields) if (existing.user[key]!==undefined) S.user[key]=existing.user[key];
+    if (existing.user.contacts) S.user.pubContacts = { ...(S.user.pubContacts||{}), ...existing.user.contacts };
+    if (existing.user.visContacts) S.user.privacy.contacts = { ...(S.user.privacy.contacts||{}), ...existing.user.visContacts };
+    if (existing.user.privacy) {
+      S.user.privacy.profile = existing.user.privacy.profile || S.user.privacy.profile;
+      if (typeof existing.user.privacy.inCatalog === "boolean") S.user.privacy.inCatalog = existing.user.privacy.inCatalog;
+      if (typeof existing.user.privacy.allowIndexing === "boolean") S.user.privacy.noIndex = !existing.user.privacy.allowIndexing;
+      if (existing.user.privacy.messages) S.user.privacy.messages = existing.user.privacy.messages;
+      if (existing.user.privacy.invites) S.user.privacy.invites = existing.user.privacy.invites;
+      if (existing.user.privacy.reviews) S.user.privacy.reviews = existing.user.privacy.reviews;
+    }
+    if (Array.isArray(existing.accessRequests)) {
+      const seen = new Set(S.accessRequests.map(r => r.id));
+      for (const r of existing.accessRequests) if (!seen.has(r.id)) S.accessRequests.unshift(r);
+    }
+    for (const org of S.orgs) {
+      const ec = (existing.companies||[]).find(c => Number(c.id) === Number(org.id));
+      if (ec && Array.isArray(ec.team) && Array.isArray(org.team)) {
+        for (const tm of org.team) {
+          const em = ec.team.find(x => (tm.handle && x.handle === tm.handle) || x.name === tm.name);
+          if (em && em.jobTitle) tm.jobTitle = em.jobTitle;
+        }
+        const me = org.team.find(x => (x.handle && x.handle === S.user.handle) || x.name === fullName(S.user));
+        if (me && me.jobTitle) org.jobTitle = me.jobTitle;
+      }
+    }
     S.user.directions=(S.user.directionCodes||[]).map(c=>RSO_D04.nameOf("SportDirection",c));
   }
 } catch(e) {toast("Не удалось загрузить сохранённый профиль");}
@@ -2921,10 +2975,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
 render();
 </script>
 <script src="../core-rules.js?v=rso11"></script>
-<script src="offers-data.js?v=rso11"></script>
-<script src="offers-addon.js?v=rso30"></script>
-<script src="requests-addon.js?v=rso30"></script>
+<script src="offers-data.js?v=rso32"></script>
+<script src="offers-addon.js?v=rso32"></script>
+<script src="requests-addon.js?v=rso32"></script>
 <script src="applications-addon.js?v=rso11"></script>
-<script src="org-addon.js?v=rso30"></script>
+<script src="org-addon.js?v=rso32"></script>
 </body>
 </html>

@@ -162,7 +162,7 @@ function renderOfferDetail(id) {
             if (rb && canUnlock && rb.specialPrice) {
               return `<div class="flex" style="align-items:baseline;gap:8px"><span class="rso-benefit-price-new">${esc(rb.specialPrice)}</span><span class="rso-benefit-price-old">${esc(o.price)}</span></div>`;
             }
-            return `<div class="det-price">${esc(o.price || "По договорённости")}</div>`;
+            return `<div class="det-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</div>`;
           })()}
           ${o.priceUnit ? `<div class="small" style="margin-top:-6px">условие расчёта: ${esc(o.priceUnit)}</div>` : ""}
           <div class="small">${o.deadline ? `${esc(fmtRuDateDetail(o.deadline))} · <b>${esc(daysLeftLabel(o.deadline))}</b>` : "Актуально бессрочно"}</div>

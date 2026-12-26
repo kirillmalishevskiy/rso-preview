@@ -106,7 +106,7 @@
             <div class="off-meta" style="margin-top:2px">
               <span class="off-tag seg">Откликов: ${r.responsesCnt || 0}</span>
               ${(r.segments||[]).slice(0,1).map(x=>`<span class="off-tag">${esc(x)}</span>`).join("")}
-              ${r.mode ? `<span class="small">${esc(r.mode)}</span>` : ""}
+              ${(()=>{const mTxt=r.mode||[r.workFormat,r.geo].filter(Boolean).join(" · ");return mTxt?`<span class="small">${esc(mTxt)}</span>`:"";})()}
             </div>
             <div class="off-acts" style="width:100%;padding-top:8px;margin-top:4px;border-top:1px solid #f1f5f9">${actionButtons(r, false)}</div>
           </div>
@@ -158,6 +158,7 @@
       specs: ex ? [...((ex.specs&&ex.specs.length)?ex.specs:(ex.specializationCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Specialization",c):c))] : [],
       sports: ex ? (ex.sportScope === "ALL" ? ["Все виды спорта"] : [...(ex.sports || (ex.sportCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("Sport",c):c))]) : [],
       directions: ex ? [...(ex.directions || (ex.directionCodes||[]).map(c=>window.RSO_D04?RSO_D04.nameOf("SportDirection",c):c))] : [],
+      byType: {},
       media: normReqMedia(ex && ex.media)
     };
     if (typeof closeModal === "function" && document.getElementById("modal")?.open) closeModal();
@@ -200,12 +201,20 @@
   window.pickLkReqType = function (k) {
     syncLkReqDraft();
     const draft = window._lkReqDraft; if (!draft || k === draft.reqType) return;
-    const dc = !!draft.subjectCode;
-    const ds = (draft.specs || []).length > 0 && !RSO_D04.hasSpecs(k);
-    if ((dc || ds) && !confirm("При смене типа будут сброшены: " + [dc && "выбранные условия", ds && "специализации"].filter(Boolean).join(", ") + ". Остальные поля сохранятся. Продолжить?")) return;
+    draft.byType = draft.byType || {};
+    draft.byType[draft.reqType] = {
+      subjectCode: draft.subjectCode || "",
+      specs: [...(draft.specs || [])]
+    };
+    const prev = draft.byType[k];
     draft.reqType = k;
-    draft.subjectCode = "";
-    if (!RSO_D04.hasSpecs(k)) draft.specs = [];
+    if (prev) {
+      draft.subjectCode = prev.subjectCode || "";
+      draft.specs = [...(prev.specs || [])];
+    } else {
+      draft.subjectCode = "";
+      draft.specs = [];
+    }
     renderLkReqModal();
   };
   window.pickLkReqCond = function (code) {
@@ -268,10 +277,9 @@
         ${rsoRenderOwnerBar({
           isOrg: d.ownerType === "ORG", orgs, ownerOrgId: d.ownerOrgId, selectId: "lkr-org",
           userLbl: "От себя", orgLbl: "От компании",
-          onUser: "setLkReqOwner('USER')", onOrg: "setLkReqOwner('ORG')", onOrgChange: "syncLkReqDraft()",
-          hint: "В запросах доступны все 8 типов — как от себя, так и от компании."
+          onUser: "setLkReqOwner('USER')", onOrg: "setLkReqOwner('ORG')", onOrgChange: "syncLkReqDraft()"
         })}
-        <div class="field"><label>Что вы ищете? * <span class="small" style="font-weight:400;color:#64748b">(все 8 типов из справочника PublicationType)</span></label>
+        <div class="field"><label>Что вы ищете? *</label>
           ${rsoRenderTypeGrid("request", d.reqType, d.ownerType, "pickLkReqType", orgs.length > 0)}
         </div>
         ${rsoRenderCondPicker(d.reqType, d.subjectCode, false, "pickLkReqCond", "setLkReqTab('cat')", (d.segments||[]).length, RSO_D04.hasSpecs(d.reqType))}
@@ -377,7 +385,7 @@
     if(st==="PENDING_REVIEW" && d.deadline && d.deadline<"2026-12-24") {setLkReqTab("terms");return toast("Укажите актуальный срок приёма откликов");}
     const modeCombined = [d.workFormat, d.geo].filter(Boolean).join(" · ");
     const link=(d.media.refUrl || "").trim();
-    if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ setLkReqTab("more"); return toast("Проверьте ссылку HTTPS") }}
+    if(link){try{if(new URL(link).protocol!=="https:") throw Error()}catch{ setLkReqTab("media"); return toast("Проверьте ссылку HTTPS") }}
     const budgetMax = RSO_D04.requestTerms(d)!=="Объём помощи" && window.RSO_RULES ? RSO_RULES.parseStructuredPrice(d.budget) : null;
     const rsArr = Array.isArray(d.sports) ? d.sports : [];
     const rSportScope = rsArr.includes("Все виды спорта") ? "ALL" : (rsArr.length ? "SELECTED" : "UNSPECIFIED");
