@@ -55,7 +55,7 @@ for (const [code, title] of ORDER) {
   if (code === 'PublicationType') {
     for (const pt of arr) {
       lines.push(`### ${pt.name} · \`${pt.code}\``);
-      const sides = Array.isArray(pt.ownerTypes) ? pt.ownerTypes.join(', ') : 'USER, ORG';
+      const sides = Array.isArray(pt.owners) ? pt.owners.join(', ') : (Array.isArray(pt.ownerTypes) ? pt.ownerTypes.join(', ') : 'USER, ORG');
       lines.push(`- **Группа:** ${pt.group || '—'} · **Поле условий:** ${pt.optionLabel || 'Условие'} · **Стороны:** ${sides}`);
       if (pt.requestLabel) lines.push(`- **Ищу:** ${pt.requestLabel}${pt.requestExample ? ` (пример: ${pt.requestExample})` : ''}`);
       if (pt.offerLabel) lines.push(`- **Предлагаю:** ${pt.offerLabel}${pt.offerExample ? ` (пример: ${pt.offerExample})` : ''}`);

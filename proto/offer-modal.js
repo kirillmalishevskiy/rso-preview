@@ -19,10 +19,10 @@ function openOfferModal(editId, fromAdmin) {
     return R.formatsFor(kind).map(it => `<option value="${esc(it.code)}" ${selCode===it.code?"selected":""}>${esc(it.name)}</option>`).join("");
   };
   const showSpecs = RSO_D04.hasSpecs(k);
-  const showRestr = k === "sponsor_inventory" || k === "expert_offer";
+  const showRestr = R && R.hasBrandRestrictions ? R.hasBrandRestrictions(k) : k === "sponsor_inventory";
   const kinds = (existing && existing.ownerType === "ORG")
     ? RSO_D04.byDict("PublicationType").map(t=>t.code)
-    : ["expert_offer", "sponsor_inventory", "project_initiative"];
+    : ((R && R.userOfferKinds) ? R.userOfferKinds() : ["service_product", "expert_offer", "sponsor_inventory", "project_initiative", "funding", "investment_deal"]);
 
   openM(existing ? "Редактировать предложение" : "Новое предложение", `
     ${!fromAdmin ? `<div class="notice notice-warn"><b>Публикация через модерацию:</b> после отправки статус станет <b>«На проверке»</b>, а после одобрения предложение появится в каталоге и профиле.</div>` : `<div class="notice">Правка от имени администратора записывается в журнал.</div>`}

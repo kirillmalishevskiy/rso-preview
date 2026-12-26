@@ -58,7 +58,7 @@
       const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m ? `до ${m[3]}.${m[2]}.${m[1]}` : String(d);
     },
-    USER_KINDS: ["expert_offer", "sponsor_inventory", "project_initiative"],
+    USER_KINDS: (window.RSO_D04 && RSO_D04.userOfferKinds) ? RSO_D04.userOfferKinds() : ["service_product", "expert_offer", "sponsor_inventory", "project_initiative", "funding", "investment_deal"],
     ORG_KINDS: RSO_D04.byDict("PublicationType").map(t=>t.code),
     KIND_META,
     FORMATS: formatsMap,
