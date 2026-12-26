@@ -176,6 +176,12 @@ function renderOfferDetail(id) {
             if (rb && canUnlock && rb.specialPrice) {
               return `<div class="flex" style="align-items:baseline;gap:8px"><span class="rso-benefit-price-new">${esc(rb.specialPrice)}</span><span class="rso-benefit-price-old">${esc(o.price)}</span></div>`;
             }
+            if (rb && !canUnlock) {
+              return `<div class="det-price-row">
+                <div class="det-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</div>
+                <button type="button" class="rso-guest-price-badge" onclick="S.pvRole='AUTH';saveState();render()" title="Войдите в аккаунт РСО, чтобы увидеть специальную цену и условия">★ Другая цена для пользователей платформы</button>
+              </div>`;
+            }
             return `<div class="det-price">${esc((o.price&&String(o.price).trim())||"Без цены")}</div>`;
           })()}
           ${o.priceUnit ? `<div class="small" style="margin-top:-6px">условие расчёта: ${esc(o.priceUnit)}</div>` : ""}
@@ -185,13 +191,7 @@ function renderOfferDetail(id) {
             if (!rb) return "";
             const role = S.pvRole || "OWNER";
             const canUnlock = role !== "GUEST";
-            if (!canUnlock) {
-              return `<div class="rso-benefit-box">
-                <h4><span>★ Условия для РСО</span><span class="rso-benefit-pill">Спецусловие</span></h4>
-                <div class="small" style="color:#78350f">Для всех пользователей РСО действует спеццена или бонус.</div>
-                <button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти и открыть условие</button>
-              </div>`;
-            }
+            if (!canUnlock) return "";
             return `<div class="rso-benefit-box">
               <h4><span>★ Условия для РСО</span><span class="badge" style="background:#fff;color:#78350f">Для всех пользователей РСО</span></h4>
               <div style="font-size:12.5px;color:#451a03;line-height:1.45">${esc(rb.text || rb.badge)}</div>

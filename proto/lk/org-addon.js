@@ -68,7 +68,7 @@
 
     return `<div class="row">
       <div class="flex"><button type="button" class="btn btn-sm" onclick="goPage('companies')">← Мои компании</button><h1>${esc(o.name)}</h1></div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../?v=rso54#/companies/${o.id}'">Смотреть на сайте ↗</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="location.href='../?v=rso55#/companies/${o.id}'">Смотреть на сайте ↗</button>
     </div>
     <div class="tabs" style="align-items:center">${coreHtml}<span style="width:1px;height:22px;background:#cbd5e1;margin:0 4px" aria-hidden="true"></span>${extraHtml}</div>
     ${modBanner}
