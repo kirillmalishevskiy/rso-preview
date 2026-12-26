@@ -571,5 +571,14 @@
   const _rParams = new URLSearchParams(location.search);
   const qTab = _rParams.get("tab");
   if (qTab === "requests") { S.page = "profile"; S.profileTab = "requests"; render(); }
-  else if (qTab === "req_edit") { window.openLkReqModal(_rParams.get("id") || null); }
+  else if (qTab === "req_edit") {
+    const _reqId = _rParams.get("id") || null;
+    const _all = getReqs();
+    let _target = _reqId ? _all.find(x => x.id === _reqId) : null;
+    if (!_target || _target.status === "PENDING_REVIEW" || _target.status === "DELETED") {
+      const _alt = _all.find(x => x.status !== "PENDING_REVIEW" && x.status !== "DELETED");
+      _target = _alt || null;
+    }
+    window.openLkReqModal(_target ? _target.id : null);
+  }
 })();

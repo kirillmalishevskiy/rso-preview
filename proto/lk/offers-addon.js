@@ -1071,5 +1071,14 @@
   window._origUpdateSb = updateSbCnt; updateSbCnt();
   const _oParams = new URLSearchParams(location.search);
   if (_oParams.get("tab") === "offers") { S.page = "profile"; S.profileTab = "offers"; render(); }
-  else if (_oParams.get("tab") === "offer_edit") { window.openLkOfferModal(_oParams.get("id") || null); }
+  else if (_oParams.get("tab") === "offer_edit") {
+    const _reqId = _oParams.get("id") || null;
+    const _all = getOffers();
+    let _target = _reqId ? _all.find(x => x.id === _reqId) : null;
+    if (!_target || _target.status === "PENDING_REVIEW" || _target.status === "DELETED") {
+      const _alt = _all.find(x => x.status !== "PENDING_REVIEW" && x.status !== "DELETED");
+      _target = _alt || null;
+    }
+    window.openLkOfferModal(_target ? _target.id : null);
+  }
 })();
