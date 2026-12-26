@@ -32,11 +32,19 @@ function shareCurrentUrl(label) {
 }
 
 function renderOfferDetail(id) {
-  const o = (S.user.offers || []).find(x => x.id === id);
+  let o = (S.user.offers || []).find(x => x.id === id);
+  if (!o && typeof defaultOffers === "function") {
+    const seed = defaultOffers().find(x => x.id === id);
+    if (seed) {
+      if (!Array.isArray(S.user.offers)) S.user.offers = [];
+      S.user.offers.push(seed);
+      o = seed;
+      if (typeof saveState === "function") saveState();
+    }
+  }
   const roleMap = getUserOrgRolesMap();
   if (!o || !RSO_RULES.canViewOffer(o, S.pvRole, S.user.id, roleMap)) {
-    const canReset = !o || o.status === "DELETED" || o.status === "HIDDEN" || RSO_RULES.isDateExpired(o.deadline);
-    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, на модерации, срок её действия истёк, либо она была удалена.${o && o.status==="PENDING_REVIEW" ? " Если вы автор или модератор, переключите режим просмотра выше на «Владелец»." : ""}</div><div class="flex" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a>${canReset?`<button type="button" class="btn btn-sm" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');}catch(e){}location.hash='#/offers/o7';location.reload()">Сбросить демо и открыть пример</button>`:""}</div></div>`;
+    return `<div class="card stack-sm"><h2>Предложение недоступно</h2><div class="small">Запись скрыта, на модерации, срок её действия истёк, либо она была удалена.${o && o.status==="PENDING_REVIEW" ? " Если вы автор или модератор, переключите режим просмотра выше на «Владелец»." : ""}</div><div class="flex" style="gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/offers">← В каталог предложений</a><button type="button" class="btn btn-sm" onclick="try{localStorage.removeItem('rso_unified_proto_d04_v11');}catch(e){}location.hash='#/offers/o7';location.reload()">Сбросить демо и открыть пример</button></div></div>`;
   }
   document.title = `${o.title} — предложение · РСО`;
   const kc = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;

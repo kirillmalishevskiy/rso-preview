@@ -393,6 +393,26 @@ function defaultOffers() {
       status: "APPROVED", suspended: false, createdAt: "2026-12-21", publishedAt: "2026-12-21", rejectReason: "", deletedAt: ""
     },
     {
+      id: "o10", version: 1, ownerType: "ORG", ownerUserId: 4082, ownerOrgId: 101, ownerOrgName: "Арена Про", kind: "service_product", offerFormatCode: "service_product_service", format: "Работы или услуги",
+      title: "Организация корпоративного хоккейного турнира под ключ",
+      shortDesc: "Лёд, судейство, трансляция, брендирование арены и церемония награждения на 6–12 команд.",
+      desc: "Полный цикл проведения корпоративного или любительского турнира на основной и тренировочной чашах: расписание, лицензированные судьи, комментатор, онлайн-трансляция, фото- и видеоотчёт, кубки и награждение.",
+      whatIncluded: ["Аренда льда и раздевалок на 6–12 команд", "Судейская бригада и онлайн-протокол", "Фотоотчёт и церемония награждения"],
+      whatExcluded: ["Индивидуальная экипировка команд", "Банкет и трансфер гостей"],
+      buyerReq: "Список команд и желаемые даты минимум за 3 недели до турнира.",
+      price: "от 320 000 ₽", priceMin: 320000, priceUnit: "за турнир", workFormat: "На месте", geo: "Москва", deadline: "2027-12-31", mode: "На месте · Москва",
+      kpiText: "до 12 команд",
+      kpis: [["6–12", "команд в сетке", "любой уровень"], ["1 день", "формат турнира", "под ключ"], ["20+", "проведённых игр", "за сезон"]],
+      workFormatCode: "offline", geoScopeCode: "city",
+      categoryCodes: ["events", "venues"], segments: ["Организация и оснащение мероприятий", "Аренда спортивных площадок и залов"],
+      specializationCodes: [], specs: [],
+      sportScope: "SELECTED", sportCodes: ["icehockey"], directionCodes: ["corporate", "mass"],
+      audienceCodes: ["corporation", "club"], audience: ["Корпорация / бренд", "Спортивный клуб или команда"],
+      brandPolicy: "UNSPECIFIED", brandRestrictionCodes: [], restrictions: [],
+      media: { photo: "img/offer-forum.jpg", videoUrl: "", docName: "Смета_турнира_АренаПро.pdf", docSize: "2.1 МБ" },
+      status: "APPROVED", suspended: false, createdAt: "2026-12-22", publishedAt: "2026-12-22", rejectReason: "", deletedAt: ""
+    },
+    {
       id: "o6", version: 1, ownerType: "USER", ownerUserId: 4082, ownerOrgId: null, ownerOrgName: "", kind: "service_product", offerFormatCode: "service_product_training", format: "Организация обучения",
       title: "Закрытый воркшоп по продажам абонементов (архивный)",
       shortDesc: "Архивная программа прошлого сезона.",
@@ -707,6 +727,11 @@ function hydrateState(saved) {
         : (b.rsoBenefit || o.rsoBenefit);
       const merged = { ...b, ...o, media: m, rsoBenefit: rb };
       if (merged.kind === "expert_offer") { merged.kind = "service_product"; merged.offerFormatCode = "service_product_service"; merged.format = "Работы или услуги"; }
+      if (merged.id === "o7") {
+        if (!merged.status || merged.status === "HIDDEN" || merged.status === "DELETED" || merged.status === "DRAFT") merged.status = "APPROVED";
+        if (!merged.deadline || (window.RSO_RULES && RSO_RULES.isDateExpired(merged.deadline))) merged.deadline = b.deadline || "2027-12-31";
+        merged.suspended = false;
+      }
       return merged;
     });
     for (const bo of base.user.offers) {

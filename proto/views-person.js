@@ -158,6 +158,17 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           </div></details>` : ""}
         </section>
 
+        ${pubCompanies.length ? `<section class="card stack-sm">
+          <h3>Компании (${pubCompanies.length})</h3>
+          <div class="grid-2">${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)">
+            <div class="flex" style="gap:10px;align-items:center;min-width:0">
+              ${typeof companyLogoHtml === "function" ? companyLogoHtml(c, 38) : `<div class="avatar-xs" style="border-radius:10px">${esc(c.name.slice(0,2).toUpperCase())}</div>`}
+              <div style="min-width:0"><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div>
+            </div>
+            <span class="small" style="color:var(--navy)">→</span>
+          </a>`).join("")}</div>
+        </section>` : ""}
+
         ${(() => {
           const compIds = pubCompanies.map(c => Number(c.id));
           const linkedOffers = (S.user.offers || []).filter(o => o.ownerType === "ORG" && compIds.includes(Number(o.ownerOrgId)) && o.status === "APPROVED" && !RSO_RULES.isDateExpired(o.deadline) && !o.suspended);
@@ -166,14 +177,18 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           if (!combined.length && !isOwner) return "";
           const lim = S.personOffersLimit || 4;
           const vis = filtered.slice(0, lim);
-          return `<section class="card stack-sm">
-            <div class="row">
-              <h2>Предложения и услуги (${filtered.length})</h2>
+          return `<section class="cat-cross co-offers-blue">
+            <div class="cat-cross-head">
+              <div>
+                <div class="cat-cross-kicker">Витрина пользователя</div>
+                <h2 class="cat-cross-title" style="margin:0;color:#fff">Предложения и услуги (${filtered.length})</h2>
+              </div>
               <div class="flex">
-                ${combined.length ? `<div class="chips">${[["ALL","Все"], ...[...new Set(combined.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>` : ""}
-                ${isOwner ? `<a class="btn btn-sm btn-primary" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
+                ${isOwner ? `<a class="btn btn-sm" href="lk/index.html?tab=offers">+ Добавить</a>` : ""}
+                <a class="btn btn-sm" href="#/offers" onclick="S.catOfferOrgId=null;S.catOfferOwner='ALL'">Весь рынок ↗</a>
               </div>
             </div>
+            ${combined.length ? `<div class="chips">${[["ALL","Все"], ...[...new Set(combined.map(o=>o.kind))].map(k=>[k,(RSO_RULES.OFFER_KIND_COPY[k]||{}).short||k])].map(([k,l]) => `<button type="button" class="chip chip-btn ${S.offerFilter===k?"active":""}" onclick="S.offerFilter='${k}';saveState();render()">${esc(l)}</button>`).join("")}</div>` : ""}
             ${vis.length ? `<div class="offer-grid-2">${vis.map(o => {
               const km = RSO_RULES.OFFER_KIND_COPY[o.kind] || RSO_RULES.OFFER_KIND_COPY.service_product;
               const csvg = (typeof CAT_OFFER_META !== "undefined" && CAT_OFFER_META[o.kind]) ? CAT_OFFER_META[o.kind].svg : "";
@@ -183,8 +198,8 @@ function renderPersonPage(embedded = false, handleOverride = "") {
               const rb = (o.rsoBenefit && o.rsoBenefit.enabled) ? o.rsoBenefit : null;
               const showRb = rb && role !== "GUEST";
               const priceText = (showRb && rb.specialPrice) ? rb.specialPrice : ((o.price && String(o.price).trim()) || "Без цены");
-              return `<a href="#/offers/${esc(o.id)}" class="card-soft" style="display:flex;gap:10px;align-items:flex-start;padding:10px;color:inherit;text-decoration:none">
-                <div style="width:76px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 76px;display:grid;place-items:center;background:${oPhoto?"#0f172a":km.grad}">
+              return `<a href="#/offers/${esc(o.id)}" class="co-offer-card">
+                <div style="width:84px;height:64px;border-radius:10px;overflow:hidden;flex:0 0 84px;display:grid;place-items:center;background:${oPhoto?"#0f172a":km.grad}">
                   ${oPhoto ? `<img src="${esc(oPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">${csvg}</svg>`}
                 </div>
                 <div style="min-width:0;flex:1;display:grid;gap:4px">
@@ -194,7 +209,7 @@ function renderPersonPage(embedded = false, handleOverride = "") {
                   <div class="mini-offer-price ${showRb && rb.specialPrice ? "is-rso" : ""}">${esc(priceText)}</div>
                 </div>
               </a>`;
-            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
+            }).join("")}</div>${filtered.length > vis.length ? `<button type="button" class="btn btn-sm" style="align-self:flex-start;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff" onclick="S.personOffersLimit=(S.personOffersLimit||4)+6;render()">Показать ещё (${filtered.length - vis.length})</button>` : ""}` : `<div class="notice">По выбранному фильтру предложений нет.</div>`}
           </section>`;
         })()}
 
@@ -217,6 +232,14 @@ function renderPersonPage(embedded = false, handleOverride = "") {
             }).join("")}
           </section>`;
         })()}
+
+        ${reviews.length ? `<section class="card stack-sm">
+          <div class="row">
+            <h2>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h2>
+            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+          </div>
+          <div class="grid-2">${reviews.map(r => `<div class="card-soft" style="padding:11px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div><div style="font-size:13px;margin-top:4px;line-height:1.45">${esc(r.text)}</div></div>`).join("")}</div>
+        </section>` : ""}
       </div>
 
       <aside class="col-1 stack">
@@ -226,24 +249,6 @@ function renderPersonPage(embedded = false, handleOverride = "") {
           ${hasAuthOnlyContacts ? `<div class="card-soft stack-sm" style="gap:6px"><b>Часть контактов видна после входа</b><div class="small">Войдите в аккаунт РСО, чтобы увидеть контакты для зарегистрированных участников и написать специалисту.</div><button type="button" class="btn btn-sm btn-primary" onclick="S.pvRole='AUTH';saveState();render()">Войти</button></div>` : ""}
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Профиль ${esc(fullName(rawU))}','rusport.org/people/${esc(rawU.handle)}')">Сообщить об ошибке</button>
         </section>
-
-        ${pubCompanies.length ? `<section class="card stack-sm">
-          <h3>Компании (${pubCompanies.length})</h3>
-          ${pubCompanies.map(c => `<a href="#/companies/${c.id}" class="comp-mini" style="color:var(--ink)">
-            <div class="flex" style="gap:10px;align-items:center;min-width:0">
-              ${typeof companyLogoHtml === "function" ? companyLogoHtml(c, 38) : `<div class="avatar-xs" style="border-radius:10px">${esc(c.name.slice(0,2).toUpperCase())}</div>`}
-              <div style="min-width:0"><b>${esc(c.name)}</b><div class="small">${esc(c.role)} · ${esc(c.city)}</div></div>
-            </div>
-            <span class="small" style="color:var(--navy)">→</span>
-          </a>`).join("")}
-        </section>` : ""}
-        ${reviews.length ? `<section class="card stack-sm">
-          <div class="row">
-            <h3>${avg ? `Репутация · ★ ${avg}` : "Отзывы"}</h3>
-            ${!isOwner && allowComm(priv.reviews, role) ? `<button type="button" class="btn btn-sm" onclick="openPersonReviewModal('${esc(rawU.handle)}')">Оставить отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
-          </div>
-          <div class="stack-sm">${reviews.map(r => `<div class="card-soft" style="padding:10px"><div class="row"><b>${esc(r.author)}</b><span class="small">★ ${r.score}</span></div><div style="font-size:12.5px;margin-top:4px">${esc(r.text)}</div></div>`).join("")}</div>
-        </section>` : ""}
         ${typeof renderProfilePromoWidgets === "function" ? renderProfilePromoWidgets(rawU.sportCodes || []) : ""}
       </aside>
     </div>

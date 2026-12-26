@@ -299,6 +299,16 @@ function renderCompanyPage(idRaw) {
         </section>`;
         })() : ""}
 
+        ${pubTeam.length ? `<section id="sec-co-team" class="card stack-sm">
+          <h2>Команда (${pubTeam.length})</h2>
+          <div class="grid-2">${pubTeam.map(t => {
+            const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
+            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(String(tu.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
+            const inner = `<div class="flex" style="gap:10px;align-items:center;min-width:0">${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`;
+            return t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)">${inner}<span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini">${inner}</div>`;
+          }).join("")}</div>
+        </section>` : ""}
+
         <section id="sec-co-legal" class="card stack-sm">
           <h2>Об организации</h2>
           <div class="grid-2 legal-grid">
@@ -306,15 +316,26 @@ function renderCompanyPage(idRaw) {
               <div class="legal-row"><span class="muted">Юридическое название</span><b>${esc(o.legalName)}</b></div>
               <div class="legal-row"><span class="muted">ИНН</span><b class="num">${esc(o.inn)}</b></div>
               <div class="legal-row"><span class="muted">КПП / ОГРН</span><span class="num">${esc(o.kpp||"—")} / ${esc(o.ogrn||"—")}</span></div>
+              <div class="legal-row"><span class="muted">Основана</span><span>${esc(o.foundedYear)} г.</span></div>
+              <div class="legal-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
             </div>
             <div>
               <div class="legal-row"><span class="muted">Основной ОКВЭД</span><span>${esc(o.okved||"—")}</span></div>
               <div class="legal-row"><span class="muted">Юридический адрес</span><span>${esc(o.legalAddr||"—")}</span></div>
               <div class="legal-row"><span class="muted">Проверка данных ФНС</span><span>${o.fnsChecked ? `Подтверждена ${esc(o.fnsCheckedAt||"")}` : "Не проводилась"}</span></div>
+              <div class="legal-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
             </div>
           </div>
           <div class="small">Банковские реквизиты и служебный адрес уведомлений скрыты из публичного доступа.</div>
         </section>
+
+        ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
+          <div class="row">
+            <h2>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h2>
+            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
+          </div>
+          <div class="grid-2">${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:13px;color:#334155;line-height:1.45">${esc(r.text)}</div></div>`).join("")}</div>
+        </section>` : ""}
       </div>
 
       <aside class="col-1 stack">
@@ -337,31 +358,6 @@ function renderCompanyPage(idRaw) {
           <button type="button" class="btn btn-sm" style="width:100%" onclick="openReportIssueModal('Компания «${esc(o.name)}»','rusport.org/companies/${esc(o.slug||o.id)}')">Сообщить об ошибке</button>
           ${!canManage ? `<button type="button" class="btn btn-sm" style="width:100%" onclick="openCompanyAccessReqModal(${o.id})">Это моя компания · Запросить доступ</button>` : ""}
         </section>
-
-        ${pubTeam.length ? `<section class="card stack-sm">
-          <h3>Команда (${pubTeam.length})</h3>
-          ${pubTeam.map(t => {
-            const tu = [S.user, ...(S.otherUsers||[])].find(p => p && (p.handle === t.handle || Number(p.id) === Number(t.userId)));
-            const av = tu && tu.avatarData ? `<img class="avatar-xs" src="${esc(String(tu.avatarData).replace(/^\.\.\/img\//, "img/"))}" alt="${esc(t.name)}">` : `<div class="avatar-xs">${esc(t.name.slice(0,2).toUpperCase())}</div>`;
-            const inner = `<div class="flex" style="gap:10px;align-items:center;min-width:0">${av}<div style="min-width:0"><b>${esc(t.name)}</b><div class="small">${esc(t.jobTitle)}</div></div></div>`;
-            return t.handle ? `<a href="#/people/${esc(t.handle)}" class="comp-mini" style="color:var(--ink)">${inner}<span class="small" style="color:var(--navy)">→</span></a>` : `<div class="comp-mini">${inner}</div>`;
-          }).join("")}
-        </section>` : ""}
-
-        <section class="card stack-sm">
-          <h3>Короткие факты</h3>
-          <div class="fact-row"><span class="muted">Основана</span><span>${esc(o.foundedYear)} г.</span></div>
-          <div class="fact-row"><span class="muted">Размер</span><span>${esc(o.size)}</span></div>
-          <div class="fact-row"><span class="muted">Возраст</span><span>${esc(o.age)}</span></div>
-        </section>
-
-        ${reviews.length ? `<section id="sec-co-reviews" class="card stack-sm">
-          <div class="row">
-            <h3>${avgScore ? `Отзывы · ★ ${avgScore}` : "Отзывы"}</h3>
-            ${!isGuest && !canManage ? `<button type="button" class="btn btn-sm" onclick="openCompanyReviewModal(${o.id})">+ Отзыв</button>` : `<span class="small">Отзывов: ${reviews.length}</span>`}
-          </div>
-          ${reviews.map(r => `<div class="card-soft stack-sm" style="gap:4px"><div class="row"><b style="font-size:13px">${esc(r.author)}</b><span class="small">★ ${r.score} · ${esc(r.date)}</span></div><div class="small">${esc(r.org||"")}</div><div style="font-size:12.5px;color:#334155;line-height:1.4">${esc(r.text)}</div></div>`).join("")}
-        </section>` : ""}
         ${typeof renderProfilePromoWidgets === "function" ? renderProfilePromoWidgets(o.sportCodes || []) : ""}
       </aside>
     </div>
